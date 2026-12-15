@@ -21,6 +21,25 @@
   if (window.qrcode) { const qr = window.qrcode(0, 'M'); qr.addData(kamera.href); qr.make(); $('#qr-code').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
   else $('#qr').hidden = true;
 
+  // Kuis Pengantin (paket kuis-pengantin): saat kru membuka kuis, layar kuis menutup slideshow; kuis selesai = kembali sendiri.
+  if (ev.paket?.['kuis-pengantin'] || ev.is_sample) {
+    let bingkai = null;
+    const cekKuis = async () => {
+      let t = null;
+      try { t = D.LIVE ? (await D.rpc('kuis_status', { p_slug: D.slug }))?.tahap ?? '' : ''; } catch {} // sinyal putus: biarkan apa adanya
+      const aktif = ['tunggu', 'soal', 'kunci', 'juara'].includes(t);
+      if (aktif && !bingkai) {
+        bingkai = document.createElement('iframe');
+        bingkai.src = `../../kuis-pengantin/tv/?e=${encodeURIComponent(D.slug)}`; bingkai.title = 'Kuis Pengantin'; bingkai.className = 'kuis';
+        document.body.append(bingkai);
+      } else if (!aktif && bingkai && t !== null) { bingkai.remove(); bingkai = null; }
+      setTimeout(cekKuis, 4000);
+    };
+    cekKuis();
+    // clicker di laptop TV diteruskan ke layar kuis
+    document.addEventListener('keydown', (e) => { if (bingkai && ['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); bingkai.contentWindow?.kuisMaju?.(); } });
+  }
+
   // Dinding "Baru tiba": hanya 4 <img> kecil, dipakai ulang, supaya TV tetap ringan berjam-jam.
   const WALL = 4;
   function tiba(x) {

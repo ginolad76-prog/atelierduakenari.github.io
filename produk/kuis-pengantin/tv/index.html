@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* keamanan: hanya boleh dibingkai oleh situs ini sendiri (TV Digicam) */try{if(top!==self&&top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display='none'}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kuis Pengantin · Layar TV</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layar TV kuis: dibaca dari jauh (3–10 m). Huruf soal ≥ 5vh, kotak jawaban warna + bentuk, tema acara (tema.js). */
+  :root { --bg: var(--tema-bg, #1E2246); --fg: var(--tema-fg, #F7F1E3); --accent: var(--tema-aksen, #FFC857); --card: var(--tema-kartu, #FBF6EC);
+    --judul: var(--tema-huruf-judul, 'DM Serif Display', Georgia, serif); --teks: var(--tema-huruf-teks, Jost, system-ui, sans-serif);
+    --p0: #B3261E; --p1: #1D4F91; --p2: #F2C230; --p3: #1E6B37; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: var(--teks); cursor: none; }
+  body.mouse { cursor: default; }
+  .layar { position: fixed; inset: 0; padding: 5vh 5vw; display: grid; gap: 3vh; opacity: 0; visibility: hidden; transition: opacity .6s cubic-bezier(.22,1,.36,1), visibility 0s linear .6s; }
+  .layar.on { opacity: 1; visibility: visible; transition: opacity .6s cubic-bezier(.22,1,.36,1), visibility 0s; }
+  h1, h2 { font-family: var(--judul); font-weight: 400; margin: 0; text-wrap: balance; }
+  .kecil { font-size: clamp(16px, 2.2vh, 28px); opacity: .8; margin: 0; }
+  /* tunggu: QR besar */
+  #l-tunggu { grid-template-columns: 1fr auto; align-items: center; }
+  #l-tunggu h1 { font-size: clamp(40px, 8vh, 120px); line-height: 1.05; }
+  #l-tunggu .ajak { font-size: clamp(22px, 4vh, 56px); margin: 3vh 0 0; }
+  .qr { background: #fff; padding: 2vh; border-radius: 2vh; width: min(52vh, 40vw); }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .jumlah { font-size: clamp(22px, 3.6vh, 48px); margin: 2vh 0 0; }
+  .jumlah b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  /* soal & kunci */
+  #l-soal { grid-template-rows: auto 1fr auto; }
+  .kepala { display: flex; justify-content: space-between; align-items: center; gap: 2vw; font-size: clamp(18px, 3vh, 40px); }
+  .teks-soal { font: 400 clamp(32px, 7vh, 104px)/1.12 var(--judul); text-align: center; align-self: center; margin: 0; text-wrap: balance; }
+  .kotak { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh; }
+  .kotak.n3 .k:last-child { grid-column: 1 / -1; }
+  .k { position: relative; display: flex; align-items: center; gap: 2vw; min-height: 14vh; padding: 2vh 2.5vw; border-radius: 2vh; color: #fff; font: 600 clamp(22px, 4.2vh, 60px)/1.15 var(--teks);
+    transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1); overflow: hidden; }
+  .k .ikon { font-size: 1.4em; line-height: 1; flex: none; }
+  .k .isi { flex: 1; overflow-wrap: anywhere; }
+  .k .hit { font-variant-numeric: tabular-nums; flex: none; }
+  .k.p0 { background: var(--p0); } .k.p1 { background: var(--p1); } .k.p2 { background: var(--p2); color: #2A1A1C; } .k.p3 { background: var(--p3); }
+  .menunggu .k { opacity: .35; }
+  .kunci .k:not(.benar) { opacity: .3; transform: scale(.97); }
+  .kunci .k.benar { outline: .6vh solid var(--accent); outline-offset: .4vh; }
+  .k.benar::after { content: '✓'; position: absolute; right: 2vw; top: 50%; transform: translateY(-50%); font-size: 1.6em; }
+  .k.benar .hit { margin-right: 3em; }
+  .cincin { width: 9vh; height: 9vh; flex: none; position: relative; }
+  .cincin svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .cincin circle { fill: none; stroke-width: 10; }
+  .cincin .alas { stroke: color-mix(in srgb, var(--fg) 20%, transparent); }
+  .cincin .sisa { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+  .cincin span { position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(20px, 3.6vh, 48px) var(--teks); font-variant-numeric: tabular-nums; }
+  /* papan 5 besar di samping kotak saat kunci */
+  #l-soal.kunci { grid-template-columns: 1fr minmax(240px, 30vw); grid-template-rows: auto auto 1fr; }
+  #l-soal.kunci .kepala, #l-soal.kunci .teks-soal { grid-column: 1 / -1; }
+  #l-soal.kunci .teks-soal { font-size: clamp(24px, 4.6vh, 64px); }
+  .papan { display: none; align-self: start; background: color-mix(in srgb, var(--card) 12%, transparent); border-radius: 2vh; padding: 2.5vh 2vw; }
+  .kunci .papan { display: block; }
+  .papan h2 { font-size: clamp(22px, 3.6vh, 48px); margin-bottom: 1.5vh; color: var(--accent); }
+  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.2vh; counter-reset: n; }
+  ol li { display: flex; gap: 1vw; align-items: baseline; font-size: clamp(18px, 3vh, 40px); counter-increment: n; }
+  ol li::before { content: counter(n); font-weight: 600; color: var(--accent); min-width: 1.2em; }
+  ol li .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ol li .sk { font-variant-numeric: tabular-nums; opacity: .85; }
+  /* juara */
+  #l-juara { align-content: center; justify-items: center; text-align: center; }
+  #l-juara h1 { font-size: clamp(40px, 9vh, 130px); color: var(--accent); }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 3vw; margin-top: 3vh; }
+  .podium div { display: grid; justify-items: center; gap: 1vh; min-width: 18vw; }
+  .podium .nama { font: 400 clamp(24px, 5vh, 72px)/1.1 var(--judul); max-width: 28vw; overflow-wrap: anywhere; }
+  .podium .tiang { width: 100%; border-radius: 1.5vh 1.5vh 0 0; background: var(--accent); color: #2A1A1C; display: grid; place-items: center; font: 600 clamp(28px, 6vh, 90px) var(--teks); }
+  .podium .j1 .tiang { height: 26vh; } .podium .j2 .tiang { height: 18vh; opacity: .85; } .podium .j3 .tiang { height: 12vh; opacity: .7; }
+  .podium .j2 { order: -1; }
+  #l-pesan { place-content: center; text-align: center; }
+  #l-pesan h1 { font-size: clamp(36px, 7vh, 100px); }
+  .status { position: fixed; left: 2vw; bottom: 1.5vh; font-size: clamp(14px, 1.8vh, 22px); opacity: .8; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .layar, .k, .cincin .sisa { transition: none; } }
+</style>
+</head>
+<body>
+<section class="layar" id="l-tunggu" aria-live="polite">
+  <div>
+    <p class="kecil">Kuis Pengantin</p>
+    <h1 id="nama-acara">Kuis Pengantin</h1>
+    <p class="ajak">Pindai QR dengan kamera HP, tulis namamu, lalu tunggu soal pertama.</p>
+    <p class="jumlah"><b id="peserta">0</b> tamu sudah ikut</p>
+  </div>
+  <div class="qr" id="qr" aria-label="QR untuk ikut kuis"></div>
+</section>
+<section class="layar" id="l-soal">
+  <div class="kepala"><span id="nomor"></span><span id="dijawab"></span><div class="cincin" id="cincin" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="alas" cx="50" cy="50" r="44"/><circle class="sisa" id="sisa" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span id="detik"></span></div></div>
+  <p class="teks-soal" id="teks-soal"></p>
+  <div class="kotak" id="kotak"></div>
+  <aside class="papan"><h2>5 besar</h2><ol id="papan"></ol></aside>
+</section>
+<section class="layar" id="l-juara">
+  <p class="kecil">Kuis selesai</p>
+  <h1>Selamat para juara!</h1>
+  <div class="podium" id="podium"></div>
+  <p class="kecil" style="margin-top:3vh">Juara: tunjukkan layar HP-mu ke kru Dua Kenari.</p>
+</section>
+<section class="layar" id="l-pesan"><h1 id="pesan-judul">Menyambung…</h1><p class="kecil" id="pesan-isi"></p></section>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<script src="../../undangan-digital/config.js"></script>
+<script src="../../bersama/tema.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
+<script src="../bersama.js?v=1"></script>
+<script src="tv.js?v=1"></script>
+</body>
+</html>
