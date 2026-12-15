@@ -46,11 +46,32 @@ create table if not exists public.kru_tugas (
 create index if not exists kru_tugas_kru on public.kru_tugas (kru_id);
 create index if not exists kru_tugas_acara on public.kru_tugas (event_id);
 
+-- Gelombang 3 sisi usaha: cek lokasi + lini masa hari H (di brief), laporan selesai kru (momen "tutup"), checklist persiapan pemilik.
+alter table public.kru_brief add column if not exists jam_masuk time;                 -- boleh masuk gedung
+alter table public.kru_brief add column if not exists jam_mulai time;                 -- acara mulai (alat harus siap)
+alter table public.kru_brief add column if not exists jam_bongkar time;               -- mulai bongkar
+alter table public.kru_brief add column if not exists colokan text not null default '' check (char_length(colokan) <= 120);
+alter table public.kru_brief add column if not exists sinyal text check (sinyal in ('bagus', 'lemah', 'tidak_ada'));
+alter table public.kru_brief add column if not exists posisi text not null default '' check (char_length(posisi) <= 200);
+alter table public.kru_tugas add column if not exists laporan text check (char_length(laporan) <= 500);
+alter table public.kru_tugas add column if not exists alat_ok boolean;
+alter table public.kru_tugas add column if not exists laporan_waktu timestamptz;
+-- Checklist persiapan per acara (H-30 … H+7), diisi otomatis dari paket yang dibeli; hanya pemilik.
+create table if not exists public.persiapan (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  h smallint not null check (h between -60 and 30),                                    -- -7 = H-7, 0 = hari H, 1 = H+1
+  judul text not null check (char_length(judul) between 1 and 140),
+  layanan text not null default '' check (char_length(layanan) <= 40),
+  selesai timestamptz,
+  unique (event_id, h, judul)
+);
+
 -- ---------- Hak: hanya pemilik membaca/menulis tabel ----------
 do $$
 declare t text;
 begin
-  foreach t in array array['kru_brief', 'kru_tugas'] loop
+  foreach t in array array['kru_brief', 'kru_tugas', 'persiapan'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
@@ -106,7 +127,10 @@ begin
           'peta', coalesce(b.peta, ''), 'ada_titik', b.lat is not null and b.lng is not null, 'pakaian', coalesce(b.pakaian, ''),
           'pj_nama', coalesce(b.pj_nama, ''), 'pj_wa', b.pj_wa, 'catatan', coalesce(b.catatan, ''),
           'tas', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'nama', s.nama) order by s.urut, s.nama), '[]') from cb_tas s where s.id = any(coalesce(b.tas, '{}')) and not s.arsip),
-          'sampai', t.sampai, 'sampai_hp', t.sampai_hp, 'jarak', t.jarak)) else '{}'::jsonb end as j
+          'sampai', t.sampai, 'sampai_hp', t.sampai_hp, 'jarak', t.jarak,
+          'jam_masuk', to_char(b.jam_masuk, 'HH24:MI'), 'jam_mulai', to_char(b.jam_mulai, 'HH24:MI'), 'jam_bongkar', to_char(b.jam_bongkar, 'HH24:MI'),
+          'colokan', coalesce(b.colokan, ''), 'sinyal', b.sinyal, 'posisi', coalesce(b.posisi, ''),
+          'laporan_waktu', t.laporan_waktu, 'alat_ok', t.alat_ok)) else '{}'::jsonb end as j
       from kru_tugas t
       join events e on e.id = t.event_id and e.status <> 'archived'
       cross join lateral (select public.kru__tgl(t.event_id) as tgl) d
@@ -158,5 +182,61 @@ begin
   return jsonb_build_object('sampai', t.sampai, 'sampai_hp', t.sampai_hp, 'jarak', t.jarak);
 end $$;
 
+-- Laporan selesai (momen "tutup" kru): semua alat kembali ke tas? + masalah/alat kurang. Hanya setelah absen sampai, hari H s.d. H+1.
+-- Kirim ulang = menimpa laporan sebelumnya (kru boleh melengkapi), waktu laporan pertama tetap.
+create or replace function public.kru_lapor(p_kode text, p_tugas uuid, p_alat_ok boolean, p_catatan text default '') returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare k uuid; t kru_tugas; d date;
+begin
+  k := public.kru__siapa(p_kode);
+  t := public.kru__tugas(k, p_tugas);
+  d := public.kru__tgl(t.event_id);
+  if t.status <> 'diterima' or t.sampai is null or public.kru__hari() not between d and d + 1 then raise exception 'Laporan dibuka setelah kamu absen sampai di hari acara' using errcode = 'P0001'; end if;
+  if p_alat_ok is null then raise exception 'Pilih apakah semua alat sudah kembali ke tas' using errcode = '22023'; end if;
+  update kru_tugas set alat_ok = p_alat_ok, laporan = nullif(left(btrim(regexp_replace(coalesce(p_catatan, ''), '[[:cntrl:]]', ' ', 'g')), 500), ''),
+    laporan_waktu = coalesce(laporan_waktu, now()) where id = t.id returning * into t;
+  return jsonb_build_object('laporan_waktu', t.laporan_waktu, 'alat_ok', t.alat_ok);
+end $$;
+
+-- Pemilik: isi checklist persiapan dari paket acara (events.config.paket). Item yang sudah ada tidak diduplikasi.
+create or replace function public.persiapan_isi(p_event uuid) returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare pk jsonb; n int;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select coalesce(config->'paket', '{}') into pk from events where id = p_event;
+  if pk is null then raise exception 'Acara tidak ditemukan' using errcode = 'P0002'; end if;
+  insert into persiapan(event_id, h, judul, layanan)
+  select p_event, x.h, x.judul, x.layanan from (values
+    (-30, 'Kirim formulir data klien (mempelai, susunan acara, narahubung)', ''),
+    (-14, 'Cek lokasi: colokan, sinyal, posisi meja, jam boleh masuk (isi di brief kru)', ''),
+    (-14, 'Kru lengkap dan sudah menerima tugas', ''),
+    (-7, 'Pelunasan diterima', ''),
+    (-7, 'Konfirmasi H-7 ke klien: jam masuk gedung, susunan acara, narahubung', ''),
+    (-3, 'Brief kru lengkap: lini masa, pakaian, tas yang dibawa', ''),
+    (-1, 'Uji alat: semua dicas, internet cadangan (MiFi/hotspot) aktif', ''),
+    (-1, 'Tas dicek di Cek Barang dan siap dimuat', ''),
+    (0, 'Kru absen sampai dan alat terpasang sebelum acara mulai', ''),
+    (0, 'Laporan selesai kru masuk, semua alat kembali ke tas', ''),
+    (1, 'Alat dicek ulang: rusak/kurang dicatat di Cek Barang', ''),
+    (1, 'Honor kru dibayar', ''),
+    (7, 'Hasil diserahkan (Serah Terima) dan minta ulasan klien', ''),
+    (-7, 'Undangan sudah dikirim ke tamu', 'undangan-digital'),
+    (-1, 'Tablet buku tamu dicas, tema & daftar tamu dicek', 'buku-tamu-digital'),
+    (-1, 'Uji cetak printer + stok kertas/tinta untuk jumlah tamu', 'ipadbooth-acara'),
+    (-3, 'Kartu QR meja dicetak, TV slideshow diuji dengan kode acara', 'qr-digicam'),
+    (-1, 'Telepon pesan suara dicas, rekam & putar ulang diuji', 'telepon-pesan-suara'),
+    (-3, 'Daftar pertanyaan wawancara disetujui klien', 'wawancara-tamu'),
+    (-3, 'Soal kuis diisi & ditandai jawabannya, kode kuis dikirim ke kru', 'kuis-pengantin')
+  ) as x(h, judul, layanan)
+  where x.layanan = '' or pk ? x.layanan
+  on conflict do nothing;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
 revoke all on function public.kru_saya(text), public.kru_jawab(text, uuid, boolean), public.kru_sampai(text, uuid, double precision, double precision, timestamptz) from public;
+revoke all on function public.kru_lapor(text, uuid, boolean, text), public.persiapan_isi(uuid) from public;
+grant execute on function public.kru_lapor(text, uuid, boolean, text) to anon, authenticated;
+grant execute on function public.persiapan_isi(uuid) to authenticated;
 grant execute on function public.kru_saya(text), public.kru_jawab(text, uuid, boolean), public.kru_sampai(text, uuid, double precision, double precision, timestamptz) to anon, authenticated;
