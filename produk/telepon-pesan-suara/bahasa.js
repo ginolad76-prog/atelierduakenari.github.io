@@ -20,7 +20,7 @@
     'Suara Anda (maks.': 'Your voice (up to', 'detik) disimpan untuk pengantin dan bisa dihapus kapan saja.': 'seconds) is kept for the couple and can be deleted any time.',
     'Bisa diputar di film pesan suara pengantin.': 'It may be played in the couple’s voice-message film.',
     'Kamera tablet juga memotret Anda sekali.': 'The tablet camera also takes one photo of you.',
-    'Batal': 'Cancel', 'Setuju': 'I agree', 'Lewati': 'Skip', 'Selesai': 'Done', 'Kembali': 'Back',
+    'Batal': 'Cancel', 'Setuju': 'I agree', 'Lewati': 'Skip', 'Selesai': 'Done', 'Kembali': 'Back', 'Selesai merekam': 'Stop recording', 'Kembali ke awal': 'Back to start',
     'Siapa yang menelepon?': 'Who is calling?',
     'Boleh dikosongkan.': 'Optional.',
     'Pindai QR undangan': 'Scan your invitation QR',

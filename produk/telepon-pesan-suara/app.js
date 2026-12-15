@@ -651,7 +651,7 @@
 
   // ---------- Nama telepon (no. 84): beberapa telepon dalam satu acara ----------
   $('#phone-name').value = store.get('telepon') || '';
-  $('#phone-save').onclick = () => { store.set('telepon', $('#phone-name').value.trim().slice(0, 40)); $('#phone-save').textContent = 'Tersimpan'; setTimeout(() => ($('#phone-save').textContent = 'Simpan'), 1500); };
+  $('#phone-save').onclick = () => { store.set('telepon', $('#phone-name').value.trim().slice(0, 40)); $('#phone-save').textContent = 'Tersimpan'; setTimeout(() => ($('#phone-save').textContent = 'Simpan nama'), 1500); };
 
   // ---------- Cek kesiapan sebelum acara (A no. 22) ----------
   $('#health').onclick = async () => {

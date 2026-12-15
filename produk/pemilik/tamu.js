@@ -73,7 +73,7 @@
         el('label', {}, 'Nama', el('input', { name: 'nama', value: g.name, required: true, maxLength: 80 })),
         el('div', { className: 'dua' }, el('label', {}, 'Grup', el('input', { name: 'grp', value: g.grp || '' })), el('label', {}, 'Maks. orang', el('input', { name: 'max', type: 'number', min: 1, max: 20, value: g.max_pax || '' }))),
         el('label', {}, 'Nomor WhatsApp', el('input', { name: 'hp', type: 'tel', value: g.phone || '' })),
-        el('div', { className: 'tombol-baris' }, el('button', { type: 'submit', className: 'tombol kecil utama', textContent: 'Simpan' }), el('button', { type: 'button', className: 'tombol kecil', textContent: 'Batal', onclick: () => gambar() })));
+        el('div', { className: 'tombol-baris' }, el('button', { type: 'submit', className: 'tombol kecil utama', textContent: 'Simpan data tamu' }), el('button', { type: 'button', className: 'tombol kecil', textContent: 'Batal', onclick: () => gambar() })));
       f.onsubmit = async (e) => {
         e.preventDefault();
         const isi = { name: f.elements.nama.value.trim(), grp: f.elements.grp.value.trim() || null, max_pax: Math.min(20, Math.max(1, parseInt(f.elements.max.value, 10) || 0)) || null, phone: nomorWa(f.elements.hp.value) };

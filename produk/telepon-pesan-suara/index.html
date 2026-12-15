@@ -136,7 +136,7 @@
           <p class="remain" id="remain">sisa 60 detik</p>
         </div>
         <p class="small" id="speak-hint">Bicara dekat tablet</p>
-        <button class="key key-big key-stop" id="stop" data-t>Selesai</button>
+        <button class="key key-big key-stop" id="stop" data-t>Selesai merekam</button>
       </section>
 
       <!-- 6. Tinjau: dengar dulu, rekam ulang, atau kirim -->
@@ -170,7 +170,7 @@
         </div>
         <div class="row">
           <button class="key key-ghost" id="replay" data-t>▶ Dengar ulang</button>
-          <button class="key" data-go="idle" data-t>Selesai</button>
+          <button class="key" data-go="idle" data-t>Kembali ke awal</button>
         </div>
       </section>
 
@@ -178,7 +178,7 @@
       <section class="screen" data-screen="error" hidden>
         <h1 data-t>Mikrofon belum bisa dipakai</h1>
         <p class="lead" id="error-msg"></p>
-        <button class="key" data-go="idle" data-t>Kembali</button>
+        <button class="key" data-go="idle" data-t>Kembali ke awal</button>
       </section>
     </div>
   </div>
@@ -197,7 +197,7 @@
 <dialog id="list-dlg" aria-labelledby="list-title" data-pegas>
   <div class="dlg-head">
     <h2 id="list-title">Menu kru</h2>
-    <button class="key key-ghost key-sm" id="list-close">Tutup</button>
+    <button class="key key-ghost key-sm" id="list-close">Tutup menu kru</button>
   </div>
   <p class="small" id="kru-device"></p>
 
@@ -210,7 +210,7 @@
   <div class="row row-left">
     <label class="sr-only" for="phone-name">Nama telepon</label>
     <input id="phone-name" class="field field-sm" maxlength="40" autocomplete="off" placeholder="Telepon 1">
-    <button class="key key-ghost key-sm" id="phone-save">Simpan</button>
+    <button class="key key-ghost key-sm" id="phone-save">Simpan nama</button>
   </div>
 
   <h3>Mikrofon & gagang</h3>
