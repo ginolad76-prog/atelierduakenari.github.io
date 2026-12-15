@@ -265,3 +265,9 @@ main > section:not([hidden]) { animation: dk-naik .32s cubic-bezier(.2, .8, .2, 
 }
 .perangkat li.bahaya { border-left: 6px solid var(--merah); padding-left: .6rem; color: var(--merah); }
 .perangkat .galat-kecil { color: var(--pudar); font-size: .85rem; overflow-wrap: anywhere; }
+
+/* Tab Kru (kru.js): untung acara + status merah */
+.uang { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+.uang .bersih { font-weight: 600; color: var(--hijau); }
+.catatan.galat-kecil { color: var(--merah); font-weight: 500; }
+fieldset { border: 1px solid var(--garis); border-radius: 10px; margin: 0; padding: .5rem .75rem; }

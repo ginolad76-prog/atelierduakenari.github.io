@@ -1,0 +1,2 @@
+{ "name": "Kru Acara · Dua Kenari", "short_name": "Kru Kenari", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#FBF6EC", "theme_color": "#5E1C26", "lang": "id",
+  "icons": [{ "src": "../ipadbooth-acara/ikon-dk-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "../ipadbooth-acara/ikon-dk.svg", "sizes": "any", "type": "image/svg+xml" }] }

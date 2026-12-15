@@ -86,7 +86,8 @@ print('ok', target.stat().st_size, 'bytes,', len(PARTS), 'bagian')
 # Tabel & fungsi Kenari pindah ke schema "kenari" di project Tjap Dua Koi. File produk tetap ditulis dengan "public.";
 # di sini diterjemahkan, lalu diperiksa supaya tidak ada satu baris pun yang menyentuh milik Koi (schema public, auth, Storage).
 PARTS_USAHA = (PARTS[:5] + [('iPadBooth: wawancara tamu', 'produk/ipadbooth-acara/supabase/wawancara.sql')] + PARTS[5:]
-               + [('Cek Barang Rutin', 'produk/cek-barang/supabase/cek-barang.sql')])
+               + [('Cek Barang Rutin', 'produk/cek-barang/supabase/cek-barang.sql'),
+                  ('Kru Acara (butuh Cek Barang)', 'produk/kru-acara/supabase/kru-acara.sql')])
 BUCKET_KENARI = {'undangan', 'kenari-cek-barang'}
 
 def ke_kenari(sql, p=''):
