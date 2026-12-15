@@ -62,7 +62,7 @@ button.teks { background: none; border: 0; color: var(--marun); font: 500 1rem J
 .hasil.salah .besar { color: var(--marun); }
 .hasil.juara { background: var(--kuning-bg); border: 2px solid var(--emas); }
 .peringkat { font-weight: 600; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-.kode { font: 600 3.5rem/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: .2em; color: var(--marun); padding: 12px 20px; border: 2px dashed var(--emas); border-radius: 14px; font-variant-numeric: tabular-nums; }
+.kode { font: 600 min(3.5rem, 16vw)/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: .2em; color: var(--marun); padding: 12px 20px; border: 2px dashed var(--emas); border-radius: 14px; font-variant-numeric: tabular-nums; }
 
 /* ---------- pemuat bertema: dua kenari ---------- */
 .memuat { display: grid; justify-items: center; gap: 12px; padding: 48px 0; color: var(--pudar); }
