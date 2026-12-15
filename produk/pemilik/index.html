@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -77,6 +77,9 @@
     <h2>7 hari ke depan</h2>
     <ul id="minggu-ini" class="daftar-acara"></ul>
     <p id="minggu-ini-kosong" class="catatan" hidden>Belum ada acara dalam 7 hari ke depan.</p>
+    <h2>Tagihan perlu ditindaklanjuti</h2>
+    <ul id="tagihan-beranda" class="daftar-acara"></ul>
+    <p id="tagihan-beranda-kosong" class="catatan" hidden>Tidak ada tagihan jatuh tempo dalam 3 hari.</p>
     <h2>Perlu ditindaklanjuti</h2>
     <ul id="tindakan" class="daftar-acara"></ul>
     <p id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
@@ -136,6 +139,7 @@
       <a role="tab" id="t-isi" aria-controls="isi-undangan" aria-selected="false">Isi undangan</a>
       <a role="tab" id="t-atur" aria-controls="form-acara" aria-selected="false">Atur acara</a>
       <a role="tab" id="t-kru" aria-controls="kru-acara" aria-selected="false">Kru</a>
+      <a role="tab" id="t-uang" aria-controls="uang-acara" aria-selected="false">Uang</a>
       <a role="tab" id="t-alat" aria-controls="alat" aria-selected="false">Kode &amp; link</a>
     </div>
 
@@ -191,6 +195,7 @@
     <section id="tamu-undangan" role="tabpanel" aria-labelledby="t-tamu" hidden></section>
     <section id="isi-undangan" role="tabpanel" aria-labelledby="t-isi" hidden></section>
     <section id="kru-acara" role="tabpanel" aria-labelledby="t-kru" hidden></section>
+    <section id="uang-acara" role="tabpanel" aria-labelledby="t-uang" hidden></section>
 
     <form id="form-acara" class="kartu" role="tabpanel" aria-labelledby="t-atur" hidden>
       <fieldset>
@@ -294,9 +299,10 @@
 <script src="../bersama/bunyi.js" defer></script>
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script src="isi.js?v=4"></script>
 <script src="tamu.js?v=4"></script>
 <script src="kru.js?v=1"></script>
+<script src="uang.js?v=1"></script>
 </body>
 </html>
