@@ -44,7 +44,7 @@
       const m = String(isi?.message || '');
       if (/Kode kru salah/.test(m)) throw new Gagal('Kode kru salah atau sudah dicabut. Tanyakan kode ke pemilik.', false);
       if (/tidak ditemukan|tidak bisa diubah/.test(m)) throw new Gagal(m.slice(0, 120), false);
-      throw new Gagal(r.status >= 500 ? 'Server sedang sibuk. Coba lagi sebentar.' : 'Permintaan ditolak.', r.status >= 500);
+      throw new Gagal(r.status >= 500 ? 'Server sedang sibuk. Coba lagi sebentar.' : 'Permintaan ditolak. Tutup lalu buka lagi halaman ini, atau hubungi pemilik.', r.status >= 500);
     }
     return isi;
   }
@@ -89,8 +89,8 @@
     $('#isi').replaceChildren(
       el('p', { class: 'kecil' }, `Halo, ${data.nama}`),
       el('h1', {}, kartu.length ? 'Tugas acaramu' : 'Belum ada tugas'),
-      kartu.length ? kartu : el('p', { class: 'catatan' }, 'Kalau pemilik menawarkan acara, tawarannya muncul di sini. Buka lagi halaman ini nanti.'),
-      riw);
+      ...(kartu.length ? kartu : [el('p', { class: 'catatan' }, 'Kalau pemilik menawarkan acara, tawarannya muncul di sini. Buka lagi halaman ini nanti.')]),
+      riw || '');
   }
 
   function detail(t) {

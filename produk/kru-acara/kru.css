@@ -8,8 +8,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { scroll-padding-top: 72px; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--krem); color: var(--tinta); font: 18px/1.5 Jost, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
-h1, h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; color: var(--marun); margin: 0 0 .5rem; line-height: 1.2; overflow-wrap: anywhere; }
+h1, h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; color: var(--marun); margin: 0 0 .5rem; line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
 h1 { font-size: 1.75rem; } h2 { font-size: 1.4rem; }
 a { color: var(--marun); }
 .lewati { position: absolute; left: -999px; } .lewati:focus { left: 8px; top: 8px; z-index: 9; background: var(--putih); padding: .5rem 1rem; }
@@ -32,6 +33,8 @@ dt { color: var(--pudar); font-size: 1rem; } dd { margin: 0; font-weight: 500; o
   padding: 0 16px; background: var(--putih); color: var(--marun); width: 100%; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: transform .15s ease-out, opacity .2s; }
 .tombol.utama { background: var(--marun); color: #FBF6EC; }
 .tombol.besar { min-height: 88px; font-size: 1.3rem; }
+.tombol:hover:not(:disabled) { background: var(--kertas); }
+.tombol.utama:hover:not(:disabled) { background: var(--marun); filter: brightness(1.12); }
 .tombol:active { transform: scale(.98); }
 .tombol:disabled { opacity: .55; cursor: default; }
 .tombol:focus-visible, button.teks:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }

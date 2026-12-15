@@ -124,12 +124,12 @@
       el('option', { value: '', textContent: 'Pilih orang…' }),
       kru.filter((k) => k.aktif).map((k) => el('option', { value: k.id, textContent: `${k.nama}${k.asal === 'koi' ? ' (karyawan Koi)' : ''}` })),
       el('option', { value: 'baru', textContent: '+ Orang baru…' }));
-    const namaBaru = el('input', { name: 'nama', maxLength: 40, placeholder: 'Nama orang baru' });
+    const namaBaru = el('input', { name: 'nama', maxLength: 40, placeholder: 'Nama orang baru…' });
     const asal = el('select', { name: 'asal' }, el('option', { value: 'lepas', textContent: 'Tenaga lepas' }), el('option', { value: 'koi', textContent: 'Karyawan Koi' }));
     const wa = el('input', { name: 'wa', type: 'tel', placeholder: '08…' });
     const blokBaru = el('div', { hidden: true }, el('div', { className: 'dua' }, el('label', {}, 'Nama', namaBaru), el('label', {}, 'Asal', asal)), el('label', {}, 'Nomor WhatsApp (opsional)', wa));
     const peran = el('select', { name: 'peran' }, Object.entries(PERAN).map(([v, t]) => el('option', { value: v, textContent: t })));
-    const honor = el('input', { name: 'honor', inputMode: 'numeric', required: true, placeholder: 'contoh 150000' });
+    const honor = el('input', { name: 'honor', inputMode: 'numeric', required: true, placeholder: 'contoh 150000…' });
     const isiHonor = () => { const h = honorBawaan()[peran.value]; if (h != null) honor.value = h; };
     peran.onchange = isiHonor; isiHonor();
     pilihOrang.onchange = () => { blokBaru.hidden = pilihOrang.value !== 'baru'; namaBaru.required = !blokBaru.hidden; };
@@ -152,7 +152,7 @@
           id = baru.id;
           await rest(`cb_kru?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ asal: asal.value, wa: nomorWa(wa.value) }) });
         }
-        await rest('kru_tugas', { method: 'POST', body: JSON.stringify({ event_id: a.id, kru_id: id, peran: peran.value, honor: h }) });
+        await rest('kru_tugas', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ event_id: a.id, kru_id: id, peran: peran.value, honor: h }) });
         try { localStorage.setItem('dk-kru-honor', JSON.stringify({ ...honorBawaan(), [peran.value]: h })); } catch {}
         await muatData(); gambar();
         if (kodeBaru) alert(`Kode kru untuk ${namaBaru.value.trim()}: ${kodeBaru}\n\nKode ini hanya tampil sekali. Kirim ke orangnya lewat WA (jangan di grup). Kode yang sama dipakai untuk Cek Barang.`);
@@ -199,7 +199,7 @@
         lat: lat.value !== '' ? +lat.value : dariLink ? dariLink[0] : null, lng: lng.value !== '' ? +lng.value : dariLink ? dariLink[1] : null, diubah: new Date().toISOString() };
       if (String(d.get('pj_wa') || '').trim() && !isi.pj_wa) { pesan.textContent = 'Nomor WA penanggung jawab tidak dikenali.'; return; }
       simpan.disabled = true; pesan.textContent = 'Menyimpan…';
-      try { await rest('kru_brief?on_conflict=event_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(isi) }); await muatData(); gambar(); }
+      try { await rest('kru_brief?on_conflict=event_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify(isi) }); await muatData(); gambar(); }
       catch (err) { simpan.disabled = false; pesan.textContent = `Gagal menyimpan: ${err.message}`; }
     };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Brief untuk kru' }),
@@ -210,7 +210,7 @@
   function kartuUntung() {
     const ikut = tugas.filter((t) => t.status === 'diterima'), honor = ikut.reduce((s, t) => s + t.honor, 0), dibayar = ikut.filter((t) => t.dibayar);
     const nilai = brief?.nilai_acara, lain = brief?.biaya_lain || 0;
-    const nilaiInp = el('input', { name: 'nilai', inputMode: 'numeric', value: nilai ?? '', placeholder: 'harga paket ke klien' }), lainInp = el('input', { name: 'lain', inputMode: 'numeric', value: lain || '' });
+    const nilaiInp = el('input', { name: 'nilai', inputMode: 'numeric', value: nilai ?? '', placeholder: 'harga paket ke klien…' }), lainInp = el('input', { name: 'lain', inputMode: 'numeric', value: lain || '' });
     const pesan = el('p', { className: 'catatan', role: 'status' });
     const simpan = el('button', { type: 'submit', className: 'tombol kecil utama', textContent: 'Simpan angka' });
     const f = el('form', { className: 'balas-form' }, el('div', { className: 'dua' }, el('label', {}, 'Nilai acara (Rp)', nilaiInp), el('label', {}, 'Biaya lain (Rp)', lainInp)), simpan, pesan);
@@ -218,7 +218,7 @@
       e.preventDefault();
       const n = nilaiInp.value.trim() ? angka(nilaiInp.value) : null, l = angka(lainInp.value) || 0;
       simpan.disabled = true;
-      try { await rest('kru_brief?on_conflict=event_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ event_id: a.id, nilai_acara: n, biaya_lain: l }) }); await muatData(); gambar(); }
+      try { await rest('kru_brief?on_conflict=event_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ event_id: a.id, nilai_acara: n, biaya_lain: l }) }); await muatData(); gambar(); }
       catch (err) { simpan.disabled = false; pesan.textContent = `Gagal menyimpan: ${err.message}`; }
     };
     const baris = (k, v, kelas = '') => [el('span', { textContent: k }), el('span', { className: kelas, textContent: v })];
