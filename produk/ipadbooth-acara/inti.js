@@ -123,27 +123,39 @@ function filterPiksel(data,atur){
   return data;
 }
 
-/* Rapikan otomatis (sebelum filter): terang/kontras otomatis dari histogram, kulit dihaluskan, sisanya ditajamkan.
+/* Rapikan otomatis / Cantik HD (sebelum filter): terang/kontras otomatis dari histogram, kulit dihaluskan, sisanya ditajamkan.
+   Terang diubah lewat luminans (rasio), jadi warna kulit tidak ikut memerah. Kulit hanya dihaluskan pada tekstur tipis,
+   jadi mata, alis, dan tahi lalat tetap jelas. Bintik kamera (foto gelap) tidak ikut dipertajam, malah dihaluskan.
    Tanpa ctx.filter (Safari): blur = kecilkan lalu besarkan. kekuatan 0..1. */
 function rapikan(ctx,w,h,buatKanvas,kekuatan){
   const kk=kekuatan===undefined?1:kekuatan;if(!kk||w<8||h<8)return;
   const d=ctx.getImageData(0,0,w,h),p=d.data,n=w*h,hist=new Uint32Array(256);
-  for(let i=0;i<p.length;i+=4)hist[(p[i]*77+p[i+1]*150+p[i+2]*29)>>8]++;
+  let sr=0,sg=0,sb=0;for(let i=0;i<p.length;i+=4){hist[(p[i]*77+p[i+1]*150+p[i+2]*29)>>8]++;sr+=p[i];sg+=p[i+1];sb+=p[i+2]}
   let lo=0,hi=255,c=0;while(lo<128&&(c+=hist[lo])<n*0.005)lo++;c=0;while(hi>128&&(c+=hist[hi])<n*0.002)hi--;
   hi=Math.max(hi,lo+60);const sk=Math.min(1.2,255/(hi-lo));
   let m=0,m0=0;for(let v=0;v<256;v++){m+=hist[v]*Math.min(255,Math.max(0,(v-lo)*sk));m0+=hist[v]*v}m/=n;m0/=n;
-  const gam=Math.min(1,Math.max(0.82,Math.log(Math.max(0.45,m0/255))/Math.log(Math.max(0.05,m/255)))); // gelap -> diangkat
+  const gelap=Math.max(0,Math.min(1,(120-m0)/60)); // 0 = foto terang, 1 = foto malam
+  const gam=Math.min(1,Math.max(0.82-0.34*gelap,Math.log(Math.max(0.45,m0/255))/Math.log(Math.max(0.05,m/255)))); // gelap -> diangkat
   const lut=new Uint8ClampedArray(256);
-  for(let v=0;v<256;v++){const a=Math.min(1,Math.max(0,(v-lo)*sk/255)),b=255*Math.pow(a,gam);lut[v]=v+(b-v)*kk}
+  for(let v=0;v<256;v++){const a=Math.min(1,Math.max(0,(v-lo)*sk/255)),b=Math.max(255*Math.pow(a,gam),v<48?v*v/48:v);lut[v]=v+(b-v)*kk} // tidak pernah lebih gelap; hanya hitam yang boleh didalamkan
   const kabur=f=>{const k=buatKanvas(Math.max(4,Math.round(w/f)),Math.max(4,Math.round(h/f)));
     k.getContext("2d").drawImage(ctx.canvas,0,0,w,h,0,0,k.width,k.height);
     const b=buatKanvas(w,h),bx=b.getContext("2d");bx.imageSmoothingQuality="high";bx.drawImage(k,0,0,w,h);return bx.getImageData(0,0,w,h).data};
   const halus=kabur(Math.max(4,w/180)),tajam=kabur(2);
+  const ambang=4+12*gelap,lum=(r,g,b)=>0.299*r+0.587*g+0.114*b,abu=(sr+sg+sb)/3;
+  const wb=v=>Math.min(1.5,Math.max(0.7,1+(abu/Math.max(1,v)-1)*0.35*gelap*kk)),wr=wb(sr),wg=wb(sg),wbb=wb(sb); // foto malam: kurangi warna lampu kuning
   for(let i=0;i<p.length;i+=4){
-    const r=p[i],g=p[i+1],b=p[i+2];
-    let kulit=(r>g&&g>b&&r>60&&r-b>15&&r-g<90)?Math.min(1,(r-b-15)/40):0; // rona kulit kira-kira
-    const ah=0.8*kulit*kk,at=0.85*(1-kulit)*kk;
-    for(let j=0;j<3;j++){const v=p[i+j];let x=v+(halus[i+j]-v)*ah;x+= (v-tajam[i+j])*at;p[i+j]=lut[x<0?0:x>255?255:x|0]}
+    const r=p[i],g=p[i+1],b=p[i+2],hr=halus[i],hg=halus[i+1],hb=halus[i+2];
+    const kulit=(hr>hg&&hg>hb&&hr>50&&hr-hb>15&&hr-hg<90)?Math.min(1,(hr-hb-15)/40):0; // rona kulit dari warna halus: topeng tidak bertotol
+    const y=lum(r,g,b),wk=0.85*kk*kulit*Math.max(0,1-Math.abs(y-lum(hr,hg,hb))/28); // tekstur tipis saja
+    let R=(r+(hr-r)*wk)*wr,G=(g+(hg-g)*wk)*wg,B=(b+(hb-b)*wk)*wbb;
+    const dt=y-lum(tajam[i],tajam[i+1],tajam[i+2]),ad=dt<0?-dt:dt;
+    const sh=ad<=ambang?-dt*gelap*(1-wk)*kk:(dt-(dt<0?-ambang:ambang))*0.85*(1-kulit)*kk; // bintik dihaluskan, detail ditajamkan
+    const y1=lum(R,G,B)+sh,yc=y1<0?0:y1>255?255:y1,t=lut[yc|0],k=t/Math.max(1,yc);
+    R=(R+sh)*k;G=(G+sh)*k;B=(B+sh)*k;
+    const mx=R>G?(R>B?R:B):(G>B?G:B);
+    if(mx>255){const q=(255-t)/Math.max(1,mx-t);R=t+(R-t)*q;G=t+(G-t)*q;B=t+(B-t)*q} // jangan geser warna saat terpotong
+    p[i]=jepit(R);p[i+1]=jepit(G);p[i+2]=jepit(B);
   }
   ctx.putImageData(d,0,0);
 }
