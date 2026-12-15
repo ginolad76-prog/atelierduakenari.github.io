@@ -86,8 +86,8 @@
     salin.onclick = async () => { try { await navigator.clipboard.writeText(linkKlien(pes)); salin.textContent = 'Tersalin'; } catch { prompt('Salin tautan ini:', linkKlien(pes)); } };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Pesanan & pembayaran' }),
       el('p', {}, el('b', { textContent: STATUS[pes.status] }), pes.status === 'ditahan' && pes.ditahan_sampai ? ` · ditahan sampai ${tgl(pes.ditahan_sampai)}` : ''),
-      el('dl', { className: 'uang' }, el('dt', { textContent: 'Klien' }), el('dd', { textContent: `${pes.klien_nama}${pes.klien_wa ? ` · ${pes.klien_wa}` : ''}` }),
-        el('dt', { textContent: 'Total tagihan' }), el('dd', { textContent: rp(totalTagih) }),
+      el('p', { className: 'catatan', textContent: `Klien: ${pes.klien_nama}${pes.klien_wa ? ` · WA ${pes.klien_wa}` : ''}` }),
+      el('dl', { className: 'uang' }, el('dt', { textContent: 'Total tagihan' }), el('dd', { textContent: rp(totalTagih) }),
         el('dt', { textContent: 'Sudah masuk' }), el('dd', { textContent: rp(totalMasuk) }),
         el('dt', { textContent: 'Sisa' }), el('dd', { className: 'bersih', textContent: rp(totalTagih - totalMasuk) })),
       el('div', { className: 'tombol-baris' },
@@ -99,7 +99,7 @@
   function kartuBukti() {
     const tunggu = bayar.filter((b) => b.status === 'menunggu');
     if (!tunggu.length) return null;
-    return el('section', { className: 'kartu sorot' }, el('h2', { textContent: `Bukti transfer menunggu dicek (${tunggu.length})` }),
+    return el('section', { className: 'kartu' }, el('h2', { textContent: `Bukti transfer menunggu dicek (${tunggu.length})` }),
       el('p', { className: 'catatan', textContent: 'Cocokkan dengan mutasi rekening. "Cocok" membuat kuitansi otomatis dan, untuk DP, mengunci tanggal.' }),
       el('ul', { className: 'daftar' }, tunggu.map((b) => {
         const t = tagihan.find((x) => x.id === b.tagihan_id);
