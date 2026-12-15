@@ -112,6 +112,41 @@ export function validateUndangan(b: any): UndanganReq {
   return { op: 'put', slug: b.slug, jenis: b.jenis, ext, size: b.size };
 }
 export const kunciUndangan = (slug: string, file: string) => `undangan/${slug}/${file}`;
+// Booth toko Tjap Dua Koi: foto & video di folder koi-booth/<uid kru>/<sesi>/ (tabel booth_* schema public).
+// Izin selalu diputuskan SQL Koi (booth__r2_unggah_ok / booth__r2_lihat_ok / booth__r2_kenangan / booth_tv), di sini hanya bentuk data.
+export const KOI_TYPES: Record<string, { mime: string; max: number; file: string }> = {
+  jpg: { mime: 'image/jpeg', max: 10485760, file: 'photo.jpg' },
+  mp4: { mime: 'video/mp4', max: 41943040, file: 'motion.mp4' },
+  webm: { mime: 'video/webm', max: 41943040, file: 'motion.webm' },
+};
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const KOI_PATH = new RegExp(`^${UUID}/${UUID}/(photo\\.jpg|motion\\.mp4|motion\\.webm)$`);
+export type KoiReq = { op: 'unggah'; path: string; mime: string; size: number } | { op: 'lihat'; path: string }
+  | { op: 'kenangan'; token: string; nama: string } | { op: 'tv'; ids: string[] };
+export function validateKoi(b: any): KoiReq {
+  const op = b?.op;
+  const jalur = () => { if (typeof b.path !== 'string' || !KOI_PATH.test(b.path)) throw new Error('BAD_PATH'); return b.path as string; };
+  if (op === 'unggah') {
+    const path = jalur(), t = KOI_TYPES[path.split('.').pop() as string];
+    if (!Number.isInteger(b.size) || b.size <= 0 || b.size > t.max) throw new Error('BAD_SIZE');
+    return { op, path, mime: t.mime, size: b.size };
+  }
+  if (op === 'lihat') return { op, path: jalur() };
+  if (op === 'kenangan') {
+    if (typeof b.token !== 'string' || !/^[0-9a-f]{32}$/.test(b.token)) throw new Error('BAD_TOKEN');
+    const nama = b.nama === undefined ? 'tjap-dua-koi' : b.nama;
+    if (typeof nama !== 'string' || !/^[A-Za-z0-9._-]{1,60}$/.test(nama)) throw new Error('BAD_NAME'); // masuk header unduhan
+    return { op, token: b.token, nama };
+  }
+  if (op === 'tv') {
+    const ids = Array.isArray(b.ids) ? b.ids.slice(0, 60) : [];
+    if (!ids.length || ids.some((x: unknown) => typeof x !== 'string' || !new RegExp(`^${UUID}$`).test(x))) throw new Error('BAD_IDS');
+    return { op, ids };
+  }
+  throw new Error('BAD_MODE');
+}
+export const kunciKoi = (path: string) => `koi-booth/${path}`;
+
 // Rewrites every file address of one event inside its config (photos, gallery, music, theme pictures) to the new base.
 export function gantiAlamat(config: unknown, lama: string, baru: string): { config: unknown; jumlah: number } {
   const s = JSON.stringify(config ?? {}), jumlah = s.split(lama).length - 1;

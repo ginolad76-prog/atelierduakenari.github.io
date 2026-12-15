@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { AwsClient } from 'aws4fetch'
-import { validate, validateOwner, validateDaftar, objectKey, presign, viewerCall } from '../functions/r2-sign/inti.ts'
+import { validate, validateOwner, validateDaftar, objectKey, presign, viewerCall, validateKoi, kunciKoi, KOI_TYPES } from '../functions/r2-sign/inti.ts'
 import { readFileSync } from 'node:fs'
 import { satuFile } from '../buat-tempel-r2-sign.mjs'
 
@@ -115,4 +115,32 @@ test('isi undangan: foto/musik ke bucket publik, slug & jenis diperiksa, alamat 
   assert.equal(g.jumlah, 2)
   assert.equal(g.config.photos.hero.src, 'https://pub-1.r2.dev/undangan/laras-bima/foto-1.jpg')
   assert.match(g.config.lain, /acara-lain/, 'acara lain tidak disentuh')
+})
+
+// Booth Tjap Dua Koi (11 Des 2026): foto & video booth toko pindah ke R2 folder koi-booth/.
+const U1 = '0b4c6e1a-2f3d-4c5b-8a9e-1f2a3b4c5d6e', U2 = '9f8e7d6c-5b4a-4321-8fed-cba987654321'
+test('Koi: unggah hanya foto.jpg / motion.mp4 / motion.webm di folder uid/sesi, tipe & ukuran cocok', () => {
+  assert.deepEqual(validateKoi({ op: 'unggah', path: `${U1}/${U2}/photo.jpg`, size: 2e6 }),
+    { op: 'unggah', path: `${U1}/${U2}/photo.jpg`, mime: 'image/jpeg', size: 2e6 })
+  assert.equal(validateKoi({ op: 'unggah', path: `${U1}/${U2}/motion.webm`, size: 5e6 }).mime, 'video/webm')
+  assert.equal(validateKoi({ op: 'unggah', path: `${U1}/${U2}/motion.mp4`, size: 5e6 }).mime, 'video/mp4')
+  for (const path of [`${U1}/${U2}/x.jpg`, `../${U2}/photo.jpg`, `${U1}/photo.jpg`, `${U1}/${U2}/photo.jpg/..`, `${U1.toUpperCase()}/${U2}/photo.jpg`, 'koi-booth/a/b/photo.jpg', `${U1}/${U2}/photo.jpg?x=1`])
+    assert.throws(() => validateKoi({ op: 'unggah', path, size: 1e6 }), /BAD_PATH/, path)
+  assert.throws(() => validateKoi({ op: 'unggah', path: `${U1}/${U2}/photo.jpg`, size: KOI_TYPES.jpg.max + 1 }), /BAD_SIZE/)
+  assert.throws(() => validateKoi({ op: 'unggah', path: `${U1}/${U2}/photo.jpg`, size: 0 }), /BAD_SIZE/)
+  assert.throws(() => validateKoi({ op: 'unggah', path: `${U1}/${U2}/photo.jpg`, size: 1.5 }), /BAD_SIZE/)
+})
+test('Koi: lihat (staf), kenangan (token QR), tv (daftar id) divalidasi ketat', () => {
+  assert.deepEqual(validateKoi({ op: 'lihat', path: `${U1}/${U2}/photo.jpg` }), { op: 'lihat', path: `${U1}/${U2}/photo.jpg` })
+  assert.deepEqual(validateKoi({ op: 'kenangan', token: 'a'.repeat(32), nama: 'TjapDuaKoi-11Des' }), { op: 'kenangan', token: 'a'.repeat(32), nama: 'TjapDuaKoi-11Des' })
+  assert.equal(validateKoi({ op: 'kenangan', token: 'a'.repeat(32) }).nama, 'tjap-dua-koi')
+  assert.throws(() => validateKoi({ op: 'kenangan', token: 'A'.repeat(32) }), /BAD_TOKEN/)
+  assert.throws(() => validateKoi({ op: 'kenangan', token: 'a'.repeat(32), nama: 'a"b\r\nX: y' }), /BAD_NAME/)
+  assert.deepEqual(validateKoi({ op: 'tv', ids: [U1, U2] }), { op: 'tv', ids: [U1, U2] })
+  assert.throws(() => validateKoi({ op: 'tv', ids: ['x'] }), /BAD_IDS/)
+  assert.equal(validateKoi({ op: 'tv', ids: Array(100).fill(U1) }).ids.length, 60)
+  assert.throws(() => validateKoi({ op: 'hapus', path: `${U1}/${U2}/photo.jpg` }), /BAD_MODE/)
+})
+test('Koi: kunci R2 selalu di bawah koi-booth/, terpisah dari berkas Kenari', () => {
+  assert.equal(kunciKoi(`${U1}/${U2}/photo.jpg`), `koi-booth/${U1}/${U2}/photo.jpg`)
 })

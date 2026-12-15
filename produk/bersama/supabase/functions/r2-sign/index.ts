@@ -4,7 +4,7 @@
 // Secrets: supabase secrets set R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET=dua-kenari-media
 //          R2_PUBLIC_BUCKET=dua-kenari-undangan R2_PUBLIC_URL=https://pub-....r2.dev   (isi undangan; tanpa ini dasbor tetap memakai Supabase Storage)
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { gantiAlamat, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
+import { gantiAlamat, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const aws = new AwsClient({ accessKeyId: env('R2_ACCESS_KEY_ID'), secretAccessKey: env('R2_SECRET_ACCESS_KEY'), service: 's3', region: 'auto' });
@@ -119,6 +119,56 @@ async function firstOwner(_body: unknown) {
   return json({ error: 'SUDAH_ADA' }, 409);
 }
 
+// Booth toko Tjap Dua Koi (schema public). Izin diputuskan SQL Koi yang sama dengan aturan Storage lama:
+// unggah/lihat dipanggil DENGAN token login kru (auth.uid() di SQL), kenangan/tv dengan kunci server (tamu & TV tidak login).
+async function koiRpc(fn: string, args: unknown, req?: Request) {
+  const h: Record<string, string> = req
+    ? { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' }
+    : AUTH;
+  const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (r.status === 401 || r.status === 403) return null;
+  if (!r.ok) throw new Error('DB');
+  return r.json();
+}
+const unduhan = (nama: string, ext: string) => ({ 'response-content-disposition': `attachment; filename="${nama}.${ext}"` });
+async function presignGet(key: string, seconds: number, query: Record<string, string> = {}) {
+  const url = new URL(`https://${cfg.account}.r2.cloudflarestorage.com/${cfg.bucket}/${key}`);
+  for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
+  url.searchParams.set('X-Amz-Expires', String(seconds));
+  return (await aws.sign(new Request(url, { method: 'GET' }), { aws: { signQuery: true } })).url;
+}
+async function koi(req: Request, body: unknown) {
+  const k = validateKoi(body);
+  if (k.op === 'unggah') {
+    if ((await koiRpc('booth__r2_unggah_ok', { p_path: k.path }, req)) !== true) return json({ error: 'DITOLAK' }, 403);
+    const headers = { 'content-type': k.mime, 'content-length': String(k.size) };
+    return json({ url: await presign(aws, cfg, kunciKoi(k.path), 'PUT', 300, headers), headers });
+  }
+  if (k.op === 'lihat') {
+    if ((await koiRpc('booth__r2_lihat_ok', { p_path: k.path }, req)) !== true) return json({ error: 'DITOLAK' }, 403);
+    return json({ url: await presignGet(kunciKoi(k.path), 300) });
+  }
+  if (k.op === 'kenangan') {
+    const m = await koiRpc('booth__r2_kenangan', { p_token: k.token });
+    if (!m?.photo_path) return json({ error: 'TIDAK_ADA' }, 404);
+    const jam = 6 * 3600, out: Record<string, string> = {
+      foto: await presignGet(kunciKoi(m.photo_path), jam),
+      fotoUnduh: await presignGet(kunciKoi(m.photo_path), jam, unduhan(k.nama, 'jpg')),
+    };
+    if (m.motion_path) {
+      const ext = String(m.motion_path).split('.').pop() as string;
+      out.video = await presignGet(kunciKoi(m.motion_path), jam);
+      out.videoUnduh = await presignGet(kunciKoi(m.motion_path), jam, unduhan(k.nama, ext));
+    }
+    return json(out);
+  }
+  // tv: hanya foto yang memang sedang boleh tampil di TV (izin tamu), diambil ulang dari booth_tv, bukan dari permintaan.
+  const tv = await koiRpc('booth_tv', { p_since: null });
+  const urls: Record<string, string> = {};
+  for (const x of tv?.items ?? []) if (x.photo_sig === 'r2' && k.ids.includes(x.id)) urls[x.id] = await presignGet(kunciKoi(x.photo_path), 6 * 3600);
+  return json({ urls });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return json({ error: 'METHOD' }, 405);
@@ -129,6 +179,7 @@ Deno.serve(async (req) => {
     if (body?.mode === 'daftar-pemilik') return await firstOwner(body);
     if (body?.mode === 'pribadi') return await pribadi(req, body);
     if (body?.mode === 'undangan') return await undangan(req, body);
+    if (body?.mode === 'koi') return await koi(req, body);
   } catch (e) {
     const m = (e as Error).message;
     return /^BAD_/.test(m) ? json({ error: m }, 400) : json({ error: 'SERVER' }, 500);

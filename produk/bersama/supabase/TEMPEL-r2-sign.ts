@@ -121,6 +121,41 @@ function validateUndangan(b: any): UndanganReq {
   return { op: 'put', slug: b.slug, jenis: b.jenis, ext, size: b.size };
 }
 const kunciUndangan = (slug: string, file: string) => `undangan/${slug}/${file}`;
+// Booth toko Tjap Dua Koi: foto & video di folder koi-booth/<uid kru>/<sesi>/ (tabel booth_* schema public).
+// Izin selalu diputuskan SQL Koi (booth__r2_unggah_ok / booth__r2_lihat_ok / booth__r2_kenangan / booth_tv), di sini hanya bentuk data.
+const KOI_TYPES: Record<string, { mime: string; max: number; file: string }> = {
+  jpg: { mime: 'image/jpeg', max: 10485760, file: 'photo.jpg' },
+  mp4: { mime: 'video/mp4', max: 41943040, file: 'motion.mp4' },
+  webm: { mime: 'video/webm', max: 41943040, file: 'motion.webm' },
+};
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const KOI_PATH = new RegExp(`^${UUID}/${UUID}/(photo\\.jpg|motion\\.mp4|motion\\.webm)$`);
+type KoiReq = { op: 'unggah'; path: string; mime: string; size: number } | { op: 'lihat'; path: string }
+  | { op: 'kenangan'; token: string; nama: string } | { op: 'tv'; ids: string[] };
+function validateKoi(b: any): KoiReq {
+  const op = b?.op;
+  const jalur = () => { if (typeof b.path !== 'string' || !KOI_PATH.test(b.path)) throw new Error('BAD_PATH'); return b.path as string; };
+  if (op === 'unggah') {
+    const path = jalur(), t = KOI_TYPES[path.split('.').pop() as string];
+    if (!Number.isInteger(b.size) || b.size <= 0 || b.size > t.max) throw new Error('BAD_SIZE');
+    return { op, path, mime: t.mime, size: b.size };
+  }
+  if (op === 'lihat') return { op, path: jalur() };
+  if (op === 'kenangan') {
+    if (typeof b.token !== 'string' || !/^[0-9a-f]{32}$/.test(b.token)) throw new Error('BAD_TOKEN');
+    const nama = b.nama === undefined ? 'tjap-dua-koi' : b.nama;
+    if (typeof nama !== 'string' || !/^[A-Za-z0-9._-]{1,60}$/.test(nama)) throw new Error('BAD_NAME'); // masuk header unduhan
+    return { op, token: b.token, nama };
+  }
+  if (op === 'tv') {
+    const ids = Array.isArray(b.ids) ? b.ids.slice(0, 60) : [];
+    if (!ids.length || ids.some((x: unknown) => typeof x !== 'string' || !new RegExp(`^${UUID}$`).test(x))) throw new Error('BAD_IDS');
+    return { op, ids };
+  }
+  throw new Error('BAD_MODE');
+}
+const kunciKoi = (path: string) => `koi-booth/${path}`;
+
 // Rewrites every file address of one event inside its config (photos, gallery, music, theme pictures) to the new base.
 function gantiAlamat(config: unknown, lama: string, baru: string): { config: unknown; jumlah: number } {
   const s = JSON.stringify(config ?? {}), jumlah = s.split(lama).length - 1;
@@ -264,6 +299,56 @@ async function firstOwner(_body: unknown) {
   return json({ error: 'SUDAH_ADA' }, 409);
 }
 
+// Booth toko Tjap Dua Koi (schema public). Izin diputuskan SQL Koi yang sama dengan aturan Storage lama:
+// unggah/lihat dipanggil DENGAN token login kru (auth.uid() di SQL), kenangan/tv dengan kunci server (tamu & TV tidak login).
+async function koiRpc(fn: string, args: unknown, req?: Request) {
+  const h: Record<string, string> = req
+    ? { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' }
+    : AUTH;
+  const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (r.status === 401 || r.status === 403) return null;
+  if (!r.ok) throw new Error('DB');
+  return r.json();
+}
+const unduhan = (nama: string, ext: string) => ({ 'response-content-disposition': `attachment; filename="${nama}.${ext}"` });
+async function presignGet(key: string, seconds: number, query: Record<string, string> = {}) {
+  const url = new URL(`https://${cfg.account}.r2.cloudflarestorage.com/${cfg.bucket}/${key}`);
+  for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
+  url.searchParams.set('X-Amz-Expires', String(seconds));
+  return (await aws.sign(new Request(url, { method: 'GET' }), { aws: { signQuery: true } })).url;
+}
+async function koi(req: Request, body: unknown) {
+  const k = validateKoi(body);
+  if (k.op === 'unggah') {
+    if ((await koiRpc('booth__r2_unggah_ok', { p_path: k.path }, req)) !== true) return json({ error: 'DITOLAK' }, 403);
+    const headers = { 'content-type': k.mime, 'content-length': String(k.size) };
+    return json({ url: await presign(aws, cfg, kunciKoi(k.path), 'PUT', 300, headers), headers });
+  }
+  if (k.op === 'lihat') {
+    if ((await koiRpc('booth__r2_lihat_ok', { p_path: k.path }, req)) !== true) return json({ error: 'DITOLAK' }, 403);
+    return json({ url: await presignGet(kunciKoi(k.path), 300) });
+  }
+  if (k.op === 'kenangan') {
+    const m = await koiRpc('booth__r2_kenangan', { p_token: k.token });
+    if (!m?.photo_path) return json({ error: 'TIDAK_ADA' }, 404);
+    const jam = 6 * 3600, out: Record<string, string> = {
+      foto: await presignGet(kunciKoi(m.photo_path), jam),
+      fotoUnduh: await presignGet(kunciKoi(m.photo_path), jam, unduhan(k.nama, 'jpg')),
+    };
+    if (m.motion_path) {
+      const ext = String(m.motion_path).split('.').pop() as string;
+      out.video = await presignGet(kunciKoi(m.motion_path), jam);
+      out.videoUnduh = await presignGet(kunciKoi(m.motion_path), jam, unduhan(k.nama, ext));
+    }
+    return json(out);
+  }
+  // tv: hanya foto yang memang sedang boleh tampil di TV (izin tamu), diambil ulang dari booth_tv, bukan dari permintaan.
+  const tv = await koiRpc('booth_tv', { p_since: null });
+  const urls: Record<string, string> = {};
+  for (const x of tv?.items ?? []) if (x.photo_sig === 'r2' && k.ids.includes(x.id)) urls[x.id] = await presignGet(kunciKoi(x.photo_path), 6 * 3600);
+  return json({ urls });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return json({ error: 'METHOD' }, 405);
@@ -274,6 +359,7 @@ Deno.serve(async (req) => {
     if (body?.mode === 'daftar-pemilik') return await firstOwner(body);
     if (body?.mode === 'pribadi') return await pribadi(req, body);
     if (body?.mode === 'undangan') return await undangan(req, body);
+    if (body?.mode === 'koi') return await koi(req, body);
   } catch (e) {
     const m = (e as Error).message;
     return /^BAD_/.test(m) ? json({ error: m }, 400) : json({ error: 'SERVER' }, 500);
