@@ -2,7 +2,7 @@
    lalu pengunjung tetap dibawa ke WhatsApp dengan pesan yang sudah terisi. Server mati / sinyal putus: tetap lanjut ke WhatsApp. */
 (function(){
 "use strict";
-var f=document.getElementById("tanya");if(!f)return;
+var f=document.getElementById("form-tanya");if(!f)return;
 var WA="6281345306571",C=window.UNDANGAN_CONFIG||{},galat=f.querySelector(".tanya-galat");
 var NAMA={"undangan-digital":"Undangan","buku-tamu-digital":"Buku tamu","ipadbooth-acara":"Photobooth","qr-digicam":"Kamera tamu","telepon-pesan-suara":"Telepon pesan suara"};
 var hari=new Date(Date.now()+8*36e5).toISOString().slice(0,10);f.tanggal.min=hari;
