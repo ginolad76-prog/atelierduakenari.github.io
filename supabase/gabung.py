@@ -88,7 +88,8 @@ print('ok', target.stat().st_size, 'bytes,', len(PARTS), 'bagian')
 PARTS_USAHA = (PARTS[:5] + [('iPadBooth: wawancara tamu', 'produk/ipadbooth-acara/supabase/wawancara.sql')] + PARTS[5:]
                + [('Cek Barang Rutin', 'produk/cek-barang/supabase/cek-barang.sql'),
                   ('Kru Acara (butuh Cek Barang)', 'produk/kru-acara/supabase/kru-acara.sql'),
-                  ('Pesanan & Uang (invoice, DP, pelunasan)', 'produk/pesanan/supabase/pesanan.sql')])
+                  ('Pesanan & Uang (invoice, DP, pelunasan)', 'produk/pesanan/supabase/pesanan.sql'),
+                  ('Calon Klien (formulir tanya website)', 'produk/calon-klien/supabase/calon.sql')])
 BUCKET_KENARI = {'undangan', 'kenari-cek-barang'}
 
 def ke_kenari(sql, p=''):

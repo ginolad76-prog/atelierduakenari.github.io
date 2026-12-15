@@ -67,6 +67,8 @@
     <p id="sapa" class="catatan"></p>
     <a class="kartu-piringan" href="../vinyl-player/pribadi/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01"/></svg>
       <span><b>Piringan Pribadi</b><small>Putar lagu pribadi di HP, laptop, dan TV</small></span><span class="panah" aria-hidden="true">›</span></a>
+    <a class="kartu-piringan" href="#calon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
+      <span><b>Calon klien</b><small id="calon-hitung">Formulir website &amp; DM</small></span><span class="panah" aria-hidden="true">›</span></a>
     <a class="kartu-piringan" href="../cek-barang/pemilik.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M8 13l3 3 5-6"/></svg>
       <span><b>Cek Barang</b><small>Atur tas &amp; alat, lihat cek kru hari ini</small></span><span class="panah" aria-hidden="true">›</span></a>
     <section class="sorot" aria-labelledby="h-hari-ini">
@@ -85,6 +87,12 @@
     <p id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
     <h2>Ringkasan acara klien</h2>
     <div id="ringkas" class="ringkas"></div>
+  </section>
+
+  <section id="v-calon" hidden aria-labelledby="h-calon">
+    <nav class="remah" aria-label="Posisi"><a href="#beranda">Beranda</a><span aria-hidden="true">›</span><span>Calon klien</span></nav>
+    <h1 id="h-calon">Calon klien</h1>
+    <div id="calon-isi"></div>
   </section>
 
   <section id="v-acara" hidden aria-labelledby="h-acara">
@@ -299,10 +307,11 @@
 <script src="../bersama/bunyi.js" defer></script>
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script src="isi.js?v=4"></script>
 <script src="tamu.js?v=4"></script>
 <script src="kru.js?v=1"></script>
 <script src="uang.js?v=1"></script>
+<script src="calon.js?v=1"></script>
 </body>
 </html>
