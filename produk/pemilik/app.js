@@ -103,7 +103,7 @@
     if (hal === 'acara' && slug) {
       const a = acara.find((x) => x.slug === slug);
       if (!a) { location.hash = '#acara'; return; }
-      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'alat'].includes(tab) ? tab : 'pantau');
+      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat'].includes(tab) ? tab : 'pantau');
     }
     if (hal === 'baru') return buka(null, 'atur', slug && acara.find((x) => x.slug === slug));
     if (hal === 'acara') return daftarAcara();
@@ -198,6 +198,7 @@
     if (pk['telepon-pesan-suara'] && kode.suara) L.push(['Telepon: kotak suara pengantin', u(`telepon-pesan-suara/pengantin/?e=${e}&k=${kode.suara}`)]);
     if (pk['ipadbooth-acara']) L.push([`iPadBooth: pasang ke acara ${a.slug}${kode.dev ? `, kode ${kode.dev}` : ''}`, u('ipadbooth-acara/')]);
     if (pk['serah-terima']) L.push(['Serah terima: halaman pemilik', u(`serah-terima/pemilik.html?e=${e}`)]);
+    if (pk['kuis-pengantin']) L.push(['Kuis: layar TV', u(`kuis-pengantin/tv/?e=${e}`)], ['Kuis: HP kru (kode kuis di tab Kuis)', u(`kuis-pengantin/kru/?e=${e}`)], ['Kuis: HP tamu', u(`kuis-pengantin/?e=${e}`)]);
     L.push(['Lagu Acara: kelola lagu acara', u(`vinyl-player/kelola/?acara=${e}`)]); // Lagu Acara memakai ?acara=, bukan ?e=
     return L;
   }
@@ -447,18 +448,19 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   // ---------- Detail acara: tabs are addresses (#acara/<slug>/pantau|atur|alat) ----------
   function pilihTab(id) {
-    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['alat', '#alat']]) {
+    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['kuis', '#kuis-acara'], ['alat', '#alat']]) {
       const on = t === id;
       $(`#t-${t}`).setAttribute('aria-selected', String(on));
       $(p).hidden = !on;
       if (on) $(`#t-${t}`).scrollIntoView({ block: 'nearest', inline: 'center' }); // small phones: the chosen tab never hides off the edge
     }
-    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', uang: 'Uang', alat: 'Kode & link' }[id]}` : 'Acara baru';
+    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link' }[id]}` : 'Acara baru';
     clearInterval(ulang);
     if (id === 'isi' && sedang) window.DK_ISI?.muat(sedang);
     if (id === 'tamu' && sedang) window.DK_TAMU?.muat(sedang);
     if (id === 'kru' && sedang) window.DK_KRU?.muat(sedang);
     if (id === 'uang' && sedang) window.DK_UANG?.muat(sedang);
+    if (id === 'kuis' && sedang) window.DK_KUIS?.muat(sedang);
     if (id === 'pantau' && sedang) { pantau(sedang); ulang = setInterval(() => { if (!document.hidden) pantau(sedang); }, 20000); }
   }
 
@@ -528,7 +530,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     $('#tab').hidden = !a;
     $('#tindakan-acara').hidden = !a;
     if (a) {
-      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'alat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
+      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
       $('#duplikat').href = `#baru/${a.slug}`;
       $('#arsipkan').textContent = a.status === 'archived' ? 'Aktifkan lagi' : 'Arsipkan';
       pilihTab(tab);

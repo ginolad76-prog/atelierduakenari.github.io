@@ -201,6 +201,17 @@
           "harga": 0
         }
       ]
+    },
+    "kuis-pengantin": {
+      "nama": "Kuis Pengantin Live",
+      "pilihan": [
+        {
+          "id": "standar",
+          "nama": "Standar",
+          "isi": "5–10 soal tentang pengantin di layar TV, tamu menjawab dari HP, papan skor dan juara",
+          "harga": null
+        }
+      ]
     }
   },
   "paket_gabungan": [
