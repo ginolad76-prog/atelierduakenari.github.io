@@ -94,6 +94,36 @@ assert.equal(ulang.jarak, a.jarak); // absen kedua tidak menimpa
 a = await satu(anon, `select kru_sampai($1,$2,null,null,'2000-01-01')`, [kodeA, T1]); // GPS ditolak + jam HP ngawur
 assert.equal(a.jarak, null); assert.equal(a.sampai_hp, null);
 
+// laporan selesai (momen tutup): hanya setelah absen, hari H s.d. H+1; kirim ulang melengkapi
+await gagal(anon(`select kru_lapor($1,$2,true,'')`, [kodeA, T1]), /setelah kamu absen/); // besok: belum hari H
+await gagal(anon(`select kru_lapor($1,$2,null,'')`, [kodeA, T0]), /Pilih apakah/);
+let lp = await satu(anon, `select kru_lapor($1,$2,false,$3)`, [kodeA, T0, 'Kabel HDMI\u0007 putus']);
+assert.equal(lp.alat_ok, false);
+const w1 = lp.laporan_waktu;
+lp = await satu(anon, `select kru_lapor($1,$2,true,'Sudah diganti')`, [kodeA, T0]);
+assert.equal(lp.alat_ok, true); assert.equal(lp.laporan_waktu, w1);
+assert.equal(await satu(pem, `select laporan from kru_tugas where id = $1`, [T0]), 'Sudah diganti');
+await gagal(anon(`select kru_lapor($1,$2,true,'')`, [kodeB, T0]), /tidak ditemukan/);
+s = await satu(anon, `select kru_saya($1)`, [kodeA]);
+assert.equal(s.tugas.find((t) => t.id === T0).brief.alat_ok, true);
+
+// cek lokasi + lini masa tampil di brief kru
+await pem(`update kru_brief set jam_masuk = '13:00', jam_mulai = '18:30', jam_bongkar = '21:30', colokan = '2 colokan dekat panggung', sinyal = 'lemah', posisi = 'kiri pintu masuk' where event_id = $1`, [E0]);
+s = await satu(anon, `select kru_saya($1)`, [kodeA]);
+const br = s.tugas.find((t) => t.id === T0).brief;
+assert.equal(br.jam_masuk, '13:00'); assert.equal(br.jam_bongkar, '21:30'); assert.equal(br.sinyal, 'lemah'); assert.equal(br.posisi, 'kiri pintu masuk');
+
+// checklist persiapan: dari paket, hanya pemilik, tidak dobel
+await gagal(anon(`select * from persiapan`), /permission/);
+await gagal(anon(`select persiapan_isi($1)`, [E0]), /permission|Hanya pemilik/);
+const umum = await satu(pem, `select persiapan_isi($1)`, [E0]);
+await pem(`update events set config = config || '{"paket":{"ipadbooth-acara":{"pilihan":"stand"},"kuis-pengantin":{"pilihan":"standar"}}}' where id = $1`, [E1]);
+const lengkap = await satu(pem, `select persiapan_isi($1)`, [E1]);
+assert.equal(lengkap, umum + 2);
+assert.equal(await satu(pem, `select persiapan_isi($1)`, [E1]), 0);
+assert.ok((await pem(`select judul from persiapan where event_id = $1 and layanan = 'kuis-pengantin'`, [E1])).length === 1);
+assert.equal((await lain(`select * from persiapan`)).length, 0);
+
 // dibatalkan pemilik = hilang dari HP seketika; kode dicabut = tidak bisa apa-apa
 await pem(`update kru_tugas set status = 'batal' where id = $1`, [T5]);
 s = await satu(anon, `select kru_saya($1)`, [kodeA]);

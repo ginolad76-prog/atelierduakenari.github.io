@@ -1,0 +1,76 @@
+// Uji SQL Calon Klien di PGlite lokal (tidak pernah menyentuh Supabase asli). Jalankan: node produk/pesanan/supabase/uji.mjs
+import { readFileSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+const proj = fileURLToPath(new URL('../../..', import.meta.url)).replace(/[\/]$/, '');
+const pg = `${proj}/produk/buku-tamu-digital/supabase/tes/node_modules/@electric-sql/pglite/dist`;
+const { PGlite } = await import(pathToFileURL(`${pg}/index.js`).href);
+const { pgcrypto } = await import(pathToFileURL(`${pg}/contrib/pgcrypto.js`).href);
+const db = new PGlite({ extensions: { pgcrypto } });
+await db.exec(readFileSync(`${proj}/produk/buku-tamu-digital/supabase/tes/shim.sql`, 'utf8'));
+await db.exec(`create schema if not exists extensions; create extension if not exists pgcrypto with schema extensions;
+  create or replace function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), current_user::text) $$;
+  create schema storage; grant usage on schema storage to anon, authenticated;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, created_at timestamptz default now());
+  alter table storage.objects enable row level security; grant all on storage.objects to anon, authenticated;
+  create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:greatest(cardinality(string_to_array(name, '/')) - 1, 0)] $$;`);
+await db.exec(readFileSync(`${proj}/produk/undangan-digital/supabase/schema.sql`, 'utf8'));
+const sql = readFileSync(new URL('calon.sql', import.meta.url), 'utf8');
+await db.exec(sql);
+await db.exec(sql); // aman diulang
+
+
+const P = '11111111-1111-1111-1111-111111111111', L = '22222222-2222-2222-2222-222222222222';
+await db.query(`insert into auth.users(id, email) values ($1,'p@x'), ($2,'l@x')`, [P, L]);
+const sebagai = async (role, uid, q, p) => { await db.exec(`set role ${role}; set request.jwt.claim.sub = '${uid || ''}'`); try { return (await db.query(q, p)).rows; } finally { await db.exec('reset role; reset request.jwt.claim.sub'); } };
+const pem = (q, p) => sebagai('authenticated', P, q, p), lain = (q, p) => sebagai('authenticated', L, q, p), anon = (q, p) => sebagai('anon', null, q, p);
+const satu = async (f, q, p) => Object.values((await f(q, p))[0])[0];
+const gagal = (janji, pola) => assert.rejects(janji, pola);
+const hari = (n) => (new Date(Date.now() + 8 * 3600e3 + n * 86400e3)).toISOString().slice(0, 10);
+await pem(`select is_pemilik()`); await pem(`select klaim_pemilik_pertama()`).catch(() => {});
+const kirim = (nama, wa, tgl = hari(90), lay = ['undangan-digital', 'ipadbooth-acara'], sumber = 'instagram', madu = '') =>
+  satu(anon, `select tanya_kirim($1,$2,$3,'pernikahan',300,'Gedung <b>Wisma</b>',$4,'Halo\u0007 mau tanya',$5,$6)`, [nama, wa, tgl, lay, sumber, madu]);
+
+// pengunjung: kirim, rapikan, tolak isian salah
+assert.equal(await kirim(' <script>Rina</script>  Ayu ', '0812-3456-7890'), 'ok');
+const r = (await pem(`select * from calon_klien`))[0];
+assert.equal(r.nama, 'scriptRina/script Ayu'); assert.equal(r.wa, '6281234567890'); assert.equal(r.lokasi, 'Gedung bWisma/b');
+assert.equal(r.tahap, 'baru'); assert.equal(r.sumber, 'instagram'); assert.deepEqual(r.layanan.sort(), ['ipadbooth-acara', 'undangan-digital']);
+await gagal(kirim('A', '123'), /WhatsApp/);
+await gagal(kirim('   ', '081299998888'), /Nama/);
+await gagal(kirim('A', '081299998888', hari(-2)), /Tanggal/);
+assert.equal(await kirim('Dobel', '0812-3456-7890'), 'ok'); // kirim ulang 10 menit: tidak disimpan dua kali
+assert.equal(await kirim('Robot', '081277776666', hari(30), [], 'lain', 'isi'), 'ok'); // jebakan
+assert.equal(await satu(pem, `select count(*)::int from calon_klien`), 1);
+assert.equal(await kirim('Aneh', '081255554444', null, ['<x>', 'qr-digicam'], 'hacker'), 'ok');
+const aneh = (await pem(`select * from calon_klien where nama = 'Aneh'`))[0];
+assert.deepEqual(aneh.layanan, ['qr-digicam']); assert.equal(aneh.sumber, 'lain'); assert.equal(aneh.tanggal_acara, null);
+
+// hak: anon & bukan pemilik tidak membaca
+await gagal(anon(`select * from calon_klien`), /permission/);
+assert.equal((await lain(`select * from calon_klien`)).length, 0);
+await gagal(lain(`select calon_jadikan($1)`, [r.id]), /Hanya pemilik/);
+await gagal(anon(`select calon_jadikan($1)`, [r.id]), /permission|Hanya pemilik/);
+
+// batas harian 150
+await pem(`insert into calon_klien(nama, wa, dari_website) select 'x' || g, (6280000000000 + g)::text, true from generate_series(1, 148) g`);
+await gagal(kirim('Ramai', '081211112222'), /ramai/);
+
+// pemilik: tahap + jadikan acara (slug unik, draf, nama & tanggal), idempoten
+await pem(`update calon_klien set tahap = 'dibalas', dibalas = now() where id = $1`, [r.id]);
+const s1 = await satu(pem, `select calon_jadikan($1)`, [r.id]);
+assert.match(s1, /^scriptrina-script-ayu-\d{6}$/);
+assert.equal(await satu(pem, `select calon_jadikan($1)`, [r.id]), s1);
+const ev = (await pem(`select * from events where slug = $1`, [s1]))[0];
+assert.equal(ev.status, 'draft'); assert.deepEqual(ev.config.names, ['scriptRina/script Ayu']); assert.equal(ev.config.date, `${hari(90)}T10:00`);
+assert.equal(await satu(pem, `select tahap from calon_klien where id = $1`, [r.id]), 'penawaran');
+const s2 = await satu(pem, `select calon_jadikan($1)`, [aneh.id]); assert.equal(s2, 'aneh');
+await pem(`update calon_klien set nama = 'Aneh' where id = $1`, [r.id]);
+await gagal(pem(`update calon_klien set alasan_batal = 'iseng' where id = $1`, [r.id]), /check/);
+
+// BATAL bersih, acara tetap
+await db.exec(readFileSync(new URL('BATAL-calon.sql', import.meta.url), 'utf8'));
+assert.equal(await satu(pem, `select count(*)::int from pg_tables where tablename = 'calon_klien'`), 0);
+assert.equal(await satu(pem, `select count(*)::int from events where slug = $1`, [s1]), 1);
+console.log('Calon Klien: semua uji lolos');

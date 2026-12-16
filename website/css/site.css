@@ -285,3 +285,18 @@ p,li,summary{text-wrap:pretty}
 .pc.hi .isi{color:var(--c2)}
 /* jam balas WhatsApp (dari pemilik, 10 Des) */
 .jam{margin:12px 0 0;font-size:14px;line-height:1.45;opacity:.8;text-wrap:pretty}
+/* Formulir tanya (bagian Kontak, latar gelap) */
+.tanya{display:grid;gap:14px;text-align:left;margin:26px auto 8px;max-width:560px;background:rgba(251,246,236,.06);border:1px solid rgba(251,246,236,.18);border-radius:var(--r);padding:22px}
+.tanya-ket{margin:0;color:var(--c2);opacity:.9}
+.tanya-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tanya label{display:grid;gap:6px;font-size:15px;font-weight:500;color:var(--c2)}
+.tanya input:not([type=checkbox]),.tanya select{font:400 16px var(--fb);min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid rgba(251,246,236,.35);background:var(--c2);color:var(--ink);width:100%}
+.tanya fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tanya legend{font-size:15px;font-weight:500;color:var(--c2);margin-bottom:8px;padding:0}
+.tanya .cek{display:inline-flex;grid-template-columns:none;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid rgba(251,246,236,.35);border-radius:999px;cursor:pointer}
+.tanya .cek:has(input:checked){background:var(--g);color:var(--m3);border-color:var(--g)}
+.tanya .cek input{accent-color:var(--m);width:18px;height:18px}
+.tanya .madu{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.tanya-galat{margin:0;color:#FFD9C2;font-weight:500}.tanya-galat:empty{display:none}
+.tanya .btn{justify-self:start}
+.kontak .atau{margin:18px 0 8px;opacity:.8;font-size:15px}

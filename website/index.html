@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../produk/bersama/sentuh.css">
-<link rel="stylesheet" href="css/site.css?v=8">
+<link rel="stylesheet" href="css/site.css?v=9">
 </head>
 <body>
 <a class="skip" href="#isi">Langsung ke isi</a>
@@ -157,7 +157,30 @@
     <svg class="bird big" aria-hidden="true"><use href="#b"/></svg>
     <h2>Ceritakan acara kalian</h2>
     <p>Kami senang mendengar rencana kalian, sekecil apa pun.</p>
-    <a class="btn gold" data-wa href="#"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>Konsultasi lewat WhatsApp</a>
+    <form class="tanya" id="form-tanya" novalidate>
+      <p class="tanya-ket">Isi singkat, lalu lanjut chat di WhatsApp. Kami langsung cek tanggal kalian.</p>
+      <div class="tanya-grid">
+        <label>Nama kalian<input name="nama" required maxlength="80" autocomplete="name" placeholder="Contoh: Rina &amp; Fajar…"></label>
+        <label>Nomor WhatsApp<input name="wa" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0812…"></label>
+        <label>Tanggal acara<input name="tanggal" type="date"></label>
+        <label>Jenis acara<select name="jenis"><option value="pernikahan">Pernikahan</option><option value="lamaran">Lamaran</option><option value="ulang_tahun">Ulang tahun</option><option value="perusahaan">Acara kantor</option><option value="lain">Lainnya</option></select></label>
+        <label>Perkiraan tamu<input name="tamu" inputmode="numeric" maxlength="5" placeholder="Contoh: 300…"></label>
+        <label>Lokasi / gedung<input name="lokasi" maxlength="120" placeholder="Contoh: Gedung Wisma…"></label>
+      </div>
+      <fieldset><legend>Layanan yang diminati</legend>
+        <label class="cek"><input type="checkbox" name="layanan" value="undangan-digital">Undangan</label>
+        <label class="cek"><input type="checkbox" name="layanan" value="buku-tamu-digital">Buku tamu</label>
+        <label class="cek"><input type="checkbox" name="layanan" value="ipadbooth-acara">Photobooth</label>
+        <label class="cek"><input type="checkbox" name="layanan" value="qr-digicam">Kamera tamu</label>
+        <label class="cek"><input type="checkbox" name="layanan" value="telepon-pesan-suara">Telepon pesan suara</label>
+      </fieldset>
+      <label>Tahu kami dari mana?<select name="sumber"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="google">Google</option><option value="teman">Teman / keluarga</option><option value="vendor">Vendor / WO</option><option value="lain">Lainnya</option></select></label>
+      <label class="madu" aria-hidden="true">Jangan diisi<input name="madu" tabindex="-1" autocomplete="off"></label>
+      <p class="tanya-galat" role="alert"></p>
+      <button class="btn gold" type="submit"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>Kirim &amp; lanjut di WhatsApp</button>
+    </form>
+    <p class="atau">Atau langsung chat tanpa formulir:</p>
+    <a class="btn ghost sm" data-wa href="#">Chat WhatsApp saja</a>
     <p class="jam">Kami balas pukul 10.00–22.00 setiap hari. Jumat istirahat 11.30–13.00.</p>
     <p class="meta"><a href="https://instagram.com/atelierduakenari" rel="noopener">Instagram @atelierduakenari</a><span>·</span>Samarinda, Kalimantan Timur</p>
   </div>
@@ -178,5 +201,7 @@
 <script src="../produk/bersama/sentuh.js"></script>
 <script src="../produk/bersama/bunyi.js"></script>
 <script src="js/site.js?v=3"></script>
+<script src="../produk/undangan-digital/config.js"></script>
+<script src="js/tanya.js?v=1"></script>
 </body>
 </html>

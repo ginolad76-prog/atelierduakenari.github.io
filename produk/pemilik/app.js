@@ -89,7 +89,7 @@
   const jenis = (a) => a.config?.uji ? 'uji' : a.config?.is_sample ? 'contoh' : 'klien';
 
   // ---------- views & routing ----------
-  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail'];
+  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon'];
   function tampil(id) {
     for (const v of VIEW) $(v).hidden = v !== id;
     $('#status').hidden = true;
@@ -103,12 +103,13 @@
     if (hal === 'acara' && slug) {
       const a = acara.find((x) => x.slug === slug);
       if (!a) { location.hash = '#acara'; return; }
-      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'alat'].includes(tab) ? tab : 'pantau');
+      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'alat'].includes(tab) ? tab : 'pantau');
     }
     if (hal === 'baru') return buka(null, 'atur', slug && acara.find((x) => x.slug === slug));
     if (hal === 'acara') return daftarAcara();
     if (hal === 'uji') return halamanUji();
     if (hal === 'akun') return halamanAkun();
+    if (hal === 'calon') { tampil('#v-calon'); return window.DK_CALON?.muat(); }
     return beranda();
   }
 
@@ -121,6 +122,8 @@
   function isiList(id, items) { $(`#${id}`).replaceChildren(...items); $(`#${id}-kosong`).hidden = items.length > 0; }
   async function beranda() {
     tampil('#v-beranda');
+    window.DK_UANG?.beranda();
+    window.DK_CALON?.beranda();
     const klien = acara.filter((a) => jenis(a) === 'klien' && a.status !== 'archived');
     const waktu = (a) => a.config?.date ? new Date(a.config.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: WITA }) : '';
     $('#sapa').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: WITA });
@@ -444,17 +447,18 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   // ---------- Detail acara: tabs are addresses (#acara/<slug>/pantau|atur|alat) ----------
   function pilihTab(id) {
-    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['alat', '#alat']]) {
+    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['alat', '#alat']]) {
       const on = t === id;
       $(`#t-${t}`).setAttribute('aria-selected', String(on));
       $(p).hidden = !on;
       if (on) $(`#t-${t}`).scrollIntoView({ block: 'nearest', inline: 'center' }); // small phones: the chosen tab never hides off the edge
     }
-    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', alat: 'Kode & link' }[id]}` : 'Acara baru';
+    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', uang: 'Uang', alat: 'Kode & link' }[id]}` : 'Acara baru';
     clearInterval(ulang);
     if (id === 'isi' && sedang) window.DK_ISI?.muat(sedang);
     if (id === 'tamu' && sedang) window.DK_TAMU?.muat(sedang);
     if (id === 'kru' && sedang) window.DK_KRU?.muat(sedang);
+    if (id === 'uang' && sedang) window.DK_UANG?.muat(sedang);
     if (id === 'pantau' && sedang) { pantau(sedang); ulang = setInterval(() => { if (!document.hidden) pantau(sedang); }, 20000); }
   }
 
@@ -524,7 +528,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     $('#tab').hidden = !a;
     $('#tindakan-acara').hidden = !a;
     if (a) {
-      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'alat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
+      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'alat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
       $('#duplikat').href = `#baru/${a.slug}`;
       $('#arsipkan').textContent = a.status === 'archived' ? 'Aktifkan lagi' : 'Arsipkan';
       pilihTab(tab);
@@ -661,6 +665,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   // isi.js (tab "Isi undangan") saves through here, so the same merge rules and the list refresh apply.
   window.DK_DASBOR = {
     C, api, token,
+    segarkanAcara: muatAcara,
     async simpanIsi(isiBaru) {
       const config = { ...(sedang.config || {}), ...isiBaru };
       const [hasil] = await api(`/rest/v1/events?id=eq.${sedang.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ config }) });

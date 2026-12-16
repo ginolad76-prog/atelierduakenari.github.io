@@ -19,7 +19,7 @@
   // Titik dari link Google Maps (…/@-0.50,117.15,… atau ?q=-0.50,117.15). Link pendek (maps.app.goo.gl) tidak berisi titik: pakai tombol lokasi.
   const titikDariLink = (u) => { const m = String(u || '').match(/(?:@|[?&](?:q|query|ll)=)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/); return m ? [+m[1], +m[2]] : null; };
 
-  let a = null, brief = null, tugas = [], kru = [], tas = [];
+  let a = null, brief = null, tugas = [], kru = [], tas = [], persiapan = [];
 
   async function muatData() {
     [tugas, kru, tas, [brief = null]] = await Promise.all([
@@ -28,6 +28,7 @@
       rest('cb_tas?arsip=eq.false&select=id,nama&order=urut.asc,nama.asc'),
       rest(`kru_brief?event_id=eq.${a.id}&select=*`),
     ]);
+    persiapan = await rest(`persiapan?event_id=eq.${a.id}&select=*&order=h.asc,judul.asc`).catch(() => []);
   }
   const orang = (id) => kru.find((k) => k.id === id) || { nama: '(kru dihapus)' };
   const tanggalAcara = () => (/^\d{4}-\d{2}-\d{2}/.test(a.config?.date || '') ? a.config.date.slice(0, 10) : null);
@@ -46,7 +47,7 @@
   function gambar() {
     const wadah = $('#kru-acara');
     if (!tanggalAcara()) { wadah.replaceChildren(el('p', { className: 'catatan', textContent: 'Isi tanggal acara dulu di tab "Atur acara", lalu kembali ke sini.' })); return; }
-    wadah.replaceChildren(kartuKru(), kartuBrief(), kartuUntung());
+    wadah.replaceChildren(kartuPersiapan(), kartuKru(), kartuBrief(), kartuUntung());
   }
 
   // ---------- Daftar kru ----------
@@ -108,6 +109,7 @@
         el('span', { className: 'waktu', textContent: ` · ${PERAN[t.peran]} · ${rupiah(t.honor)}` })),
       el('div', { className: `catatan${jenis === 'bahaya' ? ' galat-kecil' : ''}`, textContent: `${teks}${t.dibayar ? ` · dibayar ${t.bayar_cara || ''} ${new Date(t.dibayar).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}` : ''}` }),
       k.asal === 'koi' && t.status !== 'batal' ? el('div', { className: 'catatan', textContent: 'Cek jadwal shift Koi tanggal ini supaya tidak bentrok.' }) : null,
+      t.laporan_waktu ? el('div', { className: `catatan${t.alat_ok ? '' : ' galat-kecil'}`, textContent: `Laporan selesai ${jam(t.laporan_waktu)}: ${t.alat_ok ? 'semua alat kembali ke tas' : 'ADA ALAT KURANG/RUSAK'}${t.laporan ? ` · “${t.laporan}”` : ''}` }) : null,
       k.wa ? null : el('div', { className: 'catatan', textContent: 'Belum ada nomor WA: tombol WA membuka WhatsApp tanpa penerima.' }),
       tombol.length ? el('div', { className: 'tombol-baris' }, tombol) : null);
   }
@@ -187,6 +189,14 @@
       inp('peta', 'Link Google Maps', { type: 'url', placeholder: 'https://…', maxLength: 500 }), ambil, titik, lat, lng,
       el('div', { className: 'dua' }, inp('kumpul', 'Jam kumpul (WITA)', { type: 'time', value: (b.kumpul || '').slice(0, 5) }), inp('pakaian', 'Pakaian', { maxLength: 120 })),
       el('div', { className: 'dua' }, inp('pj_nama', 'Penanggung jawab', { maxLength: 40 }), inp('pj_wa', 'WA penanggung jawab', { type: 'tel' })),
+      el('fieldset', {}, el('legend', { textContent: 'Lini masa hari H (WITA)' }),
+        el('div', { className: 'dua' }, inp('jam_masuk', 'Boleh masuk gedung', { type: 'time', value: (b.jam_masuk || '').slice(0, 5) }), inp('jam_mulai', 'Acara mulai (alat siap)', { type: 'time', value: (b.jam_mulai || '').slice(0, 5) })),
+        inp('jam_bongkar', 'Mulai bongkar', { type: 'time', value: (b.jam_bongkar || '').slice(0, 5) })),
+      el('fieldset', {}, el('legend', { textContent: 'Cek lokasi' }),
+        inp('colokan', 'Colokan listrik', { maxLength: 120, placeholder: 'Contoh: 2 colokan dekat panggung, bawa terminal 5 m…' }),
+        el('label', {}, 'Sinyal internet', el('select', { name: 'sinyal' }, el('option', { value: '', textContent: 'Belum dicek' }),
+          ...[['bagus', 'Bagus'], ['lemah', 'Lemah (bawa MiFi)'], ['tidak_ada', 'Tidak ada (mode tanpa sinyal)']].map(([v, t]) => el('option', { value: v, textContent: t, selected: b.sinyal === v })))),
+        inp('posisi', 'Posisi meja / alat', { maxLength: 200, placeholder: 'Contoh: kiri pintu masuk, dekat meja penerima tamu…' })),
       el('label', {}, 'Catatan untuk kru', el('textarea', { name: 'catatan', maxLength: 500, rows: 3, value: b.catatan || '' })),
       pilihTas, simpan, pesan);
     f.onsubmit = async (e) => {
@@ -196,6 +206,8 @@
       const dariLink = titikDariLink(peta);
       const isi = { event_id: a.id, tempat: String(d.get('tempat')).trim(), peta, kumpul: d.get('kumpul') || null, pakaian: String(d.get('pakaian')).trim(),
         pj_nama: String(d.get('pj_nama')).trim(), pj_wa: nomorWa(d.get('pj_wa')), catatan: String(d.get('catatan')).trim(), tas: d.getAll('tas'),
+        jam_masuk: d.get('jam_masuk') || null, jam_mulai: d.get('jam_mulai') || null, jam_bongkar: d.get('jam_bongkar') || null,
+        colokan: String(d.get('colokan')).trim(), sinyal: d.get('sinyal') || null, posisi: String(d.get('posisi')).trim(),
         lat: lat.value !== '' ? +lat.value : dariLink ? dariLink[0] : null, lng: lng.value !== '' ? +lng.value : dariLink ? dariLink[1] : null, diubah: new Date().toISOString() };
       if (String(d.get('pj_wa') || '').trim() && !isi.pj_wa) { pesan.textContent = 'Nomor WA penanggung jawab tidak dikenali.'; return; }
       simpan.disabled = true; pesan.textContent = 'Menyimpan…';
@@ -204,6 +216,30 @@
     };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Brief untuk kru' }),
       el('p', { className: 'catatan', textContent: 'Kru melihat brief ini mulai sehari sebelum acara sampai sehari sesudahnya. Nama klien dan data tamu tidak pernah terlihat oleh kru sebelum itu.' }), f);
+  }
+
+  // ---------- Persiapan (checklist H-30 … H+7 dari paket) ----------
+  function kartuPersiapan() {
+    const h = selisihHari(tanggalAcara());
+    const label = (n) => (n === 0 ? 'Hari H' : n < 0 ? `H${n}` : `H+${n}`);
+    const isi = el('button', { type: 'button', className: 'tombol kecil utama', textContent: persiapan.length ? 'Tambah item dari paket terbaru' : 'Buat checklist dari paket acara' });
+    isi.onclick = async () => { isi.disabled = true; try { await rest('rpc/persiapan_isi', { method: 'POST', body: JSON.stringify({ p_event: a.id }) }); await muatData(); gambar(); } catch (e) { alert(e.message); isi.disabled = false; } };
+    const belum = persiapan.filter((p) => !p.selesai), telat = belum.filter((p) => h <= -p.h);
+    const baris = (p) => {
+      const cb = el('input', { type: 'checkbox', checked: !!p.selesai });
+      cb.onchange = async () => {
+        cb.disabled = true;
+        try { await rest(`persiapan?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ selesai: cb.checked ? new Date().toISOString() : null }) }); p.selesai = cb.checked ? new Date().toISOString() : null; gambar(); }
+        catch (e) { cb.checked = !cb.checked; cb.disabled = false; alert(e.message); }
+      };
+      const lewat = !p.selesai && h <= -p.h;
+      return el('li', {}, el('label', { className: `centang${lewat ? ' galat-kecil' : ''}` }, cb, ` ${label(p.h)} · ${p.judul}${lewat ? ' (sudah waktunya)' : ''}`));
+    };
+    return el('details', { className: 'kartu', open: telat.length > 0 || !persiapan.length },
+      el('summary', { textContent: `Persiapan acara: ${persiapan.length - belum.length}/${persiapan.length} selesai${telat.length ? ` · ${telat.length} sudah waktunya` : ''}` }),
+      persiapan.length ? el('ul', { className: 'daftar' }, persiapan.map(baris)) : el('p', { className: 'catatan', textContent: 'Checklist H-30 sampai H+7 dibuat dari layanan di paket acara (Atur acara).' }),
+      el('div', { className: 'tombol-baris' }, isi),
+      el('p', { className: 'catatan' }, 'Lembar "kalau ada masalah" untuk kru: ', el('a', { href: '../kru-acara/rusak.html', target: '_blank', textContent: 'buka' })));
   }
 
   // ---------- Untung ----------

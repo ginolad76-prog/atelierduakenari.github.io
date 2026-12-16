@@ -132,12 +132,33 @@
     return el('section', { class: 'kartu', 'aria-labelledby': judulId },
       el('h2', { id: judulId }, b.acara), detail(t),
       b.pakaian ? el('dl', {}, el('dt', {}, 'Pakaian'), el('dd', {}, b.pakaian)) : null,
+      (b.jam_masuk || b.jam_mulai || b.jam_bongkar) ? el('dl', {}, el('dt', {}, 'Lini masa'), el('dd', {}, [t.kumpul && `kumpul ${t.kumpul}`, b.jam_masuk && `masuk gedung ${b.jam_masuk}`, b.jam_mulai && `acara mulai ${b.jam_mulai} (alat sudah siap)`, b.jam_bongkar && `bongkar ${b.jam_bongkar}`].filter(Boolean).join(' → '))) : null,
+      (b.posisi || b.colokan || b.sinyal) ? el('dl', {}, b.posisi ? [el('dt', {}, 'Posisi alat'), el('dd', {}, b.posisi)] : null, b.colokan ? [el('dt', {}, 'Colokan'), el('dd', {}, b.colokan)] : null,
+        b.sinyal ? [el('dt', {}, 'Sinyal'), el('dd', {}, { bagus: 'Bagus', lemah: 'Lemah: nyalakan MiFi/hotspot', tidak_ada: 'Tidak ada: pakai mode tanpa sinyal' }[b.sinyal])] : null) : null,
       el('div', { class: 'dua' },
         peta ? el('a', { class: 'tombol', href: peta, target: '_blank', rel: 'noopener noreferrer' }, 'Buka peta') : null,
         b.pj_wa ? el('a', { class: 'tombol', href: waLink(b.pj_wa, `Halo ${b.pj_nama || ''}, saya ${data.nama} (kru ${b.acara}).`), target: '_blank', rel: 'noopener noreferrer' }, b.pj_nama ? `WA ${b.pj_nama}` : 'WA penanggung jawab') : null),
       b.catatan ? el('p', { class: 'catatan' }, b.catatan) : null,
       b.tas.length ? el('div', {}, el('p', { class: 'kecil' }, 'Bawa dan cek tas ini:'), b.tas.map((s) => el('div', { class: 'tas' }, el('span', {}, s.nama), el('a', { href: '../cek-barang/' }, 'Cek tas ini')))) : null,
-      hasil);
+      hasil,
+      b.sampai ? laporan(t, b) : null,
+      el('a', { class: 'kecil', href: 'rusak.html' }, 'Ada masalah? Lihat lembar "kalau rusak"'));
+  }
+
+  // ---------- Laporan selesai (momen tutup): satu pilihan + catatan singkat ----------
+  function laporan(t, b) {
+    if (b.laporan_waktu) return el('p', { class: 'hasil', role: 'status' }, `Laporan selesai terkirim ${jam(b.laporan_waktu)} · ${b.alat_ok ? 'semua alat kembali ke tas' : 'ada alat kurang/rusak'}`);
+    const id = `lap-${t.id}`, pesan = el('p', { class: 'kecil', role: 'alert' });
+    const catatan = el('textarea', { id: `${id}-c`, maxlength: '500', rows: '2', placeholder: 'Contoh: kabel HDMI putus, kertas sisa 20 lembar…' });
+    const kirim = async (ok, tombol) => {
+      tombol.disabled = true; pesan.textContent = '';
+      try { Object.assign(b, await rpc('kru_lapor', { p_tugas: t.id, p_alat_ok: ok, p_catatan: catatan.value })); lokal.tulis('kru-data', data); tampil(); }
+      catch (e) { tombol.disabled = false; pesan.textContent = e.jaringan ? 'Belum ada sinyal. Coba lagi saat ada sinyal.' : e.message; }
+    };
+    const ya = el('button', { type: 'button', class: 'tombol utama' }, 'Semua alat kembali ke tas'), tidak = el('button', { type: 'button', class: 'tombol' }, 'Ada alat kurang/rusak');
+    ya.onclick = () => kirim(true, ya); tidak.onclick = () => kirim(false, tidak);
+    return el('details', { class: 'laporan' }, el('summary', {}, 'Selesai acara? Kirim laporan'),
+      el('label', { for: `${id}-c` }, 'Masalah atau alat kurang (boleh kosong)'), catatan, el('div', { class: 'dua' }, ya, tidak), pesan);
   }
 
   // ---------- Absen ----------

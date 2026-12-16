@@ -3065,11 +3065,32 @@ create table if not exists kenari.kru_tugas (
 create index if not exists kru_tugas_kru on kenari.kru_tugas (kru_id);
 create index if not exists kru_tugas_acara on kenari.kru_tugas (event_id);
 
+-- Gelombang 3 sisi usaha: cek lokasi + lini masa hari H (di brief), laporan selesai kru (momen "tutup"), checklist persiapan pemilik.
+alter table kenari.kru_brief add column if not exists jam_masuk time;                 -- boleh masuk gedung
+alter table kenari.kru_brief add column if not exists jam_mulai time;                 -- acara mulai (alat harus siap)
+alter table kenari.kru_brief add column if not exists jam_bongkar time;               -- mulai bongkar
+alter table kenari.kru_brief add column if not exists colokan text not null default '' check (char_length(colokan) <= 120);
+alter table kenari.kru_brief add column if not exists sinyal text check (sinyal in ('bagus', 'lemah', 'tidak_ada'));
+alter table kenari.kru_brief add column if not exists posisi text not null default '' check (char_length(posisi) <= 200);
+alter table kenari.kru_tugas add column if not exists laporan text check (char_length(laporan) <= 500);
+alter table kenari.kru_tugas add column if not exists alat_ok boolean;
+alter table kenari.kru_tugas add column if not exists laporan_waktu timestamptz;
+-- Checklist persiapan per acara (H-30 … H+7), diisi otomatis dari paket yang dibeli; hanya pemilik.
+create table if not exists kenari.persiapan (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  h smallint not null check (h between -60 and 30),                                    -- -7 = H-7, 0 = hari H, 1 = H+1
+  judul text not null check (char_length(judul) between 1 and 140),
+  layanan text not null default '' check (char_length(layanan) <= 40),
+  selesai timestamptz,
+  unique (event_id, h, judul)
+);
+
 -- ---------- Hak: hanya pemilik membaca/menulis tabel ----------
 do $$
 declare t text;
 begin
-  foreach t in array array['kru_brief', 'kru_tugas'] loop
+  foreach t in array array['kru_brief', 'kru_tugas', 'persiapan'] loop
     execute format('alter table kenari.%I enable row level security', t);
     execute format('revoke all on kenari.%I from anon', t);
     execute format('grant select, insert, update, delete on kenari.%I to authenticated', t);
@@ -3125,7 +3146,10 @@ begin
           'peta', coalesce(b.peta, ''), 'ada_titik', b.lat is not null and b.lng is not null, 'pakaian', coalesce(b.pakaian, ''),
           'pj_nama', coalesce(b.pj_nama, ''), 'pj_wa', b.pj_wa, 'catatan', coalesce(b.catatan, ''),
           'tas', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'nama', s.nama) order by s.urut, s.nama), '[]') from cb_tas s where s.id = any(coalesce(b.tas, '{}')) and not s.arsip),
-          'sampai', t.sampai, 'sampai_hp', t.sampai_hp, 'jarak', t.jarak)) else '{}'::jsonb end as j
+          'sampai', t.sampai, 'sampai_hp', t.sampai_hp, 'jarak', t.jarak,
+          'jam_masuk', to_char(b.jam_masuk, 'HH24:MI'), 'jam_mulai', to_char(b.jam_mulai, 'HH24:MI'), 'jam_bongkar', to_char(b.jam_bongkar, 'HH24:MI'),
+          'colokan', coalesce(b.colokan, ''), 'sinyal', b.sinyal, 'posisi', coalesce(b.posisi, ''),
+          'laporan_waktu', t.laporan_waktu, 'alat_ok', t.alat_ok)) else '{}'::jsonb end as j
       from kru_tugas t
       join events e on e.id = t.event_id and e.status <> 'archived'
       cross join lateral (select kenari.kru__tgl(t.event_id) as tgl) d
@@ -3177,8 +3201,408 @@ begin
   return jsonb_build_object('sampai', t.sampai, 'sampai_hp', t.sampai_hp, 'jarak', t.jarak);
 end $$;
 
+-- Laporan selesai (momen "tutup" kru): semua alat kembali ke tas? + masalah/alat kurang. Hanya setelah absen sampai, hari H s.d. H+1.
+-- Kirim ulang = menimpa laporan sebelumnya (kru boleh melengkapi), waktu laporan pertama tetap.
+create or replace function kenari.kru_lapor(p_kode text, p_tugas uuid, p_alat_ok boolean, p_catatan text default '') returns jsonb
+language plpgsql volatile security definer set search_path = kenari as $$
+declare k uuid; t kru_tugas; d date;
+begin
+  k := kenari.kru__siapa(p_kode);
+  t := kenari.kru__tugas(k, p_tugas);
+  d := kenari.kru__tgl(t.event_id);
+  if t.status <> 'diterima' or t.sampai is null or kenari.kru__hari() not between d and d + 1 then raise exception 'Laporan dibuka setelah kamu absen sampai di hari acara' using errcode = 'P0001'; end if;
+  if p_alat_ok is null then raise exception 'Pilih apakah semua alat sudah kembali ke tas' using errcode = '22023'; end if;
+  update kru_tugas set alat_ok = p_alat_ok, laporan = nullif(left(btrim(regexp_replace(coalesce(p_catatan, ''), '[[:cntrl:]]', ' ', 'g')), 500), ''),
+    laporan_waktu = coalesce(laporan_waktu, now()) where id = t.id returning * into t;
+  return jsonb_build_object('laporan_waktu', t.laporan_waktu, 'alat_ok', t.alat_ok);
+end $$;
+
+-- Pemilik: isi checklist persiapan dari paket acara (events.config.paket). Item yang sudah ada tidak diduplikasi.
+create or replace function kenari.persiapan_isi(p_event uuid) returns int
+language plpgsql volatile security definer set search_path = kenari as $$
+declare pk jsonb; n int;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select coalesce(config->'paket', '{}') into pk from events where id = p_event;
+  if pk is null then raise exception 'Acara tidak ditemukan' using errcode = 'P0002'; end if;
+  insert into persiapan(event_id, h, judul, layanan)
+  select p_event, x.h, x.judul, x.layanan from (values
+    (-30, 'Kirim formulir data klien (mempelai, susunan acara, narahubung)', ''),
+    (-14, 'Cek lokasi: colokan, sinyal, posisi meja, jam boleh masuk (isi di brief kru)', ''),
+    (-14, 'Kru lengkap dan sudah menerima tugas', ''),
+    (-7, 'Pelunasan diterima', ''),
+    (-7, 'Konfirmasi H-7 ke klien: jam masuk gedung, susunan acara, narahubung', ''),
+    (-3, 'Brief kru lengkap: lini masa, pakaian, tas yang dibawa', ''),
+    (-1, 'Uji alat: semua dicas, internet cadangan (MiFi/hotspot) aktif', ''),
+    (-1, 'Tas dicek di Cek Barang dan siap dimuat', ''),
+    (0, 'Kru absen sampai dan alat terpasang sebelum acara mulai', ''),
+    (0, 'Laporan selesai kru masuk, semua alat kembali ke tas', ''),
+    (1, 'Alat dicek ulang: rusak/kurang dicatat di Cek Barang', ''),
+    (1, 'Honor kru dibayar', ''),
+    (7, 'Hasil diserahkan (Serah Terima) dan minta ulasan klien', ''),
+    (-7, 'Undangan sudah dikirim ke tamu', 'undangan-digital'),
+    (-1, 'Tablet buku tamu dicas, tema & daftar tamu dicek', 'buku-tamu-digital'),
+    (-1, 'Uji cetak printer + stok kertas/tinta untuk jumlah tamu', 'ipadbooth-acara'),
+    (-3, 'Kartu QR meja dicetak, TV slideshow diuji dengan kode acara', 'qr-digicam'),
+    (-1, 'Telepon pesan suara dicas, rekam & putar ulang diuji', 'telepon-pesan-suara'),
+    (-3, 'Daftar pertanyaan wawancara disetujui klien', 'wawancara-tamu'),
+    (-3, 'Soal kuis diisi & ditandai jawabannya, kode kuis dikirim ke kru', 'kuis-pengantin')
+  ) as x(h, judul, layanan)
+  where x.layanan = '' or pk ? x.layanan
+  on conflict do nothing;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
 revoke all on function kenari.kru_saya(text), kenari.kru_jawab(text, uuid, boolean), kenari.kru_sampai(text, uuid, double precision, double precision, timestamptz) from public;
+revoke all on function kenari.kru_lapor(text, uuid, boolean, text), kenari.persiapan_isi(uuid) from public;
+grant execute on function kenari.kru_lapor(text, uuid, boolean, text) to anon, authenticated;
+grant execute on function kenari.persiapan_isi(uuid) to authenticated;
 grant execute on function kenari.kru_saya(text), kenari.kru_jawab(text, uuid, boolean), kenari.kru_sampai(text, uuid, double precision, double precision, timestamptz) to anon, authenticated;
+
+
+-- ===================== Pesanan & Uang (invoice, DP, pelunasan) (produk/pesanan/supabase/pesanan.sql)
+-- Pesanan & Uang · Atelier Dua Kenari (gelombang 1 sisi usaha: saran 14–20).
+-- Satu pesanan per acara: total, jadwal bayar (DP → tanggal terkunci, pelunasan H-n, jaminan alat), invoice & kuitansi bernomor urut,
+-- klien mengunggah bukti transfer lewat tautan rahasia → pemilik menandai cocok/tidak. Pembayaran otomatis (Midtrans) belum ada.
+-- Jalankan SETELAH produk/undangan-digital/supabase/schema.sql (butuh events, is_pemilik). Aman diulang. Tidak mengubah events/guests.
+-- Batalkan: BATAL-pesanan.sql.
+-- Keuangan HANYA untuk pemilik (RLS is_pemilik). Klien hanya melihat pesanannya sendiri lewat fungsi pesanan_klien(token).
+-- Kru tidak punya jalan ke tabel atau fungsi di sini.
+
+create extension if not exists pgcrypto;
+
+-- ---------- Aturan pembayaran (satu baris, diatur pemilik di dasbor) ----------
+-- contoh = true: angka bawaan belum dipastikan pemilik; dasbor & invoice menandainya "contoh".
+create table if not exists kenari.uang_aturan (
+  id smallint primary key default 1 check (id = 1),
+  dp_persen smallint not null default 30 check (dp_persen between 0 and 100),
+  lunas_hari smallint not null default 7 check (lunas_hari between 0 and 90),          -- pelunasan H-n sebelum acara
+  tahan_hari smallint not null default 3 check (tahan_hari between 1 and 30),          -- tanggal ditahan sekian hari menunggu DP
+  aturan_batal text not null default 'Batal lebih dari 30 hari sebelum acara: DP kembali 50%. Batal 30 hari atau kurang: DP hangus. Pindah tanggal gratis 1 kali. Uang kembali dalam 7 hari kerja.'
+    check (char_length(aturan_batal) <= 800),
+  rekening text not null default '' check (char_length(rekening) <= 300),             -- tujuan transfer, tampil di invoice
+  contoh boolean not null default true,
+  diubah timestamptz not null default now()
+);
+insert into kenari.uang_aturan(id) values (1) on conflict do nothing;
+
+create sequence if not exists kenari.uang_no_invoice;
+create sequence if not exists kenari.uang_no_kuitansi;
+
+create table if not exists kenari.pesanan (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null unique references kenari.events(id) on delete cascade,
+  token text not null unique default encode(extensions.gen_random_bytes(18), 'hex'),             -- tautan klien (rahasia)
+  klien_nama text not null check (char_length(klien_nama) between 1 and 80),
+  klien_wa text check (klien_wa is null or klien_wa ~ '^[0-9]{8,15}$'),
+  tanggal_acara date not null,
+  total bigint not null check (total between 0 and 10000000000),
+  status text not null default 'ditahan' check (status in ('ditahan', 'terkunci', 'lunas', 'batal')),
+  ditahan_sampai date,                                                                -- tanggal acara ditahan sampai DP masuk
+  aturan_batal text not null default '' check (char_length(aturan_batal) <= 800),    -- disalin dari aturan saat pesanan dibuat
+  catatan text not null default '' check (char_length(catatan) <= 500),
+  dibuat timestamptz not null default now()
+);
+create table if not exists kenari.tagihan (
+  id uuid primary key default gen_random_uuid(),
+  pesanan_id uuid not null references kenari.pesanan(id) on delete cascade,
+  jenis text not null check (jenis in ('dp', 'pelunasan', 'jaminan', 'lain')),
+  judul text not null check (char_length(judul) between 1 and 80),
+  jumlah bigint not null check (jumlah between 0 and 10000000000),
+  jatuh_tempo date not null,
+  nomor text not null unique,                                                         -- INV-2026-0001
+  dibuat timestamptz not null default now()
+);
+create table if not exists kenari.pembayaran (
+  id uuid primary key default gen_random_uuid(),
+  tagihan_id uuid not null references kenari.tagihan(id) on delete cascade,
+  jumlah bigint not null check (jumlah between 1 and 10000000000),
+  cara text not null check (cara in ('transfer', 'tunai', 'qris')),
+  dari_klien boolean not null default false,
+  bukti bytea check (bukti is null or octet_length(bukti) <= 600000),                -- foto bukti (JPEG kecil dari HP klien)
+  catatan text not null default '' check (char_length(catatan) <= 200),
+  status text not null default 'menunggu' check (status in ('menunggu', 'cocok', 'ditolak')),
+  nomor_kuitansi text unique,                                                         -- KW-2026-0001, diberi saat cocok
+  diputus timestamptz,
+  dibuat timestamptz not null default now()
+);
+create index if not exists tagihan_pesanan on kenari.tagihan (pesanan_id);
+create index if not exists pembayaran_tagihan on kenari.pembayaran (tagihan_id);
+
+-- ---------- Hak: hanya pemilik ----------
+do $$
+declare t text;
+begin
+  foreach t in array array['uang_aturan', 'pesanan', 'tagihan', 'pembayaran'] loop
+    execute format('alter table kenari.%I enable row level security', t);
+    execute format('revoke all on kenari.%I from anon', t);
+    execute format('grant select, insert, update, delete on kenari.%I to authenticated', t);
+    execute format('drop policy if exists uang_pemilik on kenari.%I', t);
+    execute format('create policy uang_pemilik on kenari.%I for all to authenticated using (kenari.is_pemilik()) with check (kenari.is_pemilik())', t);
+  end loop;
+end $$;
+revoke all on sequence kenari.uang_no_invoice, kenari.uang_no_kuitansi from anon, authenticated;
+-- Nomor & status hanya diatur fungsi di bawah, supaya nomor urut tidak bisa diubah tangan.
+revoke insert, update, delete on kenari.tagihan, kenari.pembayaran from authenticated;
+grant update (judul, jumlah, jatuh_tempo) on kenari.tagihan to authenticated;
+grant update (catatan) on kenari.pembayaran to authenticated;
+revoke update on kenari.pesanan from authenticated;
+grant update (klien_nama, klien_wa, tanggal_acara, total, ditahan_sampai, aturan_batal, catatan) on kenari.pesanan to authenticated;
+revoke insert on kenari.pesanan from authenticated;
+
+-- ---------- Internal ----------
+create or replace function kenari.uang__nomor(p_awal text, p_seq regclass) returns text
+language sql volatile security definer set search_path = kenari as $$
+  select p_awal || '-' || to_char(now() at time zone 'Asia/Makassar', 'YYYY') || '-' || lpad(nextval(p_seq)::text, 4, '0')
+$$;
+create or replace function kenari.uang__tagih(p_pesanan uuid, p_jenis text, p_judul text, p_jumlah bigint, p_tempo date) returns uuid
+language sql volatile security definer set search_path = kenari as $$
+  insert into tagihan(pesanan_id, jenis, judul, jumlah, jatuh_tempo, nomor)
+  values (p_pesanan, p_jenis, p_judul, p_jumlah, p_tempo, uang__nomor('INV', 'kenari.uang_no_invoice')) returning id
+$$;
+-- Status pesanan dari uang yang sudah cocok: DP lunas → terkunci; semua tagihan lunas → lunas. Batal tidak disentuh.
+create or replace function kenari.uang__segarkan(p_pesanan uuid) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+declare dp_ok boolean; semua_ok boolean;
+begin
+  select coalesce(bool_and(t.masuk >= t.jumlah) filter (where t.jenis = 'dp'), true), coalesce(bool_and(t.masuk >= t.jumlah), false)
+    into dp_ok, semua_ok
+  from (select tg.jenis, tg.jumlah, coalesce((select sum(p.jumlah) from pembayaran p where p.tagihan_id = tg.id and p.status = 'cocok'), 0) masuk
+        from tagihan tg where tg.pesanan_id = p_pesanan) t;
+  update pesanan set status = case when semua_ok then 'lunas' when dp_ok then 'terkunci' else 'ditahan' end
+  where id = p_pesanan and status <> 'batal';
+end $$;
+revoke all on function kenari.uang__nomor(text, regclass), kenari.uang__tagih(uuid, text, text, bigint, date), kenari.uang__segarkan(uuid) from public, anon, authenticated;
+
+-- ---------- Pemilik ----------
+-- Buat pesanan untuk satu acara: tagihan DP (jatuh tempo = batas tahan), pelunasan (H-lunas_hari), dan jaminan alat bila ada.
+create or replace function kenari.pesanan_buat(p_event uuid, p_klien text, p_wa text, p_tanggal date, p_total bigint, p_jaminan bigint default 0)
+returns uuid language plpgsql volatile security definer set search_path = kenari as $$
+declare a uang_aturan; v uuid; dp bigint; tahan date; lunas date;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  if p_total is null or p_total < 0 or coalesce(p_jaminan, 0) < 0 then raise exception 'Jumlah tidak valid' using errcode = '22023'; end if;
+  select * into a from uang_aturan where id = 1;
+  dp := round(p_total * a.dp_persen / 100.0);
+  tahan := least((now() at time zone 'Asia/Makassar')::date + a.tahan_hari, p_tanggal);
+  lunas := greatest(p_tanggal - a.lunas_hari, (now() at time zone 'Asia/Makassar')::date);
+  insert into pesanan(event_id, klien_nama, klien_wa, tanggal_acara, total, ditahan_sampai, aturan_batal)
+  values (p_event, btrim(p_klien), nullif(regexp_replace(coalesce(p_wa, ''), '[^0-9]', '', 'g'), ''), p_tanggal, p_total, tahan, a.aturan_batal)
+  returning id into v;
+  if dp > 0 then perform uang__tagih(v, 'dp', format('DP %s%% (kunci tanggal)', a.dp_persen), dp, tahan); end if;
+  if p_total - dp > 0 then perform uang__tagih(v, 'pelunasan', 'Pelunasan', p_total - dp, lunas); end if;
+  if coalesce(p_jaminan, 0) > 0 then perform uang__tagih(v, 'jaminan', 'Uang jaminan alat (kembali setelah alat dicek)', p_jaminan, lunas); end if;
+  perform uang__segarkan(v);
+  return v;
+end $$;
+
+-- Tagihan tambahan (jam tambahan, cetak, dll.).
+create or replace function kenari.tagihan_tambah(p_pesanan uuid, p_judul text, p_jumlah bigint, p_tempo date) returns uuid
+language plpgsql volatile security definer set search_path = kenari as $$
+declare v uuid;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  if not exists (select 1 from pesanan where id = p_pesanan) then raise exception 'Pesanan tidak ditemukan' using errcode = 'P0002'; end if;
+  v := uang__tagih(p_pesanan, 'lain', btrim(p_judul), p_jumlah, p_tempo);
+  perform uang__segarkan(p_pesanan);
+  return v;
+end $$;
+
+-- Pemilik mencatat uang yang diterima langsung (tunai/transfer yang sudah dicek): langsung cocok + kuitansi.
+create or replace function kenari.bayar_catat(p_tagihan uuid, p_jumlah bigint, p_cara text, p_catatan text default '') returns text
+language plpgsql volatile security definer set search_path = kenari as $$
+declare p uuid; k text;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select pesanan_id into p from tagihan where id = p_tagihan;
+  if p is null then raise exception 'Tagihan tidak ditemukan' using errcode = 'P0002'; end if;
+  k := uang__nomor('KW', 'kenari.uang_no_kuitansi');
+  insert into pembayaran(tagihan_id, jumlah, cara, catatan, status, nomor_kuitansi, diputus)
+  values (p_tagihan, p_jumlah, p_cara, left(coalesce(p_catatan, ''), 200), 'cocok', k, now());
+  perform uang__segarkan(p);
+  return k;
+end $$;
+
+-- Pemilik memutus bukti transfer dari klien: cocok (dapat nomor kuitansi) atau ditolak. Sekali putus; ulangi = hasil sama.
+create or replace function kenari.bayar_putus(p_bayar uuid, p_cocok boolean, p_catatan text default '') returns text
+language plpgsql volatile security definer set search_path = kenari as $$
+declare b pembayaran; p uuid;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select * into b from pembayaran where id = p_bayar for update;
+  if b.id is null then raise exception 'Pembayaran tidak ditemukan' using errcode = 'P0002'; end if;
+  if b.status <> 'menunggu' then return b.status; end if;
+  update pembayaran set status = case when p_cocok then 'cocok' else 'ditolak' end, diputus = now(),
+    nomor_kuitansi = case when p_cocok then uang__nomor('KW', 'kenari.uang_no_kuitansi') end,
+    catatan = left(coalesce(nullif(p_catatan, ''), catatan), 200)
+  where id = b.id;
+  select pesanan_id into p from tagihan where id = b.tagihan_id;
+  perform uang__segarkan(p);
+  return case when p_cocok then 'cocok' else 'ditolak' end;
+end $$;
+
+-- Batal / aktifkan lagi. Uang yang sudah masuk tidak dihapus; pengembalian dicatat pemilik di buku uang.
+create or replace function kenari.pesanan_batal(p_pesanan uuid, p_batal boolean) returns text
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  if p_batal then update pesanan set status = 'batal' where id = p_pesanan;
+  else update pesanan set status = 'ditahan' where id = p_pesanan and status = 'batal'; perform uang__segarkan(p_pesanan); end if;
+  return (select status from pesanan where id = p_pesanan);
+end $$;
+
+-- Foto bukti transfer (base64) untuk dilihat pemilik.
+create or replace function kenari.bayar_foto(p_bayar uuid) returns text
+language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  return (select encode(bukti, 'base64') from pembayaran where id = p_bayar);
+end $$;
+
+-- ---------- Klien (tautan rahasia) ----------
+-- Invoice, kuitansi, status, aturan batal, rekening. Tanpa total untung, honor, atau data acara lain.
+create or replace function kenari.pesanan_klien(p_token text) returns jsonb
+language sql stable security definer set search_path = kenari as $$
+  select jsonb_build_object(
+    'klien', p.klien_nama, 'tanggal', p.tanggal_acara, 'status', p.status, 'ditahan_sampai', p.ditahan_sampai, 'total', p.total,
+    'acara', coalesce(nullif(array_to_string(array(select jsonb_array_elements_text(case when jsonb_typeof(e.config->'names') = 'array' then e.config->'names' else '[]' end)), ' & '), ''), 'Acara'),
+    'aturan_batal', p.aturan_batal, 'rekening', a.rekening, 'contoh', a.contoh, 'sekarang', now(),
+    'tagihan', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'nomor', t.nomor, 'jenis', t.jenis, 'judul', t.judul, 'jumlah', t.jumlah,
+        'jatuh_tempo', t.jatuh_tempo, 'dibuat', t.dibuat,
+        'masuk', coalesce((select sum(b.jumlah) from pembayaran b where b.tagihan_id = t.id and b.status = 'cocok'), 0),
+        'bayar', coalesce((select jsonb_agg(jsonb_build_object('jumlah', b.jumlah, 'cara', b.cara, 'status', b.status, 'kuitansi', b.nomor_kuitansi,
+            'tanggal', coalesce(b.diputus, b.dibuat)) order by b.dibuat) from pembayaran b where b.tagihan_id = t.id), '[]'))
+      order by t.jatuh_tempo, t.dibuat) from tagihan t where t.pesanan_id = p.id), '[]'))
+  from pesanan p join events e on e.id = p.event_id cross join uang_aturan a
+  where a.id = 1 and char_length(coalesce(p_token, '')) = 36 and p.token = p_token
+$$;
+
+-- Klien mengirim bukti transfer untuk satu tagihan. Maks. 5 bukti menunggu per pesanan (cegah banjir).
+create or replace function kenari.bayar_bukti(p_token text, p_tagihan uuid, p_jumlah bigint, p_foto text) returns text
+language plpgsql volatile security definer set search_path = kenari as $$
+declare p pesanan; img bytea;
+begin
+  select * into p from pesanan where char_length(coalesce(p_token, '')) = 36 and token = p_token;
+  if p.id is null or not exists (select 1 from tagihan where id = p_tagihan and pesanan_id = p.id) then
+    raise exception 'Tautan pembayaran tidak dikenali' using errcode = 'P0002';
+  end if;
+  if p.status = 'batal' then raise exception 'Pesanan ini sudah dibatalkan. Hubungi Atelier Dua Kenari.' using errcode = 'P0001'; end if;
+  if p_jumlah is null or p_jumlah < 1 or p_jumlah > 10000000000 then raise exception 'Isi jumlah yang ditransfer' using errcode = '22023'; end if;
+  begin img := decode(coalesce(p_foto, ''), 'base64'); exception when others then img := null; end;
+  if img is null or octet_length(img) < 1000 or octet_length(img) > 600000
+     or not (substr(img, 1, 3) = '\xffd8ff'::bytea or substr(img, 1, 8) = '\x89504e470d0a1a0a'::bytea) then
+    raise exception 'Foto bukti tidak terbaca. Pilih foto atau tangkapan layar bukti transfer.' using errcode = '22023';
+  end if;
+  if (select count(*) from pembayaran b join tagihan t on t.id = b.tagihan_id where t.pesanan_id = p.id and b.status = 'menunggu') >= 5 then
+    raise exception 'Bukti sebelumnya masih dicek. Tunggu kabar dari Atelier Dua Kenari.' using errcode = 'P0001';
+  end if;
+  insert into pembayaran(tagihan_id, jumlah, cara, dari_klien, bukti) values (p_tagihan, p_jumlah, 'transfer', true, img);
+  return 'menunggu';
+end $$;
+
+revoke all on function kenari.pesanan_buat(uuid, text, text, date, bigint, bigint), kenari.tagihan_tambah(uuid, text, bigint, date),
+  kenari.bayar_catat(uuid, bigint, text, text), kenari.bayar_putus(uuid, boolean, text), kenari.pesanan_batal(uuid, boolean), kenari.bayar_foto(uuid),
+  kenari.pesanan_klien(text), kenari.bayar_bukti(text, uuid, bigint, text) from public;
+grant execute on function kenari.pesanan_buat(uuid, text, text, date, bigint, bigint), kenari.tagihan_tambah(uuid, text, bigint, date),
+  kenari.bayar_catat(uuid, bigint, text, text), kenari.bayar_putus(uuid, boolean, text), kenari.pesanan_batal(uuid, boolean), kenari.bayar_foto(uuid) to authenticated;
+grant execute on function kenari.pesanan_klien(text), kenari.bayar_bukti(text, uuid, bigint, text) to anon, authenticated;
+
+
+-- ===================== Calon Klien (formulir tanya website) (produk/calon-klien/supabase/calon.sql)
+-- Calon Klien · Atelier Dua Kenari (gelombang 2 sisi usaha: saran 1–6).
+-- Formulir tanya di website → daftar calon klien di dasbor pemilik (tahap: baru → dibalas → penawaran → dp / batal + alasan),
+-- sumber klien, lalu "Jadikan acara" membuat acara draf yang siap diberi pesanan & tagihan (produk/pesanan).
+-- Jalankan SETELAH produk/undangan-digital/supabase/schema.sql (butuh events, is_pemilik). Aman diulang. Tidak mengubah kolom events/guests.
+-- Batalkan: BATAL-calon.sql. Data calon klien hanya untuk pemilik; pengunjung website hanya bisa MENGIRIM lewat tanya_kirim.
+
+create table if not exists kenari.calon_klien (
+  id uuid primary key default gen_random_uuid(),
+  nama text not null check (char_length(nama) between 1 and 80),
+  wa text not null check (wa ~ '^[0-9]{8,15}$'),
+  tanggal_acara date,
+  jenis_acara text not null default 'pernikahan' check (jenis_acara in ('pernikahan', 'lamaran', 'ulang_tahun', 'perusahaan', 'lain')),
+  jumlah_tamu int check (jumlah_tamu between 1 and 20000),
+  lokasi text not null default '' check (char_length(lokasi) <= 120),
+  layanan text[] not null default '{}' check (cardinality(layanan) <= 10),
+  pesan text not null default '' check (char_length(pesan) <= 500),
+  sumber text not null default 'lain' check (sumber in ('instagram', 'tiktok', 'google', 'teman', 'vendor', 'wa', 'lain')),
+  tahap text not null default 'baru' check (tahap in ('baru', 'dibalas', 'penawaran', 'dp', 'batal')),
+  alasan_batal text check (alasan_batal is null or alasan_batal in ('harga', 'tanggal_penuh', 'pilih_vendor_lain', 'acara_batal', 'tidak_membalas', 'lain')),
+  dibalas timestamptz,
+  penawaran timestamptz,
+  event_id uuid references kenari.events(id) on delete set null,
+  catatan text not null default '' check (char_length(catatan) <= 500),
+  dari_website boolean not null default false,
+  dibuat timestamptz not null default now()
+);
+create index if not exists calon_klien_dibuat on kenari.calon_klien (dibuat desc);
+
+alter table kenari.calon_klien enable row level security;
+revoke all on kenari.calon_klien from anon;
+grant select, insert, update, delete on kenari.calon_klien to authenticated;
+drop policy if exists calon_pemilik on kenari.calon_klien;
+create policy calon_pemilik on kenari.calon_klien for all to authenticated using (kenari.is_pemilik()) with check (kenari.is_pemilik());
+
+-- ---------- Pengunjung website ----------
+-- Kirim formulir tanya. p_madu = kolom jebakan (tersembunyi; diisi = robot, diterima diam-diam tanpa disimpan).
+-- Batas: nomor WA yang sama sekali per 10 menit; 150 kiriman per hari untuk seluruh website.
+create or replace function kenari.tanya_kirim(p_nama text, p_wa text, p_tanggal date, p_jenis text, p_tamu int, p_lokasi text,
+  p_layanan text[], p_pesan text, p_sumber text, p_madu text default '') returns text
+language plpgsql volatile security definer set search_path = kenari as $$
+declare v_wa text := regexp_replace(coalesce(p_wa, ''), '[^0-9]', '', 'g'); bersih text;
+begin
+  if coalesce(p_madu, '') <> '' then return 'ok'; end if;
+  if v_wa like '0%' then v_wa := '62' || substr(v_wa, 2); end if;
+  if v_wa !~ '^[0-9]{8,15}$' then raise exception 'Nomor WhatsApp belum benar' using errcode = '22023'; end if;
+  bersih := left(btrim(regexp_replace(regexp_replace(coalesce(p_nama, ''), '[[:cntrl:]<>]', '', 'g'), '\s+', ' ', 'g')), 80);
+  if bersih = '' then raise exception 'Nama belum diisi' using errcode = '22023'; end if;
+  if p_tanggal is not null and (p_tanggal < (now() at time zone 'Asia/Makassar')::date or p_tanggal > (now() at time zone 'Asia/Makassar')::date + 1100) then
+    raise exception 'Tanggal acara belum benar' using errcode = '22023';
+  end if;
+  if exists (select 1 from calon_klien where calon_klien.wa = v_wa and dibuat > now() - interval '10 minutes') then return 'ok'; end if; -- kirim dobel
+  if (select count(*) from calon_klien where dari_website and dibuat > now() - interval '1 day') >= 150 then
+    raise exception 'Formulir sedang ramai. Langsung chat WhatsApp kami saja.' using errcode = 'P0001';
+  end if;
+  insert into calon_klien(nama, wa, tanggal_acara, jenis_acara, jumlah_tamu, lokasi, layanan, pesan, sumber, dari_website)
+  values (bersih, v_wa, p_tanggal,
+    case when p_jenis in ('pernikahan', 'lamaran', 'ulang_tahun', 'perusahaan', 'lain') then p_jenis else 'lain' end,
+    case when p_tamu between 1 and 20000 then p_tamu end,
+    left(btrim(regexp_replace(coalesce(p_lokasi, ''), '[[:cntrl:]<>]', '', 'g')), 120),
+    coalesce((select array_agg(distinct x) from unnest(coalesce(p_layanan, '{}')) x where x ~ '^[a-z-]{2,30}$'), '{}')::text[],
+    left(btrim(regexp_replace(coalesce(p_pesan, ''), '[[:cntrl:]<>]', ' ', 'g')), 500),
+    case when p_sumber in ('instagram', 'tiktok', 'google', 'teman', 'vendor', 'wa', 'lain') then p_sumber else 'lain' end, true);
+  return 'ok';
+end $$;
+
+-- ---------- Pemilik ----------
+-- Jadikan acara: membuat acara DRAF (nama + tanggal dari calon klien), lalu pemilik membuat pesanan & tagihan di tab Uang.
+create or replace function kenari.calon_jadikan(p_calon uuid) returns text
+language plpgsql volatile security definer set search_path = kenari as $$
+declare c calon_klien; dasar text; s text; n int := 1; v uuid;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select * into c from calon_klien where id = p_calon for update;
+  if c.id is null then raise exception 'Calon klien tidak ditemukan' using errcode = 'P0002'; end if;
+  if c.event_id is not null then return (select slug from events where id = c.event_id); end if;
+  dasar := left(trim(both '-' from regexp_replace(lower(c.nama), '[^a-z0-9]+', '-', 'g')), 40);
+  if char_length(dasar) < 3 then dasar := 'acara'; end if;
+  dasar := dasar || coalesce('-' || to_char(c.tanggal_acara, 'DDMMYY'), '');
+  s := dasar;
+  while exists (select 1 from events where slug = s) loop n := n + 1; s := dasar || '-' || n; end loop;
+  insert into events(slug, style, status, config)
+  values (s, 'jawa', 'draft', jsonb_strip_nulls(jsonb_build_object('names', jsonb_build_array(c.nama),
+    'date', case when c.tanggal_acara is not null then to_char(c.tanggal_acara, 'YYYY-MM-DD') || 'T10:00' end,
+    'venue', nullif(c.lokasi, ''), 'paket', '{}'::jsonb)))
+  returning id into v;
+  update calon_klien set event_id = v, tahap = case when tahap in ('baru', 'dibalas') then 'penawaran' else tahap end,
+    penawaran = coalesce(penawaran, now()) where id = c.id;
+  return s;
+end $$;
+
+revoke all on function kenari.tanya_kirim(text, text, date, text, int, text, text[], text, text, text), kenari.calon_jadikan(uuid) from public;
+grant execute on function kenari.tanya_kirim(text, text, date, text, int, text, text[], text, text, text) to anon, authenticated;
+grant execute on function kenari.calon_jadikan(uuid) to authenticated;
 
 
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)
