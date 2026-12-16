@@ -67,12 +67,12 @@
          el('table', {}, baris('Telah terima dari', d.klien), baris('Sejumlah', rp(b.jumlah)), baris('Untuk', `${t.judul} (${t.nomor})`),
            baris('Acara', `${d.acara} · ${tgl(d.tanggal)}`), baris('Cara bayar', b.cara), baris('Tanggal', tgl(b.tanggal))),
          el('p', { class: 'kecil' }, 'Kuitansi ini dibuat otomatis setelah pembayaran dicek Atelier Dua Kenari.')];
-    doc.replaceChildren(el('div', { class: 'kop' }, el('span', { class: 'dk' }, 'dk'), el('div', {}, el('b', {}, 'Atelier Dua Kenari'), el('small', {}, 'Samarinda · kenari.dkandco.id'))),
+    doc.replaceChildren(...[el('div', { class: 'kop' }, el('span', { class: 'dk' }, 'dk'), el('div', {}, el('b', {}, 'Atelier Dua Kenari'), el('small', {}, 'Samarinda · kenari.dkandco.id'))),
       d.contoh && el('p', { class: 'contoh' }, 'CONTOH: aturan pembayaran belum dipastikan, dokumen ini belum berlaku.'),
       ...isi,
       el('div', { class: 'tanpa-cetak tombol-baris' },
         el('button', { class: 'tombol utama', type: 'button', on: { click: () => print() } }, 'Simpan PDF / cetak'),
-        el('button', { class: 'tombol', type: 'button', on: { click: tutupCetak } }, 'Kembali')));
+        el('button', { class: 'tombol', type: 'button', on: { click: tutupCetak } }, 'Kembali'))].filter(Boolean));
     doc.hidden = false; main.hidden = true; document.body.classList.add('mode-cetak'); scrollTo(0, 0);
   }
   function tutupCetak() { $('#cetak').hidden = true; main.hidden = false; document.body.classList.remove('mode-cetak'); }
@@ -124,13 +124,13 @@
           kuitansi.map((b) => el('button', { class: 'tombol', type: 'button', on: { click: () => cetak('kuitansi', t, b) } }, `Kuitansi ${b.kuitansi}`))),
         sisaTagihan(t) > 0 && !menunggu(t) && d.status !== 'batal' && el('details', {}, el('summary', {}, 'Sudah transfer? Kirim bukti'), formBukti(t)));
     });
-    main.replaceChildren(
+    main.replaceChildren(...[   // nilai false/kosong dibuang (dulu "false" tampil di halaman)
       d.contoh && el('p', { class: 'contoh' }, 'CONTOH: aturan pembayaran belum dipastikan Atelier Dua Kenari. Tunggu konfirmasi sebelum membayar.'),
       el('section', { class: `kartu sorot ${d.status}` }, el('p', { class: 'kecil' }, `${d.acara} · untuk ${d.klien}`), el('h1', {}, j), el('p', {}, ket)),
       el('p', { id: 'pesan-umum', class: 'pesan', role: 'status', 'aria-live': 'polite' }),
       ...kartu,
       d.rekening && el('section', { class: 'kartu' }, el('h2', {}, 'Rekening tujuan'), el('p', { class: 'rekening' }, d.rekening)),
-      el('section', { class: 'kartu' }, el('h2', {}, 'Aturan batal & pindah tanggal'), el('p', {}, d.aturan_batal)));
+      el('section', { class: 'kartu' }, el('h2', {}, 'Aturan batal & pindah tanggal'), el('p', {}, d.aturan_batal))].filter(Boolean));
   }
 
   async function muat() {
