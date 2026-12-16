@@ -16,6 +16,7 @@ await db.exec(`create schema if not exists extensions; create extension if not e
   alter table storage.objects enable row level security; grant all on storage.objects to anon, authenticated;
   create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:greatest(cardinality(string_to_array(name, '/')) - 1, 0)] $$;`);
 await db.exec(readFileSync(`${proj}/produk/undangan-digital/supabase/schema.sql`, 'utf8'));
+await db.exec(readFileSync(`${proj}/produk/pesanan/supabase/pesanan.sql`, 'utf8')); // calon.sql butuh pesanan & uang_aturan (hadiah ajak teman)
 const sql = readFileSync(new URL('calon.sql', import.meta.url), 'utf8');
 await db.exec(sql);
 await db.exec(sql); // aman diulang
@@ -74,6 +75,44 @@ const tB = (await pem(`select * from calon_klien where wa = '6281233335555'`))[0
 assert.equal(tB.ajak_event, null); assert.equal(tB.sumber, 'instagram'); assert.equal(tB.ajak_kode, 'RINA-0000SCRIPT');
 assert.equal(await kirim('Tanpa Kode', '081233336666'), 'ok');                              // panggilan lama 10 isian tetap jalan
 assert.equal((await pem(`select ajak_kode from calon_klien where wa = '6281233336666'`))[0].ajak_kode, null);
+
+// hadiah ajak teman: diskon teman 10% saat pesanan dibuat, voucher 30% terbit saat DP masuk, sekali pakai
+const slT = await satu(pem, `select calon_jadikan($1)`, [tA.id]);
+const evT = await satu(pem, `select id from events where slug = $1`, [slT]);
+const info = await satu(pem, `select ajak_info($1)`, [evT]);
+assert.equal(info.persen, 10); assert.equal(info.pengajak, 'Rína & Fajar'); assert.equal(info.kode, kA);
+assert.equal(await satu(pem, `select ajak_info($1)`, [evA]), null);
+await gagal(anon(`select ajak_info($1)`, [evT]), /permission|Hanya pemilik/);
+await gagal(pem(`select ajak_pesanan_buat($1,'X',null,$2,1000000,0,true,'')`, [evA, hari(60)]), /tidak datang dari kode/);
+const pT = await satu(pem, `select ajak_pesanan_buat($1,'Teman Rina','0812-3333-4444',$2,10000000,0,true,'')`, [evT, hari(90)]);
+const psT = (await pem(`select * from pesanan where id = $1`, [pT]))[0];
+assert.equal(Number(psT.total), 9000000); assert.match(psT.catatan, /Harga normal 10000000; diskon ajak teman 10% \(kode RINA-\d{4}\) -1000000/);
+const dT = (await pem(`select * from ajak_hadiah where jenis = 'diskon_teman'`))[0];
+assert.equal(Number(dT.nilai), 1000000); assert.equal(dT.pengajak_event, evA); assert.equal(dT.untuk_event, evT);
+assert.equal(await satu(pem, `select count(*)::int from ajak_hadiah where jenis = 'voucher'`), 0);           // belum DP: belum ada voucher
+const dpT = await satu(pem, `select id from tagihan where pesanan_id = $1 and jenis = 'dp'`, [pT]);
+await pem(`select bayar_catat($1, (select jumlah from tagihan where id = $1), 'tunai')`, [dpT]);
+const vc = (await pem(`select * from ajak_hadiah where jenis = 'voucher'`));
+assert.equal(vc.length, 1); assert.match(vc[0].kode, /^VC-[A-Z0-9]{6}$/); assert.equal(vc[0].persen, 30); assert.equal(vc[0].pengajak_event, evA);
+const pelT = await satu(pem, `select id from tagihan where pesanan_id = $1 and jenis = 'pelunasan'`, [pT]);
+await pem(`select bayar_catat($1, (select jumlah from tagihan where id = $1), 'transfer')`, [pelT]);    // lunas: tidak terbit voucher kedua
+assert.equal(await satu(pem, `select count(*)::int from ajak_hadiah where jenis = 'voucher'`), 1);
+assert.equal((await satu(pem, `select voucher_cek($1)`, [` ${vc[0].kode.toLowerCase()} `])).persen, 30);
+await gagal(pem(`select voucher_cek('VC-XXXXXX')`), /tidak ditemukan/);
+await gagal(anon(`select * from ajak_hadiah`), /permission/);
+assert.equal((await lain(`select * from ajak_hadiah`)).length, 0);
+await gagal(pem(`update ajak_hadiah set nilai = 0`), /permission/);                                   // hanya kolom dikirim
+await pem(`update ajak_hadiah set dikirim = now() where id = $1`, [vc[0].id]);
+await pem(`insert into events(slug, style, status, config) values ('adik-rina', 'jawa', 'draft', '{"names":["Adik Rina"]}')`);
+const evN = await satu(pem, `select id from events where slug = 'adik-rina'`);
+const pN = await satu(pem, `select ajak_pesanan_buat($1,'Adik Rina',null,$2,20000000,0,false,$3)`, [evN, hari(200), vc[0].kode]);
+assert.equal(Number(await satu(pem, `select total from pesanan where id = $1`, [pN])), 14000000);
+const vPakai = (await pem(`select * from ajak_hadiah where id = $1`, [vc[0].id]))[0];
+assert.ok(vPakai.dipakai); assert.equal(vPakai.untuk_event, evN); assert.equal(Number(vPakai.nilai), 6000000);
+await gagal(pem(`select voucher_cek($1)`, [vc[0].kode]), /sudah dipakai/);
+await db.query(`update ajak_hadiah set dipakai = null, berlaku_sampai = current_date - 1 where id = $1`, [vc[0].id]);
+await gagal(pem(`select voucher_cek($1)`, [vc[0].kode]), /masa berlaku/);
+await gagal(anon(`select ajak_pesanan_buat($1,'X',null,$2,1,0,false,'')`, [evN, hari(9)]), /permission|Hanya pemilik/);
 
 // batas harian 150
 await pem(`insert into calon_klien(nama, wa, dari_website) select 'x' || g, (6280000000000 + g)::text, true from generate_series(1, 148 - 3) g`);

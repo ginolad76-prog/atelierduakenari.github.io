@@ -27,15 +27,34 @@
   }
 
   const kodeAjak = {};                                                                           // event_id → kode ajak teman
+  // Pesan WA voucher untuk pengajak (dipakai juga di halaman Calon klien).
+  function pesanVoucher(v, pengajak, teman) {
+    const s = new Date(`${v.berlaku_sampai}T12:00:00Z`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return `Halo ${pengajak || 'Kak'}, terima kasih sudah mengajak ${teman || 'teman'} ke Atelier Dua Kenari.\n\nIni voucher ${v.persen}% untuk booking Kenari berikutnya:\n${v.kode}\nBerlaku sampai ${s}. Boleh dipakai keluarga juga, cukup sebutkan kodenya saat pesan.`;
+  }
   async function beranda() {
     const w = $('#agenda'); if (!w) return;
     try {
-      const [item, acara, pesanan] = await Promise.all([
+      const [item, acara, pesanan, voucher, calon] = await Promise.all([
         rest('persiapan?selesai=is.null&select=id,event_id,h,judul&limit=2000'),
         rest('events?select=id,slug,status,config&status=neq.archived'),
         rest('pesanan?select=event_id,klien_nama,klien_wa,status').catch(() => []),
+        rest('ajak_hadiah?jenis=eq.voucher&dikirim=is.null&dipakai=is.null&select=id,kode,persen,berlaku_sampai,pengajak_event,calon_id').catch(() => []),
+        rest('calon_klien?ajak_event=not.is.null&select=id,nama').catch(() => []),
       ]);
       const daftar = [];
+      for (const v of voucher) {                                                                     // voucher baru terbit: kirim ke pengajak
+        const k = pesanan.find((x) => x.event_id === v.pengajak_event), teman = calon.find((c) => c.id === v.calon_id)?.nama;
+        const li = el('li', { className: 'agenda-item' }, el('div', {},
+          el('b', { textContent: `Voucher ajak teman ${v.persen}% untuk ${k?.klien_nama || 'pengajak'} belum dikirim` }),
+          el('span', { className: 'catatan', textContent: ` · ${teman || 'temannya'} sudah DP · kode ${v.kode}` })));
+        if (k?.klien_wa) {
+          const b = el('a', { className: 'tombol kecil utama', href: wa(k.klien_wa, pesanVoucher(v, k.klien_nama, teman)), target: '_blank', rel: 'noopener', textContent: 'Kirim voucher via WA' });
+          b.onclick = () => { rest(`ajak_hadiah?id=eq.${v.id}`, { method: 'PATCH', body: JSON.stringify({ dikirim: new Date().toISOString() }) }).then(() => li.classList.add('beres')).catch(() => {}); };
+          li.lastChild.append(b);
+        } else li.lastChild.append(el('span', { className: 'catatan galat-kecil', textContent: ' · WA pengajak belum ada di pesanannya; kirim kode lewat chat biasa.' }));
+        daftar.push({ sisa: -1000, li });
+      }
       for (const p of item) {
         const a = acara.find((x) => x.id === p.event_id), t = a && tglAcara(a); if (!t) continue;
         const k = pesanan.find((x) => x.event_id === a.id);
@@ -44,10 +63,11 @@
         if (sisa > 7) continue;
         daftar.push({ p, a, k, sisa, jatuh });
       }
+      daftar.sort((x, y) => x.sisa - y.sisa);
       // Kode ajak teman untuk WA tawaran lanjutan (dibuat sekali per acara, sebelum tombol WA digambar).
-      await Promise.all(daftar.filter((x) => /^Tawarkan lanjutan/.test(x.p.judul) && x.k?.klien_wa && !kodeAjak[x.a.id])
+      await Promise.all(daftar.filter((x) => x.p && /^Tawarkan lanjutan/.test(x.p.judul) && x.k?.klien_wa && !kodeAjak[x.a.id])
         .map((x) => rest('rpc/ajak_kode_buat', { method: 'POST', body: JSON.stringify({ p_event: x.a.id }) }).then((kd) => { kodeAjak[x.a.id] = kd; }).catch(() => {})));
-      for (const x of daftar) x.li = baris(x.p, x.a, x.k, x.sisa, x.jatuh);
+      for (const x of daftar) if (!x.li) x.li = baris(x.p, x.a, x.k, x.sisa, x.jatuh);
       daftar.sort((x, y) => x.sisa - y.sisa);
       w.replaceChildren(...daftar.slice(0, 30).map((x) => x.li));
       $('#agenda-kosong').hidden = daftar.length > 0;
@@ -124,5 +144,5 @@
         el('b', { textContent: nama(a) }),
         el('span', { className: 'meta', textContent: `${tglPendek(tglAcara(a))} · ${a.config?.is_sample ? 'contoh' : a.status === 'live' ? 'live' : 'draf'} · ${UANG[uang(a)] || 'belum ada pesanan'}` }))))));
   }
-  window.DK_AGENDA = { beranda, kalender, segarkan: () => { data = null; } };
+  window.DK_AGENDA = { beranda, kalender, pesanVoucher, segarkan: () => { data = null; } };
 })();

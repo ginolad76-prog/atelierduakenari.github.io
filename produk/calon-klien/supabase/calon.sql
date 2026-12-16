@@ -1,7 +1,7 @@
 -- Calon Klien · Atelier Dua Kenari (gelombang 2 sisi usaha: saran 1–6).
 -- Formulir tanya di website → daftar calon klien di dasbor pemilik (tahap: baru → dibalas → penawaran → dp / batal + alasan),
 -- sumber klien, lalu "Jadikan acara" membuat acara draf yang siap diberi pesanan & tagihan (produk/pesanan).
--- Jalankan SETELAH produk/undangan-digital/supabase/schema.sql (butuh events, is_pemilik). Aman diulang. Tidak mengubah kolom events/guests.
+-- Jalankan SETELAH produk/undangan-digital/supabase/schema.sql dan produk/pesanan/supabase/pesanan.sql (butuh events, is_pemilik, pesanan, uang_aturan). Aman diulang. Tidak mengubah kolom events/guests.
 -- Batalkan: BATAL-calon.sql. Data calon klien hanya untuk pemilik; pengunjung website hanya bisa MENGIRIM lewat tanya_kirim.
 
 create table if not exists public.calon_klien (
@@ -135,3 +135,112 @@ revoke all on function public.tanya_kirim(text, text, date, text, int, text, tex
 grant execute on function public.tanya_kirim(text, text, date, text, int, text, text[], text, text, text, text) to anon, authenticated;
 grant execute on function public.ajak_kode_buat(uuid) to authenticated;
 grant execute on function public.calon_jadikan(uuid) to authenticated;
+
+-- ---------- Hadiah ajak teman (pemilik 16 Des: teman diskon 10%, pengajak voucher 30% untuk booking berikutnya, tanpa batas rupiah) ----------
+-- Diskon teman dipotong saat pesanan dibuat (ajak_pesanan_buat). Voucher pengajak TERBIT OTOMATIS saat DP teman masuk (pesanan
+-- teman jadi terkunci/lunas), berlaku ajak_voucher_hari, sekali pakai, boleh dipakai keluarga. Biaya promo = kolom nilai.
+alter table public.uang_aturan add column if not exists ajak_teman_persen smallint not null default 10 check (ajak_teman_persen between 0 and 100);
+alter table public.uang_aturan add column if not exists ajak_voucher_persen smallint not null default 30 check (ajak_voucher_persen between 0 and 100);
+alter table public.uang_aturan add column if not exists ajak_voucher_hari smallint not null default 365 check (ajak_voucher_hari between 30 and 1100);
+create table if not exists public.ajak_hadiah (
+  id uuid primary key default gen_random_uuid(),
+  jenis text not null check (jenis in ('diskon_teman', 'voucher')),
+  kode text unique check (kode is null or kode ~ '^VC-[A-Z0-9]{6}$'),               -- hanya voucher
+  calon_id uuid references public.calon_klien(id) on delete set null,            -- teman yang memesan
+  pengajak_event uuid references public.events(id) on delete set null,
+  untuk_event uuid references public.events(id) on delete set null,              -- acara yang memakai diskon/voucher
+  persen smallint not null check (persen between 0 and 100),
+  nilai bigint not null default 0 check (nilai >= 0),                             -- rupiah yang dipotong (biaya promo)
+  berlaku_sampai date,
+  dipakai timestamptz,
+  dikirim timestamptz,                                                            -- voucher sudah dikirim ke pengajak (WA)
+  dibuat timestamptz not null default now()
+);
+create unique index if not exists ajak_hadiah_voucher_per_calon on public.ajak_hadiah (calon_id) where jenis = 'voucher';
+create unique index if not exists ajak_hadiah_diskon_per_acara on public.ajak_hadiah (untuk_event) where jenis = 'diskon_teman';
+alter table public.ajak_hadiah enable row level security;
+revoke all on public.ajak_hadiah from anon, authenticated;
+grant select, update (dikirim) on public.ajak_hadiah to authenticated;
+drop policy if exists ajak_hadiah_pemilik on public.ajak_hadiah;
+create policy ajak_hadiah_pemilik on public.ajak_hadiah for all to authenticated using (public.is_pemilik()) with check (public.is_pemilik());
+
+-- Voucher terbit saat pesanan teman pertama kali terkunci/lunas (DP cocok). Sekali per teman; batal setelahnya tidak menarik voucher.
+create or replace function public.ajak__voucher() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare c calon_klien; a uang_aturan; k text;
+begin
+  if new.status not in ('terkunci', 'lunas') or (tg_op = 'UPDATE' and old.status in ('terkunci', 'lunas')) then return new; end if;
+  select * into c from calon_klien where event_id = new.event_id and ajak_event is not null and ajak_event <> new.event_id limit 1;
+  if c.id is null or exists (select 1 from ajak_hadiah where calon_id = c.id and jenis = 'voucher') then return new; end if;
+  select * into a from uang_aturan where id = 1;
+  loop
+    k := 'VC-' || upper(substr(translate(encode(extensions.gen_random_bytes(9), 'base64'), '+/=01lIoO', ''), 1, 6));
+    exit when char_length(k) = 9 and not exists (select 1 from ajak_hadiah where kode = k);
+  end loop;
+  insert into ajak_hadiah(jenis, kode, calon_id, pengajak_event, persen, berlaku_sampai)
+  values ('voucher', k, c.id, c.ajak_event, coalesce(a.ajak_voucher_persen, 30), (now() at time zone 'Asia/Makassar')::date + coalesce(a.ajak_voucher_hari, 365));
+  return new;
+end $$;
+revoke all on function public.ajak__voucher() from public, anon, authenticated;
+drop trigger if exists ajak_voucher on public.pesanan;
+create trigger ajak_voucher after insert or update of status on public.pesanan for each row execute function public.ajak__voucher();
+
+-- Pemilik: info diskon untuk pesanan baru (apakah acara ini datang dari kode teman).
+create or replace function public.ajak_info(p_event uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare c calon_klien;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select * into c from calon_klien where event_id = p_event and ajak_event is not null and ajak_event <> p_event limit 1;
+  if c.id is null then return null; end if;
+  return jsonb_build_object('persen', (select ajak_teman_persen from uang_aturan where id = 1), 'kode', c.ajak_kode,
+    'pengajak', (select coalesce(nullif(array_to_string(array(select jsonb_array_elements_text(case when jsonb_typeof(e.config->'names') = 'array' then e.config->'names' else '[]' end)), ' & '), ''), e.slug) from events e where e.id = c.ajak_event));
+end $$;
+
+-- Pemilik: cek voucher sebelum dipakai.
+create or replace function public.voucher_cek(p_kode text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare h ajak_hadiah;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select * into h from ajak_hadiah where jenis = 'voucher' and kode = upper(btrim(coalesce(p_kode, '')));
+  if h.id is null then raise exception 'Kode voucher tidak ditemukan' using errcode = 'P0002'; end if;
+  if h.dipakai is not null then raise exception 'Voucher sudah dipakai' using errcode = 'P0001'; end if;
+  if h.berlaku_sampai < (now() at time zone 'Asia/Makassar')::date then raise exception 'Voucher sudah lewat masa berlaku' using errcode = 'P0001'; end if;
+  return jsonb_build_object('kode', h.kode, 'persen', h.persen, 'berlaku_sampai', h.berlaku_sampai,
+    'pengajak', (select coalesce(nullif(array_to_string(array(select jsonb_array_elements_text(case when jsonb_typeof(e.config->'names') = 'array' then e.config->'names' else '[]' end)), ' & '), ''), e.slug) from events e where e.id = h.pengajak_event));
+end $$;
+
+-- Pemilik: buat pesanan dengan diskon teman dan/atau voucher. Potongan dihitung di sini dari harga normal (keduanya dari harga awal).
+create or replace function public.ajak_pesanan_buat(p_event uuid, p_klien text, p_wa text, p_tanggal date, p_harga bigint, p_jaminan bigint default 0,
+  p_teman boolean default false, p_voucher text default '') returns uuid
+language plpgsql volatile security definer set search_path = public as $$
+declare c calon_klien; h ajak_hadiah; pt int := 0; pv int := 0; ct bigint := 0; cv bigint := 0; v uuid; ket text[] := '{}';
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  if p_harga is null or p_harga < 0 then raise exception 'Jumlah tidak valid' using errcode = '22023'; end if;
+  if p_teman then
+    select * into c from calon_klien where event_id = p_event and ajak_event is not null and ajak_event <> p_event limit 1;
+    if c.id is null then raise exception 'Acara ini tidak datang dari kode ajak teman' using errcode = 'P0001'; end if;
+    pt := (select ajak_teman_persen from uang_aturan where id = 1);
+    ct := round(p_harga * pt / 100.0);
+    ket := ket || format('diskon ajak teman %s%% (kode %s) -%s', pt, c.ajak_kode, ct);
+  end if;
+  if nullif(btrim(coalesce(p_voucher, '')), '') is not null then
+    perform voucher_cek(p_voucher);
+    select * into h from ajak_hadiah where jenis = 'voucher' and kode = upper(btrim(p_voucher)) for update;
+    pv := h.persen; cv := round(p_harga * pv / 100.0);
+    ket := ket || format('voucher %s %s%% -%s', h.kode, pv, cv);
+  end if;
+  v := pesanan_buat(p_event, p_klien, p_wa, p_tanggal, greatest(p_harga - ct - cv, 0), p_jaminan);
+  if cardinality(ket) > 0 then
+    update pesanan set catatan = left(format('Harga normal %s; %s', p_harga, array_to_string(ket, '; ')), 500) where id = v;
+  end if;
+  if ct > 0 or p_teman then
+    insert into ajak_hadiah(jenis, calon_id, pengajak_event, untuk_event, persen, nilai, dipakai) values ('diskon_teman', c.id, c.ajak_event, p_event, pt, ct, now());
+  end if;
+  if h.id is not null then update ajak_hadiah set dipakai = now(), untuk_event = p_event, nilai = cv where id = h.id; end if;
+  return v;
+end $$;
+revoke all on function public.ajak_info(uuid), public.voucher_cek(text), public.ajak_pesanan_buat(uuid, text, text, date, bigint, bigint, boolean, text) from public;
+grant execute on function public.ajak_info(uuid), public.voucher_cek(text), public.ajak_pesanan_buat(uuid, text, text, date, bigint, bigint, boolean, text) to authenticated;

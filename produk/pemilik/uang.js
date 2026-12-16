@@ -17,7 +17,7 @@
   const linkKlien = (p) => new URL(`../pesanan/#t=${p.token}`, location.href).href;
   const waKe = (no, teks) => `https://wa.me/${no ? encodeURIComponent(no.replace(/^0/, '62')) : ''}?text=${encodeURIComponent(teks)}`;
 
-  let a = null, aturan = null, pes = null, tagihan = [], bayar = [];
+  let a = null, aturan = null, pes = null, tagihan = [], bayar = [], ajak = null;
   const masuk = (t) => bayar.filter((b) => b.tagihan_id === t.id && b.status === 'cocok').reduce((s, b) => s + Number(b.jumlah), 0);
 
   async function muatData() {
@@ -29,6 +29,7 @@
       rest(`tagihan?pesanan_id=eq.${pes.id}&select=*&order=jatuh_tempo.asc,dibuat.asc`),
       rest(`pembayaran?select=id,tagihan_id,jumlah,cara,dari_klien,catatan,status,nomor_kuitansi,diputus,dibuat,tagihan!inner(pesanan_id)&tagihan.pesanan_id=eq.${pes.id}&order=dibuat.asc`),
     ]) : [[], []];
+    ajak = pes ? null : await rpc('ajak_info', { p_event: a.id }).catch(() => null);   // acara ini datang dari kode ajak teman?
   }
   async function muat(acara) {
     a = acara;
@@ -53,15 +54,41 @@
       isian('Tanggal acara', 'tanggal', { type: 'date', required: true, value: tanggal }),
       isian('Total harga (Rp)', 'total', { inputMode: 'numeric', required: true, placeholder: 'Contoh: 3.500.000…', autocomplete: 'off' }),
       isian('Uang jaminan alat (Rp, boleh 0)', 'jaminan', { inputMode: 'numeric', value: '0', autocomplete: 'off' }),
+      ajak ? el('label', { className: 'centang' }, el('input', { type: 'checkbox', name: 'teman', checked: true }), ` Diskon ajak teman ${ajak.persen}% · diajak klien ${ajak.pengajak} (kode ${ajak.kode})`) : null,
+      isian('Kode voucher ajak teman (kalau ada)', 'voucher', { autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, maxLength: 9, placeholder: 'VC-…' }),
+      el('p', { className: 'catatan voucher-info', role: 'status' }),
+      el('p', { className: 'catatan total-akhir', role: 'status' }),
       el('p', { className: 'catatan', textContent: aturan ? `DP ${aturan.dp_persen}% jatuh tempo ${aturan.tahan_hari} hari lagi (tanggal ditahan sampai itu), pelunasan H-${aturan.lunas_hari}.${aturan.contoh ? ' Angka aturan masih CONTOH: pastikan dulu di "Aturan pembayaran" di bawah.' : ''}` : '' }),
       el('p', { className: 'catatan galat-kecil', role: 'alert' }),
       el('button', { type: 'submit', className: 'tombol utama', textContent: 'Buat pesanan & tagihan' }));
+    // Pratinjau potongan (angka resminya dihitung ulang di server oleh ajak_pesanan_buat).
+    let voucher = null;
+    const hitung = () => {
+      const h = angka(f.total.value) || 0, pt = f.teman?.checked ? ajak.persen : 0, pv = voucher?.persen || 0;
+      const pot = Math.round((h * pt) / 100) + Math.round((h * pv) / 100);
+      $('.total-akhir', f).textContent = pot && h ? `Total setelah diskon: ${rp(Math.max(h - pot, 0))} (potongan ${rp(pot)})` : '';
+    };
+    f.oninput = hitung;
+    f.voucher.onchange = async () => {
+      const kode = f.voucher.value.trim(), info = $('.voucher-info', f);
+      voucher = null; info.textContent = ''; info.classList.remove('galat-kecil');
+      if (kode) {
+        try { voucher = await rpc('voucher_cek', { p_kode: kode }); info.textContent = `Voucher ${voucher.persen}% dari klien ${voucher.pengajak}, berlaku sampai ${tgl(voucher.berlaku_sampai)}.`; }
+        catch (er) { info.textContent = er.message; info.classList.add('galat-kecil'); }
+      }
+      hitung();
+    };
     f.onsubmit = async (e) => {
       e.preventDefault();
-      const x = Object.fromEntries(new FormData(f)), total = angka(x.total), galat = $('.galat-kecil', f);
+      const x = Object.fromEntries(new FormData(f)), total = angka(x.total), galat = $('.galat-kecil[role=alert]', f);
       if (!total) { galat.textContent = 'Isi total harga.'; return; }
       f.querySelector('button').disabled = true;
-      try { await rpc('pesanan_buat', { p_event: a.id, p_klien: x.klien, p_wa: x.wa, p_tanggal: x.tanggal, p_total: total, p_jaminan: angka(x.jaminan) || 0 }); await muat(a); }
+      const pakaiAjak = !!x.teman || !!(x.voucher || '').trim();
+      try {
+        if (pakaiAjak) await rpc('ajak_pesanan_buat', { p_event: a.id, p_klien: x.klien, p_wa: x.wa, p_tanggal: x.tanggal, p_harga: total, p_jaminan: angka(x.jaminan) || 0, p_teman: !!x.teman, p_voucher: (x.voucher || '').trim() });
+        else await rpc('pesanan_buat', { p_event: a.id, p_klien: x.klien, p_wa: x.wa, p_tanggal: x.tanggal, p_total: total, p_jaminan: angka(x.jaminan) || 0 });
+        await muat(a);
+      }
       catch (er) { galat.textContent = `Gagal: ${er.message}`; f.querySelector('button').disabled = false; }
     };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Pesanan & pembayaran' }),
@@ -87,6 +114,7 @@
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Pesanan & pembayaran' }),
       el('p', {}, el('b', { textContent: STATUS[pes.status] }), pes.status === 'ditahan' && pes.ditahan_sampai ? ` · ditahan sampai ${tgl(pes.ditahan_sampai)}` : ''),
       el('p', { className: 'catatan', textContent: `Klien: ${pes.klien_nama}${pes.klien_wa ? ` · WA ${pes.klien_wa}` : ''}` }),
+      /Harga normal/.test(pes.catatan || '') ? el('p', { className: 'catatan', textContent: pes.catatan.replace(/(\d{5,})/g, (n) => rp(n)) }) : null,
       el('dl', { className: 'uang' }, el('dt', { textContent: 'Total tagihan' }), el('dd', { textContent: rp(totalTagih) }),
         el('dt', { textContent: 'Sudah masuk' }), el('dd', { textContent: rp(totalMasuk) }),
         el('dt', { textContent: 'Sisa' }), el('dd', { className: 'bersih', textContent: rp(totalTagih - totalMasuk) })),
@@ -169,6 +197,9 @@
       isian('DP (% dari total)', 'dp', { type: 'number', min: 0, max: 100, value: aturan.dp_persen, inputMode: 'numeric' }),
       isian('Pelunasan H-berapa sebelum acara', 'lunas', { type: 'number', min: 0, max: 90, value: aturan.lunas_hari, inputMode: 'numeric' }),
       isian('Tanggal ditahan berapa hari menunggu DP', 'tahan', { type: 'number', min: 1, max: 30, value: aturan.tahan_hari, inputMode: 'numeric' }),
+      'ajak_teman_persen' in aturan ? isian('Ajak teman: diskon teman yang memesan (%)', 'ajak_teman', { type: 'number', min: 0, max: 100, value: aturan.ajak_teman_persen, inputMode: 'numeric' }) : null,
+      'ajak_voucher_persen' in aturan ? isian('Ajak teman: voucher pengajak untuk booking berikutnya (%)', 'ajak_voucher', { type: 'number', min: 0, max: 100, value: aturan.ajak_voucher_persen, inputMode: 'numeric' }) : null,
+      'ajak_voucher_hari' in aturan ? isian('Voucher berlaku berapa hari', 'ajak_hari', { type: 'number', min: 30, max: 1100, value: aturan.ajak_voucher_hari, inputMode: 'numeric' }) : null,
       el('label', {}, 'Rekening tujuan transfer (tampil di invoice)', el('textarea', { name: 'rekening', rows: 2, maxLength: 300, value: aturan.rekening, placeholder: 'Contoh: BCA 1234567890 a.n. …' })),
       el('label', {}, 'Aturan batal & pindah tanggal (tampil di invoice)', el('textarea', { name: 'batal', rows: 4, maxLength: 800, value: aturan.aturan_batal })),
       el('p', { className: 'catatan', role: 'status' }),
@@ -177,7 +208,9 @@
       e.preventDefault();
       const x = Object.fromEntries(new FormData(f)), info = f.querySelector('[role=status]');
       try {
-        await rest('uang_aturan?id=eq.1', { method: 'PATCH', body: JSON.stringify({ dp_persen: +x.dp, lunas_hari: +x.lunas, tahan_hari: +x.tahan, rekening: x.rekening.trim(), aturan_batal: x.batal.trim(), contoh: false, diubah: new Date().toISOString() }) });
+        const ajakIsi = 'ajak_teman' in x ? { ajak_teman_persen: +x.ajak_teman, ajak_voucher_persen: +x.ajak_voucher, ajak_voucher_hari: +x.ajak_hari } : {};
+        await rest('uang_aturan?id=eq.1', { method: 'PATCH', body: JSON.stringify({ dp_persen: +x.dp, lunas_hari: +x.lunas, tahan_hari: +x.tahan, rekening: x.rekening.trim(), aturan_batal: x.batal.trim(), contoh: false, diubah: new Date().toISOString(), ...ajakIsi }) });
+        Object.assign(aturan, ajakIsi);
         aturan = { ...aturan, dp_persen: +x.dp, lunas_hari: +x.lunas, tahan_hari: +x.tahan, rekening: x.rekening.trim(), aturan_batal: x.batal.trim(), contoh: false };
         info.textContent = 'Tersimpan. Berlaku untuk pesanan baru; pesanan lama memakai aturan saat dibuat.';
       } catch (er) { info.textContent = `Gagal menyimpan: ${er.message}`; }

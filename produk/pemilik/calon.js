@@ -16,7 +16,7 @@
   const jamLalu = (t) => (Date.now() - new Date(t)) / 3600e3;
   const wa = (no, teks) => `https://wa.me/${encodeURIComponent(no)}?text=${encodeURIComponent(teks)}`;
 
-  let calon = [], acara = [], pesanan = [], pengajak = [], saring = 'aktif';
+  let calon = [], acara = [], pesanan = [], pengajak = [], hadiah = [], nKode = 0, saring = 'aktif';
 
   async function muat() {
     const w = $('#calon-isi');
@@ -25,7 +25,11 @@
       [calon, acara, pesanan] = await Promise.all([
         rest('calon_klien?select=*&order=dibuat.desc&limit=500'),
         rest('events?select=id,slug,status,config&status=neq.archived'),
-        rest('pesanan?select=event_id,status,token,tanggal_acara').catch(() => []),
+        rest('pesanan?select=event_id,status,token,tanggal_acara,klien_nama,klien_wa').catch(() => []),
+      ]);
+      [hadiah, nKode] = await Promise.all([
+        rest('ajak_hadiah?select=*&order=dibuat.desc').catch(() => []),
+        rest('ajak_kode?select=event_id').then((x) => x.length).catch(() => 0),
       ]);
     } catch (e) {
       w.replaceChildren(el('p', { className: 'catatan', textContent: /calon_klien/.test(e.message) ? 'Fitur Calon Klien belum dipasang di database. Jalankan supabase/JALANKAN-DI-USAHA.sql terbaru.' : `Gagal memuat: ${e.message}` }));
@@ -131,6 +135,28 @@
       ini.some((c) => c.alasan_batal) ? el('p', { className: 'catatan', textContent: `Alasan batal: ${per('alasan_batal', ALASAN)}` }) : null);
   }
 
+  // Ajak teman: kode dibagikan → calon dari kode → DP (voucher terbit) → voucher dipakai; biaya promo = total potongan.
+  function kartuAjak() {
+    if (!nKode && !hadiah.length && !calon.some((c) => c.ajak_kode)) return null;
+    const voucher = hadiah.filter((h) => h.jenis === 'voucher');
+    const biaya = hadiah.filter((h) => h.dipakai).reduce((s, h) => s + Number(h.nilai || 0), 0);
+    const namaTeman = (id) => calon.find((c) => c.id === id)?.nama || 'teman';
+    const baris = (v) => {
+      const k = pesanan.find((p) => p.event_id === v.pengajak_event);
+      const status = v.dipakai ? `dipakai (potongan Rp${Number(v.nilai).toLocaleString('id-ID')})` : v.berlaku_sampai < new Date().toLocaleDateString('sv-SE', { timeZone: WITA }) ? 'lewat masa berlaku' : v.dikirim ? 'sudah dikirim' : 'BELUM dikirim';
+      const li = el('li', {}, el('div', {}, el('b', { textContent: `${v.kode} · ${v.persen}%` }), ` untuk ${k?.klien_nama || 'pengajak'} (mengajak ${namaTeman(v.calon_id)}) · berlaku sampai ${tgl(v.berlaku_sampai)} · ${status}`));
+      if (!v.dipakai && k?.klien_wa && window.DK_AGENDA) {
+        const b = el('a', { className: 'tombol kecil', href: wa(k.klien_wa, window.DK_AGENDA.pesanVoucher(v, k.klien_nama, namaTeman(v.calon_id))), target: '_blank', rel: 'noopener', textContent: v.dikirim ? 'Kirim ulang via WA' : 'Kirim voucher via WA' });
+        b.onclick = () => { rest(`ajak_hadiah?id=eq.${v.id}`, { method: 'PATCH', body: JSON.stringify({ dikirim: new Date().toISOString() }) }).catch(() => {}); };
+        li.append(b);
+      }
+      return li;
+    };
+    return el('details', { className: 'kartu' }, el('summary', { textContent: `Ajak teman: ${calon.filter((c) => c.ajak_event).length} calon dari kode · ${voucher.length} jadi DP` }),
+      el('p', { className: 'catatan', textContent: `${nKode} kode sudah dibagikan · ${calon.filter((c) => c.ajak_event).length} calon klien datang dari kode · ${voucher.length} sudah DP (voucher terbit) · ${voucher.filter((v) => v.dipakai).length} voucher dipakai · biaya promo Rp${biaya.toLocaleString('id-ID')}` }),
+      voucher.length ? el('ul', { className: 'daftar-voucher' }, ...voucher.map(baris)) : el('p', { className: 'catatan', textContent: 'Voucher terbit otomatis saat teman yang memakai kode membayar DP.' }));
+  }
+
   function formTambah() {
     const f = el('form', { className: 'balas-form' },
       el('label', {}, 'Nama', el('input', { name: 'nama', required: true, maxLength: 80, autocomplete: 'off' })),
@@ -159,7 +185,7 @@
         b.setAttribute('aria-pressed', String(saring === v)); b.onclick = () => { saring = v; gambar(); };
         return b;
       }));
-    $('#calon-isi').replaceChildren(angka(), pilih,
+    $('#calon-isi').replaceChildren(angka(), kartuAjak(), pilih,
       urut.length ? el('ul', { className: 'daftar' }, urut.map(kartu)) : el('p', { className: 'catatan', textContent: saring === 'aktif' ? 'Belum ada calon klien yang sedang berjalan. Yang mengisi formulir di website muncul di sini.' : 'Kosong.' }),
       formTambah());
   }
