@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -71,6 +71,8 @@
       <span><b>Calon klien</b><small id="calon-hitung">Formulir website &amp; DM</small></span><span class="panah" aria-hidden="true">›</span></a>
     <a class="kartu-piringan" href="../cek-barang/pemilik.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M8 13l3 3 5-6"/></svg>
       <span><b>Cek Barang</b><small>Atur tas &amp; alat, lihat cek kru hari ini</small></span><span class="panah" aria-hidden="true">›</span></a>
+    <a class="kartu-piringan" href="#kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2"/></svg>
+      <span><b>Kalender acara</b><small>Tanggal terisi, status DP &amp; pelunasan</small></span><span class="panah" aria-hidden="true">›</span></a>
     <section class="sorot" aria-labelledby="h-hari-ini">
       <h2 id="h-hari-ini">Hari ini</h2>
       <ul id="hari-ini" class="daftar-acara"></ul>
@@ -82,6 +84,10 @@
     <h2>Tagihan perlu ditindaklanjuti</h2>
     <ul id="tagihan-beranda" class="daftar-acara"></ul>
     <p id="tagihan-beranda-kosong" class="catatan" hidden>Tidak ada tagihan jatuh tempo dalam 3 hari.</p>
+    <h2>Agenda persiapan 7 hari</h2>
+    <ul id="agenda" class="agenda"></ul>
+    <p id="agenda-kosong" class="catatan" hidden>Tidak ada item persiapan dalam 7 hari. Checklist dibuat di tab Kru tiap acara.</p>
+    <p id="agenda-lebih" class="catatan" hidden></p>
     <h2>Perlu ditindaklanjuti</h2>
     <ul id="tindakan" class="daftar-acara"></ul>
     <p id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
@@ -93,6 +99,12 @@
     <nav class="remah" aria-label="Posisi"><a href="#beranda">Beranda</a><span aria-hidden="true">›</span><span>Calon klien</span></nav>
     <h1 id="h-calon">Calon klien</h1>
     <div id="calon-isi"></div>
+  </section>
+
+  <section id="v-kalender" hidden aria-labelledby="h-kalender">
+    <nav class="remah" aria-label="Posisi"><a href="#beranda">Beranda</a><span aria-hidden="true">›</span><span>Kalender</span></nav>
+    <h1 id="h-kalender">Kalender acara</h1>
+    <div id="kalender-isi"></div>
   </section>
 
   <section id="v-acara" hidden aria-labelledby="h-acara">
@@ -309,12 +321,13 @@
 <script src="../bersama/bunyi.js" defer></script>
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script src="isi.js?v=4"></script>
 <script src="tamu.js?v=4"></script>
 <script src="kru.js?v=2"></script>
 <script src="uang.js?v=1"></script>
 <script src="calon.js?v=1"></script>
 <script src="kuis.js?v=1"></script>
+<script src="agenda.js?v=1"></script>
 </body>
 </html>

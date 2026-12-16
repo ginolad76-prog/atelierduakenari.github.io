@@ -89,7 +89,7 @@
   const jenis = (a) => a.config?.uji ? 'uji' : a.config?.is_sample ? 'contoh' : 'klien';
 
   // ---------- views & routing ----------
-  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon'];
+  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender'];
   function tampil(id) {
     for (const v of VIEW) $(v).hidden = v !== id;
     $('#status').hidden = true;
@@ -110,6 +110,7 @@
     if (hal === 'uji') return halamanUji();
     if (hal === 'akun') return halamanAkun();
     if (hal === 'calon') { tampil('#v-calon'); return window.DK_CALON?.muat(); }
+    if (hal === 'kalender') { tampil('#v-kalender'); return window.DK_AGENDA?.kalender(); }
     return beranda();
   }
 
@@ -124,6 +125,7 @@
     tampil('#v-beranda');
     window.DK_UANG?.beranda();
     window.DK_CALON?.beranda();
+    window.DK_AGENDA?.beranda();
     const klien = acara.filter((a) => jenis(a) === 'klien' && a.status !== 'archived');
     const waktu = (a) => a.config?.date ? new Date(a.config.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: WITA }) : '';
     $('#sapa').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: WITA });
@@ -667,7 +669,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   // isi.js (tab "Isi undangan") saves through here, so the same merge rules and the list refresh apply.
   window.DK_DASBOR = {
     C, api, token,
-    segarkanAcara: muatAcara,
+    segarkanAcara: () => { window.DK_AGENDA?.segarkan(); return muatAcara(); },
     async simpanIsi(isiBaru) {
       const config = { ...(sedang.config || {}), ...isiBaru };
       const [hasil] = await api(`/rest/v1/events?id=eq.${sedang.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ config }) });
