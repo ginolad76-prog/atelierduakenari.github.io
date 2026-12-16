@@ -22,10 +22,11 @@
   function pesanWA(p, a, klien) {
     const sapa = `Halo ${klien.klien_nama || 'Kak'},`;
     if (/^Minta ulasan/.test(p.judul)) return `${sapa} terima kasih sudah mempercayakan acara ${nama(a)} ke Atelier Dua Kenari.\n\nBoleh minta 1–2 kalimat kesan tentang layanan kami? Cukup balas pesan ini. Kalau berkenan, kesannya kami tampilkan sebagai testimoni (nama boleh disamarkan).`;
-    if (/^Tawarkan lanjutan/.test(p.judul)) return `${sapa} semoga kenangan acara ${nama(a)} masih terasa hangat.\n\nKalau mau, kami bisa bantu:\n• cetak album foto tamu\n• Piringan: lagu & pesan suara di piringan kenangan\n• perpanjang masa simpan hasil digital\n\nBalas saja pesan ini, nanti kami kirim pilihannya.`;
+    if (/^Tawarkan lanjutan/.test(p.judul)) return `${sapa} semoga kenangan acara ${nama(a)} masih terasa hangat.\n\nKalau mau, kami bisa bantu:\n• cetak album foto tamu\n• Piringan: lagu & pesan suara di piringan kenangan\n• perpanjang masa simpan hasil digital\n\nBalas saja pesan ini, nanti kami kirim pilihannya.${kodeAjak[a.id] ? `\n\nPunya teman atau saudara yang akan menikah? Bagikan kode ${kodeAjak[a.id]} atau tautan ini:\n${new URL(`../../website/?kode=${kodeAjak[a.id]}#kontak`, location.href).href}` : ''}`;
     return '';
   }
 
+  const kodeAjak = {};                                                                           // event_id → kode ajak teman
   async function beranda() {
     const w = $('#agenda'); if (!w) return;
     try {
@@ -41,8 +42,12 @@
         if (k?.status === 'batal') continue;
         const jatuh = tambahHari(t, p.h), sisa = selisih(jatuh);
         if (sisa > 7) continue;
-        daftar.push({ sisa, li: baris(p, a, k, sisa, jatuh) });
+        daftar.push({ p, a, k, sisa, jatuh });
       }
+      // Kode ajak teman untuk WA tawaran lanjutan (dibuat sekali per acara, sebelum tombol WA digambar).
+      await Promise.all(daftar.filter((x) => /^Tawarkan lanjutan/.test(x.p.judul) && x.k?.klien_wa && !kodeAjak[x.a.id])
+        .map((x) => rest('rpc/ajak_kode_buat', { method: 'POST', body: JSON.stringify({ p_event: x.a.id }) }).then((kd) => { kodeAjak[x.a.id] = kd; }).catch(() => {})));
+      for (const x of daftar) x.li = baris(x.p, x.a, x.k, x.sisa, x.jatuh);
       daftar.sort((x, y) => x.sisa - y.sisa);
       w.replaceChildren(...daftar.slice(0, 30).map((x) => x.li));
       $('#agenda-kosong').hidden = daftar.length > 0;

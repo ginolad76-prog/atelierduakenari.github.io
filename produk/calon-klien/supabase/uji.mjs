@@ -53,8 +53,30 @@ assert.equal((await lain(`select * from calon_klien`)).length, 0);
 await gagal(lain(`select calon_jadikan($1)`, [r.id]), /Hanya pemilik/);
 await gagal(anon(`select calon_jadikan($1)`, [r.id]), /permission|Hanya pemilik/);
 
+// ajak teman: kode per acara (pemilik saja, sekali), formulir dengan kode → sumber teman + tercatat dari acara mana
+await pem(`insert into events(slug, style, status, config) values ('rina-fajar', 'jawa', 'live', '{"names":["Rína","Fajar"]}'), ('acara-angka', 'jawa', 'live', '{"names":["1"]}')`);
+const evA = await satu(pem, `select id from events where slug = 'rina-fajar'`);
+const kA = await satu(pem, `select ajak_kode_buat($1)`, [evA]);
+assert.match(kA, /^RINA-\d{4}$/);
+assert.equal(await satu(pem, `select ajak_kode_buat($1)`, [evA]), kA);                       // dipakai ulang
+assert.match(await satu(pem, `select ajak_kode_buat(id) from events where slug = 'acara-angka'`), /^KENARI-\d{4}$/);
+await gagal(anon(`select ajak_kode_buat($1)`, [evA]), /permission|Hanya pemilik/);
+await gagal(lain(`select ajak_kode_buat($1)`, [evA]), /Hanya pemilik/);
+await gagal(anon(`select * from ajak_kode`), /permission/);
+assert.equal((await lain(`select * from ajak_kode`)).length, 0);
+await gagal(pem(`insert into ajak_kode(event_id, kode) values ($1, 'AB-1234')`, [evA]), /permission/);
+const kirimKode = (nama, wa, kode) => satu(anon, `select tanya_kirim($1,$2,null,'pernikahan',null,'',null,'','instagram','',$3)`, [nama, wa, kode]);
+assert.equal(await kirimKode('Teman Rina', '081233334444', ` ${kA.toLowerCase()} `), 'ok');
+const tA = (await pem(`select * from calon_klien where wa = '6281233334444'`))[0];
+assert.equal(tA.ajak_event, evA); assert.equal(tA.ajak_kode, kA); assert.equal(tA.sumber, 'teman');
+assert.equal(await kirimKode('Kode Salah', '081233335555', 'RINA-0000<script>'), 'ok');     // kode salah: tetap ok, tidak bocor
+const tB = (await pem(`select * from calon_klien where wa = '6281233335555'`))[0];
+assert.equal(tB.ajak_event, null); assert.equal(tB.sumber, 'instagram'); assert.equal(tB.ajak_kode, 'RINA-0000SCRIPT');
+assert.equal(await kirim('Tanpa Kode', '081233336666'), 'ok');                              // panggilan lama 10 isian tetap jalan
+assert.equal((await pem(`select ajak_kode from calon_klien where wa = '6281233336666'`))[0].ajak_kode, null);
+
 // batas harian 150
-await pem(`insert into calon_klien(nama, wa, dari_website) select 'x' || g, (6280000000000 + g)::text, true from generate_series(1, 148) g`);
+await pem(`insert into calon_klien(nama, wa, dari_website) select 'x' || g, (6280000000000 + g)::text, true from generate_series(1, 148 - 3) g`);
 await gagal(kirim('Ramai', '081211112222'), /ramai/);
 
 // pemilik: tahap + jadikan acara (slug unik, draf, nama & tanggal), idempoten
@@ -71,6 +93,6 @@ await gagal(pem(`update calon_klien set alasan_batal = 'iseng' where id = $1`, [
 
 // BATAL bersih, acara tetap
 await db.exec(readFileSync(new URL('BATAL-calon.sql', import.meta.url), 'utf8'));
-assert.equal(await satu(pem, `select count(*)::int from pg_tables where tablename = 'calon_klien'`), 0);
+assert.equal(await satu(pem, `select count(*)::int from pg_tables where tablename in ('calon_klien', 'ajak_kode')`), 0);
 assert.equal(await satu(pem, `select count(*)::int from events where slug = $1`, [s1]), 1);
 console.log('Calon Klien: semua uji lolos');

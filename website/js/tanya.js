@@ -6,6 +6,9 @@ var f=document.getElementById("form-tanya");if(!f)return;
 var WA="6281345306571",C=window.UNDANGAN_CONFIG||{},galat=f.querySelector(".tanya-galat");
 var NAMA={"undangan-digital":"Undangan","buku-tamu-digital":"Buku tamu","ipadbooth-acara":"Photobooth","qr-digicam":"Kamera tamu","telepon-pesan-suara":"Telepon pesan suara"};
 var hari=new Date(Date.now()+8*36e5).toISOString().slice(0,10);f.tanggal.min=hari;
+// Tautan ajak teman (?kode=RINA-4821): kode langsung terisi dan sumber jadi "Teman / keluarga".
+var kodeUrl=(new URLSearchParams(location.search).get("kode")||"").replace(/[^A-Za-z0-9-]/g,"").slice(0,20).toUpperCase();
+if(kodeUrl&&f.kode){f.kode.value=kodeUrl;f.sumber.value="teman"}
 function simpan(isi){
   if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY)return Promise.resolve();
   var ab=new AbortController();setTimeout(function(){ab.abort()},6000);
@@ -24,11 +27,13 @@ f.addEventListener("submit",function(e){
   var teks="Halo Dua Kenari, saya "+nama+".\nTanggal acara: "+tgl+"\nJenis acara: "+f.jenis.options[f.jenis.selectedIndex].text+
     (f.tamu.value?"\nPerkiraan tamu: "+f.tamu.value.replace(/\D/g,""):"")+(f.lokasi.value.trim()?"\nLokasi: "+f.lokasi.value.trim():"")+
     "\nLayanan yang diminati: "+(lay.length?lay.map(function(x){return NAMA[x]}).join(", "):"masih bingung, mohon dibantu");
+  var kode=f.kode?f.kode.value.replace(/[^A-Za-z0-9-]/g,"").slice(0,20).toUpperCase():"";
+  if(kode)teks+="\nKode dari teman: "+kode;
   var b=f.querySelector("button[type=submit]");b.disabled=true;
   // Buka tab WhatsApp lebih dulu (supaya tidak diblokir), alamatnya diisi setelah data tersimpan.
   var w=window.open("","_blank");
   simpan({p_nama:nama,p_wa:wa,p_tanggal:f.tanggal.value||null,p_jenis:f.jenis.value,p_tamu:parseInt(f.tamu.value.replace(/\D/g,""),10)||null,p_lokasi:f.lokasi.value.trim(),
-    p_layanan:lay,p_pesan:"",p_sumber:f.sumber.value,p_madu:f.madu.value})
+    p_layanan:lay,p_pesan:"",p_sumber:f.sumber.value,p_madu:f.madu.value,p_kode:kode})
   .then(function(){
     var u="https://wa.me/"+WA+"?text="+encodeURIComponent(teks);
     if(w){w.opener=null;w.location.href=u}else location.href=u;

@@ -32,13 +32,35 @@ grant select, insert, update, delete on public.calon_klien to authenticated;
 drop policy if exists calon_pemilik on public.calon_klien;
 create policy calon_pemilik on public.calon_klien for all to authenticated using (public.is_pemilik()) with check (public.is_pemilik());
 
+-- ---------- Ajak teman (saran 39) ----------
+-- Tiap klien yang acaranya selesai mendapat kode (mis. RINA-4821) di WA tawaran lanjutan H+14. Calon klien baru mengisi kode itu
+-- di formulir tanya; di dasbor tercatat dia datang dari acara siapa. Hadiah dicatat terpisah setelah pemilik menentukan hadiahnya.
+create table if not exists public.ajak_kode (
+  event_id uuid primary key references public.events(id) on delete cascade,
+  kode text not null unique check (kode ~ '^[A-Z]{2,8}-[0-9]{4}$'),
+  dibuat timestamptz not null default now()
+);
+alter table public.ajak_kode enable row level security;
+revoke all on public.ajak_kode from anon;
+revoke insert, update, delete on public.ajak_kode from authenticated;            -- kode hanya dibuat lewat ajak_kode_buat
+grant select on public.ajak_kode to authenticated;
+drop policy if exists ajak_pemilik on public.ajak_kode;
+create policy ajak_pemilik on public.ajak_kode for select to authenticated using (public.is_pemilik());
+alter table public.calon_klien add column if not exists ajak_kode text check (ajak_kode is null or char_length(ajak_kode) <= 20);
+alter table public.calon_klien add column if not exists ajak_event uuid references public.events(id) on delete set null;
+
 -- ---------- Pengunjung website ----------
 -- Kirim formulir tanya. p_madu = kolom jebakan (tersembunyi; diisi = robot, diterima diam-diam tanpa disimpan).
 -- Batas: nomor WA yang sama sekali per 10 menit; 150 kiriman per hari untuk seluruh website.
+-- p_kode = kode ajak teman (boleh kosong). Kode yang tidak dikenal tetap disimpan apa adanya, tanpa memberi tahu pengirim
+-- apakah kodenya benar (supaya kode orang lain tidak bisa ditebak-tebak).
+drop function if exists public.tanya_kirim(text, text, date, text, int, text, text[], text, text, text);
 create or replace function public.tanya_kirim(p_nama text, p_wa text, p_tanggal date, p_jenis text, p_tamu int, p_lokasi text,
-  p_layanan text[], p_pesan text, p_sumber text, p_madu text default '') returns text
+  p_layanan text[], p_pesan text, p_sumber text, p_madu text default '', p_kode text default '') returns text
 language plpgsql volatile security definer set search_path = public as $$
 declare v_wa text := regexp_replace(coalesce(p_wa, ''), '[^0-9]', '', 'g'); bersih text;
+  v_kode text := nullif(left(upper(regexp_replace(coalesce(p_kode, ''), '[^A-Za-z0-9-]', '', 'g')), 20), '');
+  v_ajak uuid := (select event_id from ajak_kode where kode = v_kode);
 begin
   if coalesce(p_madu, '') <> '' then return 'ok'; end if;
   if v_wa like '0%' then v_wa := '62' || substr(v_wa, 2); end if;
@@ -52,14 +74,15 @@ begin
   if (select count(*) from calon_klien where dari_website and dibuat > now() - interval '1 day') >= 150 then
     raise exception 'Formulir sedang ramai. Langsung chat WhatsApp kami saja.' using errcode = 'P0001';
   end if;
-  insert into calon_klien(nama, wa, tanggal_acara, jenis_acara, jumlah_tamu, lokasi, layanan, pesan, sumber, dari_website)
+  insert into calon_klien(nama, wa, tanggal_acara, jenis_acara, jumlah_tamu, lokasi, layanan, pesan, sumber, dari_website, ajak_kode, ajak_event)
   values (bersih, v_wa, p_tanggal,
     case when p_jenis in ('pernikahan', 'lamaran', 'ulang_tahun', 'perusahaan', 'lain') then p_jenis else 'lain' end,
     case when p_tamu between 1 and 20000 then p_tamu end,
     left(btrim(regexp_replace(coalesce(p_lokasi, ''), '[[:cntrl:]<>]', '', 'g')), 120),
     coalesce((select array_agg(distinct x) from unnest(coalesce(p_layanan, '{}')) x where x ~ '^[a-z-]{2,30}$'), '{}')::text[],
     left(btrim(regexp_replace(coalesce(p_pesan, ''), '[[:cntrl:]<>]', ' ', 'g')), 500),
-    case when p_sumber in ('instagram', 'tiktok', 'google', 'teman', 'vendor', 'wa', 'lain') then p_sumber else 'lain' end, true);
+    case when v_ajak is not null then 'teman' when p_sumber in ('instagram', 'tiktok', 'google', 'teman', 'vendor', 'wa', 'lain') then p_sumber else 'lain' end,
+    true, v_kode, v_ajak);
   return 'ok';
 end $$;
 
@@ -88,6 +111,27 @@ begin
   return s;
 end $$;
 
-revoke all on function public.tanya_kirim(text, text, date, text, int, text, text[], text, text, text), public.calon_jadikan(uuid) from public;
-grant execute on function public.tanya_kirim(text, text, date, text, int, text, text[], text, text, text) to anon, authenticated;
+-- Pemilik: kode ajak teman untuk satu acara (dibuat sekali, dipakai ulang). Awalan dari nama pertama mempelai.
+create or replace function public.ajak_kode_buat(p_event uuid) returns text
+language plpgsql volatile security definer set search_path = public as $$
+declare k text; dasar text;
+begin
+  if not is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  select kode into k from ajak_kode where event_id = p_event;
+  if k is not null then return k; end if;
+  select left(upper(regexp_replace(translate(coalesce(config->'names'->>0, ''), 'ÀÁÂÃÄÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜàáâãäèéêëìíîïòóôõöùúûü', 'AAAAAEEEEIIIIOOOOOUUUUaaaaaeeeeiiiiooooouuuu'), '[^A-Za-z]', '', 'g')), 8)
+    into dasar from events where id = p_event;
+  if dasar is null then raise exception 'Acara tidak ditemukan' using errcode = 'P0002'; end if;
+  if char_length(dasar) < 2 then dasar := 'KENARI'; end if;
+  loop
+    k := dasar || '-' || lpad((floor(random() * 10000))::int::text, 4, '0');
+    exit when not exists (select 1 from ajak_kode where kode = k);
+  end loop;
+  insert into ajak_kode(event_id, kode) values (p_event, k);
+  return k;
+end $$;
+
+revoke all on function public.tanya_kirim(text, text, date, text, int, text, text[], text, text, text, text), public.calon_jadikan(uuid), public.ajak_kode_buat(uuid) from public;
+grant execute on function public.tanya_kirim(text, text, date, text, int, text, text[], text, text, text, text) to anon, authenticated;
+grant execute on function public.ajak_kode_buat(uuid) to authenticated;
 grant execute on function public.calon_jadikan(uuid) to authenticated;

@@ -16,7 +16,7 @@
   const jamLalu = (t) => (Date.now() - new Date(t)) / 3600e3;
   const wa = (no, teks) => `https://wa.me/${encodeURIComponent(no)}?text=${encodeURIComponent(teks)}`;
 
-  let calon = [], acara = [], pesanan = [], saring = 'aktif';
+  let calon = [], acara = [], pesanan = [], pengajak = [], saring = 'aktif';
 
   async function muat() {
     const w = $('#calon-isi');
@@ -31,8 +31,16 @@
       w.replaceChildren(el('p', { className: 'catatan', textContent: /calon_klien/.test(e.message) ? 'Fitur Calon Klien belum dipasang di database. Jalankan supabase/JALANKAN-DI-USAHA.sql terbaru.' : `Gagal memuat: ${e.message}` }));
       return;
     }
+    // Acara pengajak (kode ajak teman) sering sudah diarsipkan, jadi diambil terpisah.
+    const id = [...new Set(calon.map((c) => c.ajak_event).filter(Boolean))];
+    pengajak = id.length ? await rest(`events?select=id,slug,config&id=in.(${id.join(',')})`).catch(() => []) : [];
     gambar();
   }
+  const diajak = (c) => {
+    if (!c.ajak_kode) return null;
+    const a = pengajak.find((x) => x.id === c.ajak_event);
+    return el('div', { className: 'catatan', textContent: a ? `Diajak klien ${(a.config?.names || []).join(' & ') || a.slug} (kode ${c.ajak_kode})` : `Kode teman ${c.ajak_kode} tidak dikenal` });
+  };
   // Pengingat: yang menahan pemilik (dipakai juga di Beranda).
   const perluTindak = (c) => (c.tahap === 'baru' && jamLalu(c.dibuat) >= 24 ? `Belum dibalas ${Math.floor(jamLalu(c.dibuat))} jam`
     : c.tahap === 'baru' ? 'Baru masuk, belum dibalas'
@@ -104,6 +112,7 @@
       el('div', { className: 'catatan', textContent: [tgl(c.tanggal_acara), c.jenis_acara.replace('_', ' '), c.jumlah_tamu ? `${c.jumlah_tamu} tamu` : '', c.lokasi, `WA ${c.wa}`].filter(Boolean).join(' · ') }),
       c.layanan.length ? el('div', { className: 'catatan', textContent: `Minat: ${c.layanan.map((x) => LAYANAN[x] || x).join(', ')}` }) : null,
       c.pesan ? el('div', { className: 'catatan', textContent: `“${c.pesan}”` }) : null,
+      diajak(c),
       bt.length ? el('div', { className: 'catatan galat-kecil', textContent: `Tanggal bentrok: sudah ada ${bt.join(', ')}. Cek jumlah alat & kru.` }) : null,
       tindak ? el('div', { className: `catatan${/jam|hari/.test(tindak) ? ' galat-kecil' : ''}`, textContent: tindak }) : null,
       el('div', { className: 'tombol-baris' }, pilihBalas, kirim),
