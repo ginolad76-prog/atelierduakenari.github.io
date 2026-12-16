@@ -229,6 +229,7 @@ begin
   if nullif(btrim(coalesce(p_voucher, '')), '') is not null then
     perform voucher_cek(p_voucher);
     select * into h from ajak_hadiah where jenis = 'voucher' and kode = upper(btrim(p_voucher)) for update;
+    if h.dipakai is not null then raise exception 'Voucher sudah dipakai' using errcode = 'P0001'; end if; -- dua pesanan bersamaan
     pv := h.persen; cv := round(p_harga * pv / 100.0);
     ket := ket || format('voucher %s %s%% -%s', h.kode, pv, cv);
   end if;
