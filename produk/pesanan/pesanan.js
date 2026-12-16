@@ -20,7 +20,7 @@
   const tgl = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00+08:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' }) : '');
   const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
   const main = $('#isi');
-  let d = null;
+  let d = null, kq = null;   // kq: kuesioner_klien (sakelar + isian), null bila fitur belum dipasang
 
   async function rpc(fn, args) {
     if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('Halaman belum tersambung ke server.');
@@ -67,12 +67,12 @@
          el('table', {}, baris('Telah terima dari', d.klien), baris('Sejumlah', rp(b.jumlah)), baris('Untuk', `${t.judul} (${t.nomor})`),
            baris('Acara', `${d.acara} · ${tgl(d.tanggal)}`), baris('Cara bayar', b.cara), baris('Tanggal', tgl(b.tanggal))),
          el('p', { class: 'kecil' }, 'Kuitansi ini dibuat otomatis setelah pembayaran dicek Atelier Dua Kenari.')];
-    doc.replaceChildren(...[el('div', { class: 'kop' }, el('span', { class: 'dk' }, 'dk'), el('div', {}, el('b', {}, 'Atelier Dua Kenari'), el('small', {}, 'Samarinda · kenari.dkandco.id'))),
+    doc.replaceChildren(el('div', { class: 'kop' }, el('span', { class: 'dk' }, 'dk'), el('div', {}, el('b', {}, 'Atelier Dua Kenari'), el('small', {}, 'Samarinda · kenari.dkandco.id'))),
       d.contoh && el('p', { class: 'contoh' }, 'CONTOH: aturan pembayaran belum dipastikan, dokumen ini belum berlaku.'),
       ...isi,
       el('div', { class: 'tanpa-cetak tombol-baris' },
         el('button', { class: 'tombol utama', type: 'button', on: { click: () => print() } }, 'Simpan PDF / cetak'),
-        el('button', { class: 'tombol', type: 'button', on: { click: tutupCetak } }, 'Kembali'))].filter(Boolean));
+        el('button', { class: 'tombol', type: 'button', on: { click: tutupCetak } }, 'Kembali')));
     doc.hidden = false; main.hidden = true; document.body.classList.add('mode-cetak'); scrollTo(0, 0);
   }
   function tutupCetak() { $('#cetak').hidden = true; main.hidden = false; document.body.classList.remove('mode-cetak'); }
@@ -108,6 +108,93 @@
       el('label', { for: `${id}-f` }, 'Foto bukti transfer'), foto, pesan, kirim);
   }
 
+
+  // ---------- portal acara (sakelar portal_aktif) + kuesioner klien (sakelar kuesioner_aktif) ----------
+  const hariIni = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Makassar' });
+  const hariLagi = () => Math.round((new Date(`${String(d.tanggal).slice(0, 10)}T00:00:00Z`) - new Date(`${hariIni()}T00:00:00Z`)) / 864e5);
+  const dataLengkap = () => !!(kq?.isi?.gedung && kq.isi.jam_mulai && kq.isi.narahubung_nama);
+  function kartuPortal() {
+    const h = hariLagi();
+    const L = [
+      ['Bayar DP supaya tanggal terkunci', d.status === 'terkunci' || d.status === 'lunas'],
+      kq.kuesioner && ['Isi data acara: tempat, jam, dan narahubung', dataLengkap(), '#data-acara'],
+      ['Lunasi sisa tagihan', d.status === 'lunas'],
+      [`Hari bahagia kalian, ${tgl(d.tanggal)}`, h < 0],
+      ['Kenangan acara kami kirim lewat halaman Serah Terima', false],
+    ].filter(Boolean);
+    const kini = L.findIndex((x) => !x[1]);
+    return el('section', { class: 'kartu portal', 'aria-labelledby': 'portal-judul' },
+      el('p', { class: 'hitung' }, el('b', {}, h > 1 ? `${h} hari lagi` : h === 1 ? 'Besok' : h === 0 ? 'Hari ini' : 'Acara sudah lewat'),
+        h >= 0 && el('span', { class: 'kecil' }, ` menuju ${tgl(d.tanggal)}`)),
+      el('h2', { id: 'portal-judul' }, 'Langkah kalian'),
+      el('ol', { class: 'langkah' }, L.map(([teks, selesai, tautan], i) => el('li', { class: selesai ? 'selesai' : i === kini ? 'sekarang' : '' },
+        el('span', { class: 'tanda', 'aria-hidden': 'true' }, selesai ? '✓' : String(i + 1)),
+        tautan && !selesai ? el('a', { href: tautan }, teks) : el('span', {}, teks),
+        el('span', { class: 'sr' }, selesai ? ' (selesai)' : i === kini ? ' (langkah sekarang)' : '')))));
+  }
+
+  const PILIH = {
+    listrik: ['Ada colokan listrik di dekat tempat kami?', [['ada', 'Ada'], ['tidak', 'Tidak ada'], ['tanya', 'Belum tahu']]],
+    sinyal: ['Sinyal HP di gedung?', [['bagus', 'Bagus'], ['lemah', 'Lemah'], ['tidak_ada', 'Tidak ada'], ['tidak_tahu', 'Belum tahu']]],
+    izin_portofolio: ['Boleh foto dan video acara ini kami tampilkan sebagai contoh karya?', [['ya', 'Boleh'], ['tanpa_wajah', 'Boleh, tanpa wajah'], ['tidak', 'Tidak boleh']]],
+  };
+  function kartuKuesioner() {
+    const isi = kq.isi || {};
+    const judul = el('h2', { id: 'data-acara-judul' }, 'Data acara');
+    if (kq.kunci) {
+      const baris = (k, v) => v && el('div', {}, el('dt', {}, k), el('dd', {}, v));
+      const pilih = (k) => (PILIH[k][1].find((x) => x[0] === isi[k]) || [])[1];
+      return el('section', { class: 'kartu', id: 'data-acara', 'aria-labelledby': 'data-acara-judul' }, judul,
+        el('p', { class: 'kecil' }, d.status === 'batal' ? 'Pesanan dibatalkan.' : 'Data dikunci 2 hari sebelum acara. Ada perubahan? Kabari kami lewat WhatsApp.'),
+        kq.isi ? el('dl', { class: 'ringkas' }, baris('Narahubung', [isi.narahubung_nama, isi.narahubung_wa].filter(Boolean).join(' · ')), baris('Tempat', isi.gedung),
+          baris('Alamat', isi.alamat), baris('Jam', [isi.jam_masuk && `masuk ${isi.jam_masuk.slice(0, 5)}`, isi.jam_mulai && `mulai ${isi.jam_mulai.slice(0, 5)}`, isi.jam_selesai && `selesai ${isi.jam_selesai.slice(0, 5)}`].filter(Boolean).join(', ')),
+          baris('Perkiraan tamu', isi.tamu && String(isi.tamu)), baris('Listrik', pilih('listrik')), baris('Sinyal', pilih('sinyal')), baris('Vendor lain', isi.vendor),
+          baris('Permintaan khusus', isi.catatan), baris('Contoh karya', pilih('izin_portofolio'))) : el('p', {}, 'Data acara belum diisi.'));
+    }
+    const KUNCI_DRAF = `dk-data-acara-${token.slice(0, 12)}`;
+    let draf = {}; try { draf = JSON.parse(localStorage.getItem(KUNCI_DRAF) || '{}'); } catch { /* draf rusak: abaikan */ }
+    const nilai = (k) => String(draf[k] ?? isi[k] ?? '');
+    const isian = (nama, label, at = {}, bantu) => [el('label', { for: `k-${nama}` }, label), bantu && el('p', { class: 'bantu', id: `k-${nama}-b` }, bantu),
+      el(at.rows ? 'textarea' : 'input', { id: `k-${nama}`, name: nama, autocomplete: 'off', 'aria-describedby': bantu && `k-${nama}-b`, ...at, value: at.rows ? null : nilai(nama) }, at.rows ? nilai(nama) : null)];
+    const jam = (nama, label) => el('div', {}, el('label', { for: `k-${nama}` }, label), el('input', { id: `k-${nama}`, name: nama, type: 'time', value: nilai(nama).slice(0, 5) }));
+    const pilihan = (nama) => el('fieldset', { class: 'pilih' }, el('legend', {}, PILIH[nama][0]),
+      el('div', { class: 'pil-baris' }, PILIH[nama][1].map(([v, t]) => el('label', { class: 'pil' }, el('input', { type: 'radio', name: nama, value: v, checked: nilai(nama) === v }), el('span', {}, t)))));
+    const pesan = el('p', { class: 'pesan', id: 'pesan-data', role: 'status', 'aria-live': 'polite' });
+    const simpan = el('button', { class: 'tombol utama', type: 'submit' }, 'Simpan data acara');
+    const f = el('form', { class: 'data-acara', novalidate: true },
+      ...isian('narahubung_nama', 'Narahubung di hari acara', { maxlength: 40 }, 'Orang yang bisa kami hubungi di lokasi, misalnya saudara atau WO.'),
+      ...isian('narahubung_wa', 'WhatsApp narahubung', { inputmode: 'tel', maxlength: 20, placeholder: '0812…' }),
+      ...isian('gedung', 'Nama gedung atau tempat', { maxlength: 120 }),
+      ...isian('alamat', 'Alamat', { rows: 2, maxlength: 300 }),
+      ...isian('peta', 'Tautan Google Maps (kalau ada)', { inputmode: 'url', maxlength: 500, placeholder: 'https://maps.app.goo.gl/…' }),
+      el('div', { class: 'tiga' }, jam('jam_masuk', 'Boleh masuk gedung'), jam('jam_mulai', 'Acara mulai'), jam('jam_selesai', 'Acara selesai')),
+      ...isian('tamu', 'Perkiraan jumlah tamu', { inputmode: 'numeric', maxlength: 5 }),
+      pilihan('listrik'), pilihan('sinyal'),
+      ...isian('vendor', 'Vendor lain di acara (WO, dekorasi, foto, MC)', { rows: 2, maxlength: 500 }),
+      ...isian('catatan', 'Permintaan khusus', { rows: 3, maxlength: 800 }),
+      pilihan('izin_portofolio'),
+      el('p', { class: 'bantu' }, 'Boleh diisi sebagian dulu. Bisa diubah sampai 2 hari sebelum acara.'),
+      pesan, simpan);
+    f.addEventListener('input', () => { try { localStorage.setItem(KUNCI_DRAF, JSON.stringify(Object.fromEntries(new FormData(f)))); } catch { /* penyimpanan HP penuh */ } });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (simpan.disabled) return;
+      simpan.disabled = true; simpan.textContent = 'Menyimpan…'; pesan.className = 'pesan';
+      try {
+        await rpc('kuesioner_simpan', { p_token: token, p_isi: Object.fromEntries(new FormData(f)) });
+        try { localStorage.removeItem(KUNCI_DRAF); } catch { /* abaikan */ }
+        kq = await rpc('kuesioner_klien', { p_token: token });
+        tampil();
+        const p = $('#pesan-data'); p.textContent = 'Tersimpan. Terima kasih, data ini kami pakai untuk menyiapkan kru.'; p.scrollIntoView({ block: 'center' });
+      } catch (er) {
+        pesan.className = 'pesan galat'; pesan.textContent = `${er.message} Isian kalian tetap tersimpan di HP ini.`;
+        simpan.disabled = false; simpan.textContent = 'Simpan data acara';
+      }
+    });
+    return el('section', { class: 'kartu', id: 'data-acara', 'aria-labelledby': 'data-acara-judul' }, judul,
+      el('p', { class: 'kecil' }, dataLengkap() ? 'Terima kasih, data utama sudah lengkap. Ubah kalau ada yang berganti.' : 'Isi sekali, supaya kru kami datang tepat waktu dan membawa alat yang pas.'), f);
+  }
+
   function tampil() {
     const [j, ket] = judulStatus();
     const kartu = d.tagihan.map((t) => {
@@ -124,13 +211,15 @@
           kuitansi.map((b) => el('button', { class: 'tombol', type: 'button', on: { click: () => cetak('kuitansi', t, b) } }, `Kuitansi ${b.kuitansi}`))),
         sisaTagihan(t) > 0 && !menunggu(t) && d.status !== 'batal' && el('details', {}, el('summary', {}, 'Sudah transfer? Kirim bukti'), formBukti(t)));
     });
-    main.replaceChildren(...[   // nilai false/kosong dibuang (dulu "false" tampil di halaman)
+    main.replaceChildren(
       d.contoh && el('p', { class: 'contoh' }, 'CONTOH: aturan pembayaran belum dipastikan Atelier Dua Kenari. Tunggu konfirmasi sebelum membayar.'),
       el('section', { class: `kartu sorot ${d.status}` }, el('p', { class: 'kecil' }, `${d.acara} · untuk ${d.klien}`), el('h1', {}, j), el('p', {}, ket)),
+      kq?.portal && d.status !== 'batal' && kartuPortal(),
       el('p', { id: 'pesan-umum', class: 'pesan', role: 'status', 'aria-live': 'polite' }),
       ...kartu,
       d.rekening && el('section', { class: 'kartu' }, el('h2', {}, 'Rekening tujuan'), el('p', { class: 'rekening' }, d.rekening)),
-      el('section', { class: 'kartu' }, el('h2', {}, 'Aturan batal & pindah tanggal'), el('p', {}, d.aturan_batal))].filter(Boolean));
+      kq?.kuesioner && kartuKuesioner(),
+      el('section', { class: 'kartu' }, el('h2', {}, 'Aturan batal & pindah tanggal'), el('p', {}, d.aturan_batal)));
   }
 
   async function muat() {
@@ -138,7 +227,8 @@
     try { d = await rpc('pesanan_klien', { p_token: token }); }
     catch (e) { if (!d) main.replaceChildren(el('section', { class: 'kartu' }, el('h1', {}, 'Tagihan belum bisa dibuka'), el('p', {}, e.message))); return; }
     if (!d) { main.replaceChildren(el('section', { class: 'kartu' }, el('h1', {}, 'Tautan tidak dikenali'), el('p', {}, 'Tautan ini salah atau sudah diganti. Minta tautan baru ke Atelier Dua Kenari.'))); return; }
-    document.title = `Pembayaran ${d.acara} · Atelier Dua Kenari`;
+    kq = await rpc('kuesioner_klien', { p_token: token }).catch(() => kq);   // gagal/belum dipasang: halaman tagihan tetap jalan
+    document.title = `${kq?.portal ? 'Acara' : 'Pembayaran'} ${d.acara} · Atelier Dua Kenari`;
     tampil();
   }
   muat();

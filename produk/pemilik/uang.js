@@ -17,7 +17,7 @@
   const linkKlien = (p) => new URL(`../pesanan/#t=${p.token}`, location.href).href;
   const waKe = (no, teks) => `https://wa.me/${no ? encodeURIComponent(no.replace(/^0/, '62')) : ''}?text=${encodeURIComponent(teks)}`;
 
-  let a = null, aturan = null, pes = null, tagihan = [], bayar = [], ajak = null;
+  let a = null, aturan = null, pes = null, tagihan = [], bayar = [], ajak = null, kq = null;
   const masuk = (t) => bayar.filter((b) => b.tagihan_id === t.id && b.status === 'cocok').reduce((s, b) => s + Number(b.jumlah), 0);
 
   async function muatData() {
@@ -30,6 +30,7 @@
       rest(`pembayaran?select=id,tagihan_id,jumlah,cara,dari_klien,catatan,status,nomor_kuitansi,diputus,dibuat,tagihan!inner(pesanan_id)&tagihan.pesanan_id=eq.${pes.id}&order=dibuat.asc`),
     ]) : [[], []];
     ajak = pes ? null : await rpc('ajak_info', { p_event: a.id }).catch(() => null);   // acara ini datang dari kode ajak teman?
+    kq = pes ? (await rest(`kuesioner?pesanan_id=eq.${pes.id}&select=*`).catch(() => []))[0] || null : null;   // data acara dari klien
   }
   async function muat(acara) {
     a = acara;
@@ -41,7 +42,7 @@
     }
     gambar();
   }
-  const gambar = () => $('#uang-acara').replaceChildren(...(pes ? [kartuPesanan(), kartuBukti(), kartuTagihan()] : [kartuBaru()]), kartuAturan());
+  const gambar = () => $('#uang-acara').replaceChildren(...(pes ? [kartuPesanan(), kartuBukti(), kartuTagihan(), kartuKuesioner()] : [kartuBaru()]), kartuAturan());
 
   // ---------- pesanan baru ----------
   function kartuBaru() {
@@ -123,6 +124,44 @@
       pes.klien_wa ? null : el('p', { className: 'catatan', textContent: 'Belum ada nomor WA klien: tombol WA membuka WhatsApp tanpa penerima.' }));
   }
 
+
+  // ---------- data acara dari klien (kuesioner) → salin ke brief kru ----------
+  const PILIH = { listrik: { ada: 'Ada listrik dekat area', tidak: 'Tidak ada listrik dekat area', tanya: 'Listrik: belum tahu' },
+    sinyal: { bagus: 'Sinyal bagus', lemah: 'Sinyal lemah', tidak_ada: 'Tidak ada sinyal', tidak_tahu: 'Sinyal: belum tahu' },
+    izin_portofolio: { ya: 'Boleh jadi contoh karya', tanpa_wajah: 'Contoh karya tanpa wajah', tidak: 'Tidak boleh jadi contoh karya' } };
+  function kartuKuesioner() {
+    if (!aturan?.kuesioner_aktif && !kq) return null;
+    const judul = el('h2', { textContent: 'Data acara dari klien' });
+    if (!kq) {
+      const minta = pes.klien_wa ? el('a', { className: 'tombol kecil utama', target: '_blank', rel: 'noopener', textContent: 'Minta isi via WA',
+        href: waKe(pes.klien_wa, `Halo ${pes.klien_nama}, supaya kru kami datang tepat waktu dan membawa alat yang pas, mohon isi data acara (tempat, jam, narahubung) di tautan ini. Isinya cuma beberapa menit:\n${linkKlien(pes)}\n\nTerima kasih. Atelier Dua Kenari`) }) : null;
+      return el('section', { className: 'kartu' }, judul, el('p', { className: 'catatan', textContent: 'Klien belum mengisi. Kolom isiannya ada di bawah tagihan pada halaman klien.' }), minta && el('div', { className: 'tombol-baris' }, minta));
+    }
+    const jam = [kq.jam_masuk && `masuk ${kq.jam_masuk.slice(0, 5)}`, kq.jam_mulai && `mulai ${kq.jam_mulai.slice(0, 5)}`, kq.jam_selesai && `selesai ${kq.jam_selesai.slice(0, 5)}`].filter(Boolean).join(', ');
+    const baris = [['Narahubung', [kq.narahubung_nama, kq.narahubung_wa].filter(Boolean).join(' · ')], ['Tempat', kq.gedung], ['Alamat', kq.alamat], ['Jam', jam],
+      ['Perkiraan tamu', kq.tamu ? String(kq.tamu) : ''], ['Listrik', PILIH.listrik[kq.listrik]], ['Sinyal', PILIH.sinyal[kq.sinyal]],
+      ['Vendor lain', kq.vendor], ['Permintaan khusus', kq.catatan], ['Contoh karya', PILIH.izin_portofolio[kq.izin_portofolio] || 'Belum dijawab']].filter((x) => x[1]);
+    const hasil = el('div', { className: 'catatan', role: 'status' });
+    const salin = el('button', { type: 'button', className: 'tombol kecil utama', textContent: kq.disalin ? 'Salin lagi ke brief kru' : 'Salin ke brief kru' });
+    salin.onclick = async () => {
+      salin.disabled = true;
+      try {
+        const r = await rpc('kuesioner_salin', { p_pesanan: pes.id });
+        hasil.replaceChildren(el('p', { textContent: r.diisi.length ? `Terisi di brief: ${r.diisi.join(', ')}.` : 'Tidak ada kolom brief kosong yang bisa diisi.' }),
+          r.beda.length ? el('p', { className: 'galat-kecil', textContent: 'Berbeda dengan brief (tidak ditimpa, cek di tab Kru):' }) : null,
+          r.beda.length ? el('ul', {}, r.beda.map((b) => el('li', { textContent: `${b.label}: brief "${b.brief}", klien "${b.klien}"` }))) : null);
+        kq.disalin = new Date().toISOString(); salin.textContent = 'Salin lagi ke brief kru';
+      } catch (e) { hasil.textContent = `Gagal menyalin: ${e.message}`; }
+      salin.disabled = false;
+    };
+    return el('section', { className: 'kartu' }, judul,
+      el('p', { className: 'catatan', textContent: `Diubah klien ${tgl(kq.diubah)}${kq.disalin ? ` · terakhir disalin ${tgl(kq.disalin)}` : ''}` }),
+      el('dl', { className: 'uang' }, baris.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
+      kq.peta ? el('p', {}, el('a', { href: kq.peta, target: '_blank', rel: 'noopener noreferrer', textContent: 'Buka peta lokasi' })) : null,
+      el('div', { className: 'tombol-baris' }, salin), hasil,
+      el('p', { className: 'catatan', textContent: 'Salin hanya mengisi kolom brief yang masih kosong. Yang sudah Anda isi tidak ditimpa.' }));
+  }
+
   // ---------- bukti transfer menunggu dicek ----------
   function kartuBukti() {
     const tunggu = bayar.filter((b) => b.status === 'menunggu');
@@ -200,6 +239,8 @@
       'ajak_teman_persen' in aturan ? isian('Ajak teman: diskon teman yang memesan (%)', 'ajak_teman', { type: 'number', min: 0, max: 100, value: aturan.ajak_teman_persen, inputMode: 'numeric' }) : null,
       'ajak_voucher_persen' in aturan ? isian('Ajak teman: voucher pengajak untuk booking berikutnya (%)', 'ajak_voucher', { type: 'number', min: 0, max: 100, value: aturan.ajak_voucher_persen, inputMode: 'numeric' }) : null,
       'ajak_voucher_hari' in aturan ? isian('Voucher berlaku berapa hari', 'ajak_hari', { type: 'number', min: 30, max: 1100, value: aturan.ajak_voucher_hari, inputMode: 'numeric' }) : null,
+      'kuesioner_aktif' in aturan ? el('label', { className: 'centang' }, el('input', { type: 'checkbox', name: 'kuesioner_aktif', checked: aturan.kuesioner_aktif }), ' Klien bisa mengisi data acara di halaman tagihannya') : null,
+      'portal_aktif' in aturan ? el('label', { className: 'centang' }, el('input', { type: 'checkbox', name: 'portal_aktif', checked: aturan.portal_aktif }), ' Tampilkan hitung mundur dan "Langkah kalian" di halaman klien') : null,
       el('label', {}, 'Rekening tujuan transfer (tampil di invoice)', el('textarea', { name: 'rekening', rows: 2, maxLength: 300, value: aturan.rekening, placeholder: 'Contoh: BCA 1234567890 a.n. …' })),
       el('label', {}, 'Aturan batal & pindah tanggal (tampil di invoice)', el('textarea', { name: 'batal', rows: 4, maxLength: 800, value: aturan.aturan_batal })),
       el('p', { className: 'catatan', role: 'status' }),
@@ -208,7 +249,8 @@
       e.preventDefault();
       const x = Object.fromEntries(new FormData(f)), info = f.querySelector('[role=status]');
       try {
-        const ajakIsi = 'ajak_teman' in x ? { ajak_teman_persen: +x.ajak_teman, ajak_voucher_persen: +x.ajak_voucher, ajak_voucher_hari: +x.ajak_hari } : {};
+        const ajakIsi = { ...('ajak_teman' in x ? { ajak_teman_persen: +x.ajak_teman, ajak_voucher_persen: +x.ajak_voucher, ajak_voucher_hari: +x.ajak_hari } : {}),
+          ...('kuesioner_aktif' in aturan ? { kuesioner_aktif: 'kuesioner_aktif' in x, portal_aktif: 'portal_aktif' in x } : {}) };
         await rest('uang_aturan?id=eq.1', { method: 'PATCH', body: JSON.stringify({ dp_persen: +x.dp, lunas_hari: +x.lunas, tahan_hari: +x.tahan, rekening: x.rekening.trim(), aturan_batal: x.batal.trim(), contoh: false, diubah: new Date().toISOString(), ...ajakIsi }) });
         Object.assign(aturan, ajakIsi);
         aturan = { ...aturan, dp_persen: +x.dp, lunas_hari: +x.lunas, tahan_hari: +x.tahan, rekening: x.rekening.trim(), aturan_batal: x.batal.trim(), contoh: false };

@@ -50,6 +50,35 @@ input[type=file] { padding: 10px; }
 @keyframes hinggap { to { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .burung i { animation: none; } .tombol { transition: none; } }
 
+/* ---------- portal acara + data acara (kuesioner) ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hitung b { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 1.6rem; color: var(--marun); }
+.langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.langkah li { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--pudar); }
+.langkah .tanda { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--garis); font-weight: 600; font-variant-numeric: tabular-nums; }
+.langkah .selesai { color: var(--tinta); } .langkah .selesai .tanda { background: var(--hijau-bg); border-color: transparent; color: var(--hijau); }
+.langkah .sekarang { color: var(--tinta); font-weight: 600; } .langkah .sekarang .tanda { border-color: var(--emas); background: var(--kuning-bg); color: var(--emas-tua); }
+.langkah a { color: var(--marun); text-underline-offset: 3px; }
+form.data-acara { display: grid; gap: 8px; }
+form.data-acara label:not(.pil) { margin-top: 6px; }
+.bantu { font-size: .9rem; color: var(--pudar); margin-top: -4px; }
+textarea { width: 100%; font: 500 1.05rem/1.45 Jost, sans-serif; padding: 12px; border: 2px solid var(--garis); border-radius: 12px; background: var(--krem); color: var(--tinta); resize: vertical; }
+.tiga { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.tiga label { display: block; margin-bottom: 6px; }
+fieldset.pilih { border: 0; padding: 0; margin: 8px 0 0; min-width: 0; }
+fieldset.pilih legend { font-weight: 600; font-size: .95rem; padding: 0; margin-bottom: 6px; }
+.pil-baris { display: flex; flex-wrap: wrap; gap: 8px; }
+.pil { position: relative; }
+.pil input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pil span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 2px solid var(--garis); border-radius: 99px; cursor: pointer; font-weight: 500; }
+.pil input:checked + span { border-color: var(--marun); background: var(--marun); color: #FBF6EC; }
+.pil input:focus-visible + span { outline: 3px solid var(--emas); outline-offset: 2px; }
+textarea:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.pesan.galat { color: var(--merah); }
+dl.ringkas { margin: 0; display: grid; gap: 6px; }
+dl.ringkas dt { font-size: .9rem; color: var(--pudar); } dl.ringkas dd { margin: 0 0 4px; overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) { .pil input:checked + span { color: #171112; } }
+
 /* ---------- dokumen invoice / kuitansi ---------- */
 .cetak { max-width: 720px; margin: 0 auto; padding: 24px 20px 40px; display: grid; gap: 14px; background: #fff; color: #2A1A1C; color-scheme: light; }
 .cetak h1 { color: #5E1C26; font-size: 2rem; }

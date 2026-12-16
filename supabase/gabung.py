@@ -89,6 +89,7 @@ PARTS_USAHA = (PARTS[:5] + [('iPadBooth: wawancara tamu', 'produk/ipadbooth-acar
                + [('Cek Barang Rutin', 'produk/cek-barang/supabase/cek-barang.sql'),
                   ('Kru Acara (butuh Cek Barang)', 'produk/kru-acara/supabase/kru-acara.sql'),
                   ('Pesanan & Uang (invoice, DP, pelunasan)', 'produk/pesanan/supabase/pesanan.sql'),
+                  ('Kuesioner klien + portal acara (butuh Pesanan & Kru Acara)', 'produk/pesanan/supabase/kuesioner.sql'),
                   ('Calon Klien (formulir tanya website)', 'produk/calon-klien/supabase/calon.sql'),
                   ('Kuis Pengantin Live', 'produk/kuis-pengantin/supabase/kuis.sql')])
 BUCKET_KENARI = {'undangan', 'kenari-cek-barang'}
