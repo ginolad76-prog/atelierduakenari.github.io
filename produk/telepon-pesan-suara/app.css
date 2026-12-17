@@ -52,6 +52,7 @@ body {
   text-align: center; color: #2b2b2b;
 }
 .np-top { margin: 0; font: 600 13px var(--tema-huruf-teks); letter-spacing: .32em; text-transform: uppercase; opacity: .75; }
+.np-ket { margin: 2px 0 0; font: 400 12px var(--tema-huruf-teks); opacity: .7; }
 .np-names { margin: 2px 0 0; font: 400 clamp(24px, 4vw, 34px)/1.1 var(--tema-huruf-judul); text-shadow: 0 1px 0 rgb(255 255 255 / .7); }
 .screw {
   width: 16px; height: 16px; border-radius: 50%;

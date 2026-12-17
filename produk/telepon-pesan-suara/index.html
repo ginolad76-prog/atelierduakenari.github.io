@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5E1C26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Telepon">
-<title>Telepon Pesan Suara</title>
+<title>Halo, Pengantin!</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon-dk-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 <script src="../bersama/bunyi.js" defer></script>
@@ -24,7 +24,8 @@
     <header class="nameplate">
       <span class="screw" aria-hidden="true"></span>
       <div>
-        <p class="np-top" data-t>Telepon Pesan Suara</p>
+        <p class="np-top" id="np-top">Halo, Pengantin!</p>
+        <p class="np-ket" id="np-ket">personal voicemail untuk pengantin</p>
         <p class="np-names" id="couple">Pengantin</p>
       </div>
       <span class="screw" aria-hidden="true"></span>
@@ -64,7 +65,7 @@
       <!-- Layanan telepon tidak ada di paket acara ini -->
       <section class="screen" data-screen="off" hidden>
         <h1>Telepon belum aktif</h1>
-        <p class="lead">Layanan Telepon Pesan Suara belum masuk paket acara ini.</p>
+        <p class="lead">Layanan Halo, Pengantin! belum masuk paket acara ini.</p>
         <p class="small">Hubungi Atelier Dua Kenari untuk menambahkannya.</p>
       </section>
 
@@ -237,6 +238,7 @@
 <script src="../undangan-digital/config.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="../bersama/tema.js"></script>
+<script src="sapaan.js"></script>
 <script src="bahasa.js"></script>
 <script src="app.js"></script>
 </body>

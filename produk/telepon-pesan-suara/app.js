@@ -99,6 +99,9 @@
   $('#retry').onclick = loadEvent;
 
   function applyTexts() {
+    const sapa = window.TPS_SAPA(ev?.jenis);
+    $('#np-top').textContent = sapa.nama;
+    $('#np-ket').textContent = window.TPS_LANG.get() === 'en' ? sapa.ket_en : sapa.ket;
     $('#idle-title').textContent = cfg?.text?.idle || T(gagang ? 'Angkat gagang telepon' : 'Sentuh untuk menelepon');
     $('#step-1').textContent = T(gagang ? 'Angkat gagang' : 'Sentuh layar');
     $('#start').textContent = cfg?.text?.idle_hint || T(gagang ? 'Atau sentuh layar untuk mulai' : 'Mulai menelepon');

@@ -54,6 +54,10 @@
       const t = window.DK_TEMA.terapkan({ motif: info.style, ...info.theme });
       $('meta[name="theme-color"]').content = t.accent;
       $('#names').textContent = (info.names || []).join(' & ');
+      // Sapaan ikut jenis acara: audio_inbox tidak membawa jenis, jadi ambil dari get_event (publik); gagal = sapaan nikah.
+      const jenis = live ? (await rpc('get_event', { p_slug: slug, p_code: null }).catch(() => null))?.jenis : info.jenis;
+      const sapa = window.TPS_SAPA(jenis);
+      $('#judul').textContent = sapa.nama; $('#ket').textContent = sapa.ket; document.title = sapa.nama;
       $('.maker').hidden = info.kredit === false;
       // Pesan untuk orang tua mempelai (no. 87) di kotak terpisah; tab hanya muncul bila ada.
       // Pesan dari jauh (tambahan 'pesan-jauh') juga di kotak terpisah.
