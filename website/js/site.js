@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 // Nomor WA sementara dari pemilik (9 Des 2026), nanti diganti. Format 62..., tanpa 0 di depan.
-var WA="6281345306571";
+var WA="6285609299888";
 var umum="Halo Dua Kenari, saya ingin konsultasi untuk acara saya.\nTanggal acara:\nLokasi:\nLayanan yang diminati:";
 function pesanPaket(p){return "Halo Dua Kenari, saya tertarik dengan paket "+p+". Boleh minta penjelasannya?\nTanggal acara:\nLokasi:"}
 document.querySelectorAll("[data-wa]").forEach(function(a){

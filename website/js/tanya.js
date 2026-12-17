@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 var f=document.getElementById("form-tanya");if(!f)return;
-var WA="6281345306571",C=window.UNDANGAN_CONFIG||{},galat=f.querySelector(".tanya-galat");
+var WA="6285609299888",C=window.UNDANGAN_CONFIG||{},galat=f.querySelector(".tanya-galat");
 var NAMA={"undangan-digital":"Undangan","buku-tamu-digital":"Buku tamu","ipadbooth-acara":"Photobooth","qr-digicam":"Kamera tamu","telepon-pesan-suara":"Telepon pesan suara"};
 var hari=new Date(Date.now()+8*36e5).toISOString().slice(0,10);f.tanggal.min=hari;
 // Tautan ajak teman (?kode=RINA-4821): kode langsung terisi dan sumber jadi "Teman / keluarga".
