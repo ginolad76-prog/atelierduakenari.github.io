@@ -137,11 +137,17 @@ async function kirimKe(k,data,atur){const {potong,jeda,tiap,jedaTiap}=Object.ass
 // Satu antrean tulis: dua cetakan tidak pernah tercampur di printer yang sama.
 let antre=Promise.resolve();
 function kirim(data){const p=antre.then(()=>kirimSatu(data));antre=p.catch(()=>{});return p}
+/* Jeda pendingin antar cetakan (18 Des 2026: iWare 80 mm mati; struk foto padat hitam, kepala cetak perlu istirahat).
+   Ditunggu di antrean, jadi salinan ke-2 dan pelanggan berikutnya ikut menunggu. sisaDingin() untuk hitung mundur di layar. */
+const DINGIN_MS=10000;let selesaiAkhir=0;
+const sisaDingin=()=>Math.max(0,selesaiAkhir+DINGIN_MS-Date.now());
 async function kirimSatu(data){
+  if(sisaDingin())await tunggu(sisaDingin());
   if(!tulis)await mulai(); // bila belum dimulai di handler klik, Bluefy bisa menolak: pesan jelas tetap keluar
   if(!tulis)throw new Error(PESAN_BLE);
   try{await kirimKe(tulis,data)}
   catch(e){log("tulis gagal",e);tulis=null;throw new Error("Printer terputus saat mencetak. Dekatkan HP ke printer lalu coba lagi.")}
+  finally{selesaiAkhir=Date.now()}
   log("selesai kirim")}
 
 async function cetak(cv,qrGambar,teksQr,salinan=1,mm){
@@ -214,5 +220,5 @@ async function cetakUlang(url,layout,atur={}){
     return bagikan(await gambarStruk(cv,null,"",mm),"struk-tjapduakoi.png")}
   return cetakFoto(cv,layout,"foto-booth-"+layout)}
 
-g.BoothCetak={MUTU,KIRIM,kirimKe,cetakUlang,mulai,kirim,log,didukung,sambung,cetak,siapkan,escpos,dither,gambarStruk,bagikan,tersambung,nama,lebar,kertas,aturKertas,KERTAS,lembarFoto,cetakFoto};
+g.BoothCetak={MUTU,sisaDingin,DINGIN_MS,KIRIM,kirimKe,cetakUlang,mulai,kirim,log,didukung,sambung,cetak,siapkan,escpos,dither,gambarStruk,bagikan,tersambung,nama,lebar,kertas,aturKertas,KERTAS,lembarFoto,cetakFoto};
 })(typeof window!=="undefined"?window:globalThis);
