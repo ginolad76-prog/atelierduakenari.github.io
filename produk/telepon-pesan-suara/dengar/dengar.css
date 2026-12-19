@@ -29,3 +29,6 @@ audio { width: 100%; }
 .dk { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #5E1C26; color: #F4F0E2; font: normal 12px/1 "DM Serif Display", serif; position: relative; }
 .dk::after { content: ""; position: absolute; top: -3px; right: -3px; width: 7px; height: 7px; border-radius: 50%; background: #D2A955; }
 .maker a{color:inherit;text-underline-offset:3px}
+
+#player-video { width: min(100%, 480px); max-height: 60vh; border-radius: 12px; background: #111; }
+#player-video[hidden], #player[hidden] { display: none; }

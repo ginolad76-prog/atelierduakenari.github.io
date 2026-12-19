@@ -367,7 +367,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       s.photo_r2_key && urls[s.photo_r2_key] ? el('img', { className: 'wajah', src: urls[s.photo_r2_key], alt: `Foto ${s.guest_name || 'penelepon'}`, width: 56, height: 56, loading: 'lazy' }) : '',
       el('b', { textContent: s.guest_name || 'Tanpa nama' }), ` · ${Math.round(s.duration)} detik${s.sumber === 'jauh' ? ' · dari jauh' : ''}${s.untuk === 'orangtua' ? ' · untuk orang tua' : ''}${s.status === 'hidden' ? ' · disembunyikan' : ''} `,
       el('span', { className: 'waktu', textContent: jam(s.recorded_at) }),
-      urls[s.r2_key] ? el('audio', { controls: true, preload: 'none', src: urls[s.r2_key] }) : ''));
+      urls[s.r2_key] ? el(/^video\//.test(s.mime || '') ? 'video' : 'audio', { controls: true, preload: 'none', src: urls[s.r2_key], width: 240 }) : ''));
     $('#konfirmasi-blok').hidden = konfirmasi === null;
     isiDaftar('konfirmasi', konfirmasi, (k) => el('li', {}, el('b', { textContent: k.name }), ` · ${{ transfer: 'transfer', qris: 'QRIS', kado: 'kirim kado' }[k.via] || k.via} `,
       el('span', { className: 'waktu', textContent: jam(k.created_at) }), k.note ? el('div', { textContent: k.note }) : ''));

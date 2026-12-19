@@ -201,3 +201,18 @@ test('pesan dari jauh: hanya bila tambahan dibeli, file harus dari tiket kode ta
   assert.equal(m.sumber, 'jauh')
   assert.equal(await one(O, `select sumber from audio_messages where id = $1`, [M1]), 'telepon')  // bawaan
 })
+
+test('video penelepon: format video diterima, format lain tetap ditolak; SQL tambahan bisa dibatalkan', async () => {
+  const kv = `events/acara-a/telepon-pesan-suara/2027-09-11/aaaaaaaa-bbbb-4ccc-8ddd-00000000009`
+  const catat = (n, mime, ext) => one(null, `select register_audio('acara-a', $1, $2, $3, $4, 20, $5, null, null, now() - make_interval(hours => $6))`,
+    [code, `11111111-2222-4333-8444-5555555559${n}0`, `tokenVideoPenelepon${n}`, `${kv}${n}.${ext}`, mime, n])
+  assert.equal(await catat(1, 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'mp4'), 'ready')
+  assert.equal(await catat(2, 'video/webm;codecs=vp8,opus', 'webm'), 'ready')
+  assert.match(await err(catat(3, 'video/quicktime', 'mp4')), /mime_check/)
+  assert.match(await err(catat(4, 'text/html', 'mp4')), /mime_check/)
+  assert.match(await err(catat(5, 'video/mp4', 'html')), /Lokasi file/)
+  // Dipasang di database hidup (schema kenari) lewat dua file ini: uji pasang -> batal -> pasang.
+  const sql = (p) => f(p).replaceAll('kenari.', 'public.')
+  await db.exec(sql('../BATAL-video-penelepon.sql')); assert.match(await err(catat(6, 'video/mp4', 'mp4')), /mime_check/, 'setelah batal video ditolak lagi')
+  await db.exec(sql('../video-penelepon.sql')); assert.equal(await catat(7, 'video/mp4', 'mp4'), 'ready')
+})

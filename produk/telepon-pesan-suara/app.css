@@ -339,3 +339,21 @@ dialog h3 { margin: 22px 0 8px; font: 600 15px var(--tema-huruf-teks); letter-sp
   .dial, .handset { width: clamp(120px, 30vh, 180px); }
   h1 { font-size: clamp(28px, 5vw, 44px); }
 }
+
+/* ---------- Video penelepon: tamu melihat dirinya (dibalik seperti cermin), angka 3-2-1 di atasnya ---------- */
+.cermin-kotak { position: relative; display: grid; justify-items: center; }
+.cermin { width: min(100%, 460px); max-height: 40vh; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: #111; transform: scaleX(-1); }
+.hitung { position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(90px, 18vh, 150px)/1 var(--tema-huruf-teks); color: #fff; text-shadow: 0 2px 14px rgb(0 0 0 / .65); }
+.cermin[hidden], .hitung[hidden], #gagang-balik[hidden], #gagang-atur[hidden] { display: none; }
+[data-screen="ringing"]:has(.cermin:not([hidden])) .dial { display: none; }
+.bervideo .timer { font-size: clamp(36px, 6vw, 52px); }
+.bervideo #wave { height: 44px; margin: 4px 0 8px; }
+.key[data-suara][aria-pressed="true"] { background: var(--tema-fg); color: var(--tema-bg); }
+/* iPad mendatar: cermin di kiri, isi di kanan, supaya semua tombol terlihat tanpa menggulir */
+@media (orientation: landscape) and (min-width: 900px) {
+  .phone:has(.cermin:not([hidden])) { width: min(100%, 1080px); }
+  .screen:has(.cermin:not([hidden])):not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-content: center; justify-items: center; }
+  .screen:has(.cermin:not([hidden])) > .cermin-kotak, .screen:has(.cermin:not([hidden])) > .cermin { grid-column: 1; grid-row: 1 / span 6; align-self: center; }
+  .screen:has(.cermin:not([hidden])) > :not(.cermin-kotak, .cermin) { grid-column: 2; }
+  .screen .cermin { max-height: 56vh; }
+}

@@ -24,3 +24,5 @@
 .msgs span.t { font-size: 15px; opacity: .75; }
 .msgs .d { font-size: 15px; opacity: .75; font-variant-numeric: tabular-nums; }
 .msgs li[aria-current="true"] button { background: color-mix(in srgb, var(--tema-aksen) 10%, transparent); }
+.now #player-video { justify-self: center; display: block; margin-inline: auto; }
+.inbox header .meta, .now .small { justify-self: center; margin-inline: auto; }

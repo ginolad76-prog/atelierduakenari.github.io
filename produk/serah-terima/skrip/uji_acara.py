@@ -86,6 +86,9 @@ def main():
         ff("-f", "lavfi", "-i", "testsrc2=s=720x1280:r=30:d=2", "-f", "lavfi", "-i", "sine=f=330:d=2",
            *(["-c:v", "libvpx", "-b:v", "500k", "-c:a", "libopus"] if ext == ".webm" else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"]), str(v))
         wawancara[taruh("ipadbooth-acara", v)] = {"nama": nama, "tanya": tanya}
+    vt = tmp / "penelepon.mp4"  # tambahan video-penelepon
+    ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=24:d=2", "-f", "lavfi", "-i", "sine=f=220:d=2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(vt))
+    suara[taruh("telepon-pesan-suara", vt)] = {"nama": "Pakde Joko", "detik": 2}
     suara[k_suara[0]]["foto"] = taruh("telepon-pesan-suara", foto[11], nama="penelepon-1.jpg")  # foto penelepon
     tersembunyi = taruh("telepon-pesan-suara", sorted((CONTOH / "suara").glob("*.m4a"))[0], nama="dihapus.m4a")
     suara[tersembunyi] = {"nama": "Tamu minta hapus", "detik": None, "foto": taruh("telepon-pesan-suara", foto[12], nama="penelepon-dihapus.jpg")}
@@ -118,7 +121,9 @@ def main():
     cek("foto disembunyikan TIDAK ikut", disembunyikan[0] not in json.dumps(json.loads((ROOT / "lokal" / "drive" / "_index.json").read_text())))
     cek("isi halaman: film, buku tamu, album, suara, poster", bagian(m) == {"film", "guestbook", "album", "voice", "poster", "interview"}, ",".join(m))
     cek("album 10 foto + ZIP", m["album"]["count"] == 10 and "zip" in m["album"], m["album"]["count"])
-    cek("3 pesan suara dengan nama", [v["guest"] for v in m["voice"]] == ["Keluarga Hasan", "Tante Maya", "Om Bambang"])
+    cek("3 pesan suara + 1 video penelepon dengan nama", [v["guest"] for v in m["voice"]] == ["Keluarga Hasan", "Tante Maya", "Om Bambang", "Pakde Joko"])
+    cek("video penelepon masuk Pesan Suara, bukan Video Booth", [bool(v.get("video")) for v in m["voice"]] == [False, False, False, True]
+        and any("Pesan Suara/" in p and p.endswith("Pakde Joko.mp4") for p in isi_drive()), [p for p in isi_drive() if "Joko" in p])
     cek("buku tamu: PDF + halaman flipbook", "pdf" in m["guestbook"] and len(m["guestbook"]["pages"]) >= 2)
     cek("PIN 6 angka dibuat & disimpan", bool(r["pin"]) and len(r["pin"]) == 6 and (ROOT / "arsip" / SLUG / "PIN.txt").exists())
     cek("masa simpan 60 hari", r["row"]["retention_days"] == 60 and r["row"]["purge_after"][:10] > r["row"]["ready_at"][:10])
@@ -137,7 +142,7 @@ def main():
         and len([p for p in isi_drive() if "/Wawancara Tamu/" in p]) == 2 and m["stats"]["video"] == 3, iw)
     cek("pesan suara dari jauh berlabel", any("(dari jauh)" in p for p in isi_drive()) and m["voice"][1].get("remote"))
     cek("pesan dihapus: suara & fotonya tidak diarsip", not any("dihapus" in p for p in isi_drive()))
-    cek("statistik kenangan", m.get("stats", {}).get("foto") == 10 and m["stats"]["pesan_suara"] == 3 and m["stats"]["ucapan"] == 26, m.get("stats"))
+    cek("statistik kenangan", m.get("stats", {}).get("foto") == 10 and m["stats"]["pesan_suara"] == 4 and m["stats"]["ucapan"] == 26, m.get("stats"))
     drive1 = isi_drive()
 
     print("\n2. Dijalankan ulang (tidak boleh dobel)")

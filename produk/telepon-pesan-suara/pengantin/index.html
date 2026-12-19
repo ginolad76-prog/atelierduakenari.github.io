@@ -10,8 +10,8 @@
 <title>Halo, Pengantin!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../dengar/dengar.css">
-<link rel="stylesheet" href="pengantin.css">
+<link rel="stylesheet" href="../dengar/dengar.css?v=2">
+<link rel="stylesheet" href="pengantin.css?v=2">
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 <script src="../../bersama/bunyi.js" defer></script>
@@ -41,6 +41,7 @@
     <div class="now">
       <p class="small" id="now-label">Pilih pesan atau putar semua</p>
       <audio id="player" controls preload="none"></audio>
+      <video id="player-video" controls playsinline preload="metadata" hidden></video>
       <div class="row">
         <button class="key" id="play-all">▶ Putar semua</button>
       </div>
@@ -54,6 +55,7 @@
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js"></script>
 <script src="../sapaan.js"></script>
-<script src="pengantin.js"></script>
+<script src="../video-lokal.js"></script>
+<script src="pengantin.js?v=2"></script>
 </body>
 </html>

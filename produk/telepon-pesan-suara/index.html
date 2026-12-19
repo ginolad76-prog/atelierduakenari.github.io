@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="ikon-dk-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 <script src="../bersama/bunyi.js" defer></script>
@@ -106,6 +106,7 @@
         <input id="guest-name" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Nama Anda" aria-describedby="name-hint">
         <p class="small" id="name-hint" data-t>Boleh dikosongkan.</p>
         <p class="small consent-line" id="name-consent" hidden></p>
+        <button class="key key-ghost key-sm" data-suara data-t aria-pressed="false" hidden>Suara saja, tanpa video</button>
         <div class="untuk" id="untuk" role="radiogroup" aria-label="Pesan untuk" hidden>
           <button class="key key-ghost key-sm" role="radio" data-untuk="pengantin" aria-checked="true" data-t>Untuk pengantin</button>
           <button class="key key-ghost key-sm" role="radio" data-untuk="orangtua" aria-checked="false" data-t>Untuk orang tua mempelai</button>
@@ -122,14 +123,20 @@
       <!-- 4. Nada sambung + sapaan -->
       <section class="screen" data-screen="ringing" data-bunyi-diam hidden>
         <div class="dial dialing" aria-hidden="true"></div>
+        <div class="cermin-kotak"><video class="cermin" playsinline muted hidden></video><b class="hitung" id="hitung" aria-hidden="true" hidden></b></div>
         <h1 id="ring-title">Tuut… tuut…</h1>
         <p class="lead" id="ring-step">Menyambungkan…</p>
-        <button class="key key-ghost" id="hangup-early" data-t>Tutup telepon</button>
+        <p class="small consent-line" id="izin"></p>
+        <div class="row">
+          <button class="key key-ghost" id="ringing-suara" data-suara data-t aria-pressed="false" hidden>Suara saja, tanpa video</button>
+          <button class="key key-ghost" id="hangup-early" data-t>Tutup telepon</button>
+        </div>
       </section>
 
       <!-- 5. Merekam -->
       <section class="screen" data-screen="record" data-bunyi-diam hidden>
         <p class="status rec"><span class="rec-dot"></span> <span data-t>Sedang merekam</span></p>
+        <video class="cermin" playsinline muted hidden></video>
         <div class="meter">
           <p class="timer" id="timer" aria-live="off">0:00</p>
           <canvas id="wave" width="1000" height="220" aria-hidden="true"></canvas>
@@ -156,6 +163,7 @@
       <!-- 7. Tersimpan: kartu gelombang suara + QR dengar ulang -->
       <section class="screen" data-screen="saved" hidden>
         <h1 id="thanks-title">Terima kasih!</h1>
+        <p class="lead" id="taruh" data-t hidden>Taruh kembali gagangnya di tempatnya, ya.</p>
         <div class="share">
         <figure class="wcard" id="wcard">
           <p class="wcard-top" data-t>Pesan suara untuk</p>
@@ -223,6 +231,20 @@
   </div>
   <p class="small" id="mic-msg" aria-live="polite"></p>
 
+  <h3>Sakelar gagang telepon jadul</h3>
+  <label class="small" for="gagang-mode">Cara tablet tahu gagang diangkat</label>
+  <select id="gagang-mode" class="select">
+    <option value="mati">Mati (tamu menyentuh layar)</option>
+    <option value="tahan">Tombol ditahan selama gagang diangkat</option>
+    <option value="ketuk">Satu ketukan tiap diangkat dan ditutup</option>
+  </select>
+  <p class="small" id="gagang-status" aria-live="polite"></p>
+  <div class="row row-left" id="gagang-atur">
+    <button class="key key-sm" id="gagang-tombol">Pilih tombol</button>
+    <label class="small" id="gagang-balik"><input type="checkbox" id="gagang-terbalik"> Terbalik (tertekan saat gagang di tempatnya)</label>
+    <button class="key key-ghost key-sm" id="gagang-setel">Gagang sekarang di tempatnya</button>
+  </div>
+
   <h3>Pesan di tablet ini</h3>
   <p class="small" id="list-format"></p>
   <ul id="list"></ul>
@@ -240,6 +262,8 @@
 <script src="../bersama/tema.js"></script>
 <script src="sapaan.js"></script>
 <script src="bahasa.js"></script>
+<script src="gagang.js"></script>
+<script src="video-lokal.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

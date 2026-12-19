@@ -43,13 +43,13 @@
           if (!r.ok) throw new Error('r2');
           Object.assign(urls, (await r.json()).urls);
         }
-        everything = info.messages.map((m) => ({ name: m.guest_name, at: m.recorded_at, dur: m.duration, src: urls[m.r2_key], photo: urls[m.photo_r2_key], phone: m.phone, untuk: m.sumber === 'jauh' ? 'jauh' : m.untuk || 'pengantin' }));
+        everything = info.messages.map((m) => ({ mime: m.mime, name: m.guest_name, at: m.recorded_at, dur: m.duration, src: urls[m.r2_key], photo: urls[m.photo_r2_key], phone: m.phone, untuk: m.sumber === 'jauh' ? 'jauh' : m.untuk || 'pengantin' }));
       } else {
         $('#sample').hidden = false;
         info = await fetch(`../../undangan-digital/events/${slug}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
         if (!info.is_sample) { $('#fail-msg').textContent = 'Link ini tidak lengkap. Minta link kotak suara ke Atelier Dua Kenari.'; return show('fail'); }
-        everything = (await localAll()).sort((a, b) => a.created_at.localeCompare(b.created_at))
-          .map((m) => ({ name: m.guest_name, at: m.created_at, dur: m.duration, src: URL.createObjectURL(new Blob([m.audio], { type: m.mime })), photo: m.photo && URL.createObjectURL(new Blob([m.photo], { type: 'image/jpeg' })), phone: m.phone, untuk: m.untuk || 'pengantin' }));
+        everything = (await Promise.all((await localAll()).map(async (m) => ({ ...m, audio: await window.TPS_VIDEO.isi(m) })))).sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map((m) => ({ mime: m.mime, name: m.guest_name, at: m.created_at, dur: m.duration, src: URL.createObjectURL(new Blob([m.audio], { type: m.mime })), photo: m.photo && URL.createObjectURL(new Blob([m.photo], { type: 'image/jpeg' })), phone: m.phone, untuk: m.untuk || 'pengantin' }));
       }
       const t = window.DK_TEMA.terapkan({ motif: info.style, ...info.theme });
       $('meta[name="theme-color"]').content = t.accent;
@@ -73,7 +73,7 @@
   }
 
   function render() {
-    all = false; cur = -1; $('#player').pause();
+    all = false; cur = -1; $('#player').pause(); $('#player-video').pause();
     items = everything.filter((m) => m.untuk === box);
     document.querySelectorAll('[data-box]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.box === box)));
     $('#count').textContent = `${items.length} pesan · ${fmt(items.reduce((s, m) => s + Number(m.dur || 0), 0))}`;
@@ -99,11 +99,12 @@
   function play(i) {
     cur = i;
     document.querySelectorAll('.msgs li').forEach((li, k) => li.setAttribute('aria-current', String(k === i)));
-    const m = items[i], p = $('#player');
+    const m = items[i], vid = /^video\//.test(m.mime || ''), p = $(vid ? '#player-video' : '#player'), q = $(vid ? '#player' : '#player-video');
+    q.pause(); q.hidden = true; p.hidden = false;
     $('#now-label').textContent = `${i + 1}/${items.length} · ${m.name || 'Tamu tanpa nama'}`;
     p.src = m.src; p.play().catch(() => {});
   }
-  $('#player').onended = () => { if (all && cur + 1 < items.length) play(cur + 1); else all = false; };
+  $('#player').onended = $('#player-video').onended = () => { if (all && cur + 1 < items.length) play(cur + 1); else all = false; };
   $('#play-all').onclick = () => { all = true; play(0); };
   $('#retry').onclick = load;
   load();

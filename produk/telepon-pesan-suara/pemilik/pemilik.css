@@ -41,3 +41,6 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; }
   .msgs td:last-child { grid-column: 1 / -1; text-align: left; margin-top: 6px; }
   .msgs td:last-child .btn { margin: 0 6px 6px 0; }
 }
+
+#player-video { width: min(100%, 480px); max-height: 60vh; border-radius: 12px; background: #111; }
+#player-video[hidden], #player[hidden] { display: none; }
