@@ -1610,6 +1610,10 @@ create table if not exists public.audio_messages (
   recorded_at timestamptz not null,
   created_at timestamptz not null default now()
 );
+-- Tambahan 'video-penelepon': pesan boleh berformat video (sama dengan video-penelepon.sql).
+alter table public.audio_messages drop constraint if exists audio_messages_mime_check;
+alter table public.audio_messages add constraint audio_messages_mime_check
+  check (mime ~ '^(audio/(webm|mp4|ogg|mpeg)|video/(webm|mp4))(;.*)?$');
 create index if not exists audio_messages_event_time on public.audio_messages(event_id, recorded_at);
 -- Tingkat Lanjut: beberapa telepon per acara (no. 84) dan kotak terpisah untuk orang tua mempelai (no. 87).
 alter table public.audio_messages add column if not exists phone text check (phone is null or char_length(phone) between 1 and 40);
