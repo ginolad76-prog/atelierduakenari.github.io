@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* keamanan: jangan tampil di dalam bingkai situs lain */try{if(top!==self&&top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display='none'}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1D2742">
+<title>Layar Acara · Dua Kenari</title>
+<link rel="icon" href="../ipadbooth-acara/ikon-dk.svg">
+<link rel="stylesheet" href="layar.css?v=1">
+</head>
+<body>
+<!-- Layar Acara: satu halaman layar per acara (proyektor/TV). Alamat: layar-acara/?e=<slug>[&peran=utama][&k=<kode QR digicam>].
+     Kru/MC: tombol panah atau clicker presentasi = mode berikut/sebelum, Home = layar tenang, F = layar penuh. -->
+<main id="panggung" aria-live="polite">
+  <section id="diam" class="diam" hidden aria-label="Layar sambutan">
+    <div class="diam-kiri">
+      <p id="sapa" class="sapa">Selamat datang di pernikahan</p>
+      <h1 id="nama" class="nama"></h1>
+      <span class="garis" aria-hidden="true"></span>
+      <p id="tanggal" class="tanggal"></p>
+    </div>
+    <figure class="kartu-qr">
+      <div id="qr" class="qr"></div>
+      <figcaption>
+        <b>Pindai untuk foto, ucapan, dan kenangan acara</b>
+        <span id="alamat" class="alamat"></span>
+      </figcaption>
+    </figure>
+    <p class="merek" aria-label="Atelier Dua Kenari"><span class="dk" aria-hidden="true">dk</span>atelier dua kenari</p>
+  </section>
+  <iframe id="bingkai" class="bingkai" title="Mode layar" hidden></iframe>
+  <p id="memuat" class="memuat" role="status">Menyiapkan layar…</p>
+  <p id="papan" class="papan" role="status" hidden></p>
+  <span id="putus" class="putus" title="Offline: layar memakai data tersimpan" hidden></span>
+</main>
+<script src="../undangan-digital/config.js"></script>
+<script src="../bersama/tema.js"></script>
+<script src="../undangan-digital/engine/qr.js"></script>
+<script src="layar.js?v=1"></script>
+</body>
+</html>
