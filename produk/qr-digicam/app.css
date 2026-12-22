@@ -217,8 +217,9 @@ button, a.btn-primary { font: inherit; }
    Gerak hanya transform/opacity; berhenti saat reduced-motion dan di html.ringan (HP murah). */
 .hero { position: relative; isolation: isolate; }
 .bunga { position: absolute; z-index: -1; height: auto; pointer-events: none; transform-origin: 50% 90%; }
-.bunga-kiri { width: min(34%, 132px); left: 2%; bottom: -2%; --dari: -7deg; --ke: -2deg; animation: dg-mekar .9s .5s cubic-bezier(.2,.7,.2,1) both, dg-goyang 6.5s 1.4s ease-in-out infinite alternate; }
-.bunga-kanan { width: min(28%, 108px); right: 3%; top: 4%; --dari: 6deg; --ke: 1deg; animation: dg-mekar .9s .7s cubic-bezier(.2,.7,.2,1) both, dg-goyang 7.5s 1.6s ease-in-out infinite alternate; }
+/* goyang 2 ayunan saja (<5 dtk, WCAG 2.2.2): halaman ini memakai kamera HP tamu; gerak tanpa henti membuat kamera tersendat (pelajaran Halo 23 Des) */
+.bunga-kiri { width: min(34%, 132px); left: 2%; bottom: -2%; --dari: -7deg; --ke: -2deg; animation: dg-mekar .9s .5s cubic-bezier(.2,.7,.2,1) both, dg-goyang 2.4s 1.4s ease-in-out 2 alternate; }
+.bunga-kanan { width: min(28%, 108px); right: 3%; top: 4%; --dari: 6deg; --ke: 1deg; animation: dg-mekar .9s .7s cubic-bezier(.2,.7,.2,1) both, dg-goyang 2.4s 1.6s ease-in-out 2 alternate; }
 @keyframes dg-mekar { from { opacity: 0; transform: scale(.6) rotate(var(--dari)); } to { opacity: 1; transform: rotate(var(--dari)); } }
 @keyframes dg-goyang { from { transform: rotate(var(--dari)); } to { transform: rotate(var(--ke)) translateY(-3px); } }
 /* cahaya bocor jingga (ciri film sekali pakai) menyapu sekali saat layar muncul */
