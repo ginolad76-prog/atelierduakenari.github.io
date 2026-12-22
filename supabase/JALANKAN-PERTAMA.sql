@@ -1420,6 +1420,126 @@ end $$;
 revoke all on function public.gb_serah(text,text) from public, anon, authenticated;
 grant execute on function public.gb_serah(text,text) to anon, authenticated;
 
+-- =====================================================================================
+-- Penerima tamu banyak pos, tahap 1 (pemilik 20-22 Des 2026): pos (A-D) dari label perangkat ("Pos A", "Pos A2"),
+-- nomor hadiah berawalan pos (A-38) yang sama dengan stempel fisik, mode tamu Santai/Private, pihak tamu.
+-- Rancangan: RANCANGAN/kenari/buku-tamu/SKETSA-TAHAP-1-HP-USHER.md. Kolom baru hanya di tabel buku tamu (bukan events/guests).
+-- =====================================================================================
+alter table public.guestbook_checkins add column if not exists pihak text check (pihak in ('pria', 'wanita', 'keluarga', 'teman'));
+alter table public.guestbook_checkins add column if not exists izin boolean not null default false;   -- mode Private: diizinkan tuan rumah
+alter table public.guestbook_gifts add column if not exists nomor text check (nomor ~ '^[A-D][1-9]?-[0-9]{1,4}$');
+create unique index if not exists guestbook_gifts_nomor on public.guestbook_gifts(event_id, nomor) where nomor is not null;
+
+-- Pos perangkat dari labelnya: "Pos A" -> A, "Pos B2" -> B2 (dua HP di satu pos tidak bertabrakan saat tanpa sinyal).
+create or replace function public.gb__pos(p_label text) returns text language sql immutable as $$
+  select upper((regexp_match(coalesce(p_label, ''), '^\s*pos\s+([a-d][1-9]?)\M', 'i'))[1]);
+$$;
+
+-- Info awal HP usher: pos, mode tamu, dan nomor hadiah terbesar yang sudah dipakai pos ini (untuk saran nomor berikutnya).
+create or replace function public.gb_meja_info(p_slug text, p_device text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare m record; v_pos text;
+begin
+  select * into m from gb__meja(p_slug, p_device);
+  select gb__pos(label) into v_pos from event_devices where id = m.v_device;
+  return jsonb_build_object('pos', v_pos,
+    'mode', case when (select config #>> '{guestbook,mode_tamu}' from events where id = m.v_event) = 'private' then 'private' else 'santai' end,
+    'nomor', coalesce((select max(split_part(nomor, '-', 2)::int) from guestbook_gifts where event_id = m.v_event and split_part(nomor, '-', 1) = v_pos), 0));
+end $$;
+
+drop function if exists public.gb_meja_catat(text,text,uuid,text,text,text,int);
+create or replace function public.gb_meja_catat(p_slug text, p_device text, p_id uuid, p_code text, p_nama text, p_asal text, p_pax int,
+  p_pihak text default null, p_izin boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare m record; v_guest uuid; v_name text; v_id uuid; v_first boolean; v_pax int := least(greatest(coalesce(p_pax, 1), 1), 50); v_awal record;
+begin
+  select * into m from gb__meja(p_slug, p_device);
+  if p_pihak is not null and p_pihak not in ('pria', 'wanita', 'keluarga', 'teman') then raise exception 'Pihak tidak valid'; end if;
+  if nullif(btrim(coalesce(p_code, '')), '') is not null then
+    select id, name into v_guest, v_name from guests where event_id = m.v_event and code = lower(btrim(p_code));
+    if v_guest is null then raise exception 'Kode tamu tidak ditemukan'; end if;
+    insert into guestbook_checkins as c (id, event_id, guest_id, pax, perangkat_id, pihak) values (coalesce(p_id, gen_random_uuid()), m.v_event, v_guest, v_pax, m.v_device, p_pihak)
+      on conflict (event_id, guest_id) do update set pax = excluded.pax, pihak = coalesce(excluded.pihak, c.pihak)
+      returning c.id, (xmax = 0) into v_id, v_first;
+  else
+    -- mode Private: tamu yang tidak ada di daftar hanya masuk bila tuan rumah mengizinkan (usher tidak memutuskan sendiri)
+    if (select config #>> '{guestbook,mode_tamu}' from events where id = m.v_event) = 'private' and not coalesce(p_izin, false)
+       and not exists (select 1 from guestbook_checkins where id = p_id and event_id = m.v_event) then raise exception 'Tidak ada di daftar'; end if;
+    v_name := btrim(coalesce(p_nama, ''));
+    if char_length(v_name) not between 1 and 80 then raise exception 'Nama tidak valid'; end if;
+    if p_asal is not null and p_asal not in ('keluarga', 'kantor', 'teman', 'lainnya') then raise exception 'Asal tidak valid'; end if;
+    if p_id is null then raise exception 'Id tidak valid'; end if;
+    insert into guestbook_checkins as c (id, event_id, nama, asal, pax, perangkat_id, pihak, izin) values (p_id, m.v_event, v_name, p_asal, v_pax, m.v_device, p_pihak, coalesce(p_izin, false))
+      on conflict (id) do update set pax = excluded.pax, pihak = coalesce(excluded.pihak, c.pihak) where c.event_id = m.v_event
+      returning c.id, (xmax = 0) into v_id, v_first;
+    if v_id is null then raise exception 'Id tidak valid'; end if;
+  end if;
+  select gb__pos(d.label) as pos, c.at into v_awal from guestbook_checkins c left join event_devices d on d.id = c.perangkat_id where c.id = v_id;
+  return jsonb_build_object('id', v_id, 'name', v_name, 'first', v_first,
+    'hadiah', (select count(*) from guestbook_gifts where checkin_id = v_id),
+    'pos_awal', v_awal.pos, 'at_awal', v_awal.at);   -- "Sudah tercatat di Pos B, 19.42"
+end $$;
+
+drop function if exists public.gb_meja_hadiah(text,text,uuid,uuid,text,text,text,bigint);
+create or replace function public.gb_meja_hadiah(p_slug text, p_device text, p_id uuid, p_checkin uuid, p_jenis text, p_r2_key text, p_catatan text, p_nominal bigint,
+  p_nomor text default null)
+returns uuid language plpgsql volatile security definer set search_path = public as $$
+declare m record; v_nominal boolean; v_pos text; v_nomor text := nullif(upper(btrim(coalesce(p_nomor, ''))), '');
+begin
+  select * into m from gb__meja(p_slug, p_device);
+  if p_id is null or not exists (select 1 from guestbook_checkins where id = p_checkin and event_id = m.v_event) then raise exception 'Tamu tidak ditemukan'; end if;
+  if coalesce(p_jenis, '') not in ('amplop', 'kado', 'transfer', 'lainnya') then raise exception 'Jenis tidak valid'; end if;
+  if p_r2_key is not null and p_r2_key !~ ('^events/' || p_slug || '/buku-tamu-digital/[0-9-]+/[a-z0-9-]+\.(jpg|png|webp)$') then raise exception 'File tidak valid'; end if;
+  if char_length(coalesce(p_catatan, '')) > 300 then raise exception 'Catatan terlalu panjang'; end if;
+  if v_nomor is not null then
+    select gb__pos(label) into v_pos from event_devices where id = m.v_device;
+    if v_nomor !~ '^[A-D][1-9]?-[0-9]{1,4}$' or (v_pos is not null and split_part(v_nomor, '-', 1) <> v_pos) then raise exception 'Nomor hadiah tidak valid'; end if;
+    if exists (select 1 from guestbook_gifts where event_id = m.v_event and nomor = v_nomor and id <> p_id) then raise exception 'Nomor hadiah sudah dipakai'; end if;
+  end if;
+  select coalesce((config #>> '{guestbook,catat_nominal}')::boolean, false) into v_nominal from events where id = m.v_event;
+  insert into guestbook_gifts(id, event_id, checkin_id, jenis, r2_key, catatan, nominal, perangkat_id, nomor)
+    values (p_id, m.v_event, p_checkin, p_jenis, p_r2_key, nullif(btrim(coalesce(p_catatan, '')), ''),
+            case when v_nominal and p_nominal >= 0 then p_nominal end, m.v_device, v_nomor)
+    on conflict (id) do nothing;
+  return p_id;
+end $$;
+
+-- Rekap pengantin: + pos, pihak, izin, nomor hadiah.
+create or replace function public.gb_meja_rekap(p_slug text, p_key text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_event uuid := gb_event_by_key(p_slug, p_key);
+begin
+  if v_event is null then raise exception 'Kode moderasi salah'; end if;
+  return jsonb_build_object(
+    'catat_nominal', (select coalesce((config #>> '{guestbook,catat_nominal}')::boolean, false) from events where id = v_event),
+    'mode', case when (select config #>> '{guestbook,mode_tamu}' from events where id = v_event) = 'private' then 'private' else 'santai' end,
+    'tamu', coalesce((select jsonb_agg(x order by x.at) from (
+      select c.id, coalesce(g.name, c.nama) as nama, c.asal, c.pax, (c.guest_id is not null) as undangan, g.grp as grup, c.at,
+        d.label as perangkat, gb__pos(d.label) as pos, c.pihak, c.izin,
+        coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'jenis', h.jenis, 'r2_key', h.r2_key, 'catatan', h.catatan,
+          'nominal', h.nominal, 'nomor', h.nomor, 'at', h.created_at) order by h.created_at) from guestbook_gifts h where h.checkin_id = c.id), '[]') as hadiah
+      from guestbook_checkins c left join guests g on g.id = c.guest_id left join event_devices d on d.id = c.perangkat_id
+      where c.event_id = v_event) x), '[]'));
+end $$;
+
+-- Pengantin memilih mode tamu (kode moderasi): Santai = semua boleh masuk, Private = hanya yang ada di daftar.
+create or replace function public.gb_mod_mode_tamu(p_slug text, p_key text, p_mode text)
+returns text language plpgsql volatile security definer set search_path = public as $$
+declare v_event uuid := gb_event_by_key(p_slug, p_key);
+begin
+  if v_event is null then raise exception 'Kode moderasi salah'; end if;
+  if p_mode not in ('santai', 'private') then raise exception 'Mode tidak valid'; end if;
+  update events set config = jsonb_set(config, '{guestbook}', coalesce(config->'guestbook', '{}') || jsonb_build_object('mode_tamu', p_mode)) where id = v_event;
+  return p_mode;
+end $$;
+
+revoke all on function public.gb__pos(text), public.gb_meja_info(text,text), public.gb_meja_catat(text,text,uuid,text,text,text,int,text,boolean),
+  public.gb_meja_hadiah(text,text,uuid,uuid,text,text,text,bigint,text), public.gb_meja_rekap(text,text), public.gb_mod_mode_tamu(text,text,text)
+  from public, anon, authenticated;
+grant execute on function public.gb_meja_info(text,text), public.gb_meja_catat(text,text,uuid,text,text,text,int,text,boolean),
+  public.gb_meja_hadiah(text,text,uuid,uuid,text,text,text,bigint,text), public.gb_meja_rekap(text,text), public.gb_mod_mode_tamu(text,text,text)
+  to anon, authenticated;
+
 
 -- ===================== Serah Terima (produk/serah-terima/supabase/delivery.sql)
 -- Serah Terima Kenangan · Atelier Dua Kenari
