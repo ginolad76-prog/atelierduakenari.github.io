@@ -35,7 +35,8 @@ function viewerCall(r: GetReq): { fn: string; args: Record<string, unknown> } | 
 const SLUG = /^[a-z0-9-]{3,60}$/;
 
 // code = event device code; guest = invitation guest code (only for a remote voice message, Telepon 'pesan-jauh').
-type PutReq = { mode: 'put'; slug: string; code?: string; guest?: string; product: string; ext: string; size: number };
+// hp = kunci HP usher (QR pos Buku Tamu): unggah foto hadiah hanya dari HP yang disetujui pemilik (SQL gb_hp_boleh).
+type PutReq = { mode: 'put'; slug: string; code?: string; guest?: string; hp?: string; product: string; ext: string; size: number };
 type GetReq = { mode: 'get'; slug: string; key: string; product: string; files: string[] };
 
 function validate(b: any): PutReq | GetReq {
@@ -54,6 +55,11 @@ function validate(b: any): PutReq | GetReq {
       return { mode: 'put', slug: b.slug, guest: b.guest, product: b.product, ext, size: b.size };
     }
     if (typeof b.code !== 'string' || b.code.length < 6 || b.code.length > 40) throw new Error('BAD_CODE');
+    if (b.hp !== undefined) { // HP usher dari QR pos: hanya foto hadiah buku tamu
+      if (b.product !== 'buku-tamu-digital' || !['jpg', 'png', 'webp'].includes(ext)) throw new Error('BAD_TYPE');
+      if (typeof b.hp !== 'string' || !/^[a-f0-9]{32}$/.test(b.hp)) throw new Error('BAD_CODE');
+      return { mode: 'put', slug: b.slug, code: b.code, hp: b.hp, product: b.product, ext, size: b.size };
+    }
     return { mode: 'put', slug: b.slug, code: b.code, product: b.product, ext, size: b.size };
   }
   if (b.mode === 'get') {
@@ -172,6 +178,8 @@ function validateDaftar(b: any): { email: string; password: string } {
 }
 
 // KONVENSI: events/<slug>/<produk>/<tahun-bulan-tanggal>/<id>.<ext>
+// Foto hadiah buku tamu yang boleh dihapus mode "bersihkan" (antrean gb_hapus_r2 milik pemilik yang login).
+const KUNCI_HAPUS_BT = /^events\/[a-z0-9-]+\/buku-tamu-digital\/[0-9-]+\/[a-z0-9-]+\.(jpg|png|webp)$/;
 function objectKey(r: PutReq, now: Date, id: string): string {
   const day = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10); // tanggal WITA
   return `events/${r.slug}/${r.product}/${day}/${id}.${r.ext}`;
@@ -210,6 +218,19 @@ async function rpc(fn: string, args: unknown) {
   return r.json();
 }
 const rest = (path: string, init: RequestInit = {}) => fetch(`${env('SUPABASE_URL')}${path}`, { ...init, headers: { ...AUTH, ...(path.startsWith('/rest/v1/') ? SKEMA : {}), 'Content-Type': 'application/json', ...(init.headers || {}) } });
+
+// Hapus otomatis: foto hadiah buku tamu yang datanya sudah dihapus (batas simpan klien). Token login pemilik yang memutuskan:
+// SQL gb_hapus_r2_ambil hanya mengembalikan antrean acara miliknya.
+async function bersihkan(req: Request) {
+  const h = { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '', ...SKEMA, 'Content-Type': 'application/json' };
+  const ambil = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/gb_hapus_r2_ambil`, { method: 'POST', headers: h, body: '{}' });
+  if (!ambil.ok) return json({ error: 'LOGIN' }, 401);
+  const keys = ((await ambil.json()) || []).filter((k: unknown) => typeof k === 'string' && KUNCI_HAPUS_BT.test(k));
+  const dasar = `https://${cfg.account}.r2.cloudflarestorage.com/${cfg.bucket}`, ok: string[] = [];
+  for (const k of keys) { const r = await aws.fetch(`${dasar}/${k}`, { method: 'DELETE' }); if (r.ok || r.status === 404) ok.push(k); }
+  if (ok.length) await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/gb_hapus_r2_selesai`, { method: 'POST', headers: h, body: JSON.stringify({ p_keys: ok }) });
+  return json({ dihapus: ok.length });
+}
 
 // Owner dashboard: the caller's login token decides; only files of an event that user owns are signed.
 async function ownerFiles(req: Request, body: unknown) {
@@ -356,6 +377,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: 'BAD_REQUEST' }, 400); }
   try {
     if (body?.mode === 'pemilik') return await ownerFiles(req, body);
+    if (body?.mode === 'bersihkan') return await bersihkan(req);
     if (body?.mode === 'daftar-pemilik') return await firstOwner(body);
     if (body?.mode === 'pribadi') return await pribadi(req, body);
     if (body?.mode === 'undangan') return await undangan(req, body);
@@ -371,6 +393,7 @@ Deno.serve(async (req) => {
       // A guest code gets a one-file "ticket" (Telepon SQL checks the add-on, the guest, and the limits); a device needs its code.
       const ok = r.guest
         ? await rpc('audio_jauh_tiket_baru', { p_slug: r.slug, p_guest_code: r.guest, p_r2_key: key })
+        : r.hp ? await rpc('gb_hp_boleh', { p_slug: r.slug, p_kode: r.code, p_hp: r.hp })   // HP usher harus disetujui pemilik
         : await rpc('device_event', { p_slug: r.slug, p_code: r.code, p_produk: r.product });  // kode QR digicam hanya untuk digicam
       if (!ok) return json({ error: 'BAD_CODE' }, 403);
       const headers = { 'content-type': TYPES[r.ext].mime, 'content-length': String(r.size) };

@@ -144,3 +144,12 @@ test('Koi: lihat (staf), kenangan (token QR), tv (daftar id) divalidasi ketat', 
 test('Koi: kunci R2 selalu di bawah koi-booth/, terpisah dari berkas Kenari', () => {
   assert.equal(kunciKoi(`${U1}/${U2}/photo.jpg`), `koi-booth/${U1}/${U2}/photo.jpg`)
 })
+
+test('HP usher Buku Tamu (QR pos): hanya foto hadiah, kunci HP 32 hex', () => {
+  const p = (o) => validate({ mode: 'put', slug: 'laras-bima', code: 'posakode1', product: 'buku-tamu-digital', hp: 'a'.repeat(32), ext: 'jpg', size: 2e6, ...o })
+  assert.equal(p({}).hp, 'a'.repeat(32))
+  assert.throws(() => p({ hp: 'xyz' }), /BAD_CODE/)
+  assert.throws(() => p({ ext: 'mp4' }), /BAD_TYPE/)
+  assert.throws(() => p({ product: 'qr-digicam' }), /BAD_TYPE/)
+  assert.equal(validate({ mode: 'put', slug: 'laras-bima', code: 'abcd1234', product: 'buku-tamu-digital', ext: 'jpg', size: 2e6 }).hp, undefined)
+})
