@@ -1,7 +1,7 @@
 /* Atelier Dua Kenari · website. Statis, tanpa backend. */
 (function(){
 "use strict";
-// Nomor WA sementara dari pemilik (9 Des 2026), nanti diganti. Format 62..., tanpa 0 di depan.
+// Nomor WA usaha (sejak 17 Des 2026). Format 62..., tanpa 0 di depan.
 var WA="6285609299888";
 var umum="Halo Dua Kenari, saya ingin konsultasi untuk acara saya.\nTanggal acara:\nLokasi:\nLayanan yang diminati:";
 function pesanPaket(p){return "Halo Dua Kenari, saya tertarik dengan paket "+p+". Boleh minta penjelasannya?\nTanggal acara:\nLokasi:"}

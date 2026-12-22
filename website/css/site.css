@@ -15,7 +15,7 @@ p{margin:0}
 .wrap{width:min(1120px,100% - 32px);margin:0 auto}
 .narrow{width:min(720px,100% - 32px)}
 .bird{width:1em;height:.75em;display:inline-block;overflow:visible;vertical-align:middle}
-.uji{background:#1D1416;color:#F2D79B;font-size:12px;letter-spacing:.02em;text-align:center;padding:6px 12px}
+
 
 /* logo */
 .tile{width:40px;height:40px;border-radius:10px;background:var(--m);color:var(--c2);display:grid;place-items:center;flex:none}
