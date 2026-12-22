@@ -31,7 +31,7 @@ const tambah = (uid, st, n, judul, dur, hak = 'royalty_free_certified', key = ku
   sebagai(uid, `select public.channel_track_add($1,$2,null,null,$3,'Artis',$4,'audio/mp4',500000,$5) j`, [st, key, judul, dur, hak]);
 
 // 1. Kosong: website tetap dapat jawaban rapi.
-assert.equal((await sebagai(null, `select public.channel_now('koi') j`)).j.mode, 'kosong');
+assert.equal((await sebagai(null, `select public.channel_now('koi') j`)).j, null); // kosong: chip tidak tampil
 assert.equal((await sebagai(null, `select public.channel_now('budi-ani') j`)).j, null); // slug acara Kenari = bukan station
 
 // 2. Hanya pemilik yang menambah lagu.
@@ -52,7 +52,10 @@ for (const u of [null, MEMBER]) await gagal(u, `select count(*) from public.chan
 
 // 5. Daftar bawaan dari jam server: posisi di dalam lagu, berikutnya terisi.
 const n1 = (await sebagai(null, `select public.channel_now('koi') j`)).j;
-assert.equal(n1.mode, 'bawaan'); assert.ok(n1.position_ms >= 0 && n1.position_ms < n1.track.duration_ms);
+assert.equal(n1.mode, 'bawaan'); assert.equal(n1.offset_ms, 0); assert.equal(n1.next_check_ms, 30000);
+assert.ok(Math.abs(Date.parse(n1.server_now) - Date.parse(n1.started_at) - n1.position_ms) < 2); // bentuk KEBUTUHAN-CHIP
+assert.ok(!JSON.stringify(n1).includes('events/'));
+assert.ok(n1.position_ms >= 0 && n1.position_ms < n1.track.duration_ms);
 assert.ok(['Lagu A', 'Lagu B'].includes(n1.track.title) && n1.next.title !== n1.track.title);
 assert.equal((await sebagai(null, `select public.channel_now('kolam') j`)).j.track.title, 'Lagu Kolam'); // station terpisah
 
@@ -79,7 +82,7 @@ await new Promise((r) => setTimeout(r, 300));
 assert.equal((await cmd(PEMILIK, 'selesai', null, 0, '{koi}')).j.mode, 'bawaan');
 
 // 8. Pendengar dihitung tanpa data pribadi; lagu tersembunyi hilang dari bawaan dan dari link r2.
-await sebagai(null, `select public.channel_now('koi', '${crypto.randomUUID()}') j`);
+await sebagai(null, `select public.channel_now('koi', p_hemat => true, p_sesi => '${crypto.randomUUID()}') j`);
 assert.equal((await sebagai(PEMILIK, `select public.channel_library('koi') j`)).j.listeners, 1);
 await gagal(MEMBER, `select public.channel_library('koi')`, [], /pemilik/);
 assert.equal((await db.query(`select public.channel_boleh_lihat('koi', array['${a.r2_key}']) ok`)).rows[0].ok, true);

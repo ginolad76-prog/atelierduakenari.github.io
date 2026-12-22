@@ -7,6 +7,7 @@ drop function if exists public.channel_track_add(text, text, text, text, text, t
 drop function if exists public.channel_boleh_unggah();
 drop function if exists public.channel_boleh_lihat(text, text[]);
 drop function if exists public.channel_now(text, uuid);
+drop function if exists public.channel_now(text, boolean, uuid);
 drop function if exists public.channel__keadaan(text);
 drop function if exists public.channel__bawaan(text, timestamptz);
 drop function if exists public.channel__lagu(public.channel_tracks);

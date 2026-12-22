@@ -133,9 +133,13 @@ begin
 end $$;
 
 -- ---------- Publik (website) ----------
--- Lagu yang sedang diputar. p_sesi diisi hanya saat browser benar-benar memutar (dihitung sebagai pendengar).
-create or replace function public.channel_now(p_station text, p_sesi uuid default null) returns jsonb
+-- Lagu yang sedang diputar (chip website, KEBUTUHAN-CHIP.md). null = tidak ada siaran dan daftar bawaan kosong (chip tidak tampil).
+-- p_hemat diterima supaya chip bisa mengirimnya; pilihan file hemat dilakukan chip (r2_key_hemat). Link file dari r2-sign mode channel.
+-- p_sesi diisi hanya saat browser benar-benar memutar (dihitung sebagai pendengar).
+drop function if exists public.channel_now(text, uuid);
+create or replace function public.channel_now(p_station text, p_hemat boolean default false, p_sesi uuid default null) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
+declare v jsonb; v_now bigint; v_pos bigint; v_dengar int;
 begin
   if not exists(select 1 from channel_stations where id = p_station and aktif) then return null; end if;
   if p_sesi is not null then
@@ -145,7 +149,14 @@ begin
       on conflict (station_id, sesi) do update set seen_at = clock_timestamp();
     end if;
   end if;
-  return channel__keadaan(p_station);
+  v := channel__keadaan(p_station);
+  if v->>'mode' = 'kosong' then return null; end if;
+  v_now := (v->>'server_now')::bigint; v_pos := (v->>'position_ms')::bigint;
+  select count(*) into v_dengar from channel_listeners where station_id = p_station;
+  -- started_at + offset_ms 0: chip menghitung posisi = offset_ms + (jam server − started_at). Saat status 'paused' chip berhenti di position_ms.
+  return v || jsonb_build_object('started_at', to_jsonb(to_timestamp((v_now - v_pos) / 1000.0)), 'offset_ms', 0,
+    'server_now', to_jsonb(to_timestamp(v_now / 1000.0)), 'server_now_ms', v_now,
+    'next_check_ms', case when v_dengar > 100 then 60000 else 30000 end);
 end $$;
 
 -- Dipakai r2-sign (service_role) sebelum menandatangani link putar: semua file harus milik lagu channel yang tidak disembunyikan.
@@ -251,8 +262,8 @@ revoke all on function public.channel_boleh_lihat(text, text[]) from public, ano
 revoke all on function public.channel_boleh_unggah() from public, anon;
 grant execute on function public.channel_boleh_lihat(text, text[]) to service_role;
 grant execute on function public.channel_boleh_unggah() to authenticated, service_role;
-revoke all on function public.channel_now(text, uuid) from public;
-grant execute on function public.channel_now(text, uuid) to anon, authenticated;
+revoke all on function public.channel_now(text, boolean, uuid) from public;
+grant execute on function public.channel_now(text, boolean, uuid) to anon, authenticated;
 revoke all on function public.channel_track_add(text, text, text, text, text, text, int, text, int, text),
   public.channel_track_set(uuid, text, text, boolean, real), public.channel_library(text),
   public.channel_command(text[], uuid, text, uuid, int) from public, anon;
