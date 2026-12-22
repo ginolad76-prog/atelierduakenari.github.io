@@ -26,6 +26,8 @@
     return r.status === 204 ? null : r.json();
   }
   const status = (m) => { $('#status').textContent = m; };
+  // tampilan ikut tema acara (huruf & warna klien), sama dengan meja dan rekap; gagal memuat tema tidak menghentikan halaman
+  if (window.BT) BT.event().then(() => BT.look(true)).catch(() => {});
 
   if (!slug) return status('Alamat kurang lengkap. Buka halaman ini dari dasbor pemilik.');
   if (!sesi) { $('#status').innerHTML = 'Masuk dulu di <a href="../../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.'; return; }
