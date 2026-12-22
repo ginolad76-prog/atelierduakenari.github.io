@@ -19,12 +19,15 @@ def awal():
         {"id": 3, "oleh": "u1", "oleh_nama": "Rani", "oleh_jenis": "manajer", "bagian": "config.names", "baris": None, "sebelum": ["Rina", "Budy"], "sesudah": ["Rina", "Budi"], "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(hours=2))},
         {"id": 2, "oleh": None, "oleh_nama": "pengantin", "oleh_jenis": "pengantin", "bagian": "tamu", "baris": "g1", "sebelum": None, "sesudah": {"id": "g1", "name": "Pak Joko", "event_id": "e1"}, "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(hours=5))},
         {"id": 1, "oleh": "o", "oleh_nama": "pemilik@contoh.test", "oleh_jenis": "pemilik", "bagian": "status", "baris": None, "sebelum": "draft", "sesudah": "live", "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(days=3))}]
-    S['panggil'] = []
+    S['panggil'] = []; S['peran'] = 'pemilik'
 def server(route):
     r = route.request; u = r.url; b = json.loads(r.post_data or '{}') if r.method == 'POST' else {}
     fn = u.split('/rpc/')[-1].split('?')[0] if '/rpc/' in u else None
     if fn: S['panggil'].append((fn, b))
-    if fn == 'is_pemilik': return route.fulfill(json=True)
+    if fn == 'is_pemilik': return route.fulfill(json=S['peran'] == 'pemilik')
+    if fn == 'peran_saya': return route.fulfill(json=S['peran'])
+    if fn == 'klaim_pemilik_pertama': return route.fulfill(json=False)
+    if '/rest/v1/guests' in u: return route.fulfill(json=[{"id": "g1", "event_id": "e1", "code": "abc123", "name": "Pak Joko", "grp": "", "max_pax": 2, "phone": "", "sent_at": None}])
     if fn == 'staf_daftar': return route.fulfill(json=S['staf'])
     if fn == 'staf_tambah':
         if b.get('p_email') == 'belum@contoh.test': return route.fulfill(status=400, json={'message': 'Email ini belum punya akun. Buat akunnya dulu, lalu tambahkan lagi.'})
@@ -54,7 +57,7 @@ def server(route):
 hasil = []
 def cek(n, ok): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + n)
 def panggil(fn): return [b for f, b in S['panggil'] if f == fn]
-def buka(b, w, h, hal):
+def buka(b, w, h, hal, siap='#nav:not([hidden])'):
     pg = b.new_page(viewport={'width': w, 'height': h})
     pg.err = []; pg.on('pageerror', lambda e: pg.err.append(str(e)))
     pg.on('dialog', lambda d: d.accept())
@@ -62,9 +65,9 @@ def buka(b, w, h, hal):
     pg.route('https://stub.test/**', server)
     pg.route('https://fonts.**/**', lambda r: r.abort())
     pg.add_init_script("localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'t',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
-    pg.goto(f'{BASE}/produk/pemilik/{hal}'); pg.wait_for_selector('#nav:not([hidden])', timeout=8000); pg.wait_for_timeout(600)
+    pg.goto(f'{BASE}/produk/pemilik/{hal}'); pg.wait_for_selector(siap, timeout=8000); pg.wait_for_timeout(600)
     return pg
-def tunggu(pg, sel, isi, ms=4000):
+def tunggu(pg, sel, isi, ms=8000):
     for _ in range(ms // 100):
         if isi in pg.locator(sel).inner_text(): return True
         pg.wait_for_timeout(100)
@@ -134,6 +137,48 @@ with sync_playwright() as p:
     pg.close()
     awal(); S['riwayat'] = []; pg = buka(b, 1280, 860, '#beranda'); pg.wait_for_timeout(800)
     cek('tanpa ubahan baru: tanda tidak tampil', pg.locator('#riwayat-baru').is_hidden())
+    pg.close()
+    # ---- irisan 4: manajer masuk: menu menyesuaikan peran, hanya baca ----
+    terlihat = lambda pg, sel: pg.locator(sel).count() > 0 and pg.locator(sel).first.is_visible()
+    for w, h in [(390, 844), (1280, 860)]:
+        awal(); S['peran'] = 'manajer'
+        pg = buka(b, w, h, '#beranda')
+        cek(f'{w}: manajer masuk tanpa klaim pemilik', not panggil('klaim_pemilik_pertama') and not panggil('klaim_acara_contoh') and not panggil('riwayat_bersihkan'))
+        nav = [x.strip() for x in pg.locator('#nav a').all_inner_texts() if x.strip()]
+        vis = [t for t, a in zip(nav, pg.locator('#nav a').all()) if a.is_visible()]
+        cek(f'{w}: menu manajer = Beranda, Acara, Akun {vis}', vis == ['Beranda', 'Acara', 'Akun'])
+        cek(f'{w}: beranda tanpa tagihan/agenda/kartu pemilik', not terlihat(pg, '#tagihan-beranda') and not terlihat(pg, '#agenda') and not terlihat(pg, '.kartu-piringan'))
+        cek(f'{w}: acara tetap terlihat', 'Rina' in pg.locator('#v-beranda').inner_text())
+        pg.goto(f'{BASE}/produk/pemilik/#acara'); pg.wait_for_timeout(500)
+        cek(f'{w}: tanpa tombol Acara baru', not terlihat(pg, '#v-acara a[href="#baru"]'))
+        pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi'); pg.wait_for_timeout(800)
+        tab = [t.strip() for t, a in zip(pg.locator('#tab a').all_inner_texts(), pg.locator('#tab a').all()) if a.is_visible()]
+        cek(f'{w}: tab manajer = Tamu, Riwayat {tab}', tab == ['Tamu', 'Riwayat'])
+        cek(f'{w}: buka acara langsung ke tab Tamu', pg.locator('#t-tamu').get_attribute('aria-selected') == 'true')
+        cek(f'{w}: daftar tamu terbaca', tunggu(pg, '#tamu-undangan', 'Pak Joko'))
+        tombol = pg.evaluate("[...document.querySelectorAll('#tamu-undangan :is(button,form,input,select)')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()||e.type)")
+        cek(f'{w}: tab Tamu hanya baca (tanpa tombol/isian) {tombol[:3]}', not tombol)
+        cek(f'{w}: tanpa aksi hapus/arsip acara', not terlihat(pg, '#tindakan-acara'))
+        pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/atur'); pg.wait_for_timeout(500)
+        cek(f'{w}: tab terlarang lewat alamat -> kembali ke Tamu', pg.locator('#t-tamu').get_attribute('aria-selected') == 'true' and pg.locator('#form-acara').is_hidden())
+        pg.goto(f'{BASE}/produk/pemilik/#akun'); pg.wait_for_timeout(500)
+        cek(f'{w}: Akun menyebut peran, tanpa kartu Staf', 'Manajer' in pg.locator('#v-akun').inner_text() and not terlihat(pg, '#akun-staf'))
+        cek(f'{w}: tanpa error JS {pg.err[:1]}', not pg.err)
+        pg.screenshot(path=f'{OUT}/manajer-{w}.png', full_page=True)
+        pg.close()
+    awal(); S['peran'] = None
+    pg = buka(b, 1280, 860, '#beranda', '#v-izin:not([hidden])')
+    cek('bukan pemilik & bukan staf: halaman minta izin, menu tidak muncul', pg.locator('#nav').is_hidden())
+    pg.close()
+    # ---- irisan 5: pemilik "lihat sebagai manajer" (hanya tampilan, satu arah) ----
+    awal(); pg = buka(b, 1280, 860, '#akun')
+    pg.select_option('#lihat-sebagai', 'manajer'); pg.wait_for_timeout(400)
+    cek('lihat sebagai: pita penanda muncul', terlihat(pg, '#pita-lihat') and 'manajer' in pg.locator('#pita-lihat').inner_text().lower())
+    cek('lihat sebagai: menu Produk tersembunyi', not terlihat(pg, '#nav a[data-v=produk]'))
+    pg.reload(); pg.wait_for_selector('#nav:not([hidden])'); pg.wait_for_timeout(400)
+    cek('lihat sebagai bertahan saat muat ulang (tab ini)', terlihat(pg, '#pita-lihat'))
+    pg.click('#pita-lihat button'); pg.wait_for_timeout(300)
+    cek('Kembali ke pemilik: menu lengkap lagi', terlihat(pg, '#nav a[data-v=produk]') and not terlihat(pg, '#pita-lihat'))
     pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos')

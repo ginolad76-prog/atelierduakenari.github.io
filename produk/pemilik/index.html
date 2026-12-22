@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -29,6 +29,7 @@
   <button class="bunyi" type="button" data-bunyi></button>
 </header>
 
+<div id="pita-lihat" class="pita-lihat" role="status" hidden><span></span> <button type="button" class="tombol">Kembali ke pemilik</button></div>
 <main id="isi" tabindex="-1">
   <p id="status" class="status" role="status">Memuat…</p>
 
@@ -82,18 +83,18 @@
     <h2>7 hari ke depan</h2>
     <ul id="minggu-ini" class="daftar-acara"></ul>
     <p id="minggu-ini-kosong" class="catatan" hidden>Belum ada acara dalam 7 hari ke depan.</p>
-    <h2>Tagihan perlu ditindaklanjuti</h2>
-    <ul id="tagihan-beranda" class="daftar-acara"></ul>
-    <p id="tagihan-beranda-kosong" class="catatan" hidden>Tidak ada tagihan jatuh tempo dalam 3 hari.</p>
-    <h2>Agenda persiapan 7 hari</h2>
-    <ul id="agenda" class="agenda"></ul>
-    <p id="agenda-kosong" class="catatan" hidden>Tidak ada item persiapan dalam 7 hari. Checklist dibuat di tab Kru tiap acara.</p>
-    <p id="agenda-lebih" class="catatan" hidden></p>
-    <h2>Perlu ditindaklanjuti</h2>
-    <ul id="tindakan" class="daftar-acara"></ul>
-    <p id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
-    <h2>Ringkasan acara klien</h2>
-    <div id="ringkas" class="ringkas"></div>
+    <h2 data-hanya="pemilik">Tagihan perlu ditindaklanjuti</h2>
+    <ul data-hanya="pemilik" id="tagihan-beranda" class="daftar-acara"></ul>
+    <p data-hanya="pemilik" id="tagihan-beranda-kosong" class="catatan" hidden>Tidak ada tagihan jatuh tempo dalam 3 hari.</p>
+    <h2 data-hanya="pemilik">Agenda persiapan 7 hari</h2>
+    <ul data-hanya="pemilik" id="agenda" class="agenda"></ul>
+    <p data-hanya="pemilik" id="agenda-kosong" class="catatan" hidden>Tidak ada item persiapan dalam 7 hari. Checklist dibuat di tab Kru tiap acara.</p>
+    <p data-hanya="pemilik" id="agenda-lebih" class="catatan" hidden></p>
+    <h2 data-hanya="pemilik">Perlu ditindaklanjuti</h2>
+    <ul data-hanya="pemilik" id="tindakan" class="daftar-acara"></ul>
+    <p data-hanya="pemilik" id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
+    <h2 data-hanya="pemilik">Ringkasan acara klien</h2>
+    <div data-hanya="pemilik" id="ringkas" class="ringkas"></div>
   </section>
 
   <section id="v-calon" hidden aria-labelledby="h-calon">
@@ -151,13 +152,14 @@
     <h1 id="h-akun">Akun</h1>
     <div class="kartu">
       <p>Masuk sebagai <b id="akun-email">pemilik</b>.</p>
+      <label data-hanya="pemilik">Lihat dasbor sebagai <select id="lihat-sebagai"><option value="pemilik">Pemilik (semua menu)</option><option value="manajer">Manajer</option><option value="admin">Admin</option></select></label>
       <p class="catatan">Pasang dasbor di layar utama HP: buka menu browser, lalu pilih "Tambahkan ke Layar Utama".</p>
       <div class="tombol-baris">
         <button id="keluar" type="button" class="tombol">Keluar</button>
         <button id="keluar-semua" type="button" class="tombol">Keluar dari semua perangkat</button>
       </div>
     </div>
-    <div class="kartu">
+    <div class="kartu" data-hanya="pemilik">
       <h2>Staf</h2>
       <p class="catatan">Manajer melihat semua acara. Admin hanya melihat acara yang kamu centang. Laporan uang hanya untukmu, kecuali kamu menyalakan "Boleh lihat uang" untuk manajer.</p>
       <ul id="akun-staf" class="staf-daftar"></ul>
@@ -328,7 +330,7 @@
   </section>
 </main>
 
-<footer class="kaki"><p>Dasbor pemilik Atelier Dua Kenari · data acara hanya terlihat oleh akun pemilik</p></footer>
+<footer class="kaki"><p>Dasbor pemilik Atelier Dua Kenari · data acara hanya terlihat oleh pemilik dan staf yang diberi akses</p></footer>
 
 <dialog id="layar" class="layar" aria-label="Foto layar penuh" data-pegas="foto">
   <div class="layar-isi" id="layar-isi"></div>
@@ -346,7 +348,7 @@
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script src="isi.js?v=4"></script>
 <script src="tamu.js?v=4"></script>
 <script src="kru.js?v=2"></script>
@@ -354,6 +356,6 @@
 <script src="calon.js?v=3"></script>
 <script src="kuis.js?v=1"></script>
 <script src="agenda.js?v=3"></script>
-<script src="staf.js?v=1"></script>
+<script src="staf.js?v=2"></script>
 </body>
 </html>

@@ -16,6 +16,10 @@
     'qr-digicam': { pilihan: 'album-tv' },
     'serah-terima': { pilihan: 'standar' },
   };
+  // peran = peran asli akun (dari server); tampilan = menu yang dipakai (pemilik boleh 'lihat sebagai' manajer/admin, satu arah).
+  let peran = 'pemilik', tampilan = 'pemilik';
+  const STAF_TAB = ['tamu', 'riwayat'];
+  const modeStaf = () => tampilan !== 'pemilik';
   let sesi = null, acara = [], preset = {}, paket = {}, sedang = null, ulang = 0, saringStatus = '', saringAsal = '';
   const hitungan = {}; // event id -> usage counts, filled lazily
 
@@ -71,15 +75,21 @@
     if (!sesi) { try { const t = sessionStorage.getItem('dk-owner'); if (t) sesi = { access_token: t, exp: Date.now() + 3600e3 }; } catch {} }
     if (!sesi) return tampil('#v-masuk');
     // Not the owner yet? While nobody holds the owner role, the first account to log in takes it (klaim_pemilik_pertama).
-    const pemilik = (await api('/rest/v1/rpc/is_pemilik', { method: 'POST', body: '{}' }))
-      || (await api('/rest/v1/rpc/klaim_pemilik_pertama', { method: 'POST', body: '{}' }).catch(() => false));
-    if (!pemilik) return halamanIzin();
-    await api('/rest/v1/rpc/klaim_acara_contoh', { method: 'POST', body: '{}' }).catch(() => {}); // samples become this owner's
+    // Peran diperiksa server (peran_saya): pemilik, manajer, admin, atau tidak ada. Staf tidak pernah ikut klaim pemilik.
+    let p = await api('/rest/v1/rpc/peran_saya', { method: 'POST', body: '{}' }).catch(() => undefined);
+    if (p !== undefined && p !== null && !['pemilik', 'manajer', 'admin'].includes(p)) p = undefined; // jawaban aneh: pakai jalur lama
+    if (p === undefined) p = (await api('/rest/v1/rpc/is_pemilik', { method: 'POST', body: '{}' }).catch(() => false)) ? 'pemilik' : null; // fungsi peran belum terpasang
+    if (!p && await api('/rest/v1/rpc/klaim_pemilik_pertama', { method: 'POST', body: '{}' }).catch(() => false)) p = 'pemilik';
+    if (!p) return halamanIzin();
+    peran = p;
+    let lihat = null; try { lihat = sessionStorage.getItem('dk-lihat-sebagai'); } catch {}
+    aturTampilan(peran === 'pemilik' && ['manajer', 'admin'].includes(lihat) ? lihat : peran);
+    if (peran === 'pemilik') await api('/rest/v1/rpc/klaim_acara_contoh', { method: 'POST', body: '{}' }).catch(() => {}); // samples become this owner's
     [preset, paket] = await Promise.all(['../bersama/tema-preset.json', '../bersama/paket.json'].map((x) => fetch(x).then((r) => r.json())));
     isiPilihan();
     $('#nav').hidden = false;
     await muatAcara();
-    api('/rest/v1/rpc/riwayat_bersihkan', { method: 'POST', body: '{}' }).catch(() => {}); // riwayat lewat masa simpan dihapus (tidak menghalangi dasbor)
+    if (peran === 'pemilik') api('/rest/v1/rpc/riwayat_bersihkan', { method: 'POST', body: '{}' }).catch(() => {}); // riwayat lewat masa simpan dihapus (tidak menghalangi dasbor)
     addEventListener('hashchange', rute);
     rute();
   }
@@ -106,8 +116,10 @@
     if (hal === 'acara' && slug) {
       const a = acara.find((x) => x.slug === slug);
       if (!a) { location.hash = '#acara'; return; }
+      if (modeStaf()) return buka(a, STAF_TAB.includes(tab) ? tab : 'tamu'); // staf: hanya tab yang boleh dibaca
       return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat', 'riwayat'].includes(tab) ? tab : 'pantau');
     }
+    if (modeStaf() && ['baru', 'uji', 'produk', 'calon', 'kalender'].includes(hal)) return beranda();
     if (hal === 'baru') return buka(null, 'atur', slug && acara.find((x) => x.slug === slug));
     if (hal === 'acara') return daftarAcara();
     if (hal === 'uji') return halamanUji();
@@ -147,9 +159,7 @@
   function isiList(id, items) { $(`#${id}`).replaceChildren(...items); $(`#${id}-kosong`).hidden = items.length > 0; }
   async function beranda() {
     tampil('#v-beranda');
-    window.DK_UANG?.beranda();
-    window.DK_CALON?.beranda();
-    window.DK_AGENDA?.beranda();
+    if (!modeStaf()) { window.DK_UANG?.beranda(); window.DK_CALON?.beranda(); window.DK_AGENDA?.beranda(); }
     window.DK_STAF?.beranda();
     const klien = acara.filter((a) => jenis(a) === 'klien' && a.status !== 'archived');
     const waktu = (a) => a.config?.date ? new Date(a.config.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: WITA }) : '';
@@ -269,7 +279,22 @@
   };
 
   // ---------- Akun ----------
-  function halamanAkun() { tampil('#v-akun'); $('#akun-email').textContent = sesi?.email || 'pemilik'; window.DK_STAF?.akun(); }
+  const NAMA_PERAN = { pemilik: 'Pemilik', manajer: 'Manajer', admin: 'Admin' };
+  function halamanAkun() {
+    tampil('#v-akun');
+    $('#akun-email').textContent = `${sesi?.email || 'akun ini'} (${NAMA_PERAN[peran]})`;
+    $('#lihat-sebagai').value = tampilan;
+    if (peran === 'pemilik') window.DK_STAF?.akun();
+  }
+  function aturTampilan(t) {
+    tampilan = t; document.body.dataset.peran = t;
+    const pratinjau = peran === 'pemilik' && t !== 'pemilik';
+    $('#pita-lihat').hidden = !pratinjau;
+    if (pratinjau) $('#pita-lihat span').textContent = `Tampilan ${NAMA_PERAN[t].toLowerCase()}: menu disamakan, data tetap milikmu.`;
+    try { pratinjau ? sessionStorage.setItem('dk-lihat-sebagai', t) : sessionStorage.removeItem('dk-lihat-sebagai'); } catch {}
+  }
+  $('#lihat-sebagai').onchange = (e) => { if (peran === 'pemilik') { aturTampilan(e.target.value); rute(); } };
+  $('#pita-lihat button').onclick = () => { aturTampilan('pemilik'); rute(); };
   $('#keluar').onclick = () => keluarPaksa();
 
   // ---------- Not the owner yet: show who is signed in, plus the one SQL paste that makes this account the owner ----------
