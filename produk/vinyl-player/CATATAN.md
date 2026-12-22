@@ -75,3 +75,24 @@ cd produk/bersama/supabase/tes && node --test uji-r2-sign.mjs
 - Supaya benar-benar nol tekan, pemutar dijalankan di app pembungkus Android (seperti ALAT/piringan-tv) dengan izin putar otomatis.
 - Clicker presentasi (PageDown/PageUp) paling andal. Remote "media" Bluetooth bekerja lewat tombol media sistem.
 - Uji: `node produk/vinyl-player/uji-kru.mjs <server>`.
+
+## Channel Koi (23 Des 2026, cabang channel-koi)
+
+Saluran dengar bersama untuk website **Koi**, bukan Kenari. Rancangannya ada di vault `RANCANGAN/koi/channel-koi/`.
+
+| Halaman | Alamat | Siapa |
+|---|---|---|
+| Siaran | `produk/vinyl-player/siaran/` | Pemilik Koi saja (login dasbor; SQL memeriksa `kk_staff.role = 'pemilik'`) |
+| Dengar / TV karavan | `produk/vinyl-player/dengar/?st=koi` (`&kios=1` untuk TV) | Siapa saja |
+| Chip website | repo Koi, `assets/channel.js` | Chat Poles UI Koi |
+
+- **Database:** schema `public` (milik Koi) di `channel/channel.sql`, sengaja **tidak** masuk `gabung.py`. Sudah terpasang 23 Des. Batal: `channel/channel-batal.sql`. Uji: `node produk/vinyl-player/channel/uji-channel.mjs`.
+- **File:** R2 `channel/<station>/<tanggal>/<id>.mp3|m4a` lewat r2-sign `mode: 'channel'`. Mode ini belum dideploy dan baru dideploy setelah "oke naik".
+- **Pratinjau tanpa server:** `?contoh=1`. Siaran dan Dengar di dua tab saling terhubung lewat localStorage.
+- **Pagar Kenari:** tidak ada `event_id`, alamat file wajib `channel/`, dan kelas hak acara/pribadi ditolak database.
+- **Belum dibangun:** versi hemat 64 kbps saat unggah (`r2_key_hemat` masih null, mode hemat memakai file asli).
+
+### Kartu kru: TV karavan (3 langkah)
+1. Di TV, buka link `…/vinyl-player/dengar/?st=koi&kios=1` (pemilik menyimpannya sebagai bookmark).
+2. Ketuk **Nyalakan suara TV** sekali. Ini wajib diulang setiap kali halaman dimuat ulang, karena browser melarang bunyi otomatis.
+3. Kalau macet: muat ulang halaman, lalu ketuk lagi. Lagu tetap jalan dari daftar bawaan walaupun HP pemilik mati.
