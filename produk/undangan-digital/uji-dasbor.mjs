@@ -102,6 +102,12 @@ try {
   cek(db.rsvp.length === 1, 'konfirmasi kehadiran sampai');
   await ev(`{const t=document.querySelector('#wish-text');t.value='Selamat ya!';t.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#wish-btn').click()}`); await sleep(900);
   cek(db.ucapan.length === 1, 'ucapan sampai');
+  // 5. tema lama: tidak ditawarkan untuk acara baru, tetapi acara yang memakainya tetap utuh
+  db.acara.push({ id: '99', slug: 'acara-lama', style: 'bugis', status: 'live', created_at: new Date().toISOString(), config: { names: ['Andi', 'Tenri'], date: '2027-01-10T09:00:00+08:00', label: 'Undangan Pernikahan', theme: { bg: '#ffffff' } } });
+  await buka(`${ASAL}/pemilik/#baru`); await sampai(`document.querySelectorAll('#gaya option').length > 0 && !document.querySelector('#v-detail').hidden`);
+  const pilihan = await ev(`[...document.querySelectorAll('#gaya option')].map(o=>o.value)`); cek(!pilihan.includes('bugis') && pilihan.includes('gebyok-asri'), 'tema lama tidak ditawarkan untuk acara baru', JSON.stringify(pilihan)); console.log('      pilihan sekarang:', pilihan.join(', '));
+  await ev(`location.hash='#acara/acara-lama/atur'`); await sleep(1200); cek(await ev(`document.querySelector('#gaya').value`) === 'bugis', 'acara lama tetap memakai temanya');
+  await ev(`document.querySelector('#form-acara .tombol.utama').click()`); await sleep(700); cek(db.acara.find((x) => x.id === '99').style === 'bugis', 'menyimpan acara lama tidak mengganti temanya');
   cek(!galat.length, 'tidak ada error JavaScript', JSON.stringify(galat.slice(0, 4)));
 } catch (e) { cek(false, 'jalan sampai akhir', e.message); await shot('gagal').catch(() => {}); }
 clearTimeout(batas); selesai();
