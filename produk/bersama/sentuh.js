@@ -30,9 +30,17 @@
   }
   const tekan = (el, turun) => { if (!reduce) el.animate([{ scale: turun ? 1 : 0.95 }, { scale: turun ? 0.95 : 1 }], { duration: turun ? 110 : 260, easing: turun ? 'ease-out' : 'cubic-bezier(.3,1.6,.5,1)', fill: 'forwards' }); };
 
+  // TAUTAN (a[href]): Safari iPhone membatalkan pindah halaman bila halaman menambah isi atau mengklik lewat kode
+  // selama jari menyentuh (bug Koi 23 Des). Jadi untuk tautan: riak dipasang saat klik, tanpa bunyi/getar.
+  const tautan = (el) => el.matches('a[href]');
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest?.(SASARAN);
+    if (!el || !tautan(el) || el.getAttribute('aria-disabled') === 'true') return;
+    if (e.detail === 0) { const r = el.getBoundingClientRect(); riak(el, r.left + r.width / 2, r.top + r.height / 2); } else riak(el, e.clientX, e.clientY);
+  });
   document.addEventListener('pointerdown', (e) => {
     const el = e.target.closest(SASARAN);
-    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || tautan(el)) return;
     terakhir = el; waktu = Date.now();
     el.classList.add('sentuh-ditekan'); tekan(el, true); riak(el, e.clientX, e.clientY); getar(10); umpan('ketuk');
     const lepas = () => { el.classList.remove('sentuh-ditekan'); tekan(el, false); removeEventListener('pointerup', lepas); removeEventListener('pointercancel', lepas); };
@@ -41,7 +49,7 @@
   // keyboard: Enter/Space on a control gets the same ripple from its centre
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    const el = e.target.closest?.(SASARAN); if (!el || el.disabled) return;
+    const el = e.target.closest?.(SASARAN); if (!el || el.disabled || tautan(el)) return; // tautan: riak dari pengendali klik
     const r = el.getBoundingClientRect(); terakhir = el; waktu = Date.now(); riak(el, r.left + r.width / 2, r.top + r.height / 2);
   });
 

@@ -63,7 +63,7 @@ Contoh lengkap ada di `events/contoh-minimal.json`.
 
 | Kunci | Isi | Tampil sebagai |
 |---|---|---|
-| `story` | `[{ "date", "title", "text" }]` | Cerita kami (timeline) |
+| `story` | `[{ "date", "title", "text", "photo": { "src", "alt", "pos" } }]`, `photo` opsional | Cerita kami (timeline), dengan foto per cerita kalau diisi |
 | `gallery` | `[{ "src", "alt", "caption" }]`, `src` = link `https://` atau file di repo (`../events/foto/...`) | Galeri, gambar dimuat saat digulir |
 | `dress_code` | `{ "text", "colors": ["#hex", ...] }` | Kartu dress code + contoh warna |
 | `rules` | `["...", "..."]` | Kartu "Mohon diperhatikan" |

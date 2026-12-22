@@ -19,7 +19,7 @@
   // path relatif ke folder produk/. {e} = slug acara. Hanya untuk menu Produk (link acara lengkap dibuat tautanAcara).
   const daftar = [
     { id: 'undangan-digital', nama: 'Undangan Digital', ikon: I.undangan, ringkas: 'Undangan web bertema, RSVP, ucapan, amplop.',
-      pemilik: [{ label: 'Galeri tema', path: 'undangan-digital/' }, { label: 'Racik undangan', path: 'undangan-digital/racik/' }, { label: 'Kirim ke tamu', path: 'undangan-digital/kirim/' }],
+      pemilik: [{ label: 'Galeri tema', path: 'undangan-digital/' }, { label: 'Kirim ke tamu', path: 'undangan-digital/kirim/' }],
       kru: [], pengantin: [] },
     { id: 'buku-tamu-digital', nama: 'Buku Tamu Digital', ikon: I.buku, ringkas: 'Tamu menulis ucapan di HP atau tablet, tampil di TV.',
       pemilik: [{ label: 'HP kru penerima tamu (setujui/cabut)', path: 'buku-tamu-digital/hp/' }],
