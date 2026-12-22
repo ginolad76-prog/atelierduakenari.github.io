@@ -61,13 +61,13 @@
   $('#form').addEventListener('submit', async (e) => {
     e.preventDefault(); show('');
     const b = { name: $('#name').value.trim(), text: ta.value.trim(), anon: $('#anon').checked, trap: $('#web').value };
-    if (!b.name) { show(BT.T('Tulis nama Anda dulu.')); $('#name').focus(); return; }
-    if (b.text.length < 2) { show(BT.T('Tulis ucapan Anda dulu.')); ta.focus(); return; }
+    if (!b.name) { show(BT.T('Tulis nama dulu.')); $('#name').focus(); return; }
+    if (b.text.length < 2) { show(BT.T('Tulis ucapan dulu.')); ta.focus(); return; }
     btn.disabled = true; const label = btn.textContent; btn.textContent = BT.T('Mengirim…');
     terakhir = kind === 'capsule' ? null : b; // capsule messages stay sealed: no card
     if (kind === 'capsule') {
       try { await BT.capsule.submit(b); done(false, true); }
-      catch (x) { show(offline(x) ? 'Sinyal sedang lemah. Coba kirim lagi sebentar.' : /Terlalu banyak/.test(x.message) ? 'Pesan Anda sudah kami terima. Tunggu beberapa menit untuk menulis lagi.' : 'Pesan belum terkirim. Coba lagi.'); }
+      catch (x) { show(offline(x) ? 'Sinyal sedang lemah. Coba kirim lagi sebentar.' : /Terlalu banyak/.test(x.message) ? 'Pesan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : 'Pesan belum terkirim. Coba lagi.'); }
       finally { btn.disabled = false; btn.textContent = label; }
       if (!kiosk) BT.store.set(NK, b.name);
       return;
@@ -77,7 +77,7 @@
       done(false);
     } catch (x) {
       if (offline(x)) { try { await BT.wishQueue.add(b); } catch { const q = BT.store.get(QK, []); q.push(b); BT.store.set(QK, q.slice(-20)); } done(true); }
-      else show(/Terlalu banyak/.test(x.message) ? 'Ucapan Anda sudah kami terima. Tunggu beberapa menit untuk menulis lagi.' : 'Ucapan belum terkirim. Coba lagi.');
+      else show(/Terlalu banyak/.test(x.message) ? 'Ucapan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : 'Ucapan belum terkirim. Coba lagi.');
     } finally { btn.disabled = false; btn.textContent = label; }
     if (!kiosk) BT.store.set(NK, b.name);
   });
@@ -92,8 +92,8 @@
       DK_TAMU.catat(BT.slug, { ucapan: Date.now(), nama: $('#name').value.trim(), u: BT.tamuKode, dc: BT.kameraKode });
       $('#kenangan').href = DK_TAMU.halaman(BT.slug, '../../'); $('#kenangan').hidden = false;
     } // shared tablet: nothing to keep, no ads
-    $('#done-msg').textContent = capsule ? `Pesan Anda terkunci di kapsul waktu dan akan dibuka pengantin pada ${capsuleDate()}.`
-      : queued ? 'Sinyal sedang lemah. Ucapan Anda disimpan di HP ini dan terkirim otomatis begitu ada sinyal.' : BT.T('Ucapan Anda sedang terbang ke layar.');
+    $('#done-msg').textContent = capsule ? `Pesan sudah terkunci di kapsul waktu. Kedua mempelai bisa membukanya mulai ${capsuleDate()}.`
+      : queued ? 'Sinyal sedang lemah. Ucapan disimpan di HP ini dan terkirim sendiri begitu ada sinyal.' : BT.T('Ucapan sedang terbang ke layar.');
     $('#done').focus();
     queue();
     if (kiosk) reset = setTimeout(again, 6000);

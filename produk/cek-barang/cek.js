@@ -22,6 +22,12 @@
     e.append(...anak.flat().filter((x) => x != null && x !== false).map((x) => (typeof x === 'object' ? x : String(x))));
     return e;
   };
+  // Ikon garis satu keluarga (stroke 2, sudut membulat), pengganti emoji. Dekoratif: aria-hidden; nama ada di tombolnya.
+  const IKON = { bel: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0', bisu: 'M6 8a6 6 0 0 1 9.5-4.9M18 8c0 7 3 9 3 9H9M10.3 21a1.9 1.9 0 0 0 3.4 0M3 3l18 18',
+    kamera: 'M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    kiri: 'M15 18l-6-6 6-6', kanan: 'M9 18l6-6-6-6', cek: 'M20 6L9 17l-5-5', seru: 'M12 8v5M12 16.5v.5M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', silang: 'M18 6L6 18M6 6l12 12' };
+  const ikon = (n) => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('class', 'ikon'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('focusable', 'false');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', IKON[n]); v.append(p); return v; };
   const ganti = (n, ...k) => n.replaceChildren(...k.flat().filter((x) => x != null && x !== false));
   const jam = (t) => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: WITA });
   const tglJam = (t) => new Date(t).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: WITA });
@@ -44,7 +50,7 @@
   document.addEventListener('click', (e) => { if (e.target.closest('button, .tombol, [role="tab"]')) getar(); }, true);
   function tombolBisu() {
     const b = el('button', { type: 'button', class: 'ikon-tombol', 'aria-pressed': String(bisu), 'aria-label': 'Bisukan bunyi dan getar', title: 'Bunyi & getar' });
-    const isi = () => { b.textContent = bisu ? '🔇' : '🔔'; b.setAttribute('aria-pressed', String(bisu)); };
+    const isi = () => { b.replaceChildren(ikon(bisu ? 'bisu' : 'bel')); b.setAttribute('aria-pressed', String(bisu)); };
     b.addEventListener('click', () => { bisu = !bisu; lokal.tulis('cb-bisu', bisu); isi(); bunyi(880); });
     isi(); return b;
   }
@@ -72,7 +78,7 @@
   // ---------- masuk ----------
   // Koi: sesi akun Kasir (supabase-js, kunci "kasir-auth"). Dua Kenari: sesi dasbor pemilik ("dk-owner-sesi") atau kode kru.
   let sb = null, sesiDk = null;
-  if (!KENARI && window.supabase) sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kasir-auth' } });
+  if (!KENARI && window.supabase) sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: (document.body.dataset.halaman === 'pemilik' && C.kunciPemilik) || 'kasir-auth' } });
   async function segarkanDk() {
     if (!sesiDk?.refresh_token) return false;
     const r = await fetch(`${C.url}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers: { apikey: C.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: sesiDk.refresh_token }) }).catch(() => null);
@@ -256,7 +262,7 @@
         el('span', { class: 'tas-nama' }, t.nama),
         el('span', { class: 'samar' }, [t.tempat, `${t.barang.length} barang`].filter(Boolean).join(' · ')),
         el('span', { class: `lencana ${lanjut ? 'draf' : hari ? 'ok' : ''}` }, lanjut ? 'Lanjutkan' : t.terakhir ? `Dicek ${tglJam(t.terakhir)}` : 'Belum pernah dicek'),
-        el('span', { class: 'panah', 'aria-hidden': 'true' }, '›')));
+        el('span', { class: 'panah', 'aria-hidden': 'true' }, ikon('kanan'))));
     };
     ganti(isi, 
       el('h1', {}, 'Cek barang'),
@@ -280,8 +286,10 @@
     const jad = data.jadwal.find((j) => j.id === d.jadwal);
     const selesai = () => tas.barang.every((b) => d.barang[b.id]?.status && (d.barang[b.id].status !== 'rusak' || (d.barang[b.id].catatan?.trim() && d.barang[b.id].foto != null))) && d.foto[0];
     const kirim = el('button', { type: 'button', class: 'tombol utama lebar', on: { click: () => kirimCek(tas, kirim) } }, 'Kirim cek');
-    const perbaruiKirim = () => { const ok = selesai(); kirim.disabled = !ok; sisa.textContent = ok ? 'Siap dikirim.' : `${tas.barang.filter((b) => !d.barang[b.id]?.status).length} barang belum dicentang${d.foto[0] ? '' : ' · foto isi tas belum ada'}.`; };
+    const perbaruiKirim = () => { hitungBilah(); const ok = selesai(); kirim.disabled = !ok; sisa.textContent = ok ? 'Siap dikirim.' : `${tas.barang.filter((b) => !d.barang[b.id]?.status).length} barang belum dicentang${d.foto[0] ? '' : ' · foto isi tas belum ada'}.`; };
     const sisa = el('p', { class: 'samar', 'aria-live': 'polite' });
+    const isiBilah = el('span'), bilah = el('div', { class: 'kemajuan', role: 'progressbar', 'aria-label': 'Barang yang sudah dicentang', 'aria-valuemin': '0', 'aria-valuemax': String(tas.barang.length) }, isiBilah);
+    const hitungBilah = () => { const n = tas.barang.filter((b) => d.barang[b.id]?.status).length; bilah.setAttribute('aria-valuenow', String(n)); bilah.setAttribute('aria-valuetext', `${n} dari ${tas.barang.length} barang`); isiBilah.style.transform = `scaleX(${tas.barang.length ? n / tas.barang.length : 1})`; };
     const ubah = () => { simpanDraf(); perbaruiKirim(); };
 
     const baris = (b) => {
@@ -290,7 +298,7 @@
       const gambar = () => {
         li.className = `barang ${s.status || ''}`;
         const pilihStatus = (v, label) => el('button', { type: 'button', role: 'radio', class: `status-${v}`, 'aria-checked': String(s.status === v),
-          on: { click: () => { s.status = v; if (v === 'hilang') s.ada = 0; else if (s.ada == null || s.ada === 0) s.ada = b.jumlah; bunyi(v === 'ada' ? 760 : 520); gambar(); ubah(); } } }, label);
+          on: { click: () => { s.status = v; if (v === 'hilang') s.ada = 0; else if (s.ada == null || s.ada === 0) s.ada = b.jumlah; bunyi(v === 'ada' ? 760 : 520); gambar(); ubah(); } } }, ikon({ ada: 'cek', rusak: 'seru', hilang: 'silang' }[v]), label);
         ganti(li, 
           el('div', { class: 'barang-kepala' }, el('span', { class: 'barang-nama' }, b.nama, b.jumlah > 1 ? el('small', {}, ` × ${b.jumlah}`) : null), b.catatan ? el('span', { class: 'samar kecil' }, b.catatan) : null),
           el('div', { class: 'segmen', role: 'radiogroup', 'aria-label': `Keadaan ${b.nama}` }, pilihStatus('ada', 'Ada'), pilihStatus('rusak', 'Rusak'), pilihStatus('hilang', 'Hilang')),
@@ -316,14 +324,14 @@
     gambarFotoUtama();
 
     ganti(isi, 
-      el('div', { class: 'kepala-cek' }, el('a', { class: 'kembali', href: '#', 'aria-label': 'Kembali ke daftar tas' }, '‹'),
+      el('div', { class: 'kepala-cek' }, el('a', { class: 'kembali', href: '#', 'aria-label': 'Kembali ke daftar tas' }, ikon('kiri')),
         el('div', {}, el('h1', {}, tas.nama), el('p', { class: 'samar' }, [jad?.nama, tas.tempat].filter(Boolean).join(' · ')))),
       patokan,
       tas.barang.length ? el('ul', { class: 'daftar-barang' }, tas.barang.map(baris)) : el('p', { class: 'samar' }, 'Tas ini belum punya daftar barang.'),
       el('div', { class: 'semua-ada' }, el('button', { type: 'button', class: 'tombol', on: { click: () => { for (const b of tas.barang) { const s = (d.barang[b.id] ||= {}); if (!s.status) { s.status = 'ada'; s.ada = b.jumlah; } } bunyi(760); gambarCek(tas); simpanDraf(); } } }, 'Tandai sisanya Ada')),
       fotoUtama,
       el('label', { class: 'catatan-umum' }, 'Catatan (boleh kosong)', el('textarea', { rows: 2, maxlength: 300, value: d.catatan, on: { input: (e) => { d.catatan = e.target.value; simpanDraf(); } } })),
-      el('div', { class: 'kaki-kirim' }, sisa, kirim),
+      el('div', { class: 'kaki-kirim' }, bilah, sisa, kirim),
       el('p', { class: 'tengah' }, el('button', { type: 'button', class: 'tombol teks', on: { click: () => { if (confirm('Batalkan cek ini? Centang dan foto akan dihapus dari HP.')) { sedang = null; simpanDraf(); location.hash = ''; } } } }, 'Batalkan cek ini')));
     perbaruiKirim();
   }
@@ -340,7 +348,7 @@
         const k = nomor ?? (n != null ? n : Math.max(0, ...Object.keys(d.foto).map(Number)) + 1);
         d.foto[k] = blob; bunyi(880); setelah(k);
       } catch (e) { if (e.message !== 'batal') { kabar(e.message, 'gagal'); getar([15, 60, 15]); } setelah(n); }
-    } } }, el('span', { 'aria-hidden': 'true' }, '📷 '), ada ? 'Foto ulang' : label);
+    } } }, ikon('kamera'), ada ? 'Foto ulang' : label);
     wadah.append(b); return wadah;
   }
 
@@ -367,8 +375,8 @@
     $('#alat').append(tombolBisu());
     const isi = $('#isi');
     const t = await token();
-    if (!t) return ganti(isi, kosong('Masuk dulu', KENARI ? 'Masuk di Dasbor Pemilik, lalu buka lagi halaman ini.' : 'Masuk di Kasir sebagai pemilik (dengan kode 2 langkah), lalu buka lagi halaman ini.', el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, KENARI ? 'Buka Dasbor Pemilik' : 'Buka Kasir')));
-    if (!KENARI && klaim(t).aal !== 'aal2') return ganti(isi, kosong('Perlu kode 2 langkah', 'Buka Kasir, masuk ke menu Pemilik dan masukkan kode 2 langkah. Setelah itu buka lagi halaman ini.', el('a', { class: 'tombol utama', href: C.masuk }, 'Buka Kasir')));
+    if (!t) return ganti(isi, kosong('Masuk dulu', KENARI ? 'Masuk di Dasbor Pemilik, lalu buka lagi halaman ini.' : (C.teksMasukPemilik || 'Masuk di Kasir sebagai pemilik (dengan kode 2 langkah), lalu buka lagi halaman ini.'), el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, KENARI ? 'Buka Dasbor Pemilik' : (C.tombolMasukPemilik || 'Buka Kasir'))));
+    if (!KENARI && klaim(t).aal !== 'aal2') return ganti(isi, kosong('Perlu kode 2 langkah', C.teksMasukPemilik || 'Buka Kasir, masuk ke menu Pemilik dan masukkan kode 2 langkah. Setelah itu buka lagi halaman ini.', el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, C.tombolMasukPemilik || 'Buka Kasir')));
     addEventListener('hashchange', gambarPemilik);
     gambarPemilik();
   }
@@ -377,8 +385,11 @@
     const [v, arg] = location.hash.slice(1).split('/');
     const aktif = TAB.some(([k]) => k === v) ? v : 'ringkas';
     ganti($('#tab'), ...TAB.map(([k, l]) => el('a', { href: `#${k}`, role: 'tab', 'aria-selected': String(k === aktif), class: 'tab' }, l)));
+    $('#tab [aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const isi = $('#isi');
-    ganti(isi, el('p', { class: 'samar memuat' }, 'Memuat…'));
+    // Pemuat bersama "Tehnya lagi ditarik" (assets/gerak.js); tanpa gerak.js: teks berkedip lama.
+    const pm = document.createElement('div'); pm.innerHTML = window.Gerak && Gerak.pemuat ? Gerak.pemuat('Membuka daftar barang…') : '';
+    ganti(isi, pm.firstChild || el('p', { class: 'samar memuat' }, 'Memuat…'));
     try {
       if (aktif === 'ringkas') await gambarRingkas(arg);
       else if (aktif === 'atur') await (arg ? gambarTas(arg) : gambarAtur());
@@ -401,9 +412,9 @@
     const tertunda = (c) => c.waktu_hp && new Date(c.waktu) - new Date(c.waktu_hp) > 10 * 60e3 ? el('span', { class: 'samar kecil' }, ` · dicek di HP ${jam(c.waktu_hp)}, terkirim tertunda`) : null;
     ganti($('#isi'), 
       el('div', { class: 'nav-hari' },
-        el('a', { class: 'ikon-tombol', href: `#ringkas/${geser(-1)}`, 'aria-label': 'Hari sebelumnya' }, '‹'),
+        el('a', { class: 'ikon-tombol', href: `#ringkas/${geser(-1)}`, 'aria-label': 'Hari sebelumnya' }, ikon('kiri')),
         el('h1', {}, hari === hariIni() ? 'Hari ini' : judulHari, hari === hariIni() ? el('small', {}, judulHari) : null),
-        hari < hariIni() ? el('a', { class: 'ikon-tombol', href: `#ringkas/${geser(1)}`, 'aria-label': 'Hari berikutnya' }, '›') : el('span', { class: 'ikon-tombol', 'aria-hidden': 'true' })),
+        hari < hariIni() ? el('a', { class: 'ikon-tombol', href: `#ringkas/${geser(1)}`, 'aria-label': 'Hari berikutnya' }, ikon('kanan')) : el('span', { class: 'ikon-tombol', 'aria-hidden': 'true' })),
       el('section', { class: 'blok masalah', 'aria-labelledby': 'h-masalah' },
         el('h2', { id: 'h-masalah' }, 'Rusak atau hilang', el('span', { class: 'hitung' }, String(r.masalah.length))),
         r.masalah.length ? el('ul', { class: 'daftar-masalah' }, r.masalah.map((m) => el('li', { class: `status-${m.status}` },
@@ -436,9 +447,9 @@
     const aktif = semua.filter((t) => !t.arsip), arsip = semua.filter((t) => t.arsip);
     const nama = el('input', { maxlength: 60, required: true, placeholder: 'Misalnya: Tas iPad 1' }), tempat = el('input', { maxlength: 80, placeholder: 'Misalnya: rak belakang' });
     const kartu = (t) => el('li', {}, el('a', { class: 'kartu-tas', href: `#atur/${t.id}` },
-      t.foto_patokan && u(t.foto_patokan) ? el('img', { class: 'mini', src: u(t.foto_patokan), alt: '' }) : el('span', { class: 'mini tanpa-foto', 'aria-hidden': 'true' }, '📷'),
+      t.foto_patokan && u(t.foto_patokan) ? el('img', { class: 'mini', src: u(t.foto_patokan), alt: '' }) : el('span', { class: 'mini tanpa-foto', 'aria-hidden': 'true' }, ikon('kamera')),
       el('span', { class: 'tas-nama' }, t.nama), el('span', { class: 'samar' }, [t.tempat, `${t.cb_barang.filter((b) => !b.arsip).length} barang`, t.foto_patokan ? '' : 'belum ada foto patokan'].filter(Boolean).join(' · ')),
-      el('span', { class: 'panah', 'aria-hidden': 'true' }, '›')));
+      el('span', { class: 'panah', 'aria-hidden': 'true' }, ikon('kanan'))));
     ganti($('#isi'), 
       el('h1', {}, 'Atur tas, kotak, dan tempat'),
       el('p', { class: 'samar' }, 'Satu tas = satu kelompok barang yang dicek bersama. Isi barangnya, lalu ambil satu foto patokan saat isinya lengkap.'),
@@ -474,12 +485,12 @@
       await unggah(path, blob); await rest(`cb_tas?id=eq.${t.id}`, 'PATCH', { foto_patokan: path }); gambarTas(id);
     }, 'Foto patokan tersimpan');
     ganti($('#isi'), 
-      el('div', { class: 'kepala-cek' }, el('a', { class: 'kembali', href: '#atur', 'aria-label': 'Kembali ke daftar tas' }, '‹'), el('h1', {}, t.nama)),
+      el('div', { class: 'kepala-cek' }, el('a', { class: 'kembali', href: '#atur', 'aria-label': 'Kembali ke daftar tas' }, ikon('kiri')), el('h1', {}, t.nama)),
       el('form', { class: 'kartu', on: { submit: async (e) => { e.preventDefault(); await simpan(e.submitter, () => rest(`cb_tas?id=eq.${t.id}`, 'PATCH', { nama: f.nama.value.trim(), tempat: f.tempat.value.trim() })); } } },
         el('label', {}, 'Nama', f.nama), el('label', {}, 'Disimpan di mana', f.tempat), el('button', { class: 'tombol' }, 'Simpan nama')),
       el('section', { class: 'kartu' }, el('h2', {}, 'Foto patokan'), el('p', { class: 'samar' }, 'Foto isi tas saat lengkap dan tersusun rapi. Foto cek karyawan akan ditaruh di sampingnya.'),
         t.foto_patokan && u(t.foto_patokan) ? el('button', { type: 'button', class: 'foto-btn besar', on: { click: () => perbesar(u(t.foto_patokan), 'Foto patokan') } }, el('img', { src: u(t.foto_patokan), alt: `Foto patokan ${t.nama}` })) : el('div', { class: 'foto-kosong' }, 'Belum ada foto patokan'),
-        el('div', { class: 'baris-tombol' }, el('button', { type: 'button', class: 'tombol utama', on: { click: (e) => ambilPatokan(true, e.currentTarget) } }, '📷 Ambil foto'), el('button', { type: 'button', class: 'tombol', on: { click: (e) => ambilPatokan(false, e.currentTarget) } }, 'Pilih dari galeri'))),
+        el('div', { class: 'baris-tombol' }, el('button', { type: 'button', class: 'tombol utama', on: { click: (e) => ambilPatokan(true, e.currentTarget) } }, ikon('kamera'), 'Ambil foto'), el('button', { type: 'button', class: 'tombol', on: { click: (e) => ambilPatokan(false, e.currentTarget) } }, 'Pilih dari galeri'))),
       el('section', { class: 'kartu' }, el('h2', {}, `Barang di ${t.nama}`),
         el('ul', { class: 'daftar-atur' }, barang.filter((b) => !b.arsip).map(baris)),
         el('form', { class: 'tambah-barang', on: { submit: async (e) => { e.preventDefault(); if (await simpan(e.submitter, () => rest('cb_barang', 'POST', { tas_id: t.id, nama: bn.value.trim(), jumlah: Number(bj.value), catatan: bc.value.trim(), urut: barang.length }), 'Barang ditambahkan')) gambarTas(id); } } },
