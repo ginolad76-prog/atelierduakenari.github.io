@@ -57,3 +57,25 @@ body.kios .transport, body.kios #hemat, body.kios #penuh { display: none; }
 .kode-masuk:focus { outline: 2px solid var(--tema-aksen); outline-offset: 2px; }
 :root { --fb-spin: var(--teks); --fb-ok: var(--tema-aksen); --fb-salah: #f0a04b; }
 .besar { --fb-spin: var(--tema-bg); position: relative; }
+
+/* Poles 22 Des: layar mulai bernyawa, tombol kru tidak mencuri mata tamu di TV, "berikutnya" lebih lega. */
+.piring-mulai { width: 112px; aspect-ratio: 1; border-radius: 50%; margin-bottom: 6px;
+  background: radial-gradient(circle, var(--tema-aksen) 0 22%, #0b0b0b 23% 26%, transparent 27%),
+    repeating-radial-gradient(circle, #2e2b28 0 1px, #161412 1px 4px);
+  width: 132px;
+  box-shadow: 0 0 0 1px rgba(242,238,231,.22), 0 20px 60px -10px color-mix(in srgb, var(--tema-aksen) 70%, transparent);
+  animation: putar-mulai 6s linear infinite; }
+@keyframes putar-mulai { to { transform: rotate(360deg); } }
+.tirai-isi { max-width: 600px; }
+.tirai h1 { font-size: clamp(36px, 5vw, 56px); text-wrap: balance; }
+.tirai p#mulai-ket { font-size: 17px; max-width: 36ch; text-wrap: pretty; }
+.berikut { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--garis); }
+.berikut:empty { display: none; }
+.berikut::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; vertical-align: -1px;
+  background: radial-gradient(circle, var(--tema-aksen) 0 30%, #111 32% 100%); }
+@media (hover: hover) {
+  .status .transport, .status .kecil { opacity: .5; transition: opacity .25s; }
+  .status:hover .transport, .status:hover .kecil, .status :focus-visible { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .piring-mulai { animation: none; } }
+.info.kosong :is(.garis-waktu, .waktu, .artis) { visibility: hidden; }

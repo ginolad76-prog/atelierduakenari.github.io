@@ -36,6 +36,11 @@ export function tanda(el, kelas, ms = 800) {
   el.classList.remove(kelas); void el.offsetWidth; el.classList.add(kelas);
   clearTimeout(el[`_t_${kelas}`]); el[`_t_${kelas}`] = setTimeout(() => el.classList.remove(kelas), ms);
 }
+// Teks berganti (judul lagu): isi baru masuk halus, hanya bila memang berubah.
+export function ganti(el, teks) {
+  if (el.textContent === teks) return;
+  el.textContent = teks; el.classList.remove('masuk'); void el.offsetWidth; el.classList.add('masuk');
+}
 export const goyang = (el) => { tanda(el, 'goyang', 500); getar([20, 40, 20]); };
 
 // Jalankan aksi async dengan kuncup melati (bersama/kuncup.css) di tombol; berhasil → cincin, gagal → goyang (galat diteruskan ke pemanggil).
