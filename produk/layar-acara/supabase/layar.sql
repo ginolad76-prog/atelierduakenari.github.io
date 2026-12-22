@@ -38,7 +38,9 @@ create or replace function public.layar_baca(p_slug text) returns jsonb language
     'keadaan', coalesce((select jsonb_agg(jsonb_build_object('peran', k.peran, 'mode', k.mode, 'versi', k.versi) order by k.peran)
                          from layar_keadaan k where k.event_id = e.id), '[]'::jsonb),
     'undian', (select jsonb_build_object('id', u.id, 'nama', u.nama, 'hadiah', u.hadiah, 'ditarik', u.ditarik)
-               from layar_undian u where u.event_id = e.id and not u.batal order by u.ditarik desc limit 1))
+               from layar_undian u where u.event_id = e.id and not u.batal
+                 and u.ditarik > now() - interval '12 hours' -- privasi: nama pemenang hanya terbaca selama acara
+               order by u.ditarik desc limit 1))
   from events e where e.slug = p_slug and e.status = 'live'
 $$;
 

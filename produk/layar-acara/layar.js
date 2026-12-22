@@ -18,7 +18,7 @@
     besar: ['diam', 'kuis', 'digicam', 'bukutamu'],
   };
   const peran = PERAN[q.get('peran')] ? q.get('peran') : 'utama';
-  const NAMA_MODE = { diam: 'Layar sambutan', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis pengantin' };
+  const NAMA_MODE = { diam: 'Layar sambutan', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis pengantin', undian: 'Undian doorprize' };
   const e = encodeURIComponent(slug);
   const SUMBER = { // mode → alamat layar TV produk + syarat paket
     digicam: (a) => a.paket?.['qr-digicam'] && kodeDigicam ? `../qr-digicam/tv/?e=${e}&k=${encodeURIComponent(kodeDigicam)}` : null,
@@ -26,7 +26,7 @@
     kuis: (a) => a.paket?.['kuis-pengantin'] ? `../kuis-pengantin/tv/?e=${e}` : null,
   };
   const SIMPAN = `layar-acara:${slug}`;
-  let acara = null, daftar = ['diam'], posisi = 0, papanT;
+  let acara = null, daftar = ['diam'], posisi = 0, papanT, versiRemote = 0, undianId = null;
 
   if ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) document.documentElement.classList.add('ringan');
 
@@ -84,7 +84,8 @@
   function tampil(i, umumkan = true) {
     posisi = (i + daftar.length) % daftar.length;
     const mode = daftar[posisi], diam = $('#diam'), bingkai = $('#bingkai');
-    if (mode === 'diam') { bingkai.hidden = true; bingkai.removeAttribute('src'); diam.hidden = false; pasNama(); }
+    $('#undian').hidden = mode !== 'undian';
+    if (mode === 'diam' || mode === 'undian') { bingkai.hidden = true; bingkai.removeAttribute('src'); diam.hidden = mode !== 'diam'; if (mode === 'diam') pasNama(); }
     else {
       const src = SUMBER[mode](acara);
       if (bingkai.getAttribute('src') !== src) bingkai.src = src;
@@ -92,6 +93,38 @@
     }
     document.body.dataset.mode = mode;
     if (umumkan) papan(`${NAMA_MODE[mode]}${daftar.length > 1 ? `  ·  ${posisi + 1}/${daftar.length}` : ''}`);
+  }
+
+  // Mode dari remote kru: dipakai walau tidak ada di daftar clicker (mis. undian); mode yang paketnya tidak ada = sambutan.
+  function keMode(mode) {
+    if (mode !== 'undian' && mode !== 'diam' && !(SUMBER[mode] && SUMBER[mode](acara))) mode = 'diam';
+    if (!daftar.includes(mode)) daftar = [...daftar, mode];
+    tampil(daftar.indexOf(mode));
+  }
+  function isiUndian(u) {
+    if (!u) { $('#undian-hadiah').textContent = ''; $('#undian-nama').textContent = 'Siap diundi'; undianId = null; return; }
+    if (u.id === undianId) return;
+    undianId = u.id;
+    $('#undian-hadiah').textContent = u.hadiah;
+    const n = $('#undian-nama'); n.textContent = u.nama; n.classList.remove('baru'); void n.offsetWidth; n.classList.add('baru');
+  }
+  // Ikuti remote: baca keadaan layar tiap 2 detik (10 detik saat tab tersembunyi). Sinyal putus = tetap di mode terakhir.
+  async function ikutiRemote() {
+    if (C.SUPABASE_URL && slug && acara) {
+      try {
+        const r = await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/layar_baca`, { method: 'POST',
+          headers: { ...(C.SKEMA || {}), apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) });
+        if (r.ok) {
+          const d = await r.json();
+          if (d) {
+            isiUndian(d.undian);
+            const k = (d.keadaan || []).find((x) => x.peran === peran);
+            if (k && k.versi !== versiRemote) { const pertama = versiRemote === 0; versiRemote = k.versi; if (!pertama || k.mode !== 'diam') keMode(k.mode); }
+          }
+        }
+      } catch {}
+    }
+    setTimeout(ikutiRemote, document.hidden ? 10000 : 2000);
   }
 
   // clicker presentasi mengirim PageDown/PageUp atau panah; B/titik = layar gelap di beberapa clicker → layar tenang
@@ -113,6 +146,7 @@
     daftar = PERAN[peran].filter((m) => m === 'diam' || SUMBER[m](acara));
     if (!daftar.length) daftar = ['diam'];
     tampil(0, false);
+    ikutiRemote();
     setInterval(async () => { const a = await muat(); if (a) { acara = a; isiDiam(a); pasNama(); } }, 5 * 60 * 1000); // perubahan nama/tanggal ikut tanpa muat ulang
   })();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
