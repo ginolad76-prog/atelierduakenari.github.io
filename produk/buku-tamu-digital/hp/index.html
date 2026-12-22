@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* keamanan: jangan tampil di dalam bingkai situs lain (clickjacking) */try{if(top!==self&&top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display='none'}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>HP kru · Buku Tamu</title>
+<link rel="stylesheet" href="../bersama/dasar.css">
+<link rel="stylesheet" href="../../bersama/sentuh.css">
+<style>
+  .hp-wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:16px}
+  .hp-wrap h1{margin:0;font:400 30px/1.15 var(--font-display,Georgia,serif)}
+  .hp-kartu{display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:var(--card,#F1E6D2)}
+  .hp-kartu.menunggu{border:2px solid #E8A24A;background:#FDEBD2}
+  .hp-baris{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hp-nama{font-weight:700;font-size:19px}
+  .hp-pos{font-weight:700;padding:2px 10px;border-radius:999px;background:#5E1C26;color:#FBF6EC}
+  .hp-aksi{display:flex;gap:10px}
+  .hp-aksi .btn{flex:1;min-height:48px}
+  .hp-log{margin:0;padding:0;list-style:none;font-size:15px;display:grid;gap:4px}
+  .hp-kosong{color:var(--muted,#6b5a4e)}
+</style>
+</head>
+<body class="bt-page">
+<main class="hp-wrap">
+  <p class="kicker">Buku Tamu · Meja penerima tamu</p>
+  <h1>HP kru</h1>
+  <p id="status" role="status">Memuat…</p>
+  <section aria-labelledby="h-tunggu"><h2 id="h-tunggu">Menunggu persetujuan</h2><div id="tunggu" class="hp-list"></div></section>
+  <section aria-labelledby="h-aktif"><h2 id="h-aktif">Boleh mencatat</h2><div id="aktif" class="hp-list"></div></section>
+  <details><summary>Dicabut</summary><div id="cabut" class="hp-list"></div></details>
+  <details><summary>Catatan akses</summary><ul id="log" class="hp-log"></ul></details>
+  <p class="muted" style="font-size:15px">Hanya HP yang Anda setujui yang bisa mencari nama dan mencatat tamu. QR pos berlaku sehari sebelum sampai pagi sesudah hari acara.</p>
+</main>
+<script src="../../undangan-digital/config.js"></script>
+<script src="hp.js" defer></script>
+</body>
+</html>
