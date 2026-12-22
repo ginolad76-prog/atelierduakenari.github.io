@@ -346,3 +346,7 @@ p,li,summary{text-wrap:pretty}
 .ringan .mawar{animation:none}
 /* paket pilihan: satu kuntum di pojok, seperti bunga di atas kertas */
 .pc.hi::after{content:"";position:absolute;right:14px;top:-18px;width:54px;height:38px;background:url(../assets/img/kuntum-jambon.webp) center/contain no-repeat;transform:rotate(12deg)}
+/* tombol jeda gerak hiasan (WCAG 2.2.2) */
+.jeda[aria-pressed=true]{color:var(--g2);background:var(--c)}
+.jeda-gerak .mawar,.jeda-gerak .gugur span,.jeda-gerak .gugur img,.jeda-gerak .h-phone,.jeda-gerak .h-bird,.jeda-gerak .scroll span{animation-play-state:paused!important}
+@media (max-width:859px){.jeda{margin-left:0}}

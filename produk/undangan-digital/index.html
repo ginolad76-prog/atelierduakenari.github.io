@@ -182,7 +182,10 @@ tombol.forEach((b) => b.addEventListener('click', () => {
   const k = b.dataset.saring;
   tombol.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   document.querySelectorAll('[data-grup]').forEach((g) => { g.hidden = k !== 'semua' && g.dataset.grup !== k; });
+  const u = new URL(location.href); if (k === 'semua') u.searchParams.delete('gaya'); else u.searchParams.set('gaya', k); history.replaceState(null, '', u);
 }));
+// tautan bisa dibagikan langsung ke satu kelompok: ?gaya=adat
+const awal = document.querySelector(`[data-saring="${new URLSearchParams(location.search).get('gaya')}"]`); if (awal) awal.click();
 // Pesan WhatsApp sudah terisi
 document.getElementById('wa').href += '?text=' + encodeURIComponent('Halo Dua Kenari, saya sudah melihat contoh undangan. Gaya yang saya suka:\nTanggal acara:\nLokasi:');
 </script>

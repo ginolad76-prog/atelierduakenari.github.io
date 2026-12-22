@@ -80,3 +80,13 @@ addEventListener("scroll",gulir,{passive:true});
     new IntersectionObserver(function(es){sec.classList.toggle("diam",!es[0].isIntersecting)}).observe(sec);
   });
 })();
+
+// Tombol jeda: semua gerak hiasan (mawar, kuntum, burung, HP mengapung) berhenti; pilihan diingat.
+(function(){
+  var b=document.getElementById("jeda");if(!b)return;
+  function atur(d){document.documentElement.classList.toggle("jeda-gerak",d);b.setAttribute("aria-pressed",String(d));b.setAttribute("aria-label",d?"Jalankan lagi gerak hiasan":"Hentikan gerak hiasan")}
+  var simpan=null;try{simpan=localStorage.getItem("dk-jeda")}catch(e){}
+  atur(simpan==="1");
+  b.addEventListener("click",function(){var d=b.getAttribute("aria-pressed")!=="true";atur(d);try{localStorage.setItem("dk-jeda",d?"1":"0")}catch(e){}});
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("ringan"))b.hidden=true;
+})();
