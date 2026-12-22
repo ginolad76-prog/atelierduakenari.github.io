@@ -15,6 +15,9 @@
   let demo, data, photos = [], shown = 0, lbIndex = 0, pinNow = null;
 
   const show = (el, on = true) => { el.hidden = !on; };
+  const kurangiGerak = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // HP murah / Hemat Data: hiasan tetap tampil, tanpa goyang & mekar
+  if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || navigator.connection?.saveData) document.documentElement.classList.add('ringan');
   function fail(msg) { $('#state').innerHTML = `<p>${msg}</p>`; show($('#state')); }
 
   // ---------- data ----------
@@ -104,7 +107,14 @@
         if (!res || res.error === 'not_found') msg.textContent = 'Halaman ini tidak ditemukan.';
         else if (res.error === 'locked') msg.textContent = 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.';
         else if (res.error === 'pin') msg.textContent = `PIN belum cocok. Sisa ${res.left} kali percobaan.`;
-        else { pinNow = pin; try { sessionStorage.setItem(`st:${token}`, JSON.stringify(res)); sessionStorage.setItem(`stp:${token}`, pin); } catch {} render(res); }
+        else {
+          pinNow = pin; try { sessionStorage.setItem(`st:${token}`, JSON.stringify(res)); sessionStorage.setItem(`stp:${token}`, pin); } catch {}
+          // layar PIN memudar & mawar mekar sebentar, lalu isi tampil (tanpa jeda saat kurangi gerak)
+          $('#gate').classList.add('membuka');
+          if (!kurangiGerak()) await new Promise((ok) => setTimeout(ok, 700));
+          render(res); return;
+        }
+        if (msg.textContent) { const inp = $('#pin'); inp.classList.remove('goyang'); void inp.offsetWidth; inp.classList.add('goyang'); }
       } catch { msg.textContent = navigator.onLine ? 'Gagal terhubung. Coba lagi sebentar.' : 'Tidak ada internet. Sambungkan dulu, lalu coba lagi.'; }
       btn.disabled = false;
     });
@@ -128,7 +138,7 @@
     const chips = [], beli = layananDibeli(ev.paket), boleh = (k) => !beli || beli.has(k);
     const add = (id, label) => { show($(`#${id}`)); chips.push(`<a href="#${id}">${label}</a>`); };
     if (boleh('film') && m.film?.file) { add('film', 'Film ucapan'); renderFilm(m.film); }
-    if (boleh('interview') && m.interview?.count) { add('interview', 'Wawancara tamu'); renderWawancara(m.interview); }
+    if (boleh('interview') && m.interview?.count) { add('interview', 'Wawancara tamu'); renderWawancara(m.interview, coverPhoto && thumbUrl(coverPhoto, 1200)); }
     if (boleh('guestbook') && (m.guestbook?.pdf || m.guestbook?.pages?.length)) { add('guestbook', 'Buku tamu'); renderBook(m.guestbook); }
     if (boleh('album') && m.album?.photos?.length) { add('album', 'Album foto'); renderAlbum(m.album); }
     if (boleh('voice') && m.voice?.length) { add('voice', 'Surat suara'); renderVoice(m.voice, m.voice_zip); }
@@ -140,6 +150,7 @@
     chips.push('<a href="#thanks">Kartu terima kasih</a>');
     $('#chips').innerHTML = chips.join('');
     renderDrive(res);
+    $('#surat-sapa').textContent = `Untuk ${names(ev) || 'kalian berdua'},`;
     renderCard(ev, m, ev.kredit !== false);
     $('#isi').focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -154,10 +165,11 @@
     if (f.highlight) { const h = $('#hl-dl'); h.href = fileUrl(f.highlight); h.textContent = `Unduh highlight 60 detik (Instagram)${f.highlight.size ? ` · ${mb(f.highlight.size)}` : ''}`; show(h); }
   }
 
-  function renderWawancara(w) {
+  function renderWawancara(w, sampul) {
     const f = w.film;
     if (f) {
-      $('#iv-box').innerHTML = f.file.src ? `<video controls playsinline preload="metadata" src="${esc(f.file.src)}"></video>`
+      const poster = f.poster?.src || sampul; // tanpa poster video tampil kotak hitam
+      $('#iv-box').innerHTML = f.file.src ? `<video controls playsinline preload="metadata" ${poster ? `poster="${esc(poster)}"` : ''} src="${esc(f.file.src)}"></video>`
         : `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.file.id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="Film wawancara" loading="lazy"></iframe>`;
       const a = $('#iv-dl'); a.href = fileUrl(f.file);
       a.textContent = `Unduh film${f.duration ? ` · ${dur(f.duration)}` : ''}${f.file.size ? ` · ${mb(f.file.size)}` : ''}`; show(a);
@@ -211,7 +223,6 @@
     $('#lb-frame').replaceChildren(Object.assign(new Image(), { src: thumbUrl(p, 1600), alt: `Foto ${lbIndex + 1} dari ${photos.length}` }));
     $('#lb-dl').href = fileUrl(p);
     $('#lb-fav').setAttribute('aria-pressed', String(favs.has(fkey(p))));
-    $('#lb-fav').textContent = favs.has(fkey(p)) ? '♥' : '♡';
     if (!$('#lightbox').open) $('#lightbox').showModal();
   }
   $('#lb-prev').onclick = () => openLb(lbIndex - 1);
@@ -245,7 +256,7 @@
       </li>`).join('');
     let cur = -1;
     const btn = (i) => ol.querySelector(`.play[data-i="${i}"]`);
-    const setIcon = (i, playing) => { const b = btn(i); if (b) { b.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; b.setAttribute('aria-label', `${playing ? 'Jeda' : 'Putar'} pesan dari ${list[i].guest || 'tamu'}`); } };
+    const setIcon = (i, playing) => { const b = btn(i); if (b) { b.closest('.voice').classList.toggle('diputar', playing); b.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; b.setAttribute('aria-label', `${playing ? 'Jeda' : 'Putar'} pesan dari ${list[i].guest || 'tamu'}`); } };
     ol.addEventListener('click', (e) => {
       const b = e.target.closest('.play'); if (!b) return;
       const i = +b.dataset.i;
@@ -444,10 +455,11 @@
     }
   })();
 })();
-// Sections rise in as they scroll into view (transform + opacity only). No IntersectionObserver or reduced motion = shown at once.
+// Satu momen gerak saat digulir: mawar surat penutup mekar ketika terlihat. Tanpa IO / kurangi gerak = langsung tampil.
 (() => {
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.documentElement.classList.add('js-muncul');
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('muncul'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('main .sec').forEach((s) => io.observe(s));
+  const el = document.querySelector('.surat-mawar');
+  if (!el || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('js-mekar');
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { el.classList.add('mekar'); io.disconnect(); } }, { rootMargin: '0px 0px -15% 0px' });
+  io.observe(el);
 })();
