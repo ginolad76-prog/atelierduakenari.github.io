@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../dengar/dengar.css?v=2">
 <link rel="stylesheet" href="siaran.css?v=2">
 <script src="../../undangan-digital/config.js"></script>
-<script type="module" src="siaran.js?v=3"></script>
+<script type="module" src="siaran.js?v=4"></script>
 </head>
 <body>
 <main class="siaran" id="siaran" aria-busy="true" hidden>
@@ -66,6 +66,14 @@
   <dialog class="lembar" id="lembar" aria-labelledby="lembar-judul">
     <form method="dialog">
       <h2 id="lembar-judul">Piringan Pribadi</h2>
+      <label class="isian"><span>Hak lagu</span>
+        <select id="hak-lembar">
+          <option value="">Pilih dulu…</option>
+          <option value="original_artist_owned">Lagu milik kita sendiri / artis sudah mengizinkan</option>
+          <option value="royalty_free_certified">Bebas royalti (ada sertifikat/lisensi)</option>
+          <option value="commercial_licensed">Lagu komersial, lisensi siar sudah ada</option>
+        </select></label>
+      <p class="status" id="lembar-status" role="status" aria-live="polite"></p>
       <ol class="daftar" id="daftar-pribadi"></ol>
       <div class="aksi"><button type="submit" class="kedua">Tutup</button></div>
     </form>

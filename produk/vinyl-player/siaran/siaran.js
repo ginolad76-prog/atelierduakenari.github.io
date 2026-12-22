@@ -20,12 +20,14 @@ function gagal(judul, pesan) { $('#siaran').hidden = true; $('#gagal').hidden = 
 const status = (t, el = '#status') => { $(el).textContent = t; };
 const namaLagu = (file) => { const d = file.replace(/\.[^.]+$/, '').trim(); const [a, ...t] = d.split(' - '); return t.length ? { artist: a.trim(), title: t.join(' - ').trim() } : { artist: '', title: d }; };
 const sama = (a, b) => a.title.toLowerCase() === b.title.toLowerCase() && (a.artist || '').toLowerCase() === (b.artist || '').toLowerCase() && Math.abs(a.duration_ms - b.duration_ms) < 1500;
-const perintah = (stations, op, track = null, offset = 0) => rpc('channel_command', { p_stations: stations, p_cmd_id: id(), p_op: op, p_track: track, p_offset_ms: Math.round(offset) }, token);
+// Token diambil ulang setiap panggilan: sesi login habis ±1 jam, tokenPemilik() memperpanjangnya otomatis.
+const segar = async () => (token = (await tokenPemilik()) || token);
+const perintah = async (stations, op, track = null, offset = 0) => rpc('channel_command', { p_stations: stations, p_cmd_id: id(), p_op: op, p_track: track, p_offset_ms: Math.round(offset) }, await segar());
 
 // ---------- data ----------
 async function muat() {
   for (const st of Object.keys(STATION)) {
-    const j = await rpc('channel_library', { p_station: st }, token);
+    const j = await rpc('channel_library', { p_station: st }, await segar());
     lib[st] = j.tracks; now[st] = j;
   }
   $('#pendengar').textContent = `Pendengar sekarang: ${now.koi.listeners} orang`;
@@ -45,7 +47,7 @@ function gambarDaftar() {
     const sm = document.createElement('small'); sm.textContent = [t.artist, t.hidden ? 'disembunyikan' : ''].filter(Boolean).join(' · ') || '\u00a0';
     nama.append(b, sm);
     const sembunyi = Object.assign(document.createElement('button'), { type: 'button', textContent: t.hidden ? 'Tampilkan' : 'Sembunyikan' });
-    sembunyi.addEventListener('click', async () => { sembunyi.disabled = true; try { await rpc('channel_track_set', { p_id: t.id, p_title: null, p_artist: null, p_hidden: !t.hidden, p_position: null }, token); await muat(); } catch (e) { status(e.message); sembunyi.disabled = false; } });
+    sembunyi.addEventListener('click', async () => { sembunyi.disabled = true; try { await rpc('channel_track_set', { p_id: t.id, p_title: null, p_artist: null, p_hidden: !t.hidden, p_position: null }, await segar()); await muat(); } catch (e) { status(e.message); sembunyi.disabled = false; } });
     li.append(main, nama, sembunyi); ol.append(li);
   }
 }
@@ -124,9 +126,9 @@ async function tambah(blob, namaFile) {
   if (blob.size > 30e6) throw new GalatChannel(`${namaFile}: lebih dari 30 MB.`);
   const ms = await durasi(blob), nm = namaLagu(namaFile);
   for (const st of tujuan) {
-    const s = await r2({ op: 'unggah', station: st, ext, size: blob.size }, token);
+    const s = await r2({ op: 'unggah', station: st, ext, size: blob.size }, await segar());
     if (s.url) { const r = await fetch(s.url, { method: 'PUT', headers: s.headers, body: blob }).catch(() => null); if (!r?.ok) throw new GalatChannel('Unggah putus. Periksa koneksi lalu coba lagi.'); }
-    await rpc('channel_track_add', { p_station: st, p_r2_key: s.key, p_r2_key_hemat: null, p_cover_key: null, p_title: nm.title.slice(0, 120), p_artist: nm.artist.slice(0, 120), p_duration_ms: ms, p_mime: mime, p_bytes: blob.size, p_rights: hak }, token);
+    await rpc('channel_track_add', { p_station: st, p_r2_key: s.key, p_r2_key_hemat: null, p_cover_key: null, p_title: nm.title.slice(0, 120), p_artist: nm.artist.slice(0, 120), p_duration_ms: ms, p_mime: mime, p_bytes: blob.size, p_rights: hak }, await segar());
   }
 }
 $('#file').addEventListener('change', async (e) => {
@@ -143,30 +145,36 @@ $('#file').addEventListener('change', async (e) => {
 const dariB64 = (t) => { try { return new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))); } catch { return t; } };
 async function r2Pribadi(body) {
   if (contoh) return body.op === 'list' ? { files: [{ file: 'RHVhIEtvaSAtIExhZ3UgUHJpYmFkaQ.mp3' }] } : { urls: Object.fromEntries(body.files.map((f) => [f, '../contoh/lagu-contoh.mp3'])) };
-  const r = await fetch(`${C.SUPABASE_URL}/functions/v1/r2-sign`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'pribadi', ...body }) }).catch(() => null);
+  const r = await fetch(`${C.SUPABASE_URL}/functions/v1/r2-sign`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await segar()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'pribadi', ...body }) }).catch(() => null);
   const j = await r?.json().catch(() => null);
-  if (!r?.ok) throw new GalatChannel('Piringan Pribadi belum bisa dibuka. Coba lagi.');
+  if (!r) throw new GalatChannel('Tidak ada koneksi. Periksa internet lalu coba lagi.');
+  if (!r.ok) throw new GalatChannel({ LOGIN: 'Sesi login habis. Masuk lagi di dasbor pemilik, lalu buka halaman ini lagi.', NOT_OWNER: 'Akun ini bukan akun pemilik Dua Kenari.' }[j?.error] || `Piringan Pribadi belum bisa dibuka (${j?.error || r.status}). Coba lagi.`);
   return j;
 }
 $('#dari-pribadi').addEventListener('click', async () => {
   const ol = $('#daftar-pribadi'); ol.replaceChildren(Object.assign(document.createElement('li'), { className: 'kosong', textContent: 'Memuat rak pribadi…' }));
+  $('#hak-lembar').value = $('#hak').value; status('', '#lembar-status');
   $('#lembar').showModal();
   try {
     const { files } = await r2Pribadi({ op: 'list' });
     const lagu = files.filter((f) => /\.(mp3|m4a)$/i.test(f.file)).map((f) => ({ file: f.file, nama: dariB64(f.file.replace(/\.[^.]+$/, '')) + f.file.slice(f.file.lastIndexOf('.')) }));
     ol.replaceChildren();
-    if (!lagu.length) ol.append(Object.assign(document.createElement('li'), { className: 'kosong', textContent: 'Rak pribadi masih kosong.' }));
+    if (!lagu.length) ol.append(Object.assign(document.createElement('li'), { className: 'kosong', textContent: `Tidak ada lagu MP3/M4A di rak pribadi akun ini (${files.length} file lain). Cek di halaman Piringan Pribadi.` }));
     for (const l of lagu) {
       const li = document.createElement('li'), nama = document.createElement('div'), b = document.createElement('b');
       nama.className = 'nama'; b.textContent = l.nama.replace(/\.[^.]+$/, ''); nama.append(b);
       const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Masukkan' });
       btn.addEventListener('click', async () => {
-        btn.disabled = true; btn.textContent = 'Menyalin…';
+        $('#hak').value = $('#hak-lembar').value;
+        if (!$('#hak').value) { status('Pilih dulu hak lagunya di atas.', '#lembar-status'); $('#hak-lembar').focus(); return; }
+        btn.disabled = true; btn.textContent = 'Menyalin…'; status(`Menyalin ${b.textContent}…`, '#lembar-status');
         try {
           const { urls } = await r2Pribadi({ op: 'get', files: [l.file] });
-          const blob = await (await fetch(urls[l.file])).blob();
-          await tambah(blob, l.nama); btn.textContent = 'Sudah masuk'; await muat(); tampilKini();
-        } catch (e) { btn.disabled = false; btn.textContent = 'Masukkan'; status(e.message, '#unggah-status'); }
+          const res = await fetch(urls[l.file]).catch(() => null);
+          if (!res?.ok) throw new GalatChannel('File lagu tidak bisa diambil dari rak pribadi. Coba lagi.');
+          const blob = await res.blob();
+          await tambah(blob, l.nama); btn.textContent = 'Sudah masuk'; status(`${b.textContent} sudah masuk Channel.`, '#lembar-status'); await muat(); tampilKini();
+        } catch (e) { btn.disabled = false; btn.textContent = 'Masukkan'; status(e.message || 'Gagal menyalin. Coba lagi.', '#lembar-status'); }
       });
       li.append(document.createElement('span'), nama, btn); ol.append(li);
     }
