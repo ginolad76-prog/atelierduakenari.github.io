@@ -94,3 +94,5 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .sampul:not([aria-busy]) > .liner { animation-delay: .18s; }
 @keyframes tamu-masuk { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .sampul > * { animation: none !important; } }
+/* Audit 22 Des (antislop/impeccable): titik 'sedang diputar' tetap ada karena menandai keadaan nyata, tanpa denyut tanpa henti. */
+.venue::before { animation: none; }

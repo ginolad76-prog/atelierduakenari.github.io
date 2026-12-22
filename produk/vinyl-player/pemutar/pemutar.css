@@ -61,11 +61,11 @@ body.kios .transport, body.kios #hemat, body.kios #penuh { display: none; }
 /* Poles 22 Des: layar mulai bernyawa, tombol kru tidak mencuri mata tamu di TV, "berikutnya" lebih lega. */
 .piring-mulai { width: 112px; aspect-ratio: 1; border-radius: 50%; margin-bottom: 6px;
   background: radial-gradient(circle, var(--tema-aksen) 0 22%, #0b0b0b 23% 26%, transparent 27%),
-    repeating-radial-gradient(circle, #2e2b28 0 1px, #161412 1px 4px);
+    repeating-radial-gradient(circle, #4a4540 0 1px, #1c1a18 1px 4px);
   width: 132px;
-  box-shadow: 0 0 0 1px rgba(242,238,231,.22), 0 20px 60px -10px color-mix(in srgb, var(--tema-aksen) 70%, transparent);
-  animation: putar-mulai 6s linear infinite; }
-@keyframes putar-mulai { to { transform: rotate(360deg); } }
+  box-shadow: 0 0 0 2px rgba(242,238,231,.3), 0 18px 40px -14px rgba(0,0,0,.8);
+  animation: putar-mulai 2.4s cubic-bezier(.2, .7, .2, 1); }
+@keyframes putar-mulai { from { transform: rotate(-300deg); opacity: 0; } } /* sekali putar lalu diam: bukan putaran tanpa henti */
 .tirai-isi { max-width: 600px; }
 .tirai h1 { font-size: clamp(36px, 5vw, 56px); text-wrap: balance; }
 .tirai p#mulai-ket { font-size: 17px; max-width: 36ch; text-wrap: pretty; }
