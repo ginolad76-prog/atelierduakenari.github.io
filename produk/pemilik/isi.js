@@ -80,6 +80,7 @@
       wadah.replaceChildren(...rows.map((row, i) => {
         const isian = kolom.map(([k, label, tipe = 'text', opsi]) => {
           if (tipe === 'pilih') { const s = el('select', {}, ...opsi.map(([v, t]) => new Option(t, v))); s.value = row[k] || opsi[0][0]; row[k] = s.value; s.onchange = () => { row[k] = s.value; }; return el('label', {}, label, s); }
+          if (tipe === 'foto') return slotFoto(label, () => row[k], (v) => { row[k] = v; }, opsi || 'Foto');
           if (tipe === 'centang') return el('label', { className: 'centang' }, el('input', { type: 'checkbox', checked: !!row[k], onchange: (e) => { row[k] = e.target.checked; } }), ` ${label}`);
           const input = tipe === 'area' ? el('textarea', { value: row[k] ?? '', rows: 3 }) : el('input', { type: tipe, value: tipe === 'datetime-local' && row[k] ? row[k].slice(0, 16) : (row[k] ?? '') });
           input.oninput = () => { row[k] = tipe === 'datetime-local' && input.value ? `${input.value}:00+08:00` : input.value; };
@@ -184,7 +185,7 @@
     kutipanPilih.onchange = () => { const k = KUTIPAN.find(([s]) => s === kutipanPilih.value); if (k) { isi.quote = { source: k[0], text: k[1] }; kutipanTeks.value = k[1]; kutipanSumber.value = k[0]; } };
     const isiTemplateCerita = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Isi template 4 tahap' });
     const ceritaWadah = el('div');
-    const gambarCerita = () => ceritaWadah.replaceChildren(daftarIsi(isi.story, [['date', 'Waktu (misalnya 2019)'], ['title', 'Judul'], ['text', 'Cerita', 'area']], 'Belum ada cerita.', '+ Tambah cerita'));
+    const gambarCerita = () => ceritaWadah.replaceChildren(daftarIsi(isi.story, [['date', 'Waktu (misalnya 2019)'], ['title', 'Judul'], ['text', 'Cerita', 'area'], ['photo', 'Foto cerita (opsional)', 'foto', 'Foto cerita']], 'Belum ada cerita.', '+ Tambah cerita'));
     isiTemplateCerita.onclick = () => { if (isi.story.length && !confirm('Ganti cerita yang ada dengan template?')) return; isi.story = [['Pertama bertemu'], ['Mulai dekat'], ['Lamaran'], ['Menikah']].map(([t]) => ({ date: '', title: t, text: '' })); gambarCerita(); };
     gambarCerita();
 

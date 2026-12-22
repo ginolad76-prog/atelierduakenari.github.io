@@ -251,11 +251,11 @@
     try {
       const d = new Date(Date.now() + 7 * 86400e3), hari = tglWita(Date.now()).replaceAll('-', '').slice(2);
       const slug = `uji-${hari}-${Math.random().toString(36).slice(2, 6)}`;
-      const t = preset.jawa || {};
+      const t = preset['gebyok-asri'] || {};
       const config = { uji: true, label: 'Acara Uji', names: ['Uji', 'Coba'], date: `${tglWita(d)}T10:00:00+08:00`, timezone: WITA, tz_label: 'WITA', city: 'Samarinda',
         schedule: [{ title: 'Acara uji', start: `${tglWita(d)}T10:00:00+08:00`, place: 'Samarinda' }],
-        theme: { bg: t.bg, fg: t.fg, accent: t.accent, card: t.card, font_display: t.font_display, font_body: t.font_body, motif: 'jawa' }, paket: PAKET_UJI, kredit: true };
-      const [a] = await api('/rest/v1/events', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ slug, style: 'jawa', config, status: 'live' }) });
+        theme: { bg: t.bg, fg: t.fg, accent: t.accent, card: t.card, font_display: t.font_display, font_body: t.font_body, motif: 'gebyok-asri' }, paket: PAKET_UJI, kredit: true };
+      const [a] = await api('/rest/v1/events', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ slug, style: 'gebyok-asri', config, status: 'live' }) });
       st.textContent = 'Membuat kode…';
       const rpc = (fn, args) => api(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) }).catch(() => null);
       const [dev, digidev, digi, gb, suara] = await Promise.all([rpc('device_new', { p_slug: slug, p_label: 'Perangkat uji' }), rpc('device_new', { p_slug: slug, p_label: 'QR meja digicam (uji)', p_produk: 'qr-digicam' }), rpc('digicam_new_key', { p_slug: slug }), rpc('guestbook_new_key', { p_slug: slug }), rpc('audio_new_listen_key', { p_slug: slug })]);
@@ -495,8 +495,11 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     if (id === 'pantau' && sedang) { pantau(sedang); ulang = setInterval(() => { if (!document.hidden) pantau(sedang); }, 20000); }
   }
 
+  // Tema lama tidak ditawarkan untuk acara baru; acara yang sudah memakainya tetap melihat temanya sendiri di daftar.
+  const pilihanGaya = (dipakai) => $('#gaya').replaceChildren(...Object.entries(preset).filter(([id, t]) => !t.lama || id === dipakai).map(([id, t]) => new Option(t.lama ? `${t.nama} (tema lama)` : t.nama, id)));
+
   function isiPilihan() {
-    $('#gaya').replaceChildren(...Object.entries(preset).map(([id, t]) => new Option(t.nama, id)));
+    pilihanGaya();
     const jt = (v) => (v / 1e6).toLocaleString('id-ID');
     $('#gabungan').append(...paket.paket_gabungan.map((p) => new Option(`${p.nama} (${p.harga_min ? `Rp${jt(p.harga_min)}–${jt(p.harga_maks)} jt` : 'harga belum ditentukan'})`, p.id)));
     // Per service: its option, its add-ons (config.paket[id].tambahan) and, for the booth, rental hours.
@@ -544,7 +547,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       f().jenis.onchange = () => { if (Object.values(JUDUL_JENIS).includes(f().label.value)) f().label.value = JUDUL_JENIS[f().jenis.value]; };
       f().tanggal.value = a && c.date ? new Date(new Date(c.date).getTime() + 8 * 3600e3).toISOString().slice(0, 16) : '';
       f().slug.value = a?.slug || ''; f().slug.readOnly = !!a;
-      f().gaya.value = (a || dari)?.style || 'jawa';
+      const gaya = a?.style || (dari && preset[dari.style] && !preset[dari.style].lama ? dari.style : 'gebyok-asri');
+      pilihanGaya(a?.style); f().gaya.value = gaya;
       warnaGaya();
       if (c.theme) for (const k of ['bg', 'fg', 'accent', 'card']) if (/^#[0-9a-f]{6}$/i.test(c.theme[k] || '')) f()[k].value = c.theme[k];
       for (const id of Object.keys(paket.layanan)) {
