@@ -4407,6 +4407,18 @@ create or replace function kenari.layar_baca(p_slug text) returns jsonb language
   from events e where e.slug = p_slug and e.status = 'live'
 $$;
 
+-- Angka hidup di layar: HANYA tiga jumlah (tanpa nama/isi). Yang disembunyikan, belum disetujui, atau minta dihapus tidak dihitung.
+-- hadir = jumlah orang check-in (pax); ucapan = ucapan undangan + tulisan buku tamu; foto = Digicam + photobooth.
+create or replace function kenari.layar_angka(p_slug text) returns jsonb language sql stable security definer set search_path = kenari as $$
+  select jsonb_build_object(
+    'hadir', (select coalesce(sum(c.pax), 0)::int from guestbook_checkins c where c.event_id = e.id),
+    'ucapan', (select count(*)::int from wishes w where w.event_id = e.id and not coalesce(w.hidden, false))
+            + (select count(*)::int from guestbook_entries g where g.event_id = e.id and not coalesce(g.hidden, false)),
+    'foto', (select count(*)::int from digicam_photos d where d.event_id = e.id and not d.hidden and d.approved and d.delete_requested_at is null)
+          + (select count(*)::int from booth_photos b where b.event_id = e.id and b.status = 'tampil' and b.kind = 'foto'))
+  from events e where e.slug = p_slug and e.status = 'live'
+$$;
+
 create or replace function kenari.layar__kru(p_slug text, p_code text) returns uuid language plpgsql stable security definer set search_path = kenari as $$
 declare v uuid := kenari.device_event(p_slug, p_code, 'layar-acara');
 begin
@@ -4479,6 +4491,8 @@ begin
 end $$;
 
 revoke execute on function kenari.layar__kru(text, text) from public, anon, authenticated;
+revoke execute on function kenari.layar_angka(text) from public;
+grant execute on function kenari.layar_angka(text) to anon, authenticated;
 revoke execute on function kenari.layar_baca(text), kenari.layar_perintah(text, text, text, text, integer, uuid), kenari.undian_tarik(text, text, text),
   kenari.undian_batal(text, text, uuid), kenari.undian_catatan(uuid) from public;
 grant execute on function kenari.layar_baca(text), kenari.layar_perintah(text, text, text, text, integer, uuid), kenari.undian_tarik(text, text, text),
