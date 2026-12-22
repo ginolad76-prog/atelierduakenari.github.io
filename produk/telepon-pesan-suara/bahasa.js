@@ -64,6 +64,8 @@
     'Sedang menyapa Anda…': 'Greeting you…',
     'Tuut!': 'Beep!',
     'Terima kasih!': 'Thank you!',
+    'Pesan Anda sudah tersimpan untuk': 'Your message is saved for',
+    'pengantin': 'the couple',
     'Terima kasih,': 'Thank you,',
     'dari': 'from',
     'dari seorang tamu': 'from a guest',
