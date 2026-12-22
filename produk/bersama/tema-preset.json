@@ -32,6 +32,17 @@
     "font_body": "EB Garamond",
     "motif": "gebyok-asri"
   },
+  "rumah-kenari": {
+    "nama": "Rumah Kenari",
+    "bg": "#F6EEDF",
+    "fg": "#2F3128",
+    "accent": "#36472F",
+    "card": "#FCF7EC",
+    "font_display": "Marcellus",
+    "font_body": "Lora",
+    "motif": "rumah-kenari",
+    "bingkai": "bingkai"
+  },
   "bugis": {
     "nama": "Bugis Makassar",
     "bg": "#F3E7CF",

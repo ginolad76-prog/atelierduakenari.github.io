@@ -865,6 +865,7 @@
       applyTheme();
       await load('link', { rel: 'stylesheet', href: `../themes/${ev.style}/theme.css` });
       await load('script', { src: `../themes/${ev.style}/theme.js` });
+      await window.UNDANGAN_TUNGGU; // optional: a theme may load a shared base first (engine/film.js)
       theme = window.UNDANGAN_THEME || {};
       theme.siap?.(ev); // optional: a theme may prepare heavy work (e.g. drawing the strip) while the guest reads the cover
       await racik();

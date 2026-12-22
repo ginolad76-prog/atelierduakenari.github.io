@@ -200,3 +200,15 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 .sec.schedule>.gj-kaki,.gj-wayang{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 /* wide screens: the flower banks end softly instead of on a cut edge */
 @media (min-width:620px){.gj-sampul-bunga,.gj-potret>.gj-potret-bunga,.sec.schedule>.gj-kaki{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
+
+/* wide screens (laptop, tablet on its side, TV): the film is a standing picture, so it stands in the middle at full height with soft
+   sides; stretched to the full width only a slice of it would show */
+@media (min-aspect-ratio:4/5) and (min-height:560px){
+  .gj-pintu,.gj-stage video,.gj-lapis,.gj-adegan{left:50%!important;right:auto;width:min(100%,calc(100svh*.62))!important;translate:-50% 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .gj-stage video{position:absolute;inset:0 auto 0 50%}
+  .theme-gebyok-asri .sec.hero{padding-inline:110px}
+  .theme-gebyok-asri .sec.countdown{background:none}
+  .theme-gebyok-asri .sec.countdown .cd{max-width:460px;margin-inline:auto}
+  .gj-pulang{-webkit-mask-image:linear-gradient(transparent,#000 42%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 42%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+}

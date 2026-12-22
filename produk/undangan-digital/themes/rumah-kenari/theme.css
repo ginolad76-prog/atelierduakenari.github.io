@@ -1,0 +1,48 @@
+/* Rumah Kenari: a grand house in a garden, line-drawn in cream and olive. Layout comes from engine/film.css; here only colour, type and
+   what makes this house itself: a daylight cover with the names in the sky, window arches, green rooms edged with a lattice. */
+.theme-rumah-kenari{
+  --bg:#F6EEDF; --fg:#2F3128; --muted:#5A5B4C; --accent:#36472F; --on-accent:#F7F0DC; --card:#FCF7EC; --line:rgba(54,71,47,.28);
+  --emas:#A98A55; --emas-tua:#7A5E2A; --emas-terang:#E8D3A0; --teduh-1:rgba(34,46,30,.74); --teduh-2:rgba(34,46,30,.9); --radius:0px;
+  --font-display:'Marcellus',Georgia,serif; --font-body:'Lora',Georgia,serif; --font-nama:'Marcellus',Georgia,serif;
+  --display-size:clamp(38px,11vw,54px);
+  color-scheme:light; font-synthesis:none; /* Marcellus has one weight: never fake a bold */
+}
+.theme-rumah-kenari :is(h1,h2,h3,.btn,.names,.closing-names,.cover-names,.cover-to b){font-weight:400!important}
+.theme-rumah-kenari .fl-latar::before{opacity:.14;filter:none}
+/* cover: daylight, the names stand in the sky above the roof */
+.theme-rumah-kenari .cover{background:#efe6d2}
+.theme-rumah-kenari .fl-pintu{animation:none}
+.theme-rumah-kenari .fl-gelap{background:linear-gradient(180deg,rgba(250,244,230,.9) 0%,rgba(250,244,230,.55) 26%,rgba(250,244,230,0) 40%,rgba(250,244,230,0) 58%,rgba(250,244,230,.93) 84%,rgb(250,244,230) 100%)}
+.theme-rumah-kenari .cover-inner{padding:5.5svh 24px calc(34px + env(safe-area-inset-bottom))}
+.theme-rumah-kenari .cover-kicker{font:400 15px/1.3 var(--font-body);letter-spacing:.04em;color:var(--accent)}
+.theme-rumah-kenari .cover-names{color:var(--accent);text-shadow:none;letter-spacing:0;margin-top:6px}
+.theme-rumah-kenari .cover-names{font-size:min(var(--fl-fs,52px),6.4svh)!important;line-height:1.02}
+.theme-rumah-kenari .cover-names .amp{display:block;font:italic 400 .44em/1.1 var(--font-body);color:var(--emas-tua);margin:0}
+.theme-rumah-kenari .fl-tanggal{color:var(--fg);letter-spacing:.02em;margin-top:8px}
+.theme-rumah-kenari .cover-to,.theme-rumah-kenari .cover-to b{color:var(--fg);text-shadow:none}
+.theme-rumah-kenari #open,.theme-rumah-kenari .btn-primary{letter-spacing:.03em;font-size:17px;border-color:var(--emas-terang)}
+.theme-rumah-kenari .btn{letter-spacing:.03em}
+.theme-rumah-kenari .fl-lewati,.theme-rumah-kenari .fl-gulir{letter-spacing:.03em;font-weight:400}
+/* headings: roman capitals would shout; sentence case, larger */
+.theme-rumah-kenari .sec h2{font-size:clamp(32px,9vw,42px);letter-spacing:-.005em}
+.theme-rumah-kenari .names .amp,.theme-rumah-kenari .closing-names .amp{font-family:var(--font-body);font-style:italic;color:var(--emas-tua)}
+/* the ampersand gets its own air */
+.theme-rumah-kenari .hero .names .amp,.theme-rumah-kenari .closing-names .amp{display:block;line-height:1.35}
+/* hero: high in the arch between the lamps */
+.theme-rumah-kenari .sec.hero{padding:16svh 15% 25svh}
+.theme-rumah-kenari .hero-foto{height:35svh}
+.theme-rumah-kenari .sec.countdown{background-color:#efe6d2;background-position:50% 100%}
+.theme-rumah-kenari .sec.countdown::before{background:linear-gradient(rgba(250,244,230,.92),rgba(250,244,230,.6) 60%,rgba(250,244,230,0))}
+.theme-rumah-kenari .fl-list{height:34px;object-fit:cover;opacity:.75}
+.theme-rumah-kenari .sec.quote cite{letter-spacing:.02em}
+/* ornaments: the garland is the full width of the paper, its own lamps included */
+.rk-untaian{left:50%;width:min(100vw,560px);margin-left:calc(min(100vw,560px) / -2)}
+.theme-rumah-kenari .sec.couple{padding-top:calc(min(100vw,560px)*.5)}
+.rk-buket-ki{left:-46px;bottom:-14px;width:min(46%,210px)}
+.rk-buket-ka{right:-46px;bottom:-14px;width:min(46%,210px)}
+.rk-anggrek-ki{left:-26px;width:122px}
+.rk-anggrek-ka{right:-26px;width:122px}
+.theme-rumah-kenari .sec.guide{padding-top:120px}
+.theme-rumah-kenari .story-foto{border-radius:999px 999px 0 0}
+.theme-rumah-kenari .fl-pulang{aspect-ratio:9/13}
+@media (min-aspect-ratio:4/5) and (min-height:560px){.theme-rumah-kenari .sec.hero{padding-inline:110px}.theme-rumah-kenari .sec.countdown{background:none}}
