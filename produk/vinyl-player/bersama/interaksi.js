@@ -19,6 +19,8 @@ export const getar = (pola = 10) => { // browser menolak getar sebelum ada sentu
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('button, .btn, [role="button"], .seret, .opsi');
   if (!el || el.disabled || el.getAttribute('aria-busy') === 'true') return;
+  // Tautan dilewati: menambah isi/klik lewat kode saat jari menyentuh tautan membuat Safari iPhone batal pindah halaman.
+  if (el.closest('a[href]')) return;
   getar(10);
   if (diam.matches) return;
   const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2;
