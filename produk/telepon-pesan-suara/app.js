@@ -4,6 +4,8 @@
 // Server harus dijalankan dari folder produk/ supaya ../undangan-digital/ terbaca (lihat BUKA-MOCKUP.bat).
 (() => {
   const $ = (s) => document.querySelector(s);
+  // Mode ringan untuk tablet/HP murah: hiasan diam, bayangan besar dibuang (app.css .ringan).
+  if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) document.documentElement.classList.add('ringan');
   const params = new URLSearchParams(location.search);
   const lastSlug = (() => { try { return localStorage.getItem('telepon:slug-terakhir'); } catch { return null; } })();
   const slug = (params.get('e') || lastSlug || 'contoh-minimal').toLowerCase(); // PWA dibuka dari layar utama: acara terakhir
@@ -472,6 +474,7 @@
     }
     catch { return fail('Pesan gagal disimpan di tablet (memori penuh?). Hubungi kru.'); }
     $('#thanks-title').textContent = lastMsg.guest_name ? `${T('Terima kasih,')} ${lastMsg.guest_name}!` : T('Terima kasih!');
+    $('#saved-untuk').textContent = `${T('Pesan Anda sudah tersimpan untuk')} ${(ev.names || []).join(' & ') || T('pengantin')}.`;
     $('#wcard-guest').textContent = lastMsg.guest_name ? `${T('dari')} ${lastMsg.guest_name}` : T('dari seorang tamu');
     $('#wcard-meta').textContent = `${fmt(lastMsg.duration)} · ${new Date().toLocaleDateString(window.TPS_LANG.get() === 'en' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
     drawBars($('#wcard-wave'), lastMsg.peaks.length < 60 ? lastMsg.peaks : downsample(lastMsg.peaks, 60), '#c79a3e', 60);

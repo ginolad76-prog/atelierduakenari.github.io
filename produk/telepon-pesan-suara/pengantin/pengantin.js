@@ -3,6 +3,7 @@
 // MODE CONTOH (tanpa server / tanpa kunci di acara contoh): pesan dari IndexedDB tablet yang sama.
 (() => {
   const $ = (s) => document.querySelector(s);
+  if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) document.documentElement.classList.add('ringan'); // HP murah: hiasan diam
   const q = new URLSearchParams(location.search);
   const slug = (q.get('e') || '').toLowerCase(), key = q.get('k') || '';
   const SB = window.UNDANGAN_CONFIG || {};
@@ -83,7 +84,7 @@
       $('#msgs').replaceChildren(...items.map((m, i) => {
         const li = document.createElement('li'), b = document.createElement('button');
         const when = new Date(m.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        b.innerHTML = '<span class="ico" aria-hidden="true">▶</span><span><b></b><span class="t"></span></span><span class="d"></span>';
+        b.innerHTML = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><span><b></b><span class="t"></span></span><span class="d"></span>';
         b.querySelector('b').textContent = m.name || 'Tamu tanpa nama';
         if (m.photo) { const ico = b.querySelector('.ico'); ico.classList.add('foto'); ico.style.backgroundImage = `url("${m.photo}")`; }
         b.querySelector('.t').textContent = `pukul ${when}${m.phone ? ` · ${m.phone}` : ''}`;

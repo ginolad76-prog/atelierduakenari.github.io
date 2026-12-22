@@ -77,7 +77,7 @@ with sync_playwright() as pw:
     cek("gagang tercabut saat merekam: yang sudah terekam disimpan", len(p.evaluate(PESAN)) == 4); p.keyboard.up("Space")
     # Halaman pengantin dan dengar ulang memutar video
     p.wait_for_timeout(400); tautan = p.get_attribute("#qr", "data-url")
-    q = p.context.new_page(); q.goto(B + "pengantin/?e=contoh-minimal"); q.wait_for_selector("#msgs li"); q.locator("#msgs li button").first.click(); q.wait_for_timeout(900)
+    q = p.context.new_page(); q.goto(B + "pengantin/?e=contoh-minimal"); q.wait_for_selector("#msgs li"); q.locator("#msgs li button").first.click(); q.wait_for_function("document.querySelector('#player-video')?.videoWidth > 0", timeout=5000)
     cek("kotak pengantin: video diputar di layar video", q.is_visible("#player-video") and q.evaluate("document.querySelector('#player-video').videoWidth") > 0); 
     if FOTO: q.screenshot(path=str(FOTO / "5-pengantin.png"))
     q.locator("#msgs li button").nth(2).click(); q.wait_for_timeout(400); cek("kotak pengantin: pesan suara tetap pemutar suara", q.is_visible("#player") and not q.is_visible("#player-video"))
@@ -132,7 +132,12 @@ with sync_playwright() as pw:
         c.route("**/undangan-digital/config.js", lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x'};", content_type="text/javascript"))
         c.route("https://stub.test/**", jawab); c.add_init_script(CEPAT + KODE + "localStorage.setItem('telepon:gagang', JSON.stringify({mode:'tahan',tombol:'F9'}));"); p = c.new_page(); p.goto(B + "?e=contoh-minimal"); tunggu(p, "idle"); siap(p); return p, jejak
     p, j = server(False); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2500); p.keyboard.up("F9"); tunggu(p, "saved"); p.wait_for_function("document.querySelector('#queue-btn').dataset.state === 'ok'", timeout=9000)
-    cek("video terunggah dan tercatat", j["sign"][0]["ext"] in ("mp4", "webm") and j["sign"][0]["size"] > 20000 and j["reg"][0]["p_mime"].startswith("video/"), j["sign"][0]); p.context.close()
+    # Status "ok" juga berarti "antrean kosong", termasuk sebelum pesan sempat masuk antrean: tunggu unggahannya sendiri (maks 15 dtk).
+    for _ in range(150):
+        if j["sign"] and j["reg"]: break
+        p.wait_for_timeout(100)
+    print(f"   (unggahan tercatat setelah menunggu {_ * 100} ms)")
+    cek("video terunggah dan tercatat", bool(j["sign"]) and bool(j["reg"]) and j["sign"][0]["ext"] in ("mp4", "webm") and j["sign"][0]["size"] > 20000 and j["reg"][0]["p_mime"].startswith("video/"), j["sign"][0]); p.context.close()
     p, j = server(True); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved")
     p.wait_for_timeout(600); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-suara"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved"); p.wait_for_timeout(1500)
     cek("server belum menerima video: pesan suara tetap terkirim, video aman di tablet", len(j["reg"]) == 1 and [x["status"] for x in p.evaluate(PESAN)] == ["local", "done"] and "video" in p.inner_text("#queue-label"), p.inner_text("#queue-label")); p.context.close()
