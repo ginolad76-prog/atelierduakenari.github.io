@@ -95,6 +95,15 @@ begin
     from public.staf s join auth.users u on u.id = s.user_id order by s.dicabut nulls first, s.dibuat;
 end $$;
 
+-- ---------- T4b (izin pemilik 23 Des): staf MEMBACA acara & tamu sesuai peran. Hanya SELECT: mengubah tetap pemilik. ----------
+-- Manajer: semua acara; admin: acara yang dicentang; dicabut: tidak ada. Uang ada di tabel lain (pesanan/tagihan/pembayaran), tidak ikut.
+drop policy if exists staf_baca_events on public.events;
+create policy staf_baca_events on public.events for select to authenticated
+  using (public.peran_saya() in ('manajer', 'admin') and public.boleh_acara(id));
+drop policy if exists staf_baca_guests on public.guests;
+create policy staf_baca_guests on public.guests for select to authenticated
+  using (public.peran_saya() in ('manajer', 'admin') and public.boleh_acara(event_id));
+
 -- ---------- T5: riwayat ubahan (siapa, kapan, bagian, isi lama, isi baru) + Kembalikan ----------
 create table if not exists public.riwayat (
   id bigint generated always as identity primary key,

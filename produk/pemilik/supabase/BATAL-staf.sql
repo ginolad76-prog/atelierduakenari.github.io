@@ -1,3 +1,5 @@
+drop policy if exists staf_baca_events on kenari.events;
+drop policy if exists staf_baca_guests on kenari.guests;
 -- Batalkan staf.sql (peran staf + riwayat ubahan). Schema kenari di project bersama. Menghapus data staf & riwayat!
 drop trigger if exists riwayat_acara on kenari.events;
 drop trigger if exists riwayat_tamu on kenari.guests;

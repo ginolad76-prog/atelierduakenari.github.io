@@ -130,4 +130,27 @@ assert.equal((await db.query(`select count(*)::int n from kenari.riwayat where e
 assert.ok((await db.query(`select count(*)::int n from kenari.riwayat where event_id = $1`, [E1])).rows[0].n > 0);
 await tolak(sebagai(MJ, `select kenari.riwayat_bersihkan()`));
 console.log('OK T5: riwayat acara & tamu, Kembalikan (bisa dibatalkan), label tidak bisa dipalsukan, pembersihan');
+// ---- T4b: staf membaca acara & tamu (hanya baca); admin hanya acara tugasnya; dicabut/orang lain tidak ----
+await db.exec(`delete from kenari.staf_acara; delete from kenari.staf;
+  insert into kenari.staf(user_id, peran, nama) values ('${MJ}', 'manajer', 'Rani'), ('${AD}', 'admin', 'Dodi');
+  insert into kenari.staf_acara(user_id, event_id) values ('${AD}', '${E1}');
+  insert into kenari.guests(event_id, code, name) values ('${E1}', 'baca01', 'Bu Sari'), ('${E2}', 'baca02', 'Pak Budi');`);
+const ev = async (u) => (await sebagai(u, `select slug from kenari.events order by slug`)).map((r) => r.slug);
+const tm = async (u) => (await sebagai(u, `select name from kenari.guests order by name`)).map((r) => r.name);
+assert.deepEqual(await ev(MJ), ['acara-dua', 'acara-satu'], 'manajer membaca semua acara');
+assert.ok((await tm(MJ)).includes('Pak Budi') && (await tm(MJ)).includes('Bu Sari'), 'manajer membaca tamu semua acara');
+assert.deepEqual(await ev(AD), ['acara-satu'], 'admin hanya acara tugasnya');
+assert.deepEqual(await tm(AD), ['Bu Sari'], 'admin hanya tamu acara tugasnya');
+assert.deepEqual(await ev(X), [], 'akun lain tidak membaca apa pun');
+assert.deepEqual(await tm(X), []);
+assert.ok((await ev(O)).length >= 2, 'pemilik tetap membaca semua');
+// hanya baca: ubah / hapus / tambah oleh staf tidak mengenai baris mana pun
+await sebagai(MJ, `update kenari.events set config = config || '{"x":"staf"}' where id = $1`, [E1]);
+await sebagai(AD, `delete from kenari.guests where code = 'baca01'`);
+assert.equal((await db.query(`select count(*)::int n from kenari.events where config ? 'x' and config->>'x' = 'staf'`)).rows[0].n, 0, 'staf tidak bisa mengubah acara');
+assert.equal((await db.query(`select count(*)::int n from kenari.guests where code = 'baca01'`)).rows[0].n, 1, 'staf tidak bisa menghapus tamu');
+await tolak(sebagai(MJ, `insert into kenari.events(slug, style, config, owner) values ('palsu', 'jawa', '{}', '${MJ}')`), /row-level security|permission denied/i);
+await db.exec(`update kenari.staf set dicabut = now() where user_id = '${AD}'`);
+assert.deepEqual(await ev(AD), [], 'admin dicabut langsung tidak membaca');
+console.log('OK T4b: staf hanya membaca acara & tamu sesuai peran; tidak bisa mengubah; dicabut = tertutup');
 console.log('uji-staf: semua lolos');
