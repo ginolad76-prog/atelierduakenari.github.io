@@ -177,7 +177,21 @@ function garisPotong(x,X,Y,W,H){const p=30,g=14;x.save();x.strokeStyle="#9a9a9a"
   for(const [cx,cy,dx,dy] of [[X,Y,-1,-1],[X+W,Y,1,-1],[X,Y+H,-1,1],[X+W,Y+H,1,1]]){
     x.moveTo(cx+dx*g,cy);x.lineTo(cx+dx*(g+p),cy);x.moveTo(cx,cy+dy*g);x.lineTo(cx,cy+dy*(g+p))}
   x.stroke();x.restore()}
-function lembarFoto(cv,layout){
+/* QR kenangan di cetakan foto (Cetakan Hidup, 22 Des 2026): tamu scan dari kertasnya, lalu fotonya bergerak di HP.
+   Tempat per layout Koi = bidang kosong di kaki bingkai (tidak menutup foto); booth acara/merek lain: pojok kanan bawah.
+   Koordinat kanvas rangkai (300 dpi). teks = tinggi tulisan "Scan" di bawah QR (0 bila terlalu kecil). */
+const QR_KOI={single:[930,1505,200],grid4:[930,1505,200],strip2:[452,1548,128],strip3:[452,1548,128],strip4:[452,1548,128],
+  poster:[44,1540,190],card:[598,758,122],tiket:[1240,410,190]};
+function tempatQr(layout){const I=g.BoothInti,L=I.tataLetak(layout),k=I.MEREK==="koi"&&QR_KOI[layout];
+  const s=k?k[2]:Math.max(130,Math.round(Math.min(L.w,L.h)*0.15)),teks=s>=150?Math.round(s*0.16):0,m=Math.round(Math.min(L.w,L.h)*0.03);
+  return k?{x:k[0],y:k[1],s,teks}:{x:L.w-s-m,y:L.h-s-teks-m,s,teks}}
+function gambarQr(x,url,q,teks){if(!g.qrcode||!url)return;const r=g.qrcode(0,"M");r.addData(url);r.make();
+  const n=r.getModuleCount(),pad=Math.round(q.s*0.07),m=(q.s-2*pad)/n;
+  x.save();x.fillStyle="#fff";x.beginPath();if(x.roundRect)x.roundRect(q.x,q.y,q.s,q.s+q.teks,q.s*0.08);else x.rect(q.x,q.y,q.s,q.s+q.teks);x.fill();x.fillStyle="#111";
+  for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(r.isDark(a,b))x.fillRect(q.x+pad+b*m,q.y+pad+a*m,Math.ceil(m),Math.ceil(m));
+  if(q.teks&&teks){x.font=`600 ${Math.round(q.teks*0.62)}px system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(teks,q.x+q.s/2,q.y+q.s+q.teks*0.38,q.s-pad)}
+  x.restore()}
+function lembarFoto(cv,layout,qr){
   const datar=LEMBAR_DATAR.includes(layout),W=datar?1800:1200,H=datar?1200:1800,c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
   if(/^strip/.test(layout)){x.drawImage(cv,0,0,600,1800);x.drawImage(cv,600,0,600,1800);
@@ -187,11 +201,16 @@ function lembarFoto(cv,layout){
   else if(layout==="tiket"){const th=Math.floor(H/2)-24,tw=Math.round(th*1800/700),X=(W-tw)/2; // 2 tiket bertumpuk
     for(const Y of [12,H/2+12]){x.drawImage(cv,X,Y,tw,th);garisPotong(x,X,Y,tw,th)}}
   else x.drawImage(cv,0,0,W,H);
+  if(qr&&qr.url){const q=tempatQr(layout),L=g.BoothInti.tataLetak(layout);
+    // tiap salinan di lembar diberi QR yang sama (posisi dan skala sama dengan gambarnya)
+    const salin=/^strip/.test(layout)?[[0,0,1],[600,0,1]]:layout==="card"?(()=>{const cw=744,gap=(W-2*cw)/3,Y=(H-1039)/2;return [[gap,Y,1],[2*gap+cw,Y,1]]})()
+      :layout==="tiket"?(()=>{const th=Math.floor(H/2)-24,k=th/700,X=(W-Math.round(th*1800/700))/2;return [[X,12,k],[X,H/2+12,k]]})():[[0,0,W/L.w]];
+    for(const [ox,oy,k] of salin){x.save();x.translate(ox,oy);x.scale(k,k);gambarQr(x,qr.url,q,qr.teks);x.restore()}}
   return c;
 }
 /* Kirim ke printer foto: lembar share iOS/Android (pilih Print / aplikasi printer) → dialog cetak → unduh. */
-async function cetakFoto(cv,layout,namaFile){
-  const c=lembarFoto(cv,layout),b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.95));
+async function cetakFoto(cv,layout,namaFile,qr){
+  const c=lembarFoto(cv,layout,qr),b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.95));
   const file=new File([b],(namaFile||"foto-booth")+".jpg",{type:"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return "bagikan"}
   const url=URL.createObjectURL(b),datar=LEMBAR_DATAR.includes(layout),f=document.createElement("iframe");
@@ -214,5 +233,5 @@ async function cetakUlang(url,layout,atur={}){
     return bagikan(await gambarStruk(cv,null,"",mm),"struk-tjapduakoi.png")}
   return cetakFoto(cv,layout,"foto-booth-"+layout)}
 
-g.BoothCetak={MUTU,KIRIM,kirimKe,cetakUlang,mulai,kirim,log,didukung,sambung,cetak,siapkan,escpos,dither,gambarStruk,bagikan,tersambung,nama,lebar,kertas,aturKertas,KERTAS,lembarFoto,cetakFoto};
+g.BoothCetak={MUTU,tempatQr,KIRIM,kirimKe,cetakUlang,mulai,kirim,log,didukung,sambung,cetak,siapkan,escpos,dither,gambarStruk,bagikan,tersambung,nama,lebar,kertas,aturKertas,KERTAS,lembarFoto,cetakFoto};
 })(typeof window!=="undefined"?window:globalThis);
