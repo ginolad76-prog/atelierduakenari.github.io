@@ -29,13 +29,13 @@
   .item.dim img { opacity: .4; filter: grayscale(.7); }
   .item button.foto { border: 0; padding: 0; background: #111; cursor: zoom-in; display: block; }
   .item img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
-  .tag { font-size: 12px; font-weight: 600; min-height: 16px; }
+  .tag { font-size: 14px; font-weight: 600; min-height: 16px; }
   .tag.warn::before, .tag.bad::before, .tag.ok::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--ok); }
   .tag.warn::before { background: #e0a030; } .tag.bad::before { background: #e05a4f; } /* warna di titik, teks tetap kontras di tema terang/gelap */
-  .label { font-size: 12px; line-height: 1.35; min-height: 0; }
+  .label { font-size: 14px; line-height: 1.35; min-height: 0; }
   .label:empty { display: none; }
   .acts { display: flex; gap: 6px; flex-wrap: wrap; }
-  .act { flex: 1; padding: 6px 8px; font-size: 13px; border-radius: 8px; }
+  .act { flex: 1; padding: 6px 8px; font-size: 14px; border-radius: 8px; }
   .act.main { background: var(--accent); color: var(--bg); border-color: var(--accent); }
   .log { font-size: 14px; line-height: 1.6; padding-left: 18px; margin: 0; }
   .card { background: var(--card); padding: 20px; border-radius: 8px; display: grid; gap: 12px; max-width: 420px; }
@@ -43,7 +43,9 @@
   .btn { min-height: 48px; border: 0; border-radius: 999px; background: var(--accent); color: var(--bg); font: 600 16px var(--teks); cursor: pointer; padding: 0 20px; }
   .empty { padding: 32px; text-align: center; opacity: .75; }
   .contoh { position: fixed; right: 8px; bottom: 8px; background: #c0392b; color: #fff; font: 700 11px/1 system-ui; letter-spacing: .1em; padding: 5px 8px; border-radius: 4px; margin: 0; }
-  .brand { text-align: center; font-size: 12px; margin: 0; } /* tanpa opacity: kontras AA */
+  .brand { text-align: center; font-size: 14px; margin: 0; } /* tanpa opacity: kontras AA */
+  h2.judul-log { font: 400 22px var(--judul); margin: 28px 0 8px; }
+  .sub .dk-kuncup { color: var(--accent); margin-right: 8px; }
   .lightbox { position: fixed; inset: 0; background: rgba(10,9,8,.95); display: grid; place-items: center; gap: 12px; padding: 16px; z-index: 5; }
   .lightbox img { max-width: 100%; max-height: 82vh; }
   .lightbox button { min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 1.5px solid #fff; background: none; color: #fff; font: 500 15px var(--teks); cursor: pointer; }
@@ -57,7 +59,7 @@
 <div class="wrap">
   <header>
     <h1 id="names">Album kamera acara</h1>
-    <p class="sub" id="sub">Memuat…</p>
+    <p class="sub" id="sub" role="status" aria-live="polite"><span class="dk-kuncup" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Memuat album…</p>
   </header>
 
   <form id="login" class="card" hidden>
@@ -80,7 +82,7 @@
     <p id="msg" role="status" class="tag"></p>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>Belum ada foto di bagian ini.</p>
-    <h2 style="font: 400 22px var(--judul); margin: 28px 0 8px">Aktivitas terakhir</h2>
+    <h2 class="judul-log">Aktivitas terakhir</h2>
     <ol class="log" id="log"></ol>
   </section>
   <p class="brand" id="brand">dibuat oleh dua kenari</p>

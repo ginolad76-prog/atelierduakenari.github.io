@@ -5,7 +5,7 @@
   const key = (D.q.get('k') || '').trim();
   const GANTI = 7000, AMBIL = 8000, MAKS = 150, BASI = 50 * 60e3; // URL r2-sign berlaku 1 jam, diperbarui setelah 50 menit
   let antre = [], baru = [], idx = 0, since = null, aktif = 'pa', total = 0, gagal = 0;
-  const empty = (t, p) => { $('#empty-title').textContent = t; $('#empty-text').textContent = p || ''; $('#empty').hidden = false; $('#stage').hidden = true; };
+  const empty = (t, p) => { $('#memuat').hidden = true; $('#empty-title').textContent = t; $('#empty-text').textContent = p || ''; $('#empty').hidden = false; $('#stage').hidden = true; };
 
   let ev;
   try { ev = await D.acara(); } catch { return empty('Slideshow tidak ditemukan', 'Periksa alamat TV dari panitia.'); }
@@ -49,6 +49,7 @@
     li.style.setProperty('--r', `${(Math.random() * 6 - 3).toFixed(1)}deg`); li.append(img);
     const w = $('#wall'); w.prepend(li); while (w.children.length > WALL) w.lastElementChild.remove();
     $('#wall-t').hidden = false;
+    const b = $('#bocor'); b.classList.remove('lewat'); void b.offsetWidth; b.classList.add('lewat'); // cahaya bocor tiap foto baru
   }
 
   // ---------- ambil foto baru ----------
@@ -139,7 +140,11 @@
   const jagaNyala = async () => { try { kunci = await navigator.wakeLock?.request('screen'); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) jagaNyala(); });
   $('#start').onclick = async () => { try { await document.documentElement.requestFullscreen(); } catch {} jagaNyala(); $('#start').hidden = true; };
-  let diam; document.addEventListener('mousemove', () => { document.body.classList.add('mouse'); clearTimeout(diam); diam = setTimeout(() => document.body.classList.remove('mouse'), 2500); });
+  // tombol layar penuh tidak menutupi foto: hilang setelah 10 detik diam, muncul lagi saat mouse bergerak
+  let diamTombol = setTimeout(() => $('#start').classList.add('diam'), 10000);
+  const tampilTombol = () => { $('#start').classList.remove('diam'); clearTimeout(diamTombol); diamTombol = setTimeout(() => $('#start').classList.add('diam'), 10000); };
+  document.addEventListener('keydown', tampilTombol); // remote TV / keyboard juga memunculkan tombol
+  let diam; document.addEventListener('mousemove', () => { document.body.classList.add('mouse'); clearTimeout(diam); diam = setTimeout(() => document.body.classList.remove('mouse'), 2500); tampilTombol(); });
   jagaNyala();
 
   await ambil(); putar();

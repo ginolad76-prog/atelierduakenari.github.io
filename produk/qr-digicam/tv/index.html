@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Slideshow Kamera Acara</title>
+<script>/* mode ringan: TV box / stick murah tanpa efek berat; ?ringan=1 untuk uji */(function(n,q){if(q.indexOf('ringan=1')>-1||(n.deviceMemory&&n.deviceMemory<4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))document.documentElement.classList.add('ringan')})(navigator,location.search)</script>
+<link rel="stylesheet" href="../../bersama/kuncup.css">
 <style>
   /* Layar TV acara: tema acara (tema.js), foto tamu bergantian dalam bingkai cetak. */
   :root { --bg: var(--tema-bg, #1E2246); --fg: var(--tema-fg, #F7F1E3); --accent: var(--tema-aksen, #FFC857); --card: var(--tema-kartu, #FBF6EC);
@@ -41,20 +43,40 @@
   .qr-code svg { width: 100%; height: 100%; display: block; }
   .qr p { margin: 0; font: 600 clamp(14px, 1.5vw, 24px)/1.25 var(--teks); max-width: 14ch; }
   .qr small { display: block; font-weight: 400; font-size: .7em; opacity: .7; margin-top: .4em; }
-  .brand { position: fixed; right: 2vw; bottom: 1.6vh; font-size: 13px; opacity: .8; margin: 0; }
+  .brand { position: fixed; right: 2vw; bottom: 1.6vh; font-size: clamp(14px, 1.1vw, 18px); opacity: .8; margin: 0; z-index: 2; }
   .contoh { position: fixed; left: 2vw; top: 2vh; background: #c0392b; color: #fff; font: 700 12px/1 system-ui; letter-spacing: .1em; padding: 6px 9px; border-radius: 4px; }
   .empty { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 16px; padding: 8vw; }
   .empty h1 { font: 400 clamp(28px, 4vw, 64px)/1.15 var(--judul); margin: 0; }
   .empty p { margin: 0; font-size: clamp(16px, 1.6vw, 24px); opacity: .8; }
-  .start { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); min-height: 48px; padding: 12px 24px; border: 0; border-radius: 999px;
-    background: var(--accent); color: var(--bg); font: 600 16px var(--teks); cursor: pointer; }
-  .status { position: fixed; left: 2vw; bottom: 1.6vh; font-size: 13px; opacity: .6; margin: 0; }
+  .start { position: fixed; left: 2vw; bottom: 5vh; z-index: 3; min-height: 48px; padding: 12px 24px; border: 0; border-radius: 999px;
+    background: var(--accent); color: var(--bg); font: 600 16px var(--teks); cursor: pointer; transition: opacity .4s, visibility .4s; }
+  .start.diam { opacity: 0; visibility: hidden; } /* pojok kiri, hilang sendiri saat diam; muncul lagi bila mouse bergerak */
+  .status { position: fixed; left: 2vw; bottom: 1.6vh; font-size: clamp(14px, 1.1vw, 18px); opacity: .7; margin: 0; z-index: 2; }
   @media (max-aspect-ratio: 1/1) { .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .names { overflow-wrap: anywhere; font-size: clamp(28px, 9vw, 84px); } .frame { height: 56vh; } .side { text-align: center; justify-items: center; } .wall, .wall-t { display: none; } }
+  /* poles 22 Des: kepala mawar dari lukisan botani antik (domain publik, sumber ../../undangan-digital/hiasan/SUMBER.md) di dua pojok,
+     bergoyang sangat pelan; cahaya bocor jingga sekali lewat tiap foto baru tiba. Mati saat reduced-motion & html.ringan. */
+  .stage { z-index: 1; }
+  .bunga { position: fixed; z-index: 0; height: auto; pointer-events: none; transform-origin: 50% 90%; }
+  .bunga-a { width: clamp(100px, 11vw, 180px); left: -2vw; bottom: 18vh; --dari: 14deg; --ke: 8deg; animation: goyang 9s ease-in-out infinite alternate; }
+  .bunga-b { width: clamp(90px, 9vw, 170px); right: -1.5vw; top: -2vh; --dari: -14deg; --ke: -9deg; animation: goyang 11s ease-in-out infinite alternate; }
+  @keyframes goyang { from { transform: rotate(var(--dari)); } to { transform: rotate(var(--ke)) translateY(-.6vh); } }
+  .bocor { position: fixed; inset: -20% -30%; z-index: 2; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+    background: radial-gradient(35% 55% at 50% 50%, rgba(255,154,42,.35), rgba(255,110,80,.14) 45%, transparent 70%); }
+  .bocor.lewat { animation: bocor 2.4s ease-out; }
+  @keyframes bocor { 0% { opacity: 0; transform: translateX(-40%); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateX(40%); } }
+  .empty .dk-kuncup { color: var(--accent); justify-self: center; font-size: clamp(44px, 6vh, 72px); }
+  .ringan .bunga { animation: none; transform: rotate(var(--dari)); }
+  .ringan .bocor, .ringan .bocor.lewat { display: none; }
+  .ringan .print, .ringan .wall li { box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .bunga { animation: none; transform: rotate(var(--dari)); } .bocor { display: none; } }
   @media (prefers-reduced-motion: reduce) { .print { transition: none; transform: none; } .print.on { transform: none; } .wall li { animation: none; } }
 </style>
 </head>
 <body>
 <p id="contoh" class="contoh" hidden>CONTOH</p>
+<img class="bunga bunga-a" src="../../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" decoding="async">
+<img class="bunga bunga-b" src="../../undangan-digital/hiasan/kepala-putih.webp" alt="" width="180" height="132" decoding="async">
+<i class="bocor" id="bocor" aria-hidden="true"></i>
 <main class="stage" id="stage" hidden>
   <div class="frame">
     <figure class="print" id="pa"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Foto tamu"><video muted playsinline preload="auto" hidden></video></figure>
@@ -65,10 +87,11 @@
     <p class="count"><b id="count">0</b>kenangan dari tamu hari ini</p>
     <p class="wall-t" id="wall-t" hidden>Baru tiba</p>
     <ul class="wall" id="wall" aria-label="Foto yang baru tiba"></ul>
-    <div class="qr" id="qr"><div class="qr-code" id="qr-code" aria-hidden="true"></div><p>Foto kamu bisa muncul di sini<small>Pindai, potret, lalu lihat layar ini</small></p></div>
+    <div class="qr" id="qr"><div class="qr-code" id="qr-code" aria-hidden="true"></div><p>Foto kalian bisa tampil di sini<small>Pindai, potret, lalu lihat layar ini</small></p></div>
   </aside>
 </main>
-<section class="empty" id="empty">
+<section class="empty" id="empty" role="status" aria-live="polite">
+  <span class="dk-kuncup" id="memuat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
   <h1 id="empty-title">Menyiapkan slideshow…</h1>
   <p id="empty-text"></p>
 </section>
@@ -79,6 +102,6 @@
 <script src="../../bersama/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
 <script src="../layanan.js"></script>
-<script src="tv.js?v=2"></script>
+<script src="tv.js?v=3"></script>
 </body>
 </html>
