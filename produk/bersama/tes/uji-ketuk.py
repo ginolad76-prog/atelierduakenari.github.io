@@ -30,7 +30,7 @@ TUJUAN = "<!doctype html><title>tujuan</title><p>sampai</p>"
 # Halaman produk sungguhan yang memuat sentuh.js / gerak.js (tanpa server: config kosong, tampil apa adanya).
 PRODUK = ["produk/undangan-digital/index.html", "produk/qr-digicam/index.html", "produk/serah-terima/index.html",
           "produk/telepon-pesan-suara/index.html", "produk/buku-tamu-digital/index.html", "produk/vinyl-player/index.html",
-          "produk/ipadbooth-acara/m/index.html", "produk/pemilik/index.html"]
+          "produk/ipadbooth-acara/m/index.html", "produk/pemilik/index.html", "produk/vinyl-player/pemutar/index.html", "produk/vinyl-player/remote/index.html", "produk/vinyl-player/kelola/index.html", "produk/vinyl-player/pribadi/index.html"]
 PERIKSA = """(sel)=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),x=r.left+r.width*.6,y=r.top+r.height/2;
   const o=new MutationObserver(()=>{});o.observe(document.documentElement,{childList:true,subtree:true});
   let klik=0;const hit=(e)=>{klik++};document.addEventListener('click',hit,true);
