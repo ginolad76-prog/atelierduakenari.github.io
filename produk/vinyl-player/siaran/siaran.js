@@ -144,7 +144,7 @@ $('#file').addEventListener('change', async (e) => {
 // Piringan Pribadi → Channel: salin file dari rak pribadi (folder pribadi/<id>/) ke folder channel/.
 const dariB64 = (t) => { try { return new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))); } catch { return t; } };
 async function r2Pribadi(body) {
-  if (contoh) return body.op === 'list' ? { files: [{ file: 'RHVhIEtvaSAtIExhZ3UgUHJpYmFkaQ.mp3' }] } : { urls: Object.fromEntries(body.files.map((f) => [f, '../contoh/lagu-contoh.mp3'])) };
+  if (contoh) return body.op === 'lama' ? { folder: [] } : body.op === 'list' ? { files: [{ file: 'RHVhIEtvaSAtIExhZ3UgUHJpYmFkaQ.mp3' }] } : { urls: Object.fromEntries(body.files.map((f) => [f, '../contoh/lagu-contoh.mp3'])) };
   const r = await fetch(`${C.SUPABASE_URL}/functions/v1/r2-sign`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await segar()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'pribadi', ...body }) }).catch(() => null);
   const j = await r?.json().catch(() => null);
   if (!r) throw new GalatChannel('Tidak ada koneksi. Periksa internet lalu coba lagi.');
@@ -159,7 +159,28 @@ $('#dari-pribadi').addEventListener('click', async () => {
     const { files } = await r2Pribadi({ op: 'list' });
     const lagu = files.filter((f) => /\.(mp3|m4a)$/i.test(f.file)).map((f) => ({ file: f.file, nama: dariB64(f.file.replace(/\.[^.]+$/, '')) + f.file.slice(f.file.lastIndexOf('.')) }));
     ol.replaceChildren();
-    if (!lagu.length) ol.append(Object.assign(document.createElement('li'), { className: 'kosong', textContent: `Tidak ada lagu MP3/M4A di rak pribadi akun ini (${files.length} file lain). Cek di halaman Piringan Pribadi.` }));
+    if (!lagu.length) {
+      ol.append(Object.assign(document.createElement('li'), { className: 'kosong', textContent: 'Mencari lagu di folder akun lama…' }));
+      // Pindahan database Des 2026 mengganti id akun; lagu lama bisa tertinggal di folder lama.
+      const { folder } = await r2Pribadi({ op: 'lama' });
+      const ada = folder.filter((f) => f.lagu > 0);
+      ol.replaceChildren();
+      if (!ada.length) ol.append(Object.assign(document.createElement('li'), { className: 'kosong', textContent: 'Rak pribadi di akun ini kosong, dan tidak ada lagu di folder akun lama. Unggah lagunya lewat tombol "Pilih file MP3/M4A".' }));
+      for (const f of ada) {
+        const li = document.createElement('li'), nama = document.createElement('div'), b = document.createElement('b');
+        nama.className = 'nama'; b.textContent = `${f.lagu} lagu di folder akun lama`; nama.append(b);
+        const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Pindahkan' });
+        btn.addEventListener('click', async () => {
+          btn.disabled = true; btn.textContent = 'Memindahkan…'; status('Menyalin lagu ke akunmu sekarang…', '#lembar-status');
+          try {
+            const h = await r2Pribadi({ op: 'salin-lama', dari: f.dari });
+            status(`${h.disalin} file sudah dipindah. Daftar lagu dimuat ulang…`, '#lembar-status');
+            $('#lembar').close(); $('#dari-pribadi').click();
+          } catch (e) { btn.disabled = false; btn.textContent = 'Pindahkan'; status(e.message, '#lembar-status'); }
+        });
+        li.append(document.createElement('span'), nama, btn); ol.append(li);
+      }
+    }
     for (const l of lagu) {
       const li = document.createElement('li'), nama = document.createElement('div'), b = document.createElement('b');
       nama.className = 'nama'; b.textContent = l.nama.replace(/\.[^.]+$/, ''); nama.append(b);

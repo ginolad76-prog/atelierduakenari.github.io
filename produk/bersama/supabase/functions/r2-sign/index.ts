@@ -75,6 +75,38 @@ async function pribadi(req: Request, body: any) {
       .map((m) => ({ file: m[1].split('/').pop(), size: Number(m[2]) }));
     return json({ files });
   }
+  // Folder pribadi lain yang pemiliknya sudah tidak ada sebagai akun (sisa pindahan project). Akun yang masih ada tidak pernah ditampilkan/disalin.
+  const daftarKunci = async (prefix: string) => {
+    const r = await aws.fetch(`${dasar}?list-type=2&max-keys=1000&prefix=${encodeURIComponent(prefix)}`);
+    if (!r.ok) throw new Error('R2');
+    return [...(await r.text()).matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+  };
+  const akunAda = async (uid: string) => (await fetch(`${env('SUPABASE_URL')}/auth/v1/admin/users/${uid}`, { headers: AUTH })).status !== 404;
+  if (p.op === 'lama') {
+    const r = await aws.fetch(`${dasar}?list-type=2&max-keys=1000&delimiter=/&prefix=pribadi/`);
+    if (!r.ok) return json({ error: 'SERVER' }, 500);
+    const folder = [...(await r.text()).matchAll(/<Prefix>pribadi\/([0-9a-f-]{36})\/<\/Prefix>/g)].map((m) => m[1]).filter((u) => u !== id);
+    const hasil = [];
+    for (const u of folder) {
+      if (await akunAda(u)) continue;
+      const k = await daftarKunci(kunciPribadi(u, ''));
+      hasil.push({ dari: u, lagu: k.filter((x) => /\.(mp3|m4a)$/i.test(x)).length, file: k.length });
+    }
+    return json({ folder: hasil });
+  }
+  if (p.op === 'salin-lama') {
+    if (p.dari === id || await akunAda(p.dari)) return json({ error: 'NOT_OWNER' }, 403);
+    const asal = await daftarKunci(kunciPribadi(p.dari, '')), punya = new Set((await daftarKunci(kunciPribadi(id, ''))).map((k) => k.split('/').pop()));
+    const adaLagu = [...punya].some((f) => /\.(mp3|m4a)$/i.test(f as string));
+    let disalin = 0;
+    for (const k of asal) {
+      const f = k.split('/').pop() as string;
+      if (punya.has(f) && !(f === 'rak.json' && !adaLagu)) continue; // rak.json lama dipakai bila folder baru belum punya lagu
+      const r = await aws.fetch(`${dasar}/${kunciPribadi(id, f)}`, { method: 'PUT', headers: { 'x-amz-copy-source': `/${cfg.bucket}/${k.split('/').map(encodeURIComponent).join('/')}` } });
+      if (r.ok) disalin++;
+    }
+    return json({ disalin, total: asal.length });
+  }
   if (p.op === 'put') {
     const file = `${p.name}.${p.ext}`, headers = { 'content-type': PRIBADI_TYPES[p.ext].mime, 'content-length': String(p.size) };
     return json({ file, url: await presign(aws, cfg, kunciPribadi(id, file), 'PUT', 600, headers), headers });

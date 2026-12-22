@@ -81,10 +81,16 @@ export const PRIBADI_TYPES: Record<string, { mime: string; max: number }> = {
   mp3: TYPES.mp3, m4a: TYPES.m4a, jpg: TYPES.jpg, png: TYPES.png, webp: TYPES.webp, json: { mime: 'application/json', max: 5e5 },
 };
 export const PRIBADI_EXT = Object.keys(PRIBADI_TYPES);
-export type PribadiReq = { op: 'list' } | { op: 'put'; name: string; ext: string; size: number } | { op: 'get' | 'hapus'; files: string[] };
+export type PribadiReq = { op: 'list' } | { op: 'lama' } | { op: 'salin-lama'; dari: string } | { op: 'put'; name: string; ext: string; size: number } | { op: 'get' | 'hapus'; files: string[] };
 export function validatePribadi(b: any): PribadiReq {
   const op = b?.op;
   if (op === 'list') return { op };
+  // Pindahan project (Des 2026) mengganti id akun: lagu lama tertinggal di pribadi/<id lama>/. 'lama' = cari, 'salin-lama' = salin ke folder sendiri.
+  if (op === 'lama') return { op };
+  if (op === 'salin-lama') {
+    if (typeof b.dari !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(b.dari)) throw new Error('BAD_FILES');
+    return { op, dari: b.dari };
+  }
   if (op === 'put') {
     const ext = String(b.ext || '').toLowerCase(), t = PRIBADI_TYPES[ext];
     if (!t) throw new Error('BAD_TYPE');

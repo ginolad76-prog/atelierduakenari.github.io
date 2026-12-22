@@ -168,3 +168,11 @@ test('Channel Koi: hanya folder channel/<station>/, file acara Kenari ditolak', 
   assert.match(kunciChannel('koi', new Date('2026-12-23T20:00:00Z'), '00000001-0000-0000-0000-000000000000', 'm4a'),
     /^channel\/koi\/2026-12-24\/00000001-0000-0000-0000-000000000000\.m4a$/) // tanggal WITA
 })
+
+test('Piringan Pribadi: cari & salin folder lama hanya dengan id akun yang sah', async () => {
+  const { validatePribadi } = await import('../functions/r2-sign/inti.ts')
+  assert.deepEqual(validatePribadi({ op: 'lama' }), { op: 'lama' })
+  const u = '11111111-2222-3333-4444-555555555555'
+  assert.deepEqual(validatePribadi({ op: 'salin-lama', dari: u }), { op: 'salin-lama', dari: u })
+  for (const dari of ['../x', 'abc', '', undefined, `${u}/..`]) assert.throws(() => validatePribadi({ op: 'salin-lama', dari }), /BAD_FILES/)
+})
