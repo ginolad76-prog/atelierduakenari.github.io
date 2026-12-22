@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -65,6 +65,7 @@
   <section id="v-beranda" hidden aria-labelledby="h-beranda">
     <h1 id="h-beranda">Beranda</h1>
     <p id="sapa" class="catatan"></p>
+    <div id="riwayat-baru" class="kartu riwayat-baru" hidden></div>
     <a class="kartu-piringan" href="../vinyl-player/pribadi/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01"/></svg>
       <span><b>Piringan Pribadi</b><small>Putar lagu pribadi di HP, laptop, dan TV</small></span><span class="panah" aria-hidden="true">›</span></a>
     <a class="kartu-piringan" href="#calon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
@@ -156,6 +157,19 @@
         <button id="keluar-semua" type="button" class="tombol">Keluar dari semua perangkat</button>
       </div>
     </div>
+    <div class="kartu">
+      <h2>Staf</h2>
+      <p class="catatan">Manajer melihat semua acara. Admin hanya melihat acara yang kamu centang. Laporan uang hanya untukmu, kecuali kamu menyalakan "Boleh lihat uang" untuk manajer.</p>
+      <ul id="akun-staf" class="staf-daftar"></ul>
+      <form id="staf-tambah" class="staf-tambah">
+        <label>Email akun staf <input id="staf-email" type="email" autocomplete="off" required></label>
+        <label>Nama panggilan <input id="staf-nama" maxlength="60" autocomplete="off"></label>
+        <label>Peran <select id="staf-peran"><option value="admin">Admin (acara tertentu)</option><option value="manajer">Manajer (semua acara)</option></select></label>
+        <p id="staf-pesan" class="pesan" role="alert"></p>
+        <button type="submit" class="tombol utama">Tambah staf</button>
+        <p class="catatan">Akun staf harus sudah dibuat dulu (Supabase → Authentication → Add user), baru ditambahkan di sini.</p>
+      </form>
+    </div>
   </section>
 
   <section id="v-detail" hidden>
@@ -170,6 +184,7 @@
       <a role="tab" id="t-uang" aria-controls="uang-acara" aria-selected="false">Uang</a>
       <a role="tab" id="t-kuis" aria-controls="kuis-acara" aria-selected="false">Kuis</a>
       <a role="tab" id="t-alat" aria-controls="alat" aria-selected="false">Kode &amp; link</a>
+      <a role="tab" id="t-riwayat" aria-controls="riwayat-acara" aria-selected="false">Riwayat</a>
     </div>
 
     <section id="pantau" role="tabpanel" aria-labelledby="t-pantau" hidden>
@@ -226,6 +241,7 @@
     <section id="kru-acara" role="tabpanel" aria-labelledby="t-kru" hidden></section>
     <section id="uang-acara" role="tabpanel" aria-labelledby="t-uang" hidden></section>
     <section id="kuis-acara" role="tabpanel" aria-labelledby="t-kuis" hidden></section>
+    <section id="riwayat-acara" role="tabpanel" aria-labelledby="t-riwayat" hidden></section>
 
     <form id="form-acara" class="kartu" role="tabpanel" aria-labelledby="t-atur" hidden>
       <fieldset>
@@ -330,7 +346,7 @@
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script src="isi.js?v=4"></script>
 <script src="tamu.js?v=4"></script>
 <script src="kru.js?v=2"></script>
@@ -338,5 +354,6 @@
 <script src="calon.js?v=3"></script>
 <script src="kuis.js?v=1"></script>
 <script src="agenda.js?v=3"></script>
+<script src="staf.js?v=1"></script>
 </body>
 </html>

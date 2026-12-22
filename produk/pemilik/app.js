@@ -79,6 +79,7 @@
     isiPilihan();
     $('#nav').hidden = false;
     await muatAcara();
+    api('/rest/v1/rpc/riwayat_bersihkan', { method: 'POST', body: '{}' }).catch(() => {}); // riwayat lewat masa simpan dihapus (tidak menghalangi dasbor)
     addEventListener('hashchange', rute);
     rute();
   }
@@ -105,7 +106,7 @@
     if (hal === 'acara' && slug) {
       const a = acara.find((x) => x.slug === slug);
       if (!a) { location.hash = '#acara'; return; }
-      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat'].includes(tab) ? tab : 'pantau');
+      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat', 'riwayat'].includes(tab) ? tab : 'pantau');
     }
     if (hal === 'baru') return buka(null, 'atur', slug && acara.find((x) => x.slug === slug));
     if (hal === 'acara') return daftarAcara();
@@ -149,6 +150,7 @@
     window.DK_UANG?.beranda();
     window.DK_CALON?.beranda();
     window.DK_AGENDA?.beranda();
+    window.DK_STAF?.beranda();
     const klien = acara.filter((a) => jenis(a) === 'klien' && a.status !== 'archived');
     const waktu = (a) => a.config?.date ? new Date(a.config.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: WITA }) : '';
     $('#sapa').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: WITA });
@@ -267,7 +269,7 @@
   };
 
   // ---------- Akun ----------
-  function halamanAkun() { tampil('#v-akun'); $('#akun-email').textContent = sesi?.email || 'pemilik'; }
+  function halamanAkun() { tampil('#v-akun'); $('#akun-email').textContent = sesi?.email || 'pemilik'; window.DK_STAF?.akun(); }
   $('#keluar').onclick = () => keluarPaksa();
 
   // ---------- Not the owner yet: show who is signed in, plus the one SQL paste that makes this account the owner ----------
@@ -451,19 +453,20 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   // ---------- Detail acara: tabs are addresses (#acara/<slug>/pantau|atur|alat) ----------
   function pilihTab(id) {
-    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['kuis', '#kuis-acara'], ['alat', '#alat']]) {
+    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['kuis', '#kuis-acara'], ['alat', '#alat'], ['riwayat', '#riwayat-acara']]) {
       const on = t === id;
       $(`#t-${t}`).setAttribute('aria-selected', String(on));
       $(p).hidden = !on;
       if (on) $(`#t-${t}`).scrollIntoView({ block: 'nearest', inline: 'center' }); // small phones: the chosen tab never hides off the edge
     }
-    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link' }[id]}` : 'Acara baru';
+    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link', riwayat: 'Riwayat' }[id]}` : 'Acara baru';
     clearInterval(ulang);
     if (id === 'isi' && sedang) window.DK_ISI?.muat(sedang);
     if (id === 'tamu' && sedang) window.DK_TAMU?.muat(sedang);
     if (id === 'kru' && sedang) window.DK_KRU?.muat(sedang);
     if (id === 'uang' && sedang) window.DK_UANG?.muat(sedang);
     if (id === 'kuis' && sedang) window.DK_KUIS?.muat(sedang);
+    if (id === 'riwayat' && sedang) window.DK_STAF?.riwayat(sedang);
     if (id === 'pantau' && sedang) { pantau(sedang); ulang = setInterval(() => { if (!document.hidden) pantau(sedang); }, 20000); }
   }
 
@@ -533,7 +536,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     $('#tab').hidden = !a;
     $('#tindakan-acara').hidden = !a;
     if (a) {
-      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
+      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat', 'riwayat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
       $('#duplikat').href = `#baru/${a.slug}`;
       $('#arsipkan').textContent = a.status === 'archived' ? 'Aktifkan lagi' : 'Arsipkan';
       pilihTab(tab);
@@ -669,7 +672,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   for (const b of $$('[data-buat]')) b.onclick = () => buatKode(b.dataset.buat);
   // isi.js (tab "Isi undangan") saves through here, so the same merge rules and the list refresh apply.
   window.DK_DASBOR = {
-    C, api, token,
+    C, api, token, nama: (a) => nama(a), jenis: (a) => jenis(a), daftarAcara: () => acara,
     segarkanAcara: () => { window.DK_AGENDA?.segarkan(); return muatAcara(); },
     async simpanIsi(isiBaru) {
       const config = { ...(sedang.config || {}), ...isiBaru };
