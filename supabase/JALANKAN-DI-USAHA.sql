@@ -4360,6 +4360,133 @@ grant execute on function kenari.kuis_status(text, text), kenari.kuis_gabung(tex
 grant execute on function kenari.kuis_kunci_baru(text) to authenticated;
 
 
+-- ===================== Layar Acara: remote layar + undian (produk/layar-acara/supabase/layar.sql)
+-- Layar Acara (22 Des 2026): keadaan layar per peran + remote kru (L2) dan undian doorprize (L5).
+-- Ditulis dengan "kenari." seperti produk lain; supabase/gabung.py mengganti ke schema "kenari". Aman diulang. Batal: BATAL-layar.sql.
+-- Keamanan: layar (anon) hanya MEMBACA mode & pemenang terakhir. Semua perubahan lewat fungsi yang memeriksa kode perangkat kru
+-- (device_event dengan produk 'layar-acara': kode umum diterima, kode QR digicam / kode produk lain ditolak).
+-- Pola sama dengan Lagu Acara: versi anti bentrok + nomor perintah anti ketuk ganda.
+
+create table if not exists kenari.layar_keadaan (
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  peran text not null check (peran in ('utama', 'depan', 'booth', 'band', 'besar')),
+  mode text not null check (mode ~ '^[a-z]{2,20}$'),
+  versi integer not null default 1,
+  diubah timestamptz not null default now(),
+  primary key (event_id, peran)
+);
+create table if not exists kenari.layar_perintah_lihat (   -- anti ketuk ganda; baris > 10 menit dibersihkan saat ada perintah baru
+  cmd uuid primary key,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  dibuat timestamptz not null default now()
+);
+create table if not exists kenari.layar_undian (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  guest_id uuid references kenari.guests(id) on delete set null,
+  nama text not null,
+  hadiah text not null check (char_length(hadiah) between 1 and 60),
+  ditarik timestamptz not null default now(),
+  batal boolean not null default false
+);
+create index if not exists layar_undian_acara on kenari.layar_undian(event_id, ditarik desc);
+alter table kenari.layar_keadaan enable row level security;
+alter table kenari.layar_perintah_lihat enable row level security;
+alter table kenari.layar_undian enable row level security;
+revoke all on kenari.layar_keadaan, kenari.layar_perintah_lihat, kenari.layar_undian from anon, authenticated;
+
+-- Layar membaca: mode tiap peran + pemenang undian terakhir yang tidak dibatalkan. Acara tidak ada / belum live = null.
+create or replace function kenari.layar_baca(p_slug text) returns jsonb language sql stable security definer set search_path = kenari as $$
+  select jsonb_build_object(
+    'keadaan', coalesce((select jsonb_agg(jsonb_build_object('peran', k.peran, 'mode', k.mode, 'versi', k.versi) order by k.peran)
+                         from layar_keadaan k where k.event_id = e.id), '[]'::jsonb),
+    'undian', (select jsonb_build_object('id', u.id, 'nama', u.nama, 'hadiah', u.hadiah, 'ditarik', u.ditarik)
+               from layar_undian u where u.event_id = e.id and not u.batal
+                 and u.ditarik > now() - interval '12 hours' -- privasi: nama pemenang hanya terbaca selama acara
+               order by u.ditarik desc limit 1))
+  from events e where e.slug = p_slug and e.status = 'live'
+$$;
+
+create or replace function kenari.layar__kru(p_slug text, p_code text) returns uuid language plpgsql stable security definer set search_path = kenari as $$
+declare v uuid := kenari.device_event(p_slug, p_code, 'layar-acara');
+begin
+  if v is null then raise exception 'Kode kru salah atau acara belum aktif' using errcode = '42501'; end if;
+  return v;
+end $$;
+
+-- Remote kru: ganti mode satu peran, atau 'semua' (ambil alih / layar tenang). p_versi = versi yang dilihat remote; lebih lama = bentrok.
+create or replace function kenari.layar_perintah(p_slug text, p_code text, p_peran text, p_mode text, p_versi integer, p_cmd uuid)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := kenari.layar__kru(p_slug, p_code); v_baru boolean; v_kini integer; v_konflik boolean := false;
+begin
+  if p_peran not in ('utama', 'depan', 'booth', 'band', 'besar', 'semua') then raise exception 'Peran layar tidak dikenal' using errcode = '22023'; end if;
+  if coalesce(p_mode, '') !~ '^[a-z]{2,20}$' then raise exception 'Mode layar tidak dikenal' using errcode = '22023'; end if;
+  delete from layar_perintah_lihat where dibuat < now() - interval '10 minutes';
+  insert into layar_perintah_lihat(cmd, event_id) values (coalesce(p_cmd, gen_random_uuid()), v_event) on conflict do nothing;
+  get diagnostics v_baru = row_count;
+  if v_baru then
+    if p_peran = 'semua' then
+      insert into layar_keadaan(event_id, peran, mode) values (v_event, 'utama', p_mode) on conflict (event_id, peran) do nothing;
+      update layar_keadaan set mode = p_mode, versi = versi + 1, diubah = now() where event_id = v_event;
+    else
+      select versi into v_kini from layar_keadaan where event_id = v_event and peran = p_peran;
+      if v_kini is not null and p_versi is not null and p_versi < v_kini then
+        v_konflik := true;
+      else
+        insert into layar_keadaan(event_id, peran, mode) values (v_event, p_peran, p_mode)
+          on conflict (event_id, peran) do update set mode = excluded.mode, versi = layar_keadaan.versi + 1, diubah = now();
+      end if;
+    end if;
+  end if;
+  return kenari.layar_baca(p_slug) || jsonb_build_object('konflik', v_konflik);
+end $$;
+
+-- Undian: acak dari tamu yang sudah check-in dan belum pernah ditarik (termasuk yang dibatalkan, supaya tidak terpilih lagi).
+-- gen_random_uuid memakai pembangkit acak kriptografis Postgres.
+create or replace function kenari.undian_tarik(p_slug text, p_code text, p_hadiah text) returns jsonb
+language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := kenari.layar__kru(p_slug, p_code); g record; v_id uuid; v_sisa integer;
+begin
+  if char_length(btrim(coalesce(p_hadiah, ''))) not between 1 and 60 then raise exception 'Nama hadiah 1 sampai 60 huruf' using errcode = '22023'; end if;
+  perform pg_advisory_xact_lock(hashtext('undian:' || v_event::text));   -- dua tarikan bersamaan tidak memilih orang yang sama
+  select gs.id, gs.name into g from guestbook_checkins c join guests gs on gs.id = c.guest_id
+    where c.event_id = v_event and not exists (select 1 from layar_undian u where u.event_id = v_event and u.guest_id = gs.id)
+    order by gen_random_uuid() limit 1;
+  if g.id is null then
+    if exists (select 1 from guestbook_checkins where event_id = v_event) then raise exception 'Semua tamu yang hadir sudah pernah menang: undian habis' using errcode = 'P0002'; end if;
+    raise exception 'Belum ada tamu yang check-in untuk diundi' using errcode = 'P0002';
+  end if;
+  insert into layar_undian(event_id, guest_id, nama, hadiah) values (v_event, g.id, g.name, btrim(p_hadiah)) returning id into v_id;
+  select count(*) into v_sisa from guestbook_checkins c where c.event_id = v_event
+    and not exists (select 1 from layar_undian u where u.event_id = v_event and u.guest_id = c.guest_id);
+  return jsonb_build_object('id', v_id, 'nama', g.name, 'hadiah', btrim(p_hadiah), 'sisa', v_sisa);
+end $$;
+
+create or replace function kenari.undian_batal(p_slug text, p_code text, p_id uuid) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := kenari.layar__kru(p_slug, p_code);
+begin
+  update layar_undian set batal = true where id = p_id and event_id = v_event;
+  if not found then raise exception 'Undian tidak ditemukan' using errcode = 'P0002'; end if;
+end $$;
+
+-- Catatan undian untuk pemilik (diunduh dari dasbor).
+create or replace function kenari.undian_catatan(p_event uuid) returns table (nama text, hadiah text, ditarik timestamptz, batal boolean)
+language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not exists (select 1 from events where id = p_event and owner = auth.uid()) then raise exception 'Hanya pemilik acara' using errcode = '42501'; end if;
+  return query select u.nama, u.hadiah, u.ditarik, u.batal from layar_undian u where u.event_id = p_event order by u.ditarik;
+end $$;
+
+revoke execute on function kenari.layar__kru(text, text) from public, anon, authenticated;
+revoke execute on function kenari.layar_baca(text), kenari.layar_perintah(text, text, text, text, integer, uuid), kenari.undian_tarik(text, text, text),
+  kenari.undian_batal(text, text, uuid), kenari.undian_catatan(uuid) from public;
+grant execute on function kenari.layar_baca(text), kenari.layar_perintah(text, text, text, text, integer, uuid), kenari.undian_tarik(text, text, text),
+  kenari.undian_batal(text, text, uuid) to anon, authenticated;
+grant execute on function kenari.undian_catatan(uuid) to authenticated;
+revoke execute on function kenari.undian_catatan(uuid) from anon;
+
+
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)
 insert into kenari.events(slug, style, config, status, owner) values ('contoh-banjar', 'banjar', '{"is_sample": true, "label": "Undangan Pernikahan", "names": ["Siti Rahmah", "Ahmad Fauzi"], "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari\nPutra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "date": "2027-04-24T09:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Bismillah. Dengan rahmat Allah, kami menyatukan dua keluarga.", "source": "Siti & Fauzi"}, "schedule": [{"title": "Akad Nikah", "start": "2027-04-24T09:00:00+08:00", "end": "2027-04-24T10:00:00+08:00", "place": "Masjid Al-Ikhlas, Samarinda", "maps_query": "Samarinda"}, {"title": "Bausung & Resepsi", "start": "2027-04-24T11:00:00+08:00", "end": "2027-04-24T15:00:00+08:00", "place": "Balai Pertemuan Melati, Samarinda", "maps_query": "Samarinda"}], "theme": {"bg": "#F6F1E7", "fg": "#21312A", "accent": "#1F5E4A", "card": "#ECE4D3", "font_display": "Prata", "font_body": "Jost", "motif": "banjar"}, "couple": [{"full_name": "Siti Rahmah", "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari"}, {"full_name": "Ahmad Fauzi", "parents": "Putra dari Bapak Suryo Pranoto & Ibu Endah Lestari"}], "tanpa_foto": true, "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "gagang", "tambahan": ["film-suara", "foto-penelepon", "pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';
 insert into kenari.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Bapak Hasan & Keluarga', null, null from kenari.events where slug = 'contoh-banjar' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
