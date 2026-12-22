@@ -7,16 +7,17 @@ import { Pemutar, sesiMedia } from '../bersama/audio.js';
 
 const C = window.UNDANGAN_CONFIG || {};
 const $ = (s, el = document) => el.querySelector(s);
-const STATION = { koi: 'Beranda Koi', kolam: 'Kolam Koi' };
-let token, tab = 'koi', lib = { koi: [], kolam: [] }, now = {};
-let kini = null; // { st, track, ke: { koi: trackId, kolam: trackId } }
+// Satu daftar lagu untuk beranda Koi + Kolam (keputusan pemilik 23 Des: "Kolam pakai lagu yang sama dengan beranda aja").
+// Station 'kolam' tetap ada di database (tidak dihapus), tapi tidak diisi dari sini.
+const STATION = { koi: 'Website Koi' };
+let token, tab = 'koi', lib = { koi: [] }, now = {};
+let kini = null; // { st, track, ke: { koi: trackId } }
 const pemutar = new Pemutar('saku');
 const tt = new Turntable($('#tt'), { style: 'acara', onToggle: () => $('#putar').click() });
 const id = () => crypto.randomUUID();
 
 function gagal(judul, pesan) { $('#siaran').hidden = true; $('#gagal').hidden = false; $('#gagal-judul').textContent = judul; $('#gagal-pesan').textContent = pesan; }
 const status = (t, el = '#status') => { $(el).textContent = t; };
-const dicentang = (sel) => [...document.querySelectorAll(`${sel} input:checked`)].map((i) => i.value);
 const namaLagu = (file) => { const d = file.replace(/\.[^.]+$/, '').trim(); const [a, ...t] = d.split(' - '); return t.length ? { artist: a.trim(), title: t.join(' - ').trim() } : { artist: '', title: d }; };
 const sama = (a, b) => a.title.toLowerCase() === b.title.toLowerCase() && (a.artist || '').toLowerCase() === (b.artist || '').toLowerCase() && Math.abs(a.duration_ms - b.duration_ms) < 1500;
 const perintah = (stations, op, track = null, offset = 0) => rpc('channel_command', { p_stations: stations, p_cmd_id: id(), p_op: op, p_track: track, p_offset_ms: Math.round(offset) }, token);
@@ -27,8 +28,7 @@ async function muat() {
     const j = await rpc('channel_library', { p_station: st }, token);
     lib[st] = j.tracks; now[st] = j;
   }
-  const n = Object.keys(STATION).map((st) => `${now[st].listeners} di ${STATION[st]}`).join(' · ');
-  $('#pendengar').textContent = `Pendengar sekarang: ${n}`;
+  $('#pendengar').textContent = `Pendengar sekarang: ${now.koi.listeners} orang`;
   gambarDaftar();
 }
 function gambarDaftar() {
@@ -52,24 +52,23 @@ function gambarDaftar() {
 
 // ---------- siaran ----------
 async function siarkan(st, t) {
-  const tujuan = dicentang('.dek .ke');
-  if (!tujuan.length) return status('Centang dulu website tujuan siaran.');
+  const tujuan = Object.keys(STATION);
   status('Memulai siaran…'); kunci(true);
-  const ke = {}, lewat = [];
-  for (const s of tujuan) { const m = s === st ? t : lib[s].find((x) => !x.hidden && sama(x, t)); if (m) ke[s] = m.id; else lewat.push(STATION[s]); }
+  const ke = {};
+  for (const s of tujuan) { const m = s === st ? t : lib[s].find((x) => !x.hidden && sama(x, t)); if (m) ke[s] = m.id; }
   try {
     for (const [s, tid] of Object.entries(ke)) await perintah([s], 'putar', tid, 0);
     const { [t.r2_key]: url } = await urlFile(st, [t.r2_key]);
     kini = { st, track: t, ke };
     await pemutar.putar({ kunci: t.id, url, offsetMs: 0 });
     tampilKini();
-    status(lewat.length ? `Disiarkan. ${lewat.join(' & ')} dilewati karena lagu ini belum ada di perpustakaannya.` : 'Sedang disiarkan.');
+    status('Sedang disiarkan.');
   } catch (e) { status(e.message || 'Siaran belum mulai. Coba lagi.'); }
   kunci(false);
 }
 function tampilKini() {
   const t = kini?.track, main = !!t && pemutar.sedangMain();
-  $('#mode').textContent = t ? `Siaran ke ${Object.keys(kini.ke).map((s) => STATION[s]).join(' & ')}` : 'Daftar lagu Koi sedang diputar bergiliran';
+  $('#mode').textContent = t ? 'Sedang disiarkan ke website Koi' : 'Daftar lagu Koi sedang diputar bergiliran';
   $('#judul').textContent = t ? t.title : (now[tab]?.now?.track?.title || 'Belum ada lagu');
   $('#artis').textContent = t ? (t.artist || '\u00a0') : (now[tab]?.now?.track?.artist || '\u00a0');
   $('#putar').textContent = !t ? 'Mulai siaran' : main ? 'Jeda' : 'Lanjutkan';
@@ -119,9 +118,8 @@ const durasi = (blob) => new Promise((ok, no) => {
   a.src = u;
 });
 async function tambah(blob, namaFile) {
-  const hak = $('#hak').value, tujuan = dicentang('#tujuan-unggah');
+  const hak = $('#hak').value, tujuan = Object.keys(STATION);
   if (!hak) throw new GalatChannel('Pilih dulu hak lagunya.');
-  if (!tujuan.length) throw new GalatChannel('Centang dulu website tujuan.');
   const ext = /\.m4a$/i.test(namaFile) ? 'm4a' : 'mp3', mime = ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg';
   if (blob.size > 30e6) throw new GalatChannel(`${namaFile}: lebih dari 30 MB.`);
   const ms = await durasi(blob), nm = namaLagu(namaFile);

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../dengar/dengar.css?v=2">
 <link rel="stylesheet" href="siaran.css?v=2">
 <script src="../../undangan-digital/config.js"></script>
-<script type="module" src="siaran.js?v=2"></script>
+<script type="module" src="siaran.js?v=3"></script>
 </head>
 <body>
 <main class="siaran" id="siaran" aria-busy="true" hidden>
@@ -28,11 +28,6 @@
       <h2 class="judul" id="judul">&nbsp;</h2>
       <p class="artis" id="artis">&nbsp;</p>
       <div class="garis" aria-hidden="true"><span id="garis"></span></div>
-      <fieldset class="ke">
-        <legend>Siarkan ke</legend>
-        <label><input type="checkbox" value="koi" checked> Beranda Koi</label>
-        <label><input type="checkbox" value="kolam" checked> Kolam Koi</label>
-      </fieldset>
       <div class="aksi">
         <button type="button" class="utama" id="putar" disabled>Mulai siaran</button>
         <button type="button" class="kedua" id="berikut" disabled>Lagu berikutnya</button>
@@ -45,10 +40,7 @@
   <section class="kartu" aria-labelledby="judul-pustaka">
     <div class="baris-kepala">
       <h2 id="judul-pustaka">Perpustakaan Channel</h2>
-      <div class="tab" role="tablist" aria-label="Station">
-        <button type="button" role="tab" data-st="koi" aria-selected="true">Beranda Koi</button>
-        <button type="button" role="tab" data-st="kolam" aria-selected="false">Kolam Koi</button>
-      </div>
+      <p class="catatan">Diputar di beranda Koi dan Kolam Koi.</p>
     </div>
     <ol class="daftar" id="daftar"><li class="kosong">Memuat lagu…</li></ol>
     <p class="catatan">Lagu yang tidak disembunyikan diputar bergiliran sebagai daftar bawaan saat kamu tidak menyiar. Ketuk ▶ untuk menyiarkan lagu itu sekarang.</p>
@@ -63,11 +55,6 @@
         <option value="royalty_free_certified">Bebas royalti (ada sertifikat/lisensi)</option>
         <option value="commercial_licensed">Lagu komersial, lisensi siar sudah ada</option>
       </select></label>
-    <fieldset class="ke" id="tujuan-unggah">
-      <legend>Masukkan ke</legend>
-      <label><input type="checkbox" value="koi" checked> Beranda Koi</label>
-      <label><input type="checkbox" value="kolam" checked> Kolam Koi</label>
-    </fieldset>
     <div class="aksi kiri">
       <label class="kedua tombol-file"><input type="file" id="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" multiple hidden>Pilih file MP3/M4A</label>
       <button type="button" class="kedua" id="dari-pribadi">Ambil dari Piringan Pribadi</button>
