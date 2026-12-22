@@ -91,7 +91,7 @@
   const jenis = (a) => a.config?.uji ? 'uji' : a.config?.is_sample ? 'contoh' : 'klien';
 
   // ---------- views & routing ----------
-  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender'];
+  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender', '#v-produk'];
   function tampil(id) {
     for (const v of VIEW) $(v).hidden = v !== id;
     $('#status').hidden = true;
@@ -111,9 +111,30 @@
     if (hal === 'acara') return daftarAcara();
     if (hal === 'uji') return halamanUji();
     if (hal === 'akun') return halamanAkun();
+    if (hal === 'produk') return halamanProduk();
     if (hal === 'calon') { tampil('#v-calon'); return window.DK_CALON?.muat(); }
     if (hal === 'kalender') { tampil('#v-kalender'); return window.DK_AGENDA?.kalender(); }
     return beranda();
+  }
+
+  // ---------- Produk: satu pintu ke semua layanan & alat (sumber: ../bersama/produk.js) ----------
+  function halamanProduk() {
+    tampil('#v-produk');
+    const kini = Date.now() - 864e5;
+    const pakai = (id) => acara.filter((a) => jenis(a) === 'klien' && a.config?.paket?.[id] && new Date(a.config?.date || 0).getTime() >= kini);
+    const ikon = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', d); s.append(p); return s; };
+    const kelompok = (judul, isi, link) => isi.length ? el('div', { className: 'produk-layar' }, el('h3', { textContent: judul }),
+      el('ul', {}, ...isi.map((l) => el('li', {}, link ? el('a', { href: `../${l.path}`, textContent: l.label }) : el('span', { textContent: l.label }))))) : '';
+    for (const [wadah, alat] of [['#produk-layanan', false], ['#produk-alat', true]]) {
+      $(wadah).replaceChildren(...window.DK_PRODUK.daftar.filter((p) => !!p.alat === alat).map((p) => {
+        const dipakai = alat ? [] : pakai(p.id);
+        const ket = alat ? '' : dipakai.length ? `Dipakai di ${dipakai.length} acara mendatang` : 'Belum ada acara mendatang';
+        return el('li', { className: 'produk', id: `produk-${p.id}` },
+          el('div', { className: 'produk-kepala' }, ikon(p.ikon), el('div', {}, el('h2', { textContent: p.nama }), el('p', { className: 'catatan', textContent: p.ringkas }), ket ? el('p', { className: 'produk-pakai', textContent: ket }) : '')),
+          kelompok('Pengaturan', p.pemilik, true), kelompok('Layar kru di acara', p.kru, false), kelompok('Layar pengantin', p.pengantin, false),
+          dipakai.length ? el('div', { className: 'produk-layar' }, el('h3', { textContent: 'Acara mendatang' }), el('ul', {}, ...dipakai.slice(0, 3).map((a) => el('li', {}, el('a', { href: `#acara/${a.slug}/alat`, textContent: nama(a) }))))) : '');
+      }));
+    }
   }
 
   // ---------- Beranda: today first, then the week, then what needs attention ----------
@@ -182,31 +203,8 @@
   for (const b of $$('[data-status]')) b.onclick = () => { saringStatus = b.dataset.status; for (const x of $$('[data-status]')) x.setAttribute('aria-pressed', String(x === b)); daftarAcara(); };
 
   // ---------- Links (fixed + with codes), each with a QR and one WhatsApp message for all ----------
-  function tautan(a, kode = {}) {
-    const e = encodeURIComponent(a.slug), pk = a.config?.paket || {}, L = [['Undangan', u(`undangan-digital/u/?e=${e}`)]];
-    if (kode.tamu) L.push(['Undangan pribadi tamu uji', u(`undangan-digital/u/?e=${e}&u=${kode.tamu}`)]);
-    if (kode.tamu && (pk['telepon-pesan-suara']?.tambahan || []).includes('pesan-jauh')) L.push(['Pesan suara dari jauh (tamu uji)', u(`telepon-pesan-suara/jauh/?e=${e}&u=${kode.tamu}`)]);
-    if (pk['buku-tamu-digital']) {
-      // ?dc= = kode QR Digicam (khusus kamera, sudah tercetak di meja tamu): TV, check-in & meja menampilkan QR kamera acara
-      const dc = pk['qr-digicam'] && kode.digidev ? `&dc=${kode.digidev}` : '';
-      L.push(['Buku tamu: formulir tamu', u(`buku-tamu-digital/tulis/?e=${e}${dc}`)], ['Buku tamu: layar TV', u(`buku-tamu-digital/tv/?e=${e}${dc}`)]); // mode TV mengikuti tema acara
-      if (kode.dev && (pk['buku-tamu-digital'].tambahan || []).includes('checkin')) L.push(['Check-in tamu (tablet)', u(`buku-tamu-digital/checkin/?e=${e}&d=${kode.dev}${dc}`)]);
-      if (kode.dev && pk['buku-tamu-digital'].pilihan === 'meja-tamu') L.push(['Meja penerima tamu (QR pos / tablet)', u(`buku-tamu-digital/meja/?e=${e}&d=${kode.dev}${dc}`)]);
-      if (pk['buku-tamu-digital'].pilihan === 'meja-tamu') L.push(['HP kru penerima tamu: setujui / cabut (pemilik)', u(`buku-tamu-digital/hp/?e=${e}`)]);
-      if (kode.dev && pk['buku-tamu-digital'].pilihan === 'polaroid') L.push(['Polaroid buku tamu (tablet)', u(`buku-tamu-digital/polaroid/?e=${e}&d=${kode.dev}`)]);
-      if (kode.gb) L.push(['Moderasi buku tamu (pengantin)', u(`buku-tamu-digital/moderasi/?e=${e}&k=${kode.gb}`)], ['Rekap tamu & hadiah (pengantin)', u(`buku-tamu-digital/rekap/?e=${e}&k=${kode.gb}`)]);
-    }
-    // QR meja dibagikan ke tamu, jadi memakai kode KHUSUS digicam (digidev), bukan kode perangkat umum (keamanan).
-    if (pk['qr-digicam'] && kode.digidev) L.push(['Digicam: QR meja tamu', u(`qr-digicam/?e=${e}&k=${kode.digidev}`)], ['Digicam: layar TV', u(`qr-digicam/tv/?e=${e}&k=${kode.digidev}`)], ['Digicam: cetak kartu meja (PDF)', u(`qr-digicam/kartu/?e=${e}&k=${kode.digidev}`)]);
-    if (pk['qr-digicam'] && kode.digi) L.push(['Digicam: album pengantin', u(`qr-digicam/moderasi/?e=${e}&m=${kode.digi}`)]);
-    if (pk['telepon-pesan-suara']) L.push([`Telepon: tablet${kode.dev ? ` (kode ${kode.dev})` : ' (isi kode perangkat)'}`, u(`telepon-pesan-suara/?e=${e}`)], ['Telepon: halaman pemilik', u(`telepon-pesan-suara/pemilik/?e=${e}`)]);
-    if (pk['telepon-pesan-suara'] && kode.suara) L.push(['Telepon: kotak suara pengantin', u(`telepon-pesan-suara/pengantin/?e=${e}&k=${kode.suara}`)]);
-    if (pk['ipadbooth-acara']) L.push([`iPadBooth: pasang ke acara ${a.slug}${kode.dev ? `, kode ${kode.dev}` : ''}`, u('ipadbooth-acara/')]);
-    if (pk['serah-terima']) L.push(['Serah terima: halaman pemilik', u(`serah-terima/pemilik.html?e=${e}`)]);
-    if (pk['kuis-pengantin']) L.push(['Kuis: layar TV', u(`kuis-pengantin/tv/?e=${e}`)], ['Kuis: HP kru (kode kuis di tab Kuis)', u(`kuis-pengantin/kru/?e=${e}`)], ['Kuis: HP tamu', u(`kuis-pengantin/?e=${e}`)]);
-    L.push(['Lagu Acara: kelola lagu acara', u(`vinyl-player/kelola/?acara=${e}`)]); // Lagu Acara memakai ?acara=, bukan ?e=
-    return L;
-  }
+  // Daftar link acara dibuat di ../bersama/produk.js (satu sumber untuk dasbor & menu Produk). Hasil: [label, url, peran].
+  const tautan = (a, kode = {}) => window.DK_PRODUK.tautanAcara(a, kode, location.href);
   function daftarTautan(L) {
     return L.map(([n, h]) => {
       const qr = el('button', { type: 'button', className: 'tombol kecil', textContent: 'QR' });

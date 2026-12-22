@@ -296,3 +296,21 @@ fieldset { border: 1px solid var(--garis); border-radius: 10px; margin: 0; paddi
 .kal-titik.lunas { border-left-color: var(--hijau); background: var(--hijau-bg); }
 .kal-titik.contoh { border-left-style: dashed; color: var(--pudar); }
 .kal-lagi { font-size: .68rem; color: var(--pudar); }
+
+/* Produk: satu pintu ke semua layanan & alat. Baris tenang tanpa bayangan; garis emas tipis sebagai pemisah. */
+.produk-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.produk { background: #fff; border: 1px solid var(--garis); border-radius: 14px; padding: 1rem; display: grid; gap: .75rem; align-content: start; }
+.produk-kepala { display: flex; gap: .9rem; align-items: flex-start; }
+.produk-kepala svg { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 10px; background: var(--kertas); fill: none; stroke: var(--marun); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.produk-kepala h2 { margin: 0; font-size: 1.2rem; }
+.produk-kepala .catatan { margin: .15rem 0 0; }
+.produk-pakai { margin: .35rem 0 0; font-size: .9rem; font-weight: 500; color: var(--emas-tua); }
+.produk-layar { border-top: 1px solid var(--garis); padding-top: .6rem; }
+.produk-layar h3 { margin: 0 0 .35rem; font: 600 .9rem/1.3 Jost, system-ui, sans-serif; color: var(--pudar); }
+.produk-layar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.produk-layar li > * { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .8rem; border-radius: 10px; font-size: .95rem; }
+.produk-layar a { background: var(--kertas); color: var(--marun); font-weight: 500; text-decoration: none; }
+.produk-layar a:hover { background: var(--garis); }
+.produk-layar a:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.produk-layar span { color: var(--pudar); border: 1px dashed var(--garis); }
+@media (min-width: 760px) { .produk-daftar { grid-template-columns: 1fr 1fr; } }
