@@ -153,3 +153,18 @@ test('HP usher Buku Tamu (QR pos): hanya foto hadiah, kunci HP 32 hex', () => {
   assert.throws(() => p({ product: 'qr-digicam' }), /BAD_TYPE/)
   assert.equal(validate({ mode: 'put', slug: 'laras-bima', code: 'abcd1234', product: 'buku-tamu-digital', ext: 'jpg', size: 2e6 }).hp, undefined)
 })
+
+test('Channel Koi: hanya folder channel/<station>/, file acara Kenari ditolak', async () => {
+  const { validateChannel, kunciChannel } = await import('../functions/r2-sign/inti.ts')
+  const f = 'channel/koi/2026-12-23/00000001-0000-0000-0000-000000000000.m4a'
+  assert.deepEqual(validateChannel({ station: 'koi', op: 'putar', files: [f] }), { op: 'putar', station: 'koi', files: [f] })
+  for (const bad of ['events/budi-ani/vinyl-player/2026-12-23/00000001-0000-0000-0000-000000000000.mp3',
+    'channel/kolam/2026-12-23/00000001-0000-0000-0000-000000000000.m4a', 'channel/koi/../events/x.mp3', 'pribadi/u/lagu.mp3'])
+    assert.throws(() => validateChannel({ station: 'koi', op: 'putar', files: [bad] }), /BAD_FILES/)
+  assert.throws(() => validateChannel({ station: 'Koi!', op: 'putar', files: [f] }), /BAD_SLUG/)
+  assert.throws(() => validateChannel({ station: 'koi', op: 'unggah', ext: 'mp4', size: 10 }), /BAD_TYPE/)
+  assert.throws(() => validateChannel({ station: 'koi', op: 'unggah', ext: 'm4a', size: 31e6 }), /BAD_SIZE/)
+  assert.equal(validateChannel({ station: 'koi', op: 'unggah', ext: 'M4A', size: 1e6 }).ext, 'm4a')
+  assert.match(kunciChannel('koi', new Date('2026-12-23T20:00:00Z'), '00000001-0000-0000-0000-000000000000', 'm4a'),
+    /^channel\/koi\/2026-12-24\/00000001-0000-0000-0000-000000000000\.m4a$/) // tanggal WITA
+})

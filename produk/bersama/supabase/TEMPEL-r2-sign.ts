@@ -162,6 +162,33 @@ function validateKoi(b: any): KoiReq {
 }
 const kunciKoi = (path: string) => `koi-booth/${path}`;
 
+// Channel Koi (website Koi, schema public): folder channel/<station>/<tanggal>/<id>.<ext>, TERPISAH dari events/ (pagar Kenari).
+// unggah = pemilik Koi yang login (SQL channel_boleh_unggah); putar = siapa saja, tapi hanya file lagu channel yang tampil (channel_boleh_lihat).
+const CHANNEL_TYPES: Record<string, { mime: string; max: number }> = { mp3: TYPES.mp3, m4a: TYPES.m4a, webp: TYPES.webp, jpg: TYPES.jpg };
+const STATION = /^[a-z0-9-]{2,30}$/;
+type ChannelReq = { op: 'unggah'; station: string; ext: string; size: number } | { op: 'putar'; station: string; files: string[] };
+function validateChannel(b: any): ChannelReq {
+  const station = b?.station;
+  if (typeof station !== 'string' || !STATION.test(station)) throw new Error('BAD_SLUG');
+  if (b.op === 'unggah') {
+    const ext = String(b.ext || '').toLowerCase(), t = CHANNEL_TYPES[ext];
+    if (!t) throw new Error('BAD_TYPE');
+    if (!Number.isInteger(b.size) || b.size <= 0 || b.size > t.max) throw new Error('BAD_SIZE');
+    return { op: 'unggah', station, ext, size: b.size };
+  }
+  if (b.op === 'putar') {
+    const pola = new RegExp(`^channel/${station}/[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9a-f-]{36}\\.(mp3|m4a|webp|jpg)$`);
+    const files = Array.isArray(b.files) ? b.files.slice(0, 50) : [];
+    if (!files.length || files.some((f: unknown) => typeof f !== 'string' || !pola.test(f))) throw new Error('BAD_FILES');
+    return { op: 'putar', station, files };
+  }
+  throw new Error('BAD_MODE');
+}
+function kunciChannel(station: string, now: Date, id: string, ext: string): string {
+  const day = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10); // tanggal WITA
+  return `channel/${station}/${day}/${id}.${ext}`;
+}
+
 // Rewrites every file address of one event inside its config (photos, gallery, music, theme pictures) to the new base.
 function gantiAlamat(config: unknown, lama: string, baru: string): { config: unknown; jumlah: number } {
   const s = JSON.stringify(config ?? {}), jumlah = s.split(lama).length - 1;
@@ -370,6 +397,21 @@ async function koi(req: Request, body: unknown) {
   return json({ urls });
 }
 
+// Channel Koi: unggah dengan token login pemilik Koi; putar dengan kunci server, file dicek satu per satu oleh SQL.
+async function channel(req: Request, body: unknown) {
+  const c = validateChannel(body);
+  if (c.op === 'unggah') {
+    if ((await koiRpc('channel_boleh_unggah', {}, req)) !== true) return json({ error: 'DITOLAK' }, 403);
+    const key = kunciChannel(c.station, new Date(), crypto.randomUUID(), c.ext);
+    const headers = { 'content-type': CHANNEL_TYPES[c.ext].mime, 'content-length': String(c.size) };
+    return json({ key, url: await presign(aws, cfg, key, 'PUT', 600, headers), headers });
+  }
+  if ((await koiRpc('channel_boleh_lihat', { p_station: c.station, p_files: c.files })) !== true) return json({ error: 'DITOLAK' }, 403);
+  const urls: Record<string, string> = {};
+  for (const f of c.files) urls[f] = await presign(aws, cfg, f, 'GET', 3600);
+  return json({ urls });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return json({ error: 'METHOD' }, 405);
@@ -382,6 +424,7 @@ Deno.serve(async (req) => {
     if (body?.mode === 'pribadi') return await pribadi(req, body);
     if (body?.mode === 'undangan') return await undangan(req, body);
     if (body?.mode === 'koi') return await koi(req, body);
+    if (body?.mode === 'channel') return await channel(req, body);
   } catch (e) {
     const m = (e as Error).message;
     return /^BAD_/.test(m) ? json({ error: m }, 400) : json({ error: 'SERVER' }, 500);
