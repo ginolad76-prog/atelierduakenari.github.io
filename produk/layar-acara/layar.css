@@ -1,0 +1,110 @@
+/* Layar Acara. Scene: proyektor di gedung resepsi yang lampunya menyala, dibaca dari kursi terjauh.
+   Proyektor tidak bisa hitam pekat, jadi kontras datang dari huruf yang sangat terang dan sangat besar di atas latar tema yang gelap.
+   Ukuran memakai vh (layar 16:9) supaya sama di 720p, 1080p, dan 4K. Area aman 6% dari tepi (proyektor sering memotong pinggir). */
+:root {
+  --bg: var(--tema-bg, #1D2742); --fg: var(--tema-fg, #F7F1E3); --aksen: var(--tema-aksen, #D2A955); --kartu: var(--tema-kartu, #FBF6EC);
+  --judul: var(--tema-huruf-judul, 'DM Serif Display', Georgia, serif); --teks: var(--tema-huruf-teks, Jost, system-ui, sans-serif);
+  --aman: 6vh;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: var(--teks); cursor: none; }
+body.mouse { cursor: default; }
+::selection { background: var(--aksen); color: var(--bg); }
+
+/* ---------- layar diam ---------- */
+.diam { position: fixed; inset: 0; padding: calc(var(--aman) * 1.4) calc(var(--aman) * 1.8); display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: 7vh; align-items: center;
+  background: radial-gradient(120vh 90vh at 18% 40%, color-mix(in srgb, var(--aksen) 14%, transparent), transparent 70%), var(--bg); }
+.diam-kiri { min-width: 0; }
+.sapa { margin: 0 0 2.4vh; font: 500 3.6vh/1.25 var(--teks); color: color-mix(in srgb, var(--fg) 82%, var(--aksen)); }
+.nama { margin: 0; font: 400 13vh/1.02 var(--judul); letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.nama .dan { display: block; font-size: .5em; line-height: 1.3; color: var(--aksen); font-style: italic; }
+.garis { display: block; width: 22vh; height: .5vh; margin: 4.4vh 0 3.6vh; background: var(--aksen); border-radius: 1vh; transform-origin: left; }
+.tanggal { margin: 0; font: 500 4.4vh/1.3 var(--teks); font-variant-numeric: tabular-nums; }
+.kartu-qr { margin: 0; justify-self: end; display: grid; gap: 2.4vh; width: 42vh; padding: 3vh; border-radius: 2.4vh; background: var(--kartu); color: #23181a;
+  box-shadow: 0 2vh 6vh rgba(0, 0, 0, .35); }
+.qr svg { display: block; width: 100%; height: auto; }
+.kartu-qr figcaption { display: grid; gap: 1.2vh; text-align: center; }
+.kartu-qr b { font: 600 3vh/1.3 var(--teks); text-wrap: balance; }
+.alamat { font: 500 2.9vh/1.3 var(--teks); overflow-wrap: break-word; color: #4a3a3c; }
+.merek { grid-column: 1 / -1; align-self: end; margin: 0; display: flex; align-items: center; gap: 1.4vh; font: 400 3vh/1 var(--judul); font-style: italic;
+  color: color-mix(in srgb, var(--fg) 75%, var(--bg)); }
+.dk { display: grid; place-items: center; width: 4.6vh; height: 4.6vh; border-radius: 1.2vh; background: var(--aksen); color: var(--bg); font: 400 2.9vh/1 var(--judul); font-style: normal; }
+
+/* satu momen masuk: nama naik pelan, garis emas tergambar, QR menyusul */
+@media (prefers-reduced-motion: no-preference) {
+  .diam:not([hidden]) .diam-kiri > * { animation: naik 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+  .diam:not([hidden]) .nama { animation-delay: .12s; }
+  .diam:not([hidden]) .garis { animation: gambar 1.2s cubic-bezier(.16, 1, .3, 1) .5s both; }
+  .diam:not([hidden]) .tanggal { animation-delay: .6s; }
+  .diam:not([hidden]) .kartu-qr { animation: naik 1.4s cubic-bezier(.16, 1, .3, 1) .8s both; }
+}
+@keyframes naik { from { opacity: 0; transform: translateY(3vh); filter: blur(.6vh); } }
+@keyframes gambar { from { transform: scaleX(0); } }
+
+/* ---------- mode lain dalam bingkai (layar TV produk yang sudah ada) ---------- */
+.bingkai { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+
+/* ---------- untuk kru: papan nama mode sebentar setelah ganti, status memuat, tanda offline ---------- */
+.memuat { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; font: 500 4vh/1.3 var(--teks); color: color-mix(in srgb, var(--fg) 80%, var(--bg)); }
+.papan { position: fixed; left: 50%; bottom: var(--aman); translate: -50% 0; margin: 0; padding: 1.6vh 3.4vh; border-radius: 99vh;
+  background: color-mix(in srgb, var(--bg) 82%, black); color: var(--fg); font: 600 3vh/1 var(--teks); z-index: 5;
+  box-shadow: 0 1vh 3vh rgba(0, 0, 0, .4); transition: opacity .4s, translate .4s cubic-bezier(.16, 1, .3, 1); }
+.papan.pergi { opacity: 0; translate: -50% 2vh; }
+.putus { position: fixed; right: var(--aman); bottom: var(--aman); width: 1.6vh; height: 1.6vh; border-radius: 50%; background: #E0A33A; z-index: 6; opacity: .8; }
+
+/* layar sempit (bukan 16:9, mis. TV tegak atau laptop kecil): QR turun ke bawah nama */
+@media (max-aspect-ratio: 4/3) {
+  .diam { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; row-gap: 4vh; align-content: center; }
+  .kartu-qr { justify-self: start; width: min(42vh, 70vw); }
+  .nama { font-size: min(13vh, 11vw); }
+}
+.ringan .diam .diam-kiri > *, .ringan .diam .kartu-qr, .ringan .diam .garis { animation: none !important; }
+
+/* ---------- undian doorprize: hadiah di atas, nama pemenang sangat besar ---------- */
+.undian { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 3vh; padding: var(--aman) calc(var(--aman) * 2);
+  background: radial-gradient(90vh 70vh at 50% 45%, color-mix(in srgb, var(--aksen) 22%, transparent), transparent 70%), var(--bg); }
+.undian-judul { margin: 0; font: 600 3.6vh/1.2 var(--teks); color: var(--aksen); }
+.undian-hadiah { margin: 0; font: 500 5vh/1.2 var(--teks); text-wrap: balance; }
+.undian-nama { margin: 0; font: 400 14vh/1.05 var(--judul); text-wrap: balance; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .undian-nama.baru { animation: muncul 1.6s cubic-bezier(.16, 1, .3, 1) both; } }
+@keyframes muncul { 0% { opacity: 0; transform: scale(.86); filter: blur(1.2vh); } 60% { opacity: 1; filter: blur(0); } 100% { transform: none; } }
+
+/* ---------- susunan acara: kegiatan berikutnya + hitung mundur besar di kiri, 5 baris susunan di kanan ---------- */
+.susunan { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 8vh; align-items: center;
+  padding: calc(var(--aman) * 1.4) calc(var(--aman) * 1.8);
+  background: radial-gradient(110vh 80vh at 22% 45%, color-mix(in srgb, var(--aksen) 12%, transparent), transparent 70%), var(--bg); }
+.su-utama { min-width: 0; }
+.su-label { margin: 0 0 2vh; font: 600 3.6vh/1.25 var(--teks); color: var(--aksen); }
+.su-judul { margin: 0; font: 400 9vh/1.05 var(--judul); text-wrap: balance; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.su-ket { margin: 2vh 0 0; font: 500 3.6vh/1.3 var(--teks); color: color-mix(in srgb, var(--fg) 80%, var(--bg)); }
+.su-ket:empty { display: none; }
+.su-hitung { margin: 4vh 0 0; font: 500 15vh/1 var(--teks); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.su-daftar { list-style: none; margin: 0; padding: 0 0 0 4vh; display: grid; gap: 2.6vh; border-left: .4vh solid color-mix(in srgb, var(--fg) 22%, transparent); }
+.su-daftar li { display: grid; grid-template-columns: 11vh minmax(0, 1fr); gap: 2vh; align-items: baseline; font: 500 3.4vh/1.3 var(--teks); }
+.su-jam { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--fg) 70%, var(--bg)); overflow-wrap: anywhere; }
+.su-nama { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.su-daftar .lewat { color: color-mix(in srgb, var(--fg) 55%, var(--bg)); }
+.su-daftar [aria-current] { color: var(--aksen); font-weight: 600; }
+.su-daftar [aria-current] .su-jam { color: var(--aksen); }
+.su-daftar .berikut .su-nama { color: var(--fg); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .susunan:not([hidden]) > * { animation: naik 1.2s cubic-bezier(.16, 1, .3, 1) both; } .susunan:not([hidden]) .su-daftar { animation-delay: .25s; } }
+@media (max-aspect-ratio: 4/3) { .susunan { grid-template-columns: 1fr; row-gap: 5vh; align-content: center; } .su-judul { font-size: min(9vh, 9vw); } }
+
+/* ---------- penutup: tata letak layar sambutan, nama satu baris lebih kecil ---------- */
+.penutup .nama { font-size: 10vh; }
+.ringan .susunan > *, .ringan .penutup .diam-kiri > *, .ringan .penutup .kartu-qr, .ringan .penutup .garis { animation: none !important; }
+
+/* ---------- angka acara: dua sampai tiga angka besar sejajar, label di bawah ---------- */
+.angka { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6vh; text-align: center; padding: calc(var(--aman) * 1.4) calc(var(--aman) * 2);
+  background: radial-gradient(100vh 70vh at 50% 50%, color-mix(in srgb, var(--aksen) 14%, transparent), transparent 70%), var(--bg); }
+.angka-judul { margin: 0; font: 600 3.6vh/1.25 var(--teks); color: var(--aksen); }
+.angka-daftar { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4vh 14vh; }
+.angka-daftar li { display: grid; gap: 1.6vh; }
+.angka-daftar b { font: 400 18vh/1 var(--judul); font-variant-numeric: lining-nums tabular-nums; }
+.angka-daftar span { font: 500 3.8vh/1.2 var(--teks); color: color-mix(in srgb, var(--fg) 80%, var(--bg)); }
+.angka-ajak { margin: 0; max-width: 28ch; font: 400 7vh/1.15 var(--judul); text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) { .angka:not([hidden]) > * { animation: naik 1.2s cubic-bezier(.16, 1, .3, 1) both; } }
+.ringan .angka > * { animation: none !important; }

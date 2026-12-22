@@ -1,0 +1,35 @@
+/* Remote Layar: HP kru/MC di tengah acara yang ramai dan gelap. Tombol besar, satu tangan, warna Dua Kenari. */
+:root { --marun: #5E1C26; --emas: #D2A955; --emas-tua: #7A5E22; --krem: #FBF6EC; --kertas: #F4F0E2; --tinta: #2A1A1C; --pudar: #6B5A5C; --garis: #E2D9C6; --merah: #8E1F1F; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--krem); color: var(--tinta); font: 16px/1.5 Jost, system-ui, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
+h1, h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; color: var(--marun); margin: 0; }
+h1 { font-size: 1.4rem; } h2 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
+.atas { display: flex; gap: .8rem; align-items: center; padding: .9rem 16px; border-bottom: 1px solid var(--garis); }
+.dk { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--marun); color: var(--krem); font-family: 'DM Serif Display', serif; }
+.kecil { margin: 0; color: var(--pudar); font-size: .95rem; }
+main { max-width: 560px; margin: 0 auto; padding: 1rem 16px 2.5rem; }
+.kartu { display: grid; gap: .6rem; padding: 1rem; border: 1px solid var(--garis); border-radius: 14px; background: #fff; }
+label { font-weight: 600; }
+input { font: inherit; font-size: 1.05rem; min-height: 48px; padding: .6rem .8rem; border: 1px solid #CDBFA6; border-radius: 10px; background: #fff; color: var(--tinta); }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.tombol { font: inherit; font-weight: 600; min-height: 52px; padding: .7rem 1rem; border-radius: 12px; border: 1px solid var(--garis); background: var(--kertas); color: var(--marun); cursor: pointer; touch-action: manipulation; }
+.tombol:active { transform: translateY(1px); }
+.tombol.utama { background: var(--marun); border-color: var(--marun); color: var(--krem); }
+.tombol.samar { background: none; border: 0; color: var(--pudar); text-decoration: underline; margin-top: 1.4rem; }
+.tombol[disabled], .tombol.sibuk { opacity: .55; pointer-events: none; }
+.tenang { width: 100%; display: grid; gap: 2px; background: var(--tinta); border-color: var(--tinta); color: var(--krem); min-height: 64px; font-size: 1.1rem; }
+.tenang small { font-weight: 400; font-size: .9rem; color: #E8DCCB; }
+.pilih-peran { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .7rem; }
+.pilih-peran button { min-height: 44px; padding: .4rem .9rem; border-radius: 99px; border: 1px solid var(--garis); background: #fff; font: inherit; color: var(--pudar); }
+.pilih-peran button[aria-checked="true"] { background: var(--marun); border-color: var(--marun); color: var(--krem); font-weight: 600; }
+.mode { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.mode button { min-height: 64px; text-align: left; }
+.mode button[aria-pressed="true"] { border: 2px solid var(--marun); background: #fff; }
+.mode button[aria-pressed="true"]::after { content: ' · tampil'; font-weight: 400; color: var(--emas-tua); }
+.pemenang { margin-top: .6rem; }
+.p-nama { margin: 0; font: 400 1.7rem/1.2 'DM Serif Display', Georgia, serif; color: var(--marun); overflow-wrap: anywhere; }
+.pemenang p { margin: 0; }
+.salah { margin: 0; color: var(--merah); font-weight: 500; }
+.kabar { min-height: 1.5em; margin: 1rem 0 0; color: var(--pudar); }
+@media (prefers-reduced-motion: reduce) { .tombol:active { transform: none; } }
