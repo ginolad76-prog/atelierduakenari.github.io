@@ -4458,6 +4458,15 @@ begin
     from kenari.staf s join auth.users u on u.id = s.user_id order by s.dicabut nulls first, s.dibuat;
 end $$;
 
+-- ---------- T4b (izin pemilik 23 Des): staf MEMBACA acara & tamu sesuai peran. Hanya SELECT: mengubah tetap pemilik. ----------
+-- Manajer: semua acara; admin: acara yang dicentang; dicabut: tidak ada. Uang ada di tabel lain (pesanan/tagihan/pembayaran), tidak ikut.
+drop policy if exists staf_baca_events on kenari.events;
+create policy staf_baca_events on kenari.events for select to authenticated
+  using (kenari.peran_saya() in ('manajer', 'admin') and kenari.boleh_acara(id));
+drop policy if exists staf_baca_guests on kenari.guests;
+create policy staf_baca_guests on kenari.guests for select to authenticated
+  using (kenari.peran_saya() in ('manajer', 'admin') and kenari.boleh_acara(event_id));
+
 -- ---------- T5: riwayat ubahan (siapa, kapan, bagian, isi lama, isi baru) + Kembalikan ----------
 create table if not exists kenari.riwayat (
   id bigint generated always as identity primary key,
