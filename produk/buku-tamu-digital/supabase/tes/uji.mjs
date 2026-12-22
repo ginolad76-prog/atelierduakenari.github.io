@@ -297,3 +297,53 @@ test('serah terima: kode moderasi mendapat alamat kenangan hanya bila sudah siap
   assert.match(await err(as(null, 'select token from deliveries')), /permission denied/, 'tamu tidak bisa membaca token langsung')
   await db.exec('drop table public.deliveries')
 })
+
+test('penerima tamu banyak pos: pos dari label, nomor hadiah A-, mode Private, pihak, rekap', async () => {
+  const id = () => crypto.randomUUID()
+  await as(O, `update events set config = config || '{"paket":{"buku-tamu-digital":{"pilihan":"meja-tamu"}}}' where slug = 'acara-a'`)
+  const posA = await one(O, `select device_new('acara-a', 'Pos A')`), posB = await one(O, `select device_new('acara-a', 'Pos B2')`)
+  const info = (d) => one(null, 'select gb_meja_info($1,$2)', ['acara-a', d])
+  const catat = (d, a) => one(null, 'select gb_meja_catat($1,$2,$3,$4,$5,$6,$7,$8,$9)', ['acara-a', d, a.id ?? id(), a.code ?? null, a.nama ?? null, null, a.pax ?? 1, a.pihak ?? null, a.izin ?? false])
+  const hadiah = (d, checkin, nomor, hid = id()) => one(null, 'select gb_meja_hadiah($1,$2,$3,$4,$5,null,null,null,$6)', ['acara-a', d, hid, checkin, 'amplop', nomor])
+
+  let i = await info(posA)
+  assert.equal(i.pos, 'A'); assert.equal(i.mode, 'santai'); assert.equal(i.nomor, 0)
+  assert.equal((await info(posB)).pos, 'B2', 'dua HP di satu pos: B2')
+  assert.equal((await info(dev)).pos, null, 'perangkat tanpa label pos tetap jalan')
+
+  // nomor hadiah: awalan pos wajib, kembar ditolak, kirim ulang (id sama) aman
+  const t1 = await catat(posA, { nama: 'Pak Andi', pihak: 'pria' })
+  const h1 = id()
+  await hadiah(posA, t1.id, 'a-1', h1)
+  await hadiah(posA, t1.id, 'A-1', h1)
+  assert.match(await err(hadiah(posA, t1.id, 'A-1')), /sudah dipakai/)
+  assert.match(await err(hadiah(posA, t1.id, 'B2-5')), /Nomor hadiah tidak valid/, 'pos A tidak boleh memakai awalan pos lain')
+  assert.match(await err(hadiah(posA, t1.id, 'A-x')), /Nomor hadiah tidak valid/)
+  assert.equal((await info(posA)).nomor, 1, 'saran nomor berikutnya dari server')
+  assert.match(await err(catat(posA, { nama: 'X', pihak: 'tetangga' })), /Pihak tidak valid/)
+
+  // tamu undangan yang sudah masuk lewat pos lain: dikabarkan
+  const ev = await one(O, `select id from events where slug = 'acara-a'`)
+  await as(O, `insert into guests(event_id, code, name) values ($1, 'pos01', 'Ibu Wati') on conflict do nothing`, [ev])
+  await catat(posB, { code: 'pos01', pihak: 'wanita' })
+  const lagi = await catat(posA, { code: 'pos01' })
+  assert.equal(lagi.first, false); assert.equal(lagi.pos_awal, 'B2'); assert.ok(lagi.at_awal)
+
+  // mode Private: tanpa undangan ditolak kecuali diizinkan tuan rumah; tamu undangan tetap bisa
+  await as(O, `update events set config = jsonb_set(config, '{guestbook}', coalesce(config->'guestbook','{}') || '{"mode_tamu":"private"}') where slug = 'acara-a'`)
+  assert.equal((await info(posA)).mode, 'private')
+  assert.match(await err(catat(posA, { nama: 'Orang Asing' })), /Tidak ada di daftar/)
+  const izin = await catat(posA, { nama: 'Sepupu Jauh', izin: true })
+  assert.equal(izin.first, true)
+  assert.equal((await catat(posA, { code: 'pos01' })).first, false)
+
+  // rekap pengantin: pos, pihak, izin, nomor; pengantin bisa ganti mode dengan kode moderasi
+  const r = await one(null, 'select gb_meja_rekap($1,$2)', ['acara-a', key])
+  assert.equal(r.mode, 'private')
+  const andi = r.tamu.find((t) => t.nama === 'Pak Andi'), sepupu = r.tamu.find((t) => t.nama === 'Sepupu Jauh')
+  assert.equal(andi.pos, 'A'); assert.equal(andi.pihak, 'pria'); assert.equal(andi.hadiah[0].nomor, 'A-1')
+  assert.equal(sepupu.izin, true)
+  assert.match(await err(one(null, 'select gb_mod_mode_tamu($1,$2,$3)', ['acara-a', 'salahsalah', 'santai'])), /Kode moderasi salah/)
+  assert.equal(await one(null, 'select gb_mod_mode_tamu($1,$2,$3)', ['acara-a', key, 'santai']), 'santai')
+  assert.equal((await info(posA)).mode, 'santai')
+})

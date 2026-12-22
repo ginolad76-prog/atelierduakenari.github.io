@@ -54,6 +54,13 @@
   $('#paket-info').textContent = pk.contoh ? 'Acara CONTOH: semua fitur menyala.'
     : `Paket: ${pk.meja ? 'Meja Penerima Tamu + Layar TV' : pk.polaroid ? 'TV + Polaroid' : 'Layar TV'}${pk.kapsul ? ' · kapsul waktu' : ''}${pk.checkin ? ' · check-in' : ''}${pk.cetak ? ' · buku dicetak oleh tim Dua Kenari' : ''}.`;
 
+  if (pk.meja) {
+    $('#mode-tamu-wrap').hidden = false; $('#mode-tamu').value = BT.meja.modeSekarang();
+    $('#mode-tamu').addEventListener('change', async (e) => {
+      const lama = BT.meja.modeSekarang();
+      try { await BT.meja.modeTamu(e.target.value); } catch { e.target.value = lama; alert('Mode belum tersimpan. Coba lagi.'); }
+    });
+  }
   $('#approval').addEventListener('change', async (e) => {
     try { await BT.mod.approval(e.target.checked); data.approval = e.target.checked; render(); }
     catch { e.target.checked = !e.target.checked; fail('Pengaturan belum tersimpan. Coba lagi.'); }

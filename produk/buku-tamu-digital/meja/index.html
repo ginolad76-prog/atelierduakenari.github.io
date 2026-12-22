@@ -73,10 +73,21 @@
         </div>
       </div>
     </div>
+    <div class="mj-private" id="t-private" hidden>
+      <p><b>Tidak ada di daftar tamu.</b> Panggil tuan rumah. Catat hanya kalau tuan rumah mengizinkan.</p>
+      <label class="switch"><input type="checkbox" id="t-izin"> <span><b>Diizinkan tuan rumah</b></span></label>
+    </div>
     <div class="mj-pax">
       <p class="lbl" id="pax-l">Jumlah orang</p>
       <div class="mj-step" role="group" aria-labelledby="pax-l">
         <button type="button" id="pax-min" aria-label="Kurangi">−</button><output id="pax" aria-live="polite">1</output><button type="button" id="pax-plus" aria-label="Tambah">+</button>
+      </div>
+    </div>
+    <div class="mj-pihak">
+      <p class="lbl" id="pihak-l">Pihak <span class="muted">(boleh kosong)</span></p>
+      <div class="mj-pil" role="radiogroup" aria-labelledby="pihak-l" id="t-pihak">
+        <button type="button" role="radio" data-pihak="pria">Pihak pria</button><button type="button" role="radio" data-pihak="wanita">Pihak wanita</button>
+        <button type="button" role="radio" data-pihak="keluarga">Keluarga</button><button type="button" role="radio" data-pihak="teman">Teman</button>
       </div>
     </div>
     <div class="mj-hadiah">
@@ -108,6 +119,7 @@
     <div class="mj-h-isi">
       <label class="mj-foto"><input type="file" accept="image/*" capture="environment" hidden><span class="mj-foto-kosong">Foto hadiah</span></label>
       <div class="mj-h-teks">
+        <label class="mj-h-nomor-wrap" hidden><span>Nomor stempel</span><input class="mj-h-nomor" maxlength="8" autocomplete="off" autocapitalize="characters" inputmode="text"></label>
         <input class="mj-h-catatan" maxlength="300" placeholder="Catatan, mis. amplop putih bertuliskan nama" aria-label="Catatan hadiah">
         <input class="mj-h-nominal" inputmode="numeric" placeholder="Nominal (opsional)" aria-label="Nominal dalam rupiah, opsional" hidden>
       </div>

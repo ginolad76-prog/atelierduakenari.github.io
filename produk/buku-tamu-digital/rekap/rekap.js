@@ -29,8 +29,9 @@
   const ASAL = { keluarga: 'Keluarga', kantor: 'Kantor', teman: 'Teman', lainnya: 'Lainnya' };
   const rp = (n) => `Rp ${Number(n).toLocaleString('id-ID')}`;
   const jam = (iso) => BT.fmt(iso, { hour: '2-digit', minute: '2-digit' });
-  const ket = (t) => [t.undangan ? 'Undangan' : 'Tanpa undangan', ASAL[t.asal] || t.grup, jam(t.at)].filter(Boolean).join(' · ');
-  const hadiahTeks = (h) => [JENIS[h.jenis], h.catatan, data.catat_nominal && h.nominal != null ? rp(h.nominal) : null].filter(Boolean).join(' · ');
+  const PIHAK = { pria: 'Pihak pria', wanita: 'Pihak wanita', keluarga: 'Keluarga', teman: 'Teman' };
+  const ket = (t) => [t.undangan ? 'Undangan' : t.izin ? 'Diizinkan tuan rumah' : 'Tanpa undangan', PIHAK[t.pihak], ASAL[t.asal] || t.grup, t.pos ? `Pos ${t.pos}` : null, jam(t.at)].filter(Boolean).join(' · ');
+  const hadiahTeks = (h) => [h.nomor, JENIS[h.jenis], h.catatan, data.catat_nominal && h.nominal != null ? rp(h.nominal) : null].filter(Boolean).join(' · ');
 
   // ---------- ringkasan ----------
   const T = data.tamu, H = T.flatMap((t) => t.hadiah);
@@ -49,7 +50,7 @@
       <div class="rk-head"><p class="rk-nama">${BT.esc(t.nama)}</p><span class="rk-meta">${t.pax || 1} orang · ${BT.esc(ket(t))}</span></div>
       ${t.hadiah.length ? `<ul class="rk-gifts">${t.hadiah.map((h) => `<li class="rk-gift">
         ${h.url ? `<button type="button" class="bt-foto-kecil" data-foto="${BT.esc(h.url)}" aria-label="Perbesar foto"><img src="${BT.esc(h.url)}" alt="Foto ${BT.esc(JENIS[h.jenis].toLowerCase())} dari ${BT.esc(t.nama)}" loading="lazy"></button>` : ''}
-        <span><span class="rk-jenis">${JENIS[h.jenis]}</span>${h.catatan ? ` · ${BT.esc(h.catatan)}` : ''}${data.catat_nominal && h.nominal != null ? ` · ${rp(h.nominal)}` : ''}</span></li>`).join('')}</ul>`
+        <span>${h.nomor ? `<b class="rk-nomor">${BT.esc(h.nomor)}</b> ` : ''}<span class="rk-jenis">${JENIS[h.jenis]}</span>${h.catatan ? ` · ${BT.esc(h.catatan)}` : ''}${data.catat_nominal && h.nominal != null ? ` · ${rp(h.nominal)}` : ''}</span></li>`).join('')}</ul>`
         : '<p class="rk-none">Tanpa hadiah tercatat</p>'}
     </li>`).join('') || `<li class="muted">${T.length ? 'Nama tidak ditemukan.' : 'Belum ada tamu tercatat di meja penerima tamu.'}</li>`;
     $('#print tbody').innerHTML = l.map((t) => `<tr><td>${BT.esc(t.nama)}<br><small>${BT.esc(ket(t))}</small></td><td>${t.pax || 1}</td>
@@ -64,9 +65,9 @@
   // ---------- CSV: satu baris per hadiah (tamu tanpa hadiah tetap satu baris) ----------
   $('#csv').onclick = () => {
     const sel = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* Excel runs a name typed as =FORMULA(...) */ return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const kepala = ['Nama', 'Undangan', 'Asal/Grup', 'Jumlah orang', 'Jam datang', 'Jenis hadiah', 'Catatan', ...(data.catat_nominal ? ['Nominal'] : []), 'Perangkat'];
-    const baris = T.flatMap((t) => (t.hadiah.length ? t.hadiah : [null]).map((h) => [t.nama, t.undangan ? 'ya' : 'tidak', ASAL[t.asal] || t.grup || '', t.pax || 1,
-      BT.fmt(t.at, { dateStyle: 'short', timeStyle: 'short' }), h ? JENIS[h.jenis] : '', h?.catatan || '', ...(data.catat_nominal ? [h?.nominal ?? ''] : []), t.perangkat || '']));
+    const kepala = ['Nama', 'Undangan', 'Pihak', 'Asal/Grup', 'Jumlah orang', 'Jam datang', 'Pos', 'Nomor stempel', 'Jenis hadiah', 'Catatan', ...(data.catat_nominal ? ['Nominal'] : []), 'Perangkat'];
+    const baris = T.flatMap((t) => (t.hadiah.length ? t.hadiah : [null]).map((h) => [t.nama, t.undangan ? 'ya' : t.izin ? 'diizinkan tuan rumah' : 'tidak', PIHAK[t.pihak] || '', ASAL[t.asal] || t.grup || '', t.pax || 1,
+      BT.fmt(t.at, { dateStyle: 'short', timeStyle: 'short' }), t.pos || '', h?.nomor || '', h ? JENIS[h.jenis] : '', h?.catatan || '', ...(data.catat_nominal ? [h?.nominal ?? ''] : []), t.perangkat || '']));
     const csv = '﻿' + [kepala, ...baris].map((r) => r.map(sel).join(',')).join('\r\n');   // BOM: Excel membaca huruf Indonesia dengan benar
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: `tamu-hadiah-${BT.slug}.csv` });
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);

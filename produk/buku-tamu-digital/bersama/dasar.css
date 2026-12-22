@@ -140,3 +140,11 @@ body.bt-page{margin:0}
 .ajak a{color:var(--fg);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 .done-bagi .btn{min-height:44px;display:inline-flex;align-items:center}
 .hint-pemindai{margin:6px 0 0;font-size:17px;color:var(--muted);flex-basis:100%}
+/* meja banyak pos: mode Private, pihak, nomor stempel hadiah */
+.mj-private{margin:6px 0;padding:12px 14px;border-radius:12px;background:#FDEBD2;color:#5B3A12;border:1.5px solid #E8A24A;display:grid;gap:8px}
+.mj-private p{margin:0;font-size:17px}
+.mj-pihak{display:grid;gap:6px}
+.mj-h-nomor-wrap{display:flex;align-items:center;gap:8px;font-weight:600}
+.mj-h-nomor{width:7.5em;min-height:44px;font:700 20px/1 var(--font-body);letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.rk-nomor{font-variant-numeric:tabular-nums;margin-right:4px}
+.mj-simpan .btn{white-space:nowrap}

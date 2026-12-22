@@ -612,7 +612,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   async function buatKode(fn) {
     const a = sedang, args = { p_slug: a.slug };
-    if (fn === 'device_new') { const l = prompt('Nama perangkat (misalnya iPad booth 1, QR meja)', 'Perangkat acara'); if (l === null) return; args.p_label = l; }
+    if (fn === 'device_new') { const l = prompt('Nama perangkat. Untuk penerima tamu tulis Pos A, Pos B, Pos C, atau Pos D (dua HP di satu pos: Pos A1, Pos A2). Lainnya misalnya iPad booth 1.', 'Pos A'); if (l === null) return; args.p_label = l; }
     try {
       const kode = await api(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) });
       const kunci = { device_new: 'dev', digicam_new_key: 'digi', guestbook_new_key: 'gb', audio_new_listen_key: 'suara' }[fn];
