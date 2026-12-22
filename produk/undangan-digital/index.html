@@ -2,70 +2,189 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gaya Undangan · Dua Kenari</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contoh Undangan Digital · Atelier Dua Kenari</title>
+<meta name="description" content="Buka contoh undangan digital Atelier Dua Kenari di HP kalian: gaya adat Nusantara, klasik, unik, sampai ulang tahun anak. Warnanya bisa disesuaikan dengan tema acara.">
+<link rel="canonical" href="https://kenari.dkandco.id/produk/undangan-digital/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contoh Undangan Digital · Atelier Dua Kenari">
+<meta property="og:description" content="Gaya adat Nusantara, klasik, unik, dan ulang tahun. Coba sendiri di HP kalian.">
+<meta property="og:image" content="https://kenari.dkandco.id/produk/undangan-digital/og/og-jawa.jpg">
+<meta name="theme-color" content="#5E1C26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235E1C26'/%3E%3Ctext x='30' y='45' font-family='Georgia,serif' font-size='34' fill='%23FBF6EC' text-anchor='middle'%3Edk%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%23D2A955'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
 <style>
-/* Fase 1 placeholder: links to the three sample invitations. The full style catalogue comes in Fase 2. */
-body{margin:0;background:#F4F0E2;color:#2A1A1C;font:16px/1.6 system-ui,sans-serif;padding:48px max(16px,env(safe-area-inset-left))}
-main{max-width:560px;margin:0 auto;display:grid;gap:14px}
-h1{font:400 34px/1.1 Georgia,serif;color:#5E1C26;margin:0 0 8px}
-a{display:block;background:#FBF6EC;border:1px solid #DCCFB8;border-radius:14px;padding:18px 20px;color:inherit;text-decoration:none;min-height:44px}
-a:hover{border-color:#5E1C26}a b{display:block;font-size:18px;color:#5E1C26}
-/* each card shows the style's own link preview (og/og-<gaya>.jpg); wide screens get a grid instead of one narrow column */
-a img{display:block;width:calc(100% + 40px);height:auto;margin:-18px -20px 14px;aspect-ratio:1200/630;object-fit:cover;border-radius:13px 13px 0 0;background:#E9DFCB}
-a{overflow:hidden;transition:border-color .15s,transform .2s}a:hover{transform:translateY(-2px)}
-@media (min-width:860px){main{max-width:1180px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;align-items:start}h1{grid-column:1/-1;font-size:44px}}
-@media (prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}
+/* Galeri contoh undangan. Satu halaman statis: kelompok gaya, saringan, gambar pratinjau tiap gaya (og/og-<gaya>.jpg). */
+:root{--m:#5E1C26;--m3:#3A1219;--g:#D2A955;--g2:#866626;--c:#F4F0E2;--c2:#FBF6EC;--ink:#2A1A1C;--mut:#6B5A4E;--line:#E3D8C3;
+  --fd:'DM Serif Display',Georgia,serif;--fi:'Cormorant Garamond',Georgia,serif;--fb:'Jost',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--c2);color:var(--ink);font:400 17px/1.6 var(--fb);-webkit-text-size-adjust:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--m);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1180px,100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));margin:0 auto}
+/* kepala */
+.top{position:sticky;top:0;z-index:5;background:rgba(251,246,236,.94);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.tile{width:36px;height:36px;border-radius:9px;background:var(--m);color:var(--c2);display:grid;place-items:center;font:21px/1 var(--fd)}
+.wm{display:grid;line-height:1}.wm i{font:italic 500 14px var(--fi);color:var(--g2)}.wm b{font:400 19px var(--fd);color:var(--m)}
+.kembali{font-size:15px;font-weight:500;color:var(--m);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+.kembali:hover{text-decoration:underline;text-underline-offset:4px}
+/* pembuka */
+.buka{position:relative;overflow:hidden;background:var(--m);color:var(--c2);padding:48px 0 40px}
+.buka h1{font:400 clamp(36px,9vw,58px)/1.05 var(--fd);margin:0;max-width:14em;text-wrap:balance}
+.buka h1 em{font-family:var(--fi);color:var(--g)}
+.buka p{margin:14px 0 0;max-width:36em;color:rgba(251,246,236,.86);text-wrap:pretty}
+.mawar{position:absolute;right:-26px;bottom:-30px;width:clamp(110px,24vw,190px);height:auto;opacity:.75;pointer-events:none;transform-origin:50% 100%;animation:goyang 10s ease-in-out infinite}
+@keyframes goyang{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+/* saringan */
+.saring{display:flex;gap:8px;overflow-x:auto;padding:20px 0 4px;scrollbar-width:none}
+.saring::-webkit-scrollbar{display:none}
+.saring button{flex:none;font:500 15px var(--fb);min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.saring button[aria-pressed=true]{background:var(--m);border-color:var(--m);color:var(--c2)}
+/* kelompok dan kartu */
+.grup{padding:28px 0 8px}
+.grup h2{font:400 clamp(26px,6vw,36px)/1.1 var(--fd);color:var(--m);margin:0 0 4px}
+.grup>p{margin:0 0 18px;color:var(--mut);font-size:16px}
+.kisi{display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.kartu{text-decoration:none;display:grid;gap:6px;min-height:44px}
+.kartu .gb{display:block;border-radius:14px;overflow:hidden;background:#E9DFCB;aspect-ratio:1200/630}
+.kartu img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.kartu:hover img{transform:scale(1.03)}
+.kartu b{font:400 21px/1.2 var(--fd);color:var(--m);margin-top:6px}
+.kartu span{font-size:15px;color:var(--mut);line-height:1.5}
+.kartu .buka-tamu{color:var(--g2);font-weight:500}
+[hidden]{display:none!important}
+.catatan{margin:28px 0 0;font-size:15px;color:var(--mut)}
+.catatan a{color:var(--m);font-weight:500;text-underline-offset:4px;display:inline-flex;min-height:44px;align-items:center}
+/* ajakan bawah */
+.ajak{margin:40px 0 0;background:var(--c);padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px));text-align:center}
+.ajak h2{font:400 clamp(26px,6vw,36px)/1.15 var(--fd);color:var(--m);margin:0 0 8px;text-wrap:balance}
+.ajak p{margin:0 auto 20px;max-width:32em;color:var(--mut);font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 26px;border-radius:999px;font:600 16px/1.2 var(--fb);text-decoration:none;background:var(--g);color:var(--m3);transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px);background:#DDB867}
+.btn svg{width:20px;height:20px}
+.buka .wrap{position:relative;z-index:1}
+@media (max-width:859px){.buka{padding-bottom:110px}.mawar{width:110px;bottom:-24px;right:-18px}}
+@media (prefers-reduced-motion:reduce){.mawar{animation:none}.kartu img,.btn,.saring button{transition:none}.kartu:hover img,.btn:hover{transform:none}}
 </style>
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 </head>
 <body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../website/" aria-label="Atelier Dua Kenari, ke website"><span class="tile">dk</span><span class="wm"><i>atelier</i><b>dua kenari</b></span></a>
+  <a class="kembali" href="../../website/#undangan">Kembali ke website</a>
+</div></header>
+
 <main>
-  <h1>Contoh undangan</h1>
-  <a href="u/?e=contoh-pixel&amp;u=k7x2"><b>Pixel Kenangan</b>Gaya gim 16-bit, tamu: Ibu Sari &amp; Keluarga</a>
-  <a href="u/?e=contoh-jawa&amp;u=k7x2"><b>Keraton Jawa</b>Gunungan dan batik kawung, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-jawa-lengkung&amp;u=k7x2"><b>Keraton Jawa, sampul lengkung</b>Foto dalam bingkai gunungan dengan sulur di pojok, huruf script</a>
-  <a href="u/?e=contoh-jawa-tanpa-foto&amp;u=k7x2"><b>Keraton Jawa, tanpa foto</b>Monogram inisial pasangan menggantikan foto</a>
-  <a href="u/?e=contoh-jawa-keraton&amp;u=k7x2"><b>Jawa Keraton (Eksklusif)</b>Palet maroon dan emas; adegan lukisan menyusul, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-minimal&amp;u=k7x2"><b>Modern Minimal</b>Tipografi editorial, tamu: Kak Mega</a>
-  <a href="u/?e=contoh-scrapbook&amp;u=k7x2"><b>Scrapbook Polaroid</b>Meja kenangan yang bisa dijelajahi, tamu: Ibu Sari &amp; Keluarga</a>
-  <a href="u/?e=contoh-islami&amp;u=k7x2"><b>Islami Elegan</b>Pola bintang geometris membentuk bingkai, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-vinyl&amp;u=k7x2"><b>Vinyl &amp; Kaset</b>Piringan berputar, jadwal jadi tracklist, tamu: Mas Bayu &amp; Partner</a>
-  <a href="u/?e=contoh-strip&amp;u=k7x2"><b>Strip Photobooth</b>Mesin booth mencetak strip foto kalian; strip yang sama dicetak lagi di booth pada hari acara</a>
-  <a href="u/?e=contoh-cat-air&amp;u=k7x2"><b>Taman Cat Air</b>Bunga cat air mekar di sudut, tamu: Kak Mega &amp; Keluarga</a>
-  <a href="u/?e=contoh-ulang-tahun-anak&amp;u=k7x2"><b>Ulang Tahun Anak</b>Tamu meniup lilin kue, tamu: Rafa &amp; Bunda</a>
-  <a href="u/?e=contoh-pesta&amp;u=k7x2"><b>Pesta &amp; Sweet Seventeen</b>Tirai panggung terbuka, tamu: Nayla</a>
-  <a href="u/?e=contoh-kutai-dayak&amp;u=k7x2"><b>Kutai &amp; Dayak</b>Ornamen ukir tumbuh dari tengah, tamu: Bapak Markus &amp; Keluarga</a>
-  <a href="u/?e=contoh-banjar&amp;u=k7x2"><b>Banjar Sasirangan</b>Kain terikat terurai jadi latar, tamu: Bapak Hasan &amp; Keluarga</a>
-  <a href="u/?e=contoh-bugis&amp;u=k7x2"><b>Bugis Makassar</b>Kain sutra lipa' sabbe tersibak, tamu: Puang Hasnah &amp; Keluarga</a>
-  <a href="u/?e=contoh-peranakan&amp;u=k7x2"><b>Peranakan</b>Pintu kayu berukir terbuka, tamu: Om Hendra &amp; Keluarga</a>
-  <a href="u/?e=contoh-komik&amp;u=k7x2"><b>Komik Pahlawan</b>Sampul buku komik, tiga panel muncul lalu BOOM!, ulang tahun ke-7, tamu: Rafa &amp; Bunda</a>
-  <a href="u/?e=contoh-lukis-banjar&amp;u=k7x2"><b>Lukis Nusantara: Banjar</b>Lukisan rumah panggung di tepi sungai, buket mawar cat air, hijau tua dan krem, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-lukis-joglo&amp;u=k7x2"><b>Lukis Nusantara: Joglo</b>Lukisan pendapa Jawa, buket peony, krem dan marun, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-taman&amp;u=k7x2"><b>Taman Mawar</b>Dinding mawar berlengkung, lambang garis putih, lalu taman air mancur dan merak; sage dan merah muda, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-lukis-minang&amp;u=k7x2"><b>Lukis Nusantara: Minang</b>Rumah gadang di sawah, merah marun dan emas, ukiran emas di empat sudut, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-lukis-bugis&amp;u=k7x2"><b>Lukis Nusantara: Bugis</b>Rumah panggung di tepi laut, ungu, merah muda, dan emas, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-lukis-dayak&amp;u=k7x2"><b>Lukis Nusantara: Dayak</b>Lamin berhias di tepi Mahakam, hitam, merah, dan kuning, pemberkatan gereja, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-lukis-sunda&amp;u=k7x2"><b>Lukis Nusantara: Sunda</b>Rumah bambu di sawah dan gunung, hijau dan kuning emas, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-pusaka-senja&amp;u=k7x2"><b>Pusaka Senja</b>Map arsip bertali benang dan segel lilin; belah dua di layar lebar, menu bawah, pemutar piringan, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-ruang-teduh&amp;u=k7x2"><b>Ruang Teduh</b>Dua pintu batu bergeser terbuka, huruf nama naik satu per satu, kartu acara kaca buram, tamu: Bapak Rudi &amp; Keluarga</a>
-  <a href="u/?e=contoh-segel-lilin&amp;u=k7x2"><b>Segel Lilin</b>Segel lilin diketuk sampai retak, kartu ditarik keluar dari amplop kapas, tamu: Bu Ratna &amp; Keluarga</a>
-  <a href="u/?e=contoh-surat&amp;u=k7x2"><b>Surat &amp; Perangko</b>Amplop dibuka dan surat ditarik keluar, tamu: Bu Ratna &amp; Keluarga</a>
-  <a href="u/?e=contoh-bioskop&amp;u=k7x2"><b>Tiket Bioskop</b>Lampu meredup, layar menyala, tamu: Kak Dinda &amp; Partner</a>
-  <a href="u/?e=contoh-kota-neon&amp;u=k7x2"><b>Kota Neon</b>Kota pantai senja ala gim dunia terbuka: layar loading, misi baru, kartu DICARI, peta GPS, radio synthwave, tamu: Bro Dimas &amp; Partner</a>
-  <a href="u/?e=contoh-pixel"><b>Tanpa kode tamu</b>Link umum, tamu menulis namanya sendiri</a>
+<section class="buka">
+  <div class="wrap">
+    <h1>Pilih gaya undangan <em>kalian.</em></h1>
+    <p>Buka contohnya di HP, persis seperti yang nanti dilihat tamu. Nama tamu, foto, warna, dan musik semuanya bisa disesuaikan dengan acara kalian.</p>
+  </div>
+  <img class="mawar" src="../../website/assets/img/mawar-jambon.webp" width="300" height="451" alt="" aria-hidden="true">
+</section>
+
+<div class="wrap">
+  <div class="saring" role="group" aria-label="Saring gaya">
+    <button type="button" data-saring="semua" aria-pressed="true">Semua</button>
+    <button type="button" data-saring="adat" aria-pressed="false">Adat Nusantara</button>
+    <button type="button" data-saring="klasik" aria-pressed="false">Klasik &amp; anggun</button>
+    <button type="button" data-saring="unik" aria-pressed="false">Unik &amp; seru</button>
+    <button type="button" data-saring="pesta" aria-pressed="false">Ulang tahun &amp; pesta</button>
+  </div>
+
+  <section class="grup" data-grup="adat" aria-labelledby="g-adat">
+    <h2 id="g-adat">Adat Nusantara</h2>
+    <p>Untuk akad, pemberkatan, dan resepsi adat.</p>
+    <div class="kisi">
+      <a class="kartu" href="u/?e=contoh-jawa&amp;u=k7x2"><b>Keraton Jawa</b><span>Gunungan wayang terbelah membuka undangan, batik kawung di latar.</span></a>
+      <a class="kartu" href="u/?e=contoh-jawa-lengkung&amp;u=k7x2"><b>Keraton Jawa, sampul lengkung</b><span>Foto pasangan di dalam bingkai gunungan, huruf tulis tangan.</span></a>
+      <a class="kartu" href="u/?e=contoh-jawa-tanpa-foto&amp;u=k7x2"><b>Keraton Jawa, tanpa foto</b><span>Monogram inisial kalian menggantikan foto.</span></a>
+      <a class="kartu" href="u/?e=contoh-jawa-keraton&amp;u=k7x2"><b>Jawa Keraton (Eksklusif)</b><span>Marun dan emas, dirancang khusus untuk pernikahan adat Jawa.</span></a>
+      <a class="kartu" href="u/?e=contoh-kutai-dayak&amp;u=k7x2"><b>Kutai &amp; Dayak</b><span>Ornamen ukir tumbuh dari tengah layar.</span></a>
+      <a class="kartu" href="u/?e=contoh-banjar&amp;u=k7x2"><b>Banjar Sasirangan</b><span>Kain sasirangan yang terikat terurai jadi latar.</span></a>
+      <a class="kartu" href="u/?e=contoh-bugis&amp;u=k7x2"><b>Bugis Makassar</b><span>Kain sutra lipa' sabbe tersibak membuka undangan.</span></a>
+      <a class="kartu" href="u/?e=contoh-peranakan&amp;u=k7x2"><b>Peranakan</b><span>Pintu kayu berukir terbuka perlahan.</span></a>
+      <a class="kartu" href="u/?e=contoh-lukis-banjar&amp;u=k7x2"><b>Lukis Nusantara: Banjar</b><span>Lukisan rumah panggung di tepi sungai dan buket mawar.</span></a>
+      <a class="kartu" href="u/?e=contoh-lukis-joglo&amp;u=k7x2"><b>Lukis Nusantara: Joglo</b><span>Lukisan pendapa Jawa dengan buket peony, krem dan marun.</span></a>
+      <a class="kartu" href="u/?e=contoh-lukis-minang&amp;u=k7x2"><b>Lukis Nusantara: Minang</b><span>Rumah gadang di sawah, ukiran emas di empat sudut.</span></a>
+      <a class="kartu" href="u/?e=contoh-lukis-bugis&amp;u=k7x2"><b>Lukis Nusantara: Bugis</b><span>Rumah panggung di tepi laut, merah muda dan emas.</span></a>
+      <a class="kartu" href="u/?e=contoh-lukis-dayak&amp;u=k7x2"><b>Lukis Nusantara: Dayak</b><span>Lamin berhias di tepi Mahakam, cocok untuk pemberkatan gereja.</span></a>
+      <a class="kartu" href="u/?e=contoh-lukis-sunda&amp;u=k7x2"><b>Lukis Nusantara: Sunda</b><span>Rumah bambu di antara sawah dan gunung.</span></a>
+    </div>
+  </section>
+
+  <section class="grup" data-grup="klasik" aria-labelledby="g-klasik">
+    <h2 id="g-klasik">Klasik &amp; anggun</h2>
+    <p>Tenang, rapi, dan cocok untuk tema apa saja.</p>
+    <div class="kisi">
+      <a class="kartu" href="u/?e=contoh-minimal&amp;u=k7x2"><b>Modern Minimal</b><span>Huruf editorial yang bersih dan tenang.</span></a>
+      <a class="kartu" href="u/?e=contoh-islami&amp;u=k7x2"><b>Islami Elegan</b><span>Pola bintang geometris membentuk bingkai.</span></a>
+      <a class="kartu" href="u/?e=contoh-cat-air&amp;u=k7x2"><b>Taman Cat Air</b><span>Bunga cat air mekar di sudut layar.</span></a>
+      <a class="kartu" href="u/?e=contoh-taman&amp;u=k7x2"><b>Taman Mawar</b><span>Dinding mawar berlengkung, lalu taman air mancur dan merak.</span></a>
+      <a class="kartu" href="u/?e=contoh-pusaka-senja&amp;u=k7x2"><b>Pusaka Senja</b><span>Map arsip bertali benang dan segel lilin, lengkap dengan pemutar piringan.</span></a>
+      <a class="kartu" href="u/?e=contoh-ruang-teduh&amp;u=k7x2"><b>Ruang Teduh</b><span>Dua pintu batu bergeser terbuka, nama kalian naik huruf demi huruf.</span></a>
+      <a class="kartu" href="u/?e=contoh-segel-lilin&amp;u=k7x2"><b>Segel Lilin</b><span>Segel diketuk sampai retak, lalu kartu ditarik dari amplop.</span></a>
+      <a class="kartu" href="u/?e=contoh-surat&amp;u=k7x2"><b>Surat &amp; Perangko</b><span>Amplop dibuka dan surat ditarik keluar.</span></a>
+    </div>
+  </section>
+
+  <section class="grup" data-grup="unik" aria-labelledby="g-unik">
+    <h2 id="g-unik">Unik &amp; seru</h2>
+    <p>Untuk pasangan yang ingin tamunya tersenyum sejak membuka undangan.</p>
+    <div class="kisi">
+      <a class="kartu" href="u/?e=contoh-pixel&amp;u=k7x2"><b>Pixel Kenangan</b><span>Gaya gim 16-bit, dibuka dengan tombol PRESS START.</span></a>
+      <a class="kartu" href="u/?e=contoh-scrapbook&amp;u=k7x2"><b>Scrapbook Polaroid</b><span>Meja kenangan penuh polaroid yang bisa dijelajahi.</span></a>
+      <a class="kartu" href="u/?e=contoh-vinyl&amp;u=k7x2"><b>Vinyl &amp; Kaset</b><span>Piringan berputar, jadwal acara jadi daftar lagu.</span></a>
+      <a class="kartu" href="u/?e=contoh-strip&amp;u=k7x2"><b>Strip Photobooth</b><span>Mesin booth mencetak strip foto kalian, dan strip yang sama dicetak lagi di hari acara.</span></a>
+      <a class="kartu" href="u/?e=contoh-bioskop&amp;u=k7x2"><b>Tiket Bioskop</b><span>Lampu meredup, layar menyala, undangan diputar seperti film.</span></a>
+      <a class="kartu" href="u/?e=contoh-kota-neon&amp;u=k7x2"><b>Kota Neon</b><span>Kota pantai senja ala gim: layar loading, misi baru, peta, dan radio.</span></a>
+    </div>
+  </section>
+
+  <section class="grup" data-grup="pesta" aria-labelledby="g-pesta">
+    <h2 id="g-pesta">Ulang tahun &amp; pesta</h2>
+    <p>Untuk si kecil, sweet seventeen, dan pesta keluarga.</p>
+    <div class="kisi">
+      <a class="kartu" href="u/?e=contoh-ulang-tahun-anak&amp;u=k7x2"><b>Ulang Tahun Anak</b><span>Tamu meniup lilin kue di layar.</span></a>
+      <a class="kartu" href="u/?e=contoh-komik&amp;u=k7x2"><b>Komik Pahlawan</b><span>Sampul buku komik, tiga panel muncul, lalu BOOM!</span></a>
+      <a class="kartu" href="u/?e=contoh-pesta&amp;u=k7x2"><b>Pesta &amp; Sweet Seventeen</b><span>Tirai panggung terbuka untuk yang berulang tahun.</span></a>
+    </div>
+  </section>
+
+  <p class="catatan">Semua contoh di atas memakai nama tamu contoh. Mau lihat undangan yang dibuka tanpa nama tamu? <a href="u/?e=contoh-pixel">Buka link umum</a></p>
+</div>
+
+<section class="ajak">
+  <div class="wrap">
+    <h2>Sudah ada gaya yang kalian suka?</h2>
+    <p>Kirim nama gayanya lewat WhatsApp. Kami bantu sesuaikan warna, foto, dan musiknya dengan acara kalian.</p>
+    <a class="btn" id="wa" href="https://wa.me/6285609299888" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Konsultasi lewat WhatsApp</a>
+  </div>
+</section>
 </main>
 <script>
-// Preview picture per card: the style's og image (contoh-jawa-lengkung -> jawa, contoh-lukis-bugis -> lukis).
-document.querySelectorAll('main a').forEach((a) => {
-  a.classList.add('kartu');
+// Gambar pratinjau tiap gaya (contoh-jawa-lengkung -> jawa, contoh-lukis-bugis -> lukis); gagal semua = tanpa gambar.
+document.querySelectorAll('.kartu').forEach((a) => {
   const s = (new URL(a.href).searchParams.get('e') || '').replace(/^contoh-/, ''); if (!s) return;
   const coba = [s, s.split('-').slice(0, 2).join('-'), s.split('-')[0]].filter((x, i, l) => l.indexOf(x) === i);
+  const gb = document.createElement('span'); gb.className = 'gb';
   const img = Object.assign(document.createElement('img'), { alt: '', loading: 'lazy', decoding: 'async', width: 1200, height: 630 });
-  img.onerror = () => { coba.shift(); if (coba.length) img.src = `og/og-${coba[0]}.jpg`; else img.remove(); };
-  img.src = `og/og-${coba[0]}.jpg`; a.prepend(img);
+  img.onerror = () => { coba.shift(); if (coba.length) img.src = `og/og-${coba[0]}.jpg`; else gb.remove(); };
+  img.src = `og/og-${coba[0]}.jpg`; gb.append(img); a.prepend(gb);
 });
+// Saringan kelompok gaya
+const tombol = document.querySelectorAll('[data-saring]');
+tombol.forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.saring;
+  tombol.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('[data-grup]').forEach((g) => { g.hidden = k !== 'semua' && g.dataset.grup !== k; });
+}));
+// Pesan WhatsApp sudah terisi
+document.getElementById('wa').href += '?text=' + encodeURIComponent('Halo Dua Kenari, saya sudah melihat contoh undangan. Gaya yang saya suka:\nTanggal acara:\nLokasi:');
 </script>
 </body>
 </html>
