@@ -52,7 +52,7 @@ create or replace function public.layar_angka(p_slug text) returns jsonb languag
     'ucapan', (select count(*)::int from wishes w where w.event_id = e.id and not coalesce(w.hidden, false))
             + (select count(*)::int from guestbook_entries g where g.event_id = e.id and not coalesce(g.hidden, false)),
     'foto', (select count(*)::int from digicam_photos d where d.event_id = e.id and not coalesce(d.hidden, false) and d.delete_requested_at is null)
-          + (select count(*)::int from booth_photos b where b.event_id = e.id and b.delete_requested_at is null))
+          + (select count(*)::int from booth_photos b where b.event_id = e.id and b.status = 'tampil' and b.kind = 'foto'))
   from events e where e.slug = p_slug and e.status = 'live'
 $$;
 
