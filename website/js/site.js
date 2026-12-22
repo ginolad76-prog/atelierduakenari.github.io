@@ -56,3 +56,27 @@ addEventListener("scroll",gulir,{passive:true});
   });t.forEach(function(el){io2.observe(el)})}
   if(hero)new IntersectionObserver(function(es){hero.classList.toggle("diam",!es[0].isIntersecting)}).observe(hero);
 })();
+
+// Kuntum mawar gugur pelan di beranda dan kontak (lukisan Redouté). Tidak dipasang saat "kurangi gerakan"
+// atau di HP ringan (RAM <=3 GB / <=4 inti), dan berhenti saat bagiannya di luar layar.
+(function(){
+  var ringan=(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+  if(ringan)document.documentElement.classList.add("ringan");
+  if(ringan||matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
+  var warna=["jambon","merah","putih"];
+  document.querySelectorAll(".hero,.kontak").forEach(function(sec){
+    var g=document.createElement("div");g.className="gugur";g.setAttribute("aria-hidden","true");
+    for(var i=0;i<7;i++){
+      var s=document.createElement("span"),im=document.createElement("img");
+      im.src="assets/img/kuntum-"+warna[i%3]+".webp";im.alt="";im.width=36;im.height=26;im.decoding="async";
+      s.style.left=(6+i*13+(i%2)*5)+"%";
+      s.style.animationDuration=(15+(i*7)%9)+"s";
+      s.style.animationDelay=(-i*2.7)+"s";
+      s.style.setProperty("--x",((i%2?1:-1)*(30+i*9))+"px");
+      s.style.setProperty("--s",(.7+(i%3)*.18).toFixed(2));
+      s.appendChild(im);g.appendChild(s);
+    }
+    sec.insertBefore(g,sec.firstChild);
+    new IntersectionObserver(function(es){sec.classList.toggle("diam",!es[0].isIntersecting)}).observe(sec);
+  });
+})();

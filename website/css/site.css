@@ -336,3 +336,13 @@ p,li,summary{text-wrap:pretty}
   .hero h1{font-size:clamp(56px,6vw,76px)}
 }
 @keyframes goyang-balik{0%,100%{transform:scaleX(-1) rotate(-2.5deg)}50%{transform:scaleX(-1) rotate(2.5deg)}}
+/* kuntum mawar gugur (dipasang oleh site.js; tidak ada saat kurangi gerakan / HP ringan) */
+.gugur{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.gugur span{position:absolute;top:-40px;animation:gugur 18s linear infinite;will-change:transform}
+.gugur img{width:calc(36px*var(--s,1));height:auto;opacity:.7;animation:putar 7s ease-in-out infinite alternate}
+@keyframes gugur{0%{transform:translate(0,0);opacity:0}8%{opacity:1}100%{transform:translate(var(--x,40px),calc(100vh + 120px));opacity:.9}}
+@keyframes putar{from{transform:rotate(-25deg)}to{transform:rotate(35deg)}}
+.hero.diam .gugur span,.hero.diam .gugur img,.kontak.diam .gugur span,.kontak.diam .gugur img,.kontak.diam .mawar{animation-play-state:paused}
+.ringan .mawar{animation:none}
+/* paket pilihan: satu kuntum di pojok, seperti bunga di atas kertas */
+.pc.hi::after{content:"";position:absolute;right:14px;top:-18px;width:54px;height:38px;background:url(../assets/img/kuntum-jambon.webp) center/contain no-repeat;transform:rotate(12deg)}
