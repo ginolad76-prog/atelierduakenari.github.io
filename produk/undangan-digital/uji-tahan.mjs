@@ -61,7 +61,9 @@ const gulirSemua = async () => { await ev(`(async()=>{for(let y=0;y<document.bod
 
 // 2 + 8: small phone, text at 200% (same as a 188px-wide screen), landscape
 for (const [nama, w, h] of [['hp-kecil-320', 320, 640], ['teks-200persen', 188, 406], ['mendatar', 812, 375]]) {
-  await layar(w, h); await buka('&u=k7x2', false); await shot(`${nama}-sampul`);
+  await layar(w, h); await buka('&u=k7x2', false);
+  for (let i = 0; i < 60 && await ev(`document.getElementById('cover').hidden`); i++) await sleep(200); // the first page of a cold browser can be slow; this case is about reach, not speed
+  await shot(`${nama}-sampul`);
   const s0 = await ev(LEBAR), k0 = await ev(KLIP);
   const tombol = await ev(`(()=>{const b=document.getElementById('open').getBoundingClientRect();return b.bottom<=innerHeight*3&&b.width>0})()`);
   await ev(`document.getElementById('open').click()`); await sleep(7500); await ev(`document.querySelectorAll('button').forEach(b=>{if(/Lanjut|Lewati|Tarik/.test(b.textContent))b.click()})`); await sleep(1500);
@@ -113,12 +115,14 @@ cek((await ev(`document.getElementById('wish-text').value`)) === '', 'draf ucapa
 // 6: back gesture in the photo viewer closes the viewer, the guest stays on the invitation
 if (await ev(`!!document.querySelector('.gal-open')`)) {
   const awal = await ev('location.href');
+  await ev(`document.querySelector('.gal-open').scrollIntoView({behavior:'instant'})`); await sleep(500); const yAwal = await ev('Math.round(scrollY)');
   await ev(`document.querySelector('.gal-open').click()`); await sleep(500);
   await ev('history.back()'); await sleep(800);
   cek((await ev(`!document.getElementById('lightbox').open`)) && (await ev('location.href')) === awal && (await ev(`!document.getElementById('main').hidden`)),
     'tombol kembali menutup galeri, undangan tetap terbuka');
   await ev(`document.querySelector('.gal-open').click()`); await sleep(400); await ev(`document.getElementById('lb-close').click()`); await sleep(600);
   cek((await ev('location.href')) === awal && (await ev(`!document.getElementById('main').hidden`)), 'menutup galeri dengan tombol X tidak meninggalkan undangan');
+  const yAkhir = await ev('Math.round(scrollY)'); cek(yAwal > 0 && Math.abs(yAkhir - yAwal) < 60, `sesudah melihat foto, tamu tetap di galeri (${yAwal} -> ${yAkhir})`);
 }
 
 // 1 + 5 (live mode with a fake server): a hung request ends with a clear message; offline answers at once; a double tap sends once

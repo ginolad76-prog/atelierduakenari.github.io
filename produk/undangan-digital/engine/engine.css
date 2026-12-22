@@ -221,7 +221,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;
 .gal figure:nth-child(3n+1) img{aspect-ratio:3/2}
 .gal img{height:auto}
 .gal-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius)}
-.lightbox{width:100vw;height:100vh;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0C0907}
+/* !important: themes set position:relative on everything inside a section; the viewer must stay fixed, or opening a photo scrolls the page to the top */
+.lightbox{position:fixed!important;inset:0;width:100vw;height:100vh;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0C0907}
 .lightbox::backdrop{background:#0C0907}
 .lb-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior:contain}
 .lb-track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
