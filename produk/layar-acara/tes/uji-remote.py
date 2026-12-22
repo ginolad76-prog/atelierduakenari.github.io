@@ -3,7 +3,8 @@
 import json, sys, time, uuid
 from playwright.sync_api import sync_playwright
 BASE, OUT = sys.argv[1], sys.argv[2]
-ACARA = {"names": ["Sekar", "Wisnu"], "date": "2027-06-06T09:00:00+08:00", "theme": {}, "paket": {"qr-digicam": {}, "buku-tamu-digital": {}, "kuis-pengantin": {}}}
+ACARA = {"names": ["Sekar", "Wisnu"], "date": "2027-06-06T09:00:00+08:00", "theme": {}, "paket": {"qr-digicam": {}, "buku-tamu-digital": {}, "kuis-pengantin": {}},
+         "rundown": [{"time": "09.00", "title": "Akad nikah"}, {"time": "11.00", "title": "Resepsi"}]}
 KRU = 'kru12345'
 S = {'keadaan': {}, 'undian': [], 'hadir': ['Pak Joko', 'Bu Sari']}
 def baca():
@@ -67,6 +68,10 @@ with sync_playwright() as p:
     cek('layar mengikuti remote: kuis (<= 6 detik)', tunggu(layar, 'kuis'))
     hp.get_by_role('button', name='Slideshow foto').click()
     cek('layar mengikuti remote: slideshow', tunggu(layar, 'digicam'))
+    hp.get_by_role('button', name='Susunan acara').click()
+    cek('layar mengikuti remote: susunan acara', tunggu(layar, 'susunan'))
+    hp.get_by_role('button', name='Penutup').click()
+    cek('layar mengikuti remote: penutup', tunggu(layar, 'penutup') and 'Terima kasih' in layar.locator('#penutup').inner_text())
     hp.click('#tenang')
     cek('layar tenang: kembali ke sambutan', tunggu(layar, 'diam'))
     hp.fill('#hadiah', 'Rice cooker'); hp.click('#undi button')

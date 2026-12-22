@@ -7,8 +7,8 @@
   const slug = (new URLSearchParams(location.search).get('e') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
   const KUNCI = `layar-remote:${slug}`;
   const PERAN = { utama: 'Utama', depan: 'Depan', booth: 'Photobooth', band: 'Belakang band', besar: 'Layar besar' };
-  const MODE = { diam: 'Sambutan', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis', undian: 'Undian' };
-  let kode = '', peran = 'utama', keadaan = [], undian = null, paket = {};
+  const MODE = { diam: 'Sambutan', susunan: 'Susunan acara', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis', undian: 'Undian', penutup: 'Penutup' };
+  let kode = '', peran = 'utama', keadaan = [], undian = null, paket = {}, adaSusunan = false;
   try { kode = localStorage.getItem(KUNCI) || ''; } catch {}
 
   async function rpc(fn, body) {
@@ -19,7 +19,7 @@
     return j;
   }
   const kabar = (t) => { $('#kabar').textContent = t; };
-  const tersedia = (m) => m === 'diam' || m === 'undian' || (m === 'digicam' && paket['qr-digicam']) || (m === 'bukutamu' && paket['buku-tamu-digital']) || (m === 'kuis' && paket['kuis-pengantin']);
+  const tersedia = (m) => m === 'diam' || m === 'undian' || m === 'penutup' || (m === 'susunan' && adaSusunan) || (m === 'digicam' && paket['qr-digicam']) || (m === 'bukutamu' && paket['buku-tamu-digital']) || (m === 'kuis' && paket['kuis-pengantin']);
   const kini = (p) => keadaan.find((k) => k.peran === p);
 
   function gambar() {
@@ -93,6 +93,7 @@
       const a = await rpc('get_event', { p_slug: slug });
       if (!a) throw new Error('x');
       paket = a.paket || {};
+      adaSusunan = (a.rundown || []).some((r) => r?.title) || (a.schedule || []).some((x) => x?.title);
       $('#acara').textContent = (a.names || []).filter(Boolean).join(' & ') || a.label || slug;
     } catch { $('#acara').textContent = 'Acara belum bisa dimuat. Periksa internet.'; }
     try { terima(await rpc('layar_baca', { p_slug: slug })); } catch {}

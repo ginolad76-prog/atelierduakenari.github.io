@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1D2742">
 <title>Layar Acara · Dua Kenari</title>
 <link rel="icon" href="../ipadbooth-acara/ikon-dk.svg">
-<link rel="stylesheet" href="layar.css?v=1">
+<link rel="stylesheet" href="layar.css?v=2">
 </head>
 <body>
 <!-- Layar Acara: satu halaman layar per acara (proyektor/TV). Alamat: layar-acara/?e=<slug>[&peran=utama][&k=<kode QR digicam>].
@@ -35,6 +35,31 @@
     <p id="undian-hadiah" class="undian-hadiah"></p>
     <p id="undian-nama" class="undian-nama">Siap diundi</p>
   </section>
+  <section id="susunan" class="susunan" hidden aria-label="Susunan acara">
+    <div class="su-utama">
+      <p id="su-label" class="su-label"></p>
+      <h2 id="su-judul" class="su-judul"></h2>
+      <p id="su-ket" class="su-ket"></p>
+      <p id="su-hitung" class="su-hitung"></p>
+    </div>
+    <ol id="su-daftar" class="su-daftar"></ol>
+  </section>
+  <section id="penutup" class="diam penutup" hidden aria-label="Penutup acara">
+    <div class="diam-kiri">
+      <p class="sapa">Terima kasih sudah datang</p>
+      <h1 id="pe-nama" class="nama"></h1>
+      <span class="garis" aria-hidden="true"></span>
+      <p id="pe-tanggal" class="tanggal"></p>
+    </div>
+    <figure class="kartu-qr">
+      <div id="pe-qr" class="qr"></div>
+      <figcaption>
+        <b>Mau acara seperti ini juga?</b>
+        <span class="alamat">kenari.dkandco.id</span>
+      </figcaption>
+    </figure>
+    <p class="merek" aria-label="Atelier Dua Kenari"><span class="dk" aria-hidden="true">dk</span>atelier dua kenari</p>
+  </section>
   <iframe id="bingkai" class="bingkai" title="Mode layar" hidden></iframe>
   <p id="memuat" class="memuat" role="status">Menyiapkan layar…</p>
   <p id="papan" class="papan" role="status" hidden></p>
@@ -43,6 +68,6 @@
 <script src="../undangan-digital/config.js"></script>
 <script src="../bersama/tema.js"></script>
 <script src="../undangan-digital/engine/qr.js"></script>
-<script src="layar.js?v=1"></script>
+<script src="layar.js?v=2"></script>
 </body>
 </html>
