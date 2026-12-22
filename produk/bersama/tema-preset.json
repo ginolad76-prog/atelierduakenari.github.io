@@ -20,6 +20,16 @@
     "motif": "jawa",
     "bingkai": "M.5 0C.6 .1.93 .22 1 .44V1H0V.44C.07 .22.4 .1.5 0Z"
   },
+  "gebyok-asri": {
+    "nama": "Gebyok Asri",
+    "bg": "#F4EDE0",
+    "fg": "#3A2A20",
+    "accent": "#5A1414",
+    "card": "#FBF6EC",
+    "font_display": "Cormorant SC",
+    "font_body": "EB Garamond",
+    "motif": "gebyok-asri"
+  },
   "bugis": {
     "nama": "Bugis Makassar",
     "bg": "#F3E7CF",

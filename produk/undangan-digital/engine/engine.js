@@ -297,7 +297,7 @@
   function extras() {
     const story = (ev.story || []).filter((x) => x && x.title);
     if (story.length) {
-      $('#story').innerHTML = story.map((x) => `<li>${x.date ? `<span class="when">${esc(x.date)}</span>` : ''}<h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}</li>`).join('');
+      $('#story').innerHTML = story.map((x) => `<li>${ev.tanpa_foto !== true && x.photo && img(x.photo) ? `<figure class="story-foto">${img(x.photo)}</figure>` : ''}${x.date ? `<span class="when">${esc(x.date)}</span>` : ''}<h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}</li>`).join('');
       $('.sec.story').hidden = false;
     }
     const pics = ev.tanpa_foto === true ? [] : (ev.gallery || []).filter((g) => g && safeUrl(g.src, true));
