@@ -1,7 +1,7 @@
 /* Telepon Pesan Suara · service worker: aplikasi tetap terbuka walau sinyal gedung hilang (KONVENSI: offline dulu).
    Pola sama dengan iPadBooth: jaringan dulu, cadangan dari cache. Supabase, r2-sign, dan R2 tidak pernah di-cache. */
-const CACHE = 'dk-telepon-v8';
-const INTI = ['./', 'index.html', 'app.css', 'app.js', 'sapaan.js', 'gagang.js', 'video-lokal.js', 'bahasa.js', 'vendor/qrcode-generator-1.4.4.js', 'ikon-dk.svg', 'ikon-dk-192.png',
+const CACHE = 'dk-telepon-v9';
+const INTI = ['./', 'index.html', 'app.css', 'app.js', 'sapaan.js', 'gagang.js', 'video-lokal.js', 'bahasa.js', 'vendor/qrcode-generator-1.4.4.js', 'ikon-dk.svg', 'ikon-dk-192.png', 'hiasan/mawar-putih.webp', 'hiasan/mawar-merah.webp',
   '../bersama/tema.js', '../bersama/sentuh.js', '../bersama/sentuh.css', '../bersama/kuncup.css', '../bersama/pegas.js', '../bersama/bunyi.js', '../undangan-digital/config.js'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI)).catch(() => {})));
