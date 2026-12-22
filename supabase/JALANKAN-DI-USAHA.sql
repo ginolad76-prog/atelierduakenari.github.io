@@ -4360,6 +4360,228 @@ grant execute on function kenari.kuis_status(text, text), kenari.kuis_gabung(tex
 grant execute on function kenari.kuis_kunci_baru(text) to authenticated;
 
 
+-- ===================== Satu dasbor: peran staf + riwayat ubahan (produk/pemilik/supabase/staf.sql)
+-- Satu dasbor Kenari (T4 + T5, 22 Des 2026): peran staf (pemilik / manajer / admin) + riwayat ubahan & Kembalikan.
+-- Ditulis dengan "kenari." seperti produk lain; supabase/gabung.py mengganti ke schema "kenari". Aman diulang.
+-- Kesepakatan dengan chat Koi · Satu dasbor pemilik: nama staf, peran_saya(), boleh(text[]) (RANCANGAN/kenari/satu-dasbor).
+-- Keamanan: semua akses lewat fungsi security definer yang memeriksa peran di server; tabel staf, staf_acara, riwayat
+-- ber-RLS TANPA policy (tidak terbaca langsung oleh siapa pun selain service role). Batal: BATAL-staf.sql.
+
+-- ---------- T4: staf & tugas per acara ----------
+create table if not exists kenari.staf (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  peran text not null check (peran in ('manajer', 'admin')),
+  nama text not null default '' check (char_length(nama) <= 60),
+  uang_nyala boolean not null default false,          -- manajer boleh melihat uang hanya bila pemilik menyalakan; admin tidak pernah
+  dicabut timestamptz,                                -- terisi = tidak punya akses lagi (diperiksa di setiap panggilan)
+  dibuat timestamptz not null default now()
+);
+create table if not exists kenari.staf_acara (        -- admin hanya melihat acara yang ditugaskan (riset 13.1)
+  user_id uuid not null references kenari.staf(user_id) on delete cascade,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  dibuat timestamptz not null default now(),
+  primary key (user_id, event_id)
+);
+alter table kenari.staf enable row level security;
+alter table kenari.staf_acara enable row level security;
+revoke all on kenari.staf, kenari.staf_acara from anon, authenticated;
+
+create or replace function kenari.peran_saya() returns text language sql stable security definer set search_path = kenari as $$
+  select case when auth.uid() is null then null
+              when kenari.is_pemilik() then 'pemilik'
+              else (select s.peran from kenari.staf s where s.user_id = auth.uid() and s.dicabut is null) end
+$$;
+create or replace function kenari.boleh(p_peran text[]) returns boolean language sql stable security definer set search_path = kenari as $$
+  select coalesce(kenari.is_pemilik() or kenari.peran_saya() = any(p_peran), false)
+$$;
+create or replace function kenari.boleh_acara(p_event uuid) returns boolean language sql stable security definer set search_path = kenari as $$
+  select coalesce(kenari.is_pemilik()
+    or kenari.peran_saya() = 'manajer'
+    or (kenari.peran_saya() = 'admin' and exists (select 1 from kenari.staf_acara a where a.user_id = auth.uid() and a.event_id = p_event)), false)
+$$;
+create or replace function kenari.boleh_uang() returns boolean language sql stable security definer set search_path = kenari as $$
+  select coalesce(kenari.is_pemilik()
+    or exists (select 1 from kenari.staf s where s.user_id = auth.uid() and s.dicabut is null and s.peran = 'manajer' and s.uang_nyala), false)
+$$;
+
+create or replace function kenari.staf__hanya_pemilik() returns void language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not kenari.is_pemilik() then raise exception 'Hanya pemilik yang mengatur staf' using errcode = '42501'; end if;
+end $$;
+
+-- Akun staf dibuat dulu di Supabase (Authentication > Add user) atau lewat undangan email; di sini hanya diberi peran.
+create or replace function kenari.staf_tambah(p_email text, p_peran text, p_nama text) returns uuid
+language plpgsql volatile security definer set search_path = kenari as $$
+declare u uuid;
+begin
+  perform kenari.staf__hanya_pemilik();
+  if p_peran not in ('manajer', 'admin') then raise exception 'Peran harus manajer atau admin' using errcode = '22023'; end if;
+  select id into u from auth.users where lower(email) = lower(trim(coalesce(p_email, '')));
+  if u is null then raise exception 'Email ini belum punya akun. Buat akunnya dulu, lalu tambahkan lagi.' using errcode = 'P0002'; end if;
+  if exists (select 1 from kenari.pemilik where user_id = u) then raise exception 'Akun ini sudah pemilik' using errcode = '22023'; end if;
+  insert into kenari.staf(user_id, peran, nama) values (u, p_peran, left(trim(coalesce(p_nama, '')), 60))
+    on conflict (user_id) do update set peran = excluded.peran, nama = excluded.nama, dicabut = null, uang_nyala = false;
+  return u;
+end $$;
+create or replace function kenari.staf_ubah(p_user uuid, p_peran text, p_uang boolean) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  if p_peran not in ('manajer', 'admin') then raise exception 'Peran harus manajer atau admin' using errcode = '22023'; end if;
+  update kenari.staf set peran = p_peran, uang_nyala = coalesce(p_uang, false) and p_peran = 'manajer' where user_id = p_user;
+  if not found then raise exception 'Staf tidak ditemukan' using errcode = 'P0002'; end if;
+end $$;
+create or replace function kenari.staf_cabut(p_user uuid) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  update kenari.staf set dicabut = now(), uang_nyala = false where user_id = p_user and dicabut is null;
+  delete from kenari.staf_acara where user_id = p_user;
+end $$;
+create or replace function kenari.staf_tugaskan(p_user uuid, p_event uuid, p_nyala boolean) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  if p_nyala then
+    insert into kenari.staf_acara(user_id, event_id) select p_user, p_event
+      where exists (select 1 from kenari.staf where user_id = p_user and dicabut is null) on conflict do nothing;
+  else
+    delete from kenari.staf_acara where user_id = p_user and event_id = p_event;
+  end if;
+end $$;
+create or replace function kenari.staf_daftar() returns table (user_id uuid, email text, nama text, peran text, uang_nyala boolean, dicabut timestamptz, acara uuid[])
+language plpgsql stable security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  return query select s.user_id, u.email::text, s.nama, s.peran, s.uang_nyala, s.dicabut,
+    coalesce((select array_agg(a.event_id) from kenari.staf_acara a where a.user_id = s.user_id), '{}')
+    from kenari.staf s join auth.users u on u.id = s.user_id order by s.dicabut nulls first, s.dibuat;
+end $$;
+
+-- ---------- T4b (izin pemilik 23 Des): staf MEMBACA acara & tamu sesuai peran. Hanya SELECT: mengubah tetap pemilik. ----------
+-- Manajer: semua acara; admin: acara yang dicentang; dicabut: tidak ada. Uang ada di tabel lain (pesanan/tagihan/pembayaran), tidak ikut.
+drop policy if exists staf_baca_events on kenari.events;
+create policy staf_baca_events on kenari.events for select to authenticated
+  using (kenari.peran_saya() in ('manajer', 'admin') and kenari.boleh_acara(id));
+drop policy if exists staf_baca_guests on kenari.guests;
+create policy staf_baca_guests on kenari.guests for select to authenticated
+  using (kenari.peran_saya() in ('manajer', 'admin') and kenari.boleh_acara(event_id));
+
+-- ---------- T5: riwayat ubahan (siapa, kapan, bagian, isi lama, isi baru) + Kembalikan ----------
+create table if not exists kenari.riwayat (
+  id bigint generated always as identity primary key,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  oleh uuid,                                          -- akun yang mengubah; kosong = pengantin (lewat fungsi server) atau sistem
+  oleh_jenis text not null check (oleh_jenis in ('pemilik', 'manajer', 'admin', 'pengantin', 'sistem')),
+  bagian text not null check (char_length(bagian) <= 80),   -- 'config.<kunci>', 'status', 'tamu'
+  baris uuid,                                         -- id tamu untuk bagian 'tamu'
+  sebelum jsonb,
+  sesudah jsonb,
+  dikembalikan_dari bigint references kenari.riwayat(id) on delete set null,
+  dibuat timestamptz not null default now()
+);
+create index if not exists riwayat_acara on kenari.riwayat(event_id, dibuat desc);
+alter table kenari.riwayat enable row level security;
+revoke all on kenari.riwayat from anon, authenticated;
+
+-- Siapa yang mengubah: akun yang masuk selalu dicatat dengan perannya sendiri (tidak bisa menyamar sebagai pengantin);
+-- tanpa akun, fungsi server pengantin menandai dirinya lewat set_config('kenari.oleh', 'pengantin', true).
+create or replace function kenari.riwayat__jenis() returns text language sql stable security definer set search_path = kenari as $$
+  select case when auth.uid() is not null then coalesce(kenari.peran_saya(), 'sistem')
+              when current_setting('kenari.oleh', true) = 'pengantin' then 'pengantin' else 'sistem' end
+$$;
+create or replace function kenari.riwayat__acara() returns trigger language plpgsql security definer set search_path = kenari as $$
+declare k text; j text := kenari.riwayat__jenis(); dari bigint := nullif(current_setting('kenari.kembali', true), '')::bigint;
+begin
+  for k in select x from jsonb_object_keys(coalesce(old.config, '{}') || coalesce(new.config, '{}')) x loop
+    if old.config -> k is distinct from new.config -> k then
+      insert into kenari.riwayat(event_id, oleh, oleh_jenis, bagian, sebelum, sesudah, dikembalikan_dari)
+        values (new.id, auth.uid(), j, 'config.' || left(k, 70), old.config -> k, new.config -> k, dari);
+    end if;
+  end loop;
+  if old.status is distinct from new.status then
+    insert into kenari.riwayat(event_id, oleh, oleh_jenis, bagian, sebelum, sesudah, dikembalikan_dari)
+      values (new.id, auth.uid(), j, 'status', to_jsonb(old.status), to_jsonb(new.status), dari);
+  end if;
+  return new;
+end $$;
+drop trigger if exists riwayat_acara on kenari.events;
+create trigger riwayat_acara after update of config, status on kenari.events for each row execute function kenari.riwayat__acara();
+
+create or replace function kenari.riwayat__tamu() returns trigger language plpgsql security definer set search_path = kenari as $$
+declare dari bigint := nullif(current_setting('kenari.kembali', true), '')::bigint;
+begin
+  if tg_op = 'UPDATE' and to_jsonb(old) = to_jsonb(new) then return new; end if;
+  insert into kenari.riwayat(event_id, oleh, oleh_jenis, bagian, baris, sebelum, sesudah, dikembalikan_dari)
+    values (coalesce(new.event_id, old.event_id), auth.uid(), kenari.riwayat__jenis(), 'tamu', coalesce(new.id, old.id),
+            case when tg_op = 'INSERT' then null else to_jsonb(old) end, case when tg_op = 'DELETE' then null else to_jsonb(new) end, dari);
+  return coalesce(new, old);
+end $$;
+drop trigger if exists riwayat_tamu on kenari.guests;
+create trigger riwayat_tamu after insert or update or delete on kenari.guests for each row execute function kenari.riwayat__tamu();
+
+create or replace function kenari.riwayat_daftar(p_event uuid) returns table (id bigint, oleh uuid, oleh_nama text, oleh_jenis text, bagian text, baris uuid,
+  sebelum jsonb, sesudah jsonb, dikembalikan_dari bigint, dibuat timestamptz)
+language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not kenari.boleh_acara(p_event) then raise exception 'Tidak boleh melihat acara ini' using errcode = '42501'; end if;
+  return query select r.id, r.oleh, coalesce(nullif(s.nama, ''), case when kenari.is_pemilik() then u.email::text end, r.oleh_jenis) /* email hanya untuk pemilik */, r.oleh_jenis, r.bagian, r.baris, r.sebelum, r.sesudah, r.dikembalikan_dari, r.dibuat
+    from kenari.riwayat r left join kenari.staf s on s.user_id = r.oleh left join auth.users u on u.id = r.oleh
+    where r.event_id = p_event order by r.dibuat desc, r.id desc limit 500;
+end $$;
+
+-- Kembalikan satu baris riwayat ke isi "sebelum". Kembalikan sendiri ikut tercatat (dikembalikan_dari), jadi bisa dibatalkan.
+create or replace function kenari.riwayat_kembalikan(p_id bigint) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+declare r kenari.riwayat; k text;
+begin
+  select * into r from kenari.riwayat where id = p_id;
+  if r.id is null or not kenari.boleh_acara(r.event_id) then raise exception 'Tidak boleh mengubah acara ini' using errcode = '42501'; end if;
+  perform set_config('kenari.kembali', r.id::text, true);
+  if r.bagian like 'config.%' then
+    k := substr(r.bagian, 8);
+    update kenari.events set config = case when r.sebelum is null then config - k else jsonb_set(config, array[k], r.sebelum, true) end where id = r.event_id;
+  elsif r.bagian = 'status' then
+    update kenari.events set status = r.sebelum #>> '{}' where id = r.event_id;
+  elsif r.bagian = 'tamu' then
+    if r.sebelum is null then
+      delete from kenari.guests where id = r.baris and event_id = r.event_id;
+    elsif exists (select 1 from kenari.guests where id = r.baris) then
+      update kenari.guests g set code = x.code, name = x.name, grp = x.grp, max_pax = x.max_pax, phone = x.phone, sent_at = x.sent_at
+        from jsonb_populate_record(null::kenari.guests, r.sebelum) x where g.id = r.baris and g.event_id = r.event_id;
+    else
+      insert into kenari.guests select * from jsonb_populate_record(null::kenari.guests, r.sebelum) x where x.event_id = r.event_id;
+    end if;
+  else
+    raise exception 'Bagian ini tidak bisa dikembalikan' using errcode = '22023';
+  end if;
+  perform set_config('kenari.kembali', '', true);
+end $$;
+
+-- Simpan riwayat sampai kira-kira serah terima + 30 hari.
+-- shortcut: patokannya tanggal acara + 60 hari (serah terima biasanya <30 hari); ganti ke tanggal serah terima asli bila sudah tercatat.
+create or replace function kenari.riwayat_bersihkan() returns integer
+language plpgsql volatile security definer set search_path = kenari as $$
+declare n integer;
+begin
+  if not kenari.is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  delete from kenari.riwayat r using kenari.events e
+    where e.id = r.event_id and (e.config ->> 'date') is not null
+      and left(e.config ->> 'date', 10) ~ '^\d{4}-\d{2}-\d{2}$' and left(e.config ->> 'date', 10)::date < current_date - 60;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- Fungsi pembantu & pemicu tidak dipanggil langsung dari luar.
+revoke execute on function kenari.staf__hanya_pemilik(), kenari.riwayat__jenis(), kenari.riwayat__acara(), kenari.riwayat__tamu() from anon, authenticated, public;
+revoke execute on function kenari.peran_saya(), kenari.boleh(text[]), kenari.boleh_acara(uuid), kenari.boleh_uang(), kenari.staf_tambah(text, text, text),
+  kenari.staf_ubah(uuid, text, boolean), kenari.staf_cabut(uuid), kenari.staf_tugaskan(uuid, uuid, boolean), kenari.staf_daftar(),
+  kenari.riwayat_daftar(uuid), kenari.riwayat_kembalikan(bigint), kenari.riwayat_bersihkan() from anon, public;
+grant execute on function kenari.peran_saya(), kenari.boleh(text[]), kenari.boleh_acara(uuid), kenari.boleh_uang(), kenari.staf_tambah(text, text, text),
+  kenari.staf_ubah(uuid, text, boolean), kenari.staf_cabut(uuid), kenari.staf_tugaskan(uuid, uuid, boolean), kenari.staf_daftar(),
+  kenari.riwayat_daftar(uuid), kenari.riwayat_kembalikan(bigint), kenari.riwayat_bersihkan() to authenticated;
+
+
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)
 insert into kenari.events(slug, style, config, status, owner) values ('contoh-banjar', 'banjar', '{"is_sample": true, "label": "Undangan Pernikahan", "names": ["Siti Rahmah", "Ahmad Fauzi"], "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari\nPutra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "date": "2027-04-24T09:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Bismillah. Dengan rahmat Allah, kami menyatukan dua keluarga.", "source": "Siti & Fauzi"}, "schedule": [{"title": "Akad Nikah", "start": "2027-04-24T09:00:00+08:00", "end": "2027-04-24T10:00:00+08:00", "place": "Masjid Al-Ikhlas, Samarinda", "maps_query": "Samarinda"}, {"title": "Bausung & Resepsi", "start": "2027-04-24T11:00:00+08:00", "end": "2027-04-24T15:00:00+08:00", "place": "Balai Pertemuan Melati, Samarinda", "maps_query": "Samarinda"}], "theme": {"bg": "#F6F1E7", "fg": "#21312A", "accent": "#1F5E4A", "card": "#ECE4D3", "font_display": "Prata", "font_body": "Jost", "motif": "banjar"}, "couple": [{"full_name": "Siti Rahmah", "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari"}, {"full_name": "Ahmad Fauzi", "parents": "Putra dari Bapak Suryo Pranoto & Ibu Endah Lestari"}], "tanpa_foto": true, "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "gagang", "tambahan": ["film-suara", "foto-penelepon", "pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';
 insert into kenari.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Bapak Hasan & Keluarga', null, null from kenari.events where slug = 'contoh-banjar' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
