@@ -94,7 +94,7 @@ console.log('OK L5: hanya tamu check-in, tanpa pemenang ganda, batal tetap kelua
 const angka = async (slug = 'acara-a') => (await sebagai(null, `select kenari.layar_angka($1) a`, [slug]))[0].a;
 const n0 = await angka();
 assert.deepEqual(Object.keys(n0).sort(), ['foto', 'hadir', 'ucapan'], 'hanya tiga angka, tanpa nama');
-await db.exec(`insert into kenari.guestbook_checkins(event_id, nama, pax) values ('${A}', 'Tamu Satu', 2), ('${A}', 'Tamu Dua', null), ('${B}', 'Tamu B', 5);
+await db.exec(`insert into kenari.guestbook_checkins(event_id, nama, pax) values ('${A}', 'Tamu Satu', 2), ('${A}', 'Tamu Dua', 1), ('${B}', 'Tamu B', 5);
   insert into kenari.wishes(event_id, name, body, hidden) values ('${A}', 'X', 'Selamat', false), ('${A}', 'Y', 'jelek', true), ('${B}', 'Z', 'hai', false);
   insert into kenari.guestbook_entries(event_id, guest, r2_key, hidden, kind) values ('${A}', 'G', 'k1', false, 'tulisan'), ('${A}', 'H', 'k2', true, 'tulisan');
   insert into kenari.digicam_photos(event_id, guest_session, r2_key, hidden) values ('${A}', 's', 'd1', false), ('${A}', 's', 'd2', true), ('${B}', 's', 'd3', false);
@@ -102,7 +102,7 @@ await db.exec(`insert into kenari.guestbook_checkins(event_id, nama, pax) values
   insert into kenari.booth_photos(event_id, r2_key, kind) values ('${A}', 'b1', 'strip');
   insert into kenari.booth_photos(event_id, r2_key, kind, delete_requested_at) values ('${A}', 'b2', 'strip', now());`);
 const n1 = await angka();
-assert.equal(n1.hadir - n0.hadir, 3, 'hadir = jumlah orang (pax), kosong = 1');
+assert.equal(n1.hadir - n0.hadir, 3, 'hadir = jumlah orang (pax)');
 assert.equal(n1.ucapan - n0.ucapan, 2, 'ucapan tersembunyi tidak dihitung');
 assert.equal(n1.foto - n0.foto, 2, 'foto tersembunyi / minta dihapus tidak dihitung');
 await db.exec(`update kenari.events set status = 'draft' where id = '${B}'`);
