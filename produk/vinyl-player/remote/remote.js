@@ -1,6 +1,6 @@
 // Remote WO: membaca keadaan ruang tiap detik, mengirim perintah dengan versi (anti bentrok) dan cmd_id (anti ketuk ganda).
 import { rpc, urlFile, keadaan, posisiRuang, slug, siap, contoh, bacaKode, simpanKode, uuid, $, esc, fmtWaktu, kabar } from '../bersama/api.js';
-import { proses, tanda, goyang } from '../bersama/interaksi.js';
+import { proses, tanda, goyang, ganti } from '../bersama/interaksi.js';
 
 // Halaman contoh langsung terpasang: tamu demo tidak perlu tahu kode contoh01.
 let kode = bacaKode('remote') || (contoh ? 'contoh01' : ''), label = (() => { try { return localStorage.getItem(`vinyl-label-${slug}`) || 'Remote'; } catch { return 'Remote'; } })();
@@ -19,8 +19,8 @@ async function terapkan(p) {
   paket = p; ackMaks = Math.max(ackMaks, p.state.acked_version);
   const st = p.state, tr = p.track;
   $('#acara').textContent = p.event.title || slug;
-  $('#judul').textContent = tr ? tr.title : 'Belum ada lagu';
-  $('#artis').textContent = tr ? tr.artist : 'Pilih lagu dari daftar di bawah';
+  ganti($('#judul'), tr ? tr.title : 'Belum ada lagu');
+  ganti($('#artis'), tr ? tr.artist : 'Pilih lagu dari daftar di bawah');
   $('#status-kini').textContent = { playing: 'Sedang diputar', paused: 'Dijeda', stopped: 'Berhenti' }[st.status];
   $('#tg').classList.toggle('main', st.status === 'playing'); $('#tg').setAttribute('aria-label', st.status === 'playing' ? 'Jeda' : 'Putar');
   $('#sampul').classList.toggle('main', st.status === 'playing');

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>try{if(top!==self&&top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display='none'}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5E1C26">
+<title>Remote Layar · Dua Kenari</title>
+<link rel="icon" href="../../ipadbooth-acara/ikon-dk.svg">
+<link rel="stylesheet" href="remote.css?v=1">
+</head>
+<body>
+<!-- Remote Layar Acara untuk HP kru/MC: remote/?e=<slug>. Masuk dengan kode perangkat acara dari pemilik (kode QR digicam tidak bisa). -->
+<header class="atas">
+  <span class="dk" aria-hidden="true">dk</span>
+  <div><h1>Remote layar</h1><p id="acara" class="kecil">Memuat acara…</p></div>
+</header>
+<main id="isi">
+  <form id="masuk" class="kartu" hidden>
+    <label for="kode">Kode kru dari pemilik</label>
+    <input id="kode" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" minlength="6" maxlength="40" required placeholder="mis. ab12cd34">
+    <button class="tombol utama">Masuk</button>
+    <p id="salah" class="salah" role="alert" hidden></p>
+  </form>
+
+  <section id="kendali" hidden aria-labelledby="h-layar">
+    <button id="tenang" class="tombol tenang" type="button">Layar tenang <small>semua layar ke sambutan</small></button>
+
+    <h2 id="h-layar">Layar</h2>
+    <div id="peran" class="pilih-peran" role="radiogroup" aria-label="Pilih layar"></div>
+    <div id="mode" class="mode" role="group" aria-label="Tampilan layar"></div>
+
+    <h2>Undian doorprize</h2>
+    <form id="undi" class="kartu">
+      <label for="hadiah">Hadiah</label>
+      <input id="hadiah" maxlength="60" required placeholder="mis. Rice cooker">
+      <button class="tombol utama">Tarik pemenang</button>
+      <p class="kecil">Hanya tamu yang sudah check-in. Pemenang tidak bisa terpilih lagi. Layar otomatis pindah ke undian.</p>
+    </form>
+    <div id="pemenang" class="kartu pemenang" hidden>
+      <p class="kecil">Pemenang terakhir</p>
+      <p id="p-nama" class="p-nama"></p>
+      <p id="p-hadiah"></p>
+      <button id="batal" class="tombol" type="button">Tidak di tempat, batalkan</button>
+    </div>
+    <button id="keluar" class="tombol samar" type="button">Ganti kode kru</button>
+  </section>
+  <p id="kabar" class="kabar" role="status" aria-live="polite"></p>
+</main>
+<script src="../../undangan-digital/config.js"></script>
+<script src="remote.js?v=3"></script>
+</body>
+</html>

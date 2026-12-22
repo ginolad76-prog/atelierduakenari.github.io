@@ -4,7 +4,7 @@
 // Secrets: supabase secrets set R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET=dua-kenari-media
 //          R2_PUBLIC_BUCKET=dua-kenari-undangan R2_PUBLIC_URL=https://pub-....r2.dev   (isi undangan; tanpa ini dasbor tetap memakai Supabase Storage)
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { KUNCI_HAPUS_BT, gantiAlamat, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
+import { CHANNEL_TYPES, KUNCI_HAPUS_BT, gantiAlamat, kunciChannel, validateChannel, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const aws = new AwsClient({ accessKeyId: env('R2_ACCESS_KEY_ID'), secretAccessKey: env('R2_SECRET_ACCESS_KEY'), service: 's3', region: 'auto' });
@@ -74,6 +74,38 @@ async function pribadi(req: Request, body: any) {
     const files = [...xml.matchAll(/<Contents>[\s\S]*?<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g)]
       .map((m) => ({ file: m[1].split('/').pop(), size: Number(m[2]) }));
     return json({ files });
+  }
+  // Folder pribadi lain yang pemiliknya sudah tidak ada sebagai akun (sisa pindahan project). Akun yang masih ada tidak pernah ditampilkan/disalin.
+  const daftarKunci = async (prefix: string) => {
+    const r = await aws.fetch(`${dasar}?list-type=2&max-keys=1000&prefix=${encodeURIComponent(prefix)}`);
+    if (!r.ok) throw new Error('R2');
+    return [...(await r.text()).matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+  };
+  const akunAda = async (uid: string) => (await fetch(`${env('SUPABASE_URL')}/auth/v1/admin/users/${uid}`, { headers: AUTH })).status !== 404;
+  if (p.op === 'lama') {
+    const r = await aws.fetch(`${dasar}?list-type=2&max-keys=1000&delimiter=/&prefix=pribadi/`);
+    if (!r.ok) return json({ error: 'SERVER' }, 500);
+    const folder = [...(await r.text()).matchAll(/<Prefix>pribadi\/([0-9a-f-]{36})\/<\/Prefix>/g)].map((m) => m[1]).filter((u) => u !== id);
+    const hasil = [];
+    for (const u of folder) {
+      if (await akunAda(u)) continue;
+      const k = await daftarKunci(kunciPribadi(u, ''));
+      hasil.push({ dari: u, lagu: k.filter((x) => /\.(mp3|m4a)$/i.test(x)).length, file: k.length });
+    }
+    return json({ folder: hasil });
+  }
+  if (p.op === 'salin-lama') {
+    if (p.dari === id || await akunAda(p.dari)) return json({ error: 'NOT_OWNER' }, 403);
+    const asal = await daftarKunci(kunciPribadi(p.dari, '')), punya = new Set((await daftarKunci(kunciPribadi(id, ''))).map((k) => k.split('/').pop()));
+    const adaLagu = [...punya].some((f) => /\.(mp3|m4a)$/i.test(f as string));
+    let disalin = 0;
+    for (const k of asal) {
+      const f = k.split('/').pop() as string;
+      if (punya.has(f) && !(f === 'rak.json' && !adaLagu)) continue; // rak.json lama dipakai bila folder baru belum punya lagu
+      const r = await aws.fetch(`${dasar}/${kunciPribadi(id, f)}`, { method: 'PUT', headers: { 'x-amz-copy-source': `/${cfg.bucket}/${k.split('/').map(encodeURIComponent).join('/')}` } });
+      if (r.ok) disalin++;
+    }
+    return json({ disalin, total: asal.length });
   }
   if (p.op === 'put') {
     const file = `${p.name}.${p.ext}`, headers = { 'content-type': PRIBADI_TYPES[p.ext].mime, 'content-length': String(p.size) };
@@ -182,6 +214,21 @@ async function koi(req: Request, body: unknown) {
   return json({ urls });
 }
 
+// Channel Koi: unggah dengan token login pemilik Koi; putar dengan kunci server, file dicek satu per satu oleh SQL.
+async function channel(req: Request, body: unknown) {
+  const c = validateChannel(body);
+  if (c.op === 'unggah') {
+    if ((await koiRpc('channel_boleh_unggah', {}, req)) !== true) return json({ error: 'DITOLAK' }, 403);
+    const key = kunciChannel(c.station, new Date(), crypto.randomUUID(), c.ext);
+    const headers = { 'content-type': CHANNEL_TYPES[c.ext].mime, 'content-length': String(c.size) };
+    return json({ key, url: await presign(aws, cfg, key, 'PUT', 600, headers), headers });
+  }
+  if ((await koiRpc('channel_boleh_lihat', { p_station: c.station, p_files: c.files })) !== true) return json({ error: 'DITOLAK' }, 403);
+  const urls: Record<string, string> = {};
+  for (const f of c.files) urls[f] = await presign(aws, cfg, f, 'GET', 3600);
+  return json({ urls });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return json({ error: 'METHOD' }, 405);
@@ -194,6 +241,7 @@ Deno.serve(async (req) => {
     if (body?.mode === 'pribadi') return await pribadi(req, body);
     if (body?.mode === 'undangan') return await undangan(req, body);
     if (body?.mode === 'koi') return await koi(req, body);
+    if (body?.mode === 'channel') return await channel(req, body);
   } catch (e) {
     const m = (e as Error).message;
     return /^BAD_/.test(m) ? json({ error: m }, 400) : json({ error: 'SERVER' }, 500);

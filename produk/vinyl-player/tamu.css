@@ -81,3 +81,18 @@ h1 .dan { display: block; font-size: .5em; line-height: 1.6; color: var(--tema-a
 .kredit a { color: var(--tema-aksen); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
 /* Audit 8 Des: ketukan di HP tanpa kotak abu-abu dan tanpa jeda ketuk-ganda. */
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* Poles 22 Des: garis waktu, baris aktif, masuk sekali saat dibuka. */
+.garis { height: 3px; margin: 8px 0 2px; border-radius: 2px; background: var(--garis); overflow: hidden; }
+.garis span { display: block; height: 100%; background: var(--tema-aksen); transform: scaleX(0); transform-origin: left; }
+.daftar li { transition: background-color .2s; border-radius: 6px; }
+.daftar li.aktif { background: color-mix(in srgb, var(--tema-aksen) 10%, transparent); box-shadow: inset 3px 0 0 var(--tema-aksen); }
+.daftar li.aktif button { padding-left: 12px; }
+@media (hover: hover) { .daftar li:not(.aktif):hover { background: color-mix(in srgb, var(--tema-fg) 5%, transparent); } }
+.sampul:not([aria-busy]) > :is(.kepala, .dek, .liner) { animation: tamu-masuk .52s cubic-bezier(.2, .8, .2, 1) backwards; }
+.sampul:not([aria-busy]) > .dek { animation-delay: .09s; }
+.sampul:not([aria-busy]) > .liner { animation-delay: .18s; }
+@keyframes tamu-masuk { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .sampul > * { animation: none !important; } }
+/* Audit 22 Des (antislop/impeccable): titik 'sedang diputar' tetap ada karena menandai keadaan nyata, tanpa denyut tanpa henti. */
+.venue::before { animation: none; }
