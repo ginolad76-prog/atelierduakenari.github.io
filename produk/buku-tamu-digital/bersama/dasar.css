@@ -155,3 +155,28 @@ body.bt-page{margin:0}
 .mj-hp-form{display:grid;gap:12px}
 .mj-hp-tunggu{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--card)}
 .mj-hp-tunggu .dk-kuncup{color:var(--accent);flex:none}
+
+/* ---------- poles 22 Des 2026 (semua layar Buku Tamu) ---------- */
+/* Kicker: jarak huruf dari tema undangan (.28em) terlalu renggang untuk layar kerja; tetap huruf kapital. */
+body.bt-page .kicker{letter-spacing:.14em}
+/* Warna seleksi teks & kursor ketik ikut tema, bukan biru bawaan browser. */
+body.bt-page ::selection{background:color-mix(in srgb,var(--accent) 26%,transparent);color:inherit}
+body.bt-page :is(input,textarea){caret-color:var(--accent)}
+/* Halaman masuk (meja, rekap, moderasi): di tengah layar, judul huruf tampilan. */
+.login{min-height:100dvh;align-content:center;padding-block:48px}
+.login h1{margin:0;font:400 clamp(30px,7vw,40px)/1.1 var(--font-display);text-wrap:balance}
+/* Kotak centang besar dan mudah diketuk. */
+body.bt-page .choice{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+body.bt-page .choice input[type=checkbox]{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--accent)}
+/* Tanda selesai: centang tergambar, bukan karakter ✓. */
+.done-mark svg{display:block}
+.done-mark path{stroke-dasharray:24;stroke-dashoffset:0}
+/* Pergantian layar: muncul halus (opacity + geser 8 px) memakai @starting-style; tanpa animasi display:none. */
+@media (prefers-reduced-motion:no-preference){
+  .done-mark{animation:dk-tanda .4s cubic-bezier(.2,.8,.2,1) both}
+  .done-mark path{animation:dk-centang .45s .12s cubic-bezier(.2,.8,.2,1) both}
+  :is(.mj-cari,.mj-tamu,.mj-ok,.mj-hp,.done){transition:opacity .22s ease-out,transform .28s cubic-bezier(.2,.8,.2,1)}
+  @starting-style{:is(.mj-cari,.mj-tamu,.mj-ok,.mj-hp,.done){opacity:0;transform:translateY(8px)}}
+}
+@keyframes dk-tanda{from{transform:scale(.6);opacity:0}}
+@keyframes dk-centang{from{stroke-dashoffset:24}}

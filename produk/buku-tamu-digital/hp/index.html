@@ -10,31 +10,45 @@
 <link rel="stylesheet" href="../bersama/dasar.css">
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <style>
-  .hp-wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:16px}
-  .hp-wrap h1{margin:0;font:400 30px/1.15 var(--font-display,Georgia,serif)}
-  .hp-kartu{display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:var(--card,#F1E6D2)}
-  .hp-kartu.menunggu{border:2px solid #E8A24A;background:#FDEBD2}
+  .hp-wrap{max-width:560px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+  .hp-wrap h1{margin:2px 0 0;font:400 clamp(30px,8vw,40px)/1.1 var(--font-display);text-wrap:balance}
+  .hp-wrap h2{margin:0 0 10px;font:600 17px var(--font-body)}
+  #status{margin:0;font:600 16px/1.45 var(--font-body);color:var(--fg)}
+  .hp-list{display:grid;gap:10px}
+  /* kartu = label kertas bergaris ganda; yang menunggu diberi warna aksen supaya terlihat dari jauh */
+  .hp-kartu{display:grid;gap:10px;padding:16px;border-radius:var(--radius);background:var(--card);border:1.5px solid var(--line);
+    box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px color-mix(in srgb,var(--line) 75%,transparent)}
+  .hp-kartu.menunggu{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
   .hp-baris{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .hp-nama{font-weight:700;font-size:19px}
-  .hp-pos{font-weight:700;padding:2px 10px;border-radius:999px;background:#5E1C26;color:#FBF6EC}
+  .hp-nama{font:700 19px/1.3 var(--font-body);overflow-wrap:anywhere}
+  .hp-pos{font:700 14px/1 var(--font-body);padding:6px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+  .hp-waktu{margin:0;font-size:15px;color:var(--muted)}
   .hp-aksi{display:flex;gap:10px}
-  .hp-aksi .btn{flex:1;min-height:48px}
-  .hp-log{margin:0;padding:0;list-style:none;font-size:15px;display:grid;gap:4px}
-  .hp-kosong{color:var(--muted,#6b5a4e)}
+  .hp-aksi .btn{flex:1;min-height:48px;justify-content:center}
+  .hp-log{margin:10px 0 0;padding:0;list-style:none;font-size:15px;display:grid;gap:6px}
+  .hp-kosong{margin:0;color:var(--muted)}
+  .hp-wrap details{background:var(--card);border-radius:var(--radius);padding:4px 16px}
+  .hp-wrap summary{min-height:48px;display:flex;align-items:center;font:600 16px var(--font-body);cursor:pointer}
+  .hp-wrap details[open]{padding-bottom:14px}
+  .hp-catatan{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  /* tanpa animasi masuk: daftar dimuat ulang tiap 5 detik */
 </style>
 </head>
 <body class="bt-page">
 <main class="hp-wrap">
-  <p class="kicker">Buku Tamu · Meja penerima tamu</p>
-  <h1>HP kru</h1>
+  <div><p class="kicker">HP kru penerima tamu</p>
+  <h1 id="names">HP kru</h1></div>
   <p id="status" role="status">Memuat…</p>
   <section aria-labelledby="h-tunggu"><h2 id="h-tunggu">Menunggu persetujuan</h2><div id="tunggu" class="hp-list"></div></section>
   <section aria-labelledby="h-aktif"><h2 id="h-aktif">Boleh mencatat</h2><div id="aktif" class="hp-list"></div></section>
   <details><summary>Dicabut</summary><div id="cabut" class="hp-list"></div></details>
   <details><summary>Catatan akses</summary><ul id="log" class="hp-log"></ul></details>
-  <p class="muted" style="font-size:15px">Hanya HP yang Anda setujui yang bisa mencari nama dan mencatat tamu. QR pos berlaku sehari sebelum sampai pagi sesudah hari acara.</p>
+  <p class="hp-catatan">Hanya HP yang kalian setujui yang bisa mencari nama dan mencatat tamu. QR pos berlaku dari sehari sebelum acara sampai pagi sesudahnya.</p>
 </main>
 <script src="../../undangan-digital/config.js"></script>
+<script src="../../bersama/tema.js" defer></script>
+<script src="../bersama/contoh.js" defer></script>
+<script src="../bersama/data.js" defer></script>
 <script src="hp.js" defer></script>
 </body>
 </html>

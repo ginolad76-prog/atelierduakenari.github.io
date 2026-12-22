@@ -26,26 +26,39 @@
     return r.status === 204 ? null : r.json();
   }
   const status = (m) => { $('#status').textContent = m; };
+  // tampilan ikut tema acara (huruf & warna klien), sama dengan meja dan rekap; gagal memuat tema tidak menghentikan halaman
+  if (window.BT) BT.event().then(() => BT.look(true)).then(() => { $('#names').textContent = BT.names(); }).catch(() => {});
+  // mode CONTOH (?demo=1 atau tanpa Supabase): data contoh di browser ini saja, untuk pratinjau
+  const demo = !!window.BT && !BT.live;
+  const lalu = (m) => new Date(Date.now() - m * 60000).toISOString();
+  const D = { hp: [{ id: 'c1', nama: 'Rina', pos: 'A', status: 'menunggu', dibuat: lalu(2) },
+    { id: 'c2', nama: 'Dimas Pratama', pos: 'B', status: 'disetujui', dibuat: lalu(40), terakhir: lalu(1) }],
+    log: [{ at: lalu(1), nama: 'Dimas Pratama', aksi: 'catat' }, { at: lalu(38), nama: null, aksi: 'setujui' }, { at: lalu(40), nama: 'Dimas Pratama', aksi: 'daftar' }] };
+  const contoh = async (fn, a) => {
+    if (fn === 'gb_hp_list') return D;
+    if (fn === 'gb_hp_atur') { D.hp.find((h) => h.id === a.p_id).status = a.p_status; D.log.unshift({ at: new Date().toISOString(), nama: null, aksi: a.p_status === 'disetujui' ? 'setujui' : 'cabut' }); }
+    return null;
+  };
 
   if (!slug) return status('Alamat kurang lengkap. Buka halaman ini dari dasbor pemilik.');
-  if (!sesi) { $('#status').innerHTML = 'Masuk dulu di <a href="../../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.'; return; }
+  if (!sesi && !demo) { $('#status').innerHTML = 'Masuk dulu di <a href="../../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.'; return; }
 
   function kartu(h) {
     const el = document.createElement('div'); el.className = `hp-kartu ${h.status}`;
     el.innerHTML = `<div class="hp-baris">${h.pos ? `<span class="hp-pos">Pos ${esc(h.pos)}</span>` : ''}<span class="hp-nama">${esc(h.nama)}</span></div>
-      <div class="muted" style="font-size:15px">Daftar ${jam(h.dibuat)}${h.terakhir ? ` · terakhir aktif ${jam(h.terakhir)}` : ''}</div>
+      <p class="hp-waktu">Daftar ${jam(h.dibuat)}${h.terakhir ? ` · terakhir aktif ${jam(h.terakhir)}` : ''}</p>
       <div class="hp-aksi">${h.status === 'menunggu' ? '<button type="button" class="btn btn-primary" data-s="disetujui">Setujui</button><button type="button" class="btn" data-s="dicabut">Tolak</button>'
         : h.status === 'disetujui' ? '<button type="button" class="btn" data-s="dicabut">Cabut akses</button>' : '<button type="button" class="btn" data-s="disetujui">Izinkan lagi</button>'}</div>`;
     el.querySelectorAll('[data-s]').forEach((b) => { b.onclick = async () => {
       b.disabled = true;
-      try { await rpc('gb_hp_atur', { p_id: h.id, p_status: b.dataset.s }); await muat(); }
+      try { await (demo ? contoh : rpc)('gb_hp_atur', { p_id: h.id, p_status: b.dataset.s }); await muat(); }
       catch { status('Belum tersimpan. Coba lagi.'); b.disabled = false; }
     }; });
     return el;
   }
   async function muat() {
     try {
-      const d = await rpc('gb_hp_list', { p_slug: slug });
+      const d = await (demo ? contoh : rpc)('gb_hp_list', { p_slug: slug });
       const grup = { menunggu: $('#tunggu'), disetujui: $('#aktif'), dicabut: $('#cabut') };
       Object.values(grup).forEach((g) => { g.innerHTML = ''; });
       for (const h of d.hp) grup[h.status].append(kartu(h));
@@ -58,6 +71,6 @@
   }
   muat(); setInterval(muat, 5000);
   // hapus otomatis: data meja yang lewat batas simpan, lalu foto hadiahnya di R2
-  rpc('gb_bersihkan').then(async () => fetch(`${C.SUPABASE_URL}/functions/v1/r2-sign`, { method: 'POST',
+  if (!demo) rpc('gb_bersihkan').then(async () => fetch(`${C.SUPABASE_URL}/functions/v1/r2-sign`, { method: 'POST',
     headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'bersihkan' }) })).catch(() => {});
 })();
