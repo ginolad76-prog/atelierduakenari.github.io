@@ -7,7 +7,7 @@
   const slug = (new URLSearchParams(location.search).get('e') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
   const KUNCI = `layar-remote:${slug}`;
   const PERAN = { utama: 'Utama', depan: 'Depan', booth: 'Photobooth', band: 'Belakang band', besar: 'Layar besar' };
-  const MODE = { diam: 'Sambutan', susunan: 'Susunan acara', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis', undian: 'Undian', penutup: 'Penutup' };
+  const MODE = { diam: 'Sambutan', susunan: 'Susunan acara', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis', undian: 'Undian', angka: 'Angka acara', penutup: 'Penutup' };
   let kode = '', peran = 'utama', keadaan = [], undian = null, paket = {}, adaSusunan = false;
   try { kode = localStorage.getItem(KUNCI) || ''; } catch {}
 
@@ -19,7 +19,7 @@
     return j;
   }
   const kabar = (t) => { $('#kabar').textContent = t; };
-  const tersedia = (m) => m === 'diam' || m === 'undian' || m === 'penutup' || (m === 'susunan' && adaSusunan) || (m === 'digicam' && paket['qr-digicam']) || (m === 'bukutamu' && paket['buku-tamu-digital']) || (m === 'kuis' && paket['kuis-pengantin']);
+  const tersedia = (m) => m === 'diam' || m === 'undian' || m === 'penutup' || m === 'angka' || (m === 'susunan' && adaSusunan) || (m === 'digicam' && paket['qr-digicam']) || (m === 'bukutamu' && paket['buku-tamu-digital']) || (m === 'kuis' && paket['kuis-pengantin']);
   const kini = (p) => keadaan.find((k) => k.peran === p);
 
   function gambar() {

@@ -47,10 +47,10 @@ with sync_playwright() as p:
     patah = pg.evaluate("(()=>{const t=document.querySelector('#alamat').firstChild,r=document.createRange(),tops=[];for(let i=0;i<t.length;i++){r.setStart(t,i);r.setEnd(t,i+1);const b=r.getBoundingClientRect();if(b.width)tops.push([t.data[i],Math.round(b.top)])}return tops.filter((x,i)=>i&&x[1]>tops[i-1][1]&&!/[\\u200B/?&]/.test(tops[i-1][0])).map(x=>x[0])})()")
     cek(f'alamat hanya patah setelah / ? & {patah}', not patah)
     urut = []
-    for _ in range(4):
+    for _ in range(5):
         pg.keyboard.press('PageDown'); time.sleep(.5)
         urut.append(pg.evaluate("document.body.dataset.mode"))
-    cek(f'clicker maju: digicam, bukutamu, kuis, kembali ke sambutan {urut}', urut == ['digicam', 'bukutamu', 'kuis', 'diam'])
+    cek(f'clicker maju: digicam, bukutamu, kuis, angka acara, kembali ke sambutan {urut}', urut == ['digicam', 'bukutamu', 'kuis', 'angka', 'diam'])
     pg.keyboard.press('PageDown'); time.sleep(.4)
     src = pg.locator('#bingkai').get_attribute('src') or ''
     cek(f'slideshow memakai TV Digicam dengan kode QR acara ({src})', 'qr-digicam/tv/' in src and 'k=QRDIGI' in src and 'e=sekar-wisnu' in src)

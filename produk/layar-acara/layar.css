@@ -96,3 +96,15 @@ body.mouse { cursor: default; }
 /* ---------- penutup: tata letak layar sambutan, nama satu baris lebih kecil ---------- */
 .penutup .nama { font-size: 10vh; }
 .ringan .susunan > *, .ringan .penutup .diam-kiri > *, .ringan .penutup .kartu-qr, .ringan .penutup .garis { animation: none !important; }
+
+/* ---------- angka acara: dua sampai tiga angka besar sejajar, label di bawah ---------- */
+.angka { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6vh; text-align: center; padding: calc(var(--aman) * 1.4) calc(var(--aman) * 2);
+  background: radial-gradient(100vh 70vh at 50% 50%, color-mix(in srgb, var(--aksen) 14%, transparent), transparent 70%), var(--bg); }
+.angka-judul { margin: 0; font: 600 3.6vh/1.25 var(--teks); color: var(--aksen); }
+.angka-daftar { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4vh 14vh; }
+.angka-daftar li { display: grid; gap: 1.6vh; }
+.angka-daftar b { font: 400 18vh/1 var(--judul); font-variant-numeric: lining-nums tabular-nums; }
+.angka-daftar span { font: 500 3.8vh/1.2 var(--teks); color: color-mix(in srgb, var(--fg) 80%, var(--bg)); }
+.angka-ajak { margin: 0; max-width: 28ch; font: 400 7vh/1.15 var(--judul); text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) { .angka:not([hidden]) > * { animation: naik 1.2s cubic-bezier(.16, 1, .3, 1) both; } }
+.ringan .angka > * { animation: none !important; }

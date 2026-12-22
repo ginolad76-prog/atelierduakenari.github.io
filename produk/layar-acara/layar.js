@@ -1,7 +1,7 @@
 // Layar Acara: satu halaman layar per acara. Mode bawaan = layar diam (nama, tanggal, QR). Mode lain memakai ulang
 // layar TV produk yang sudah ada di dalam bingkai. 1 layar "Utama" sekarang; peran lain (depan, booth, band, besar) siap.
 // Kru/MC mengganti mode dengan clicker/panah di laptop proyektor, atau dari remote HP (keadaan layar di server).
-// Mode buatan halaman ini: sambutan, susunan acara + hitung mundur, undian, penutup.
+// Mode buatan halaman ini: sambutan, susunan acara + hitung mundur, angka acara, undian, penutup.
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -11,14 +11,14 @@
   const kodeDigicam = (q.get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   // Peran layar dan urutan mode bawaannya. Mode yang paketnya tidak dibeli dilewati otomatis.
   const PERAN = {
-    utama: ['diam', 'susunan', 'digicam', 'bukutamu', 'kuis'],
+    utama: ['diam', 'susunan', 'digicam', 'bukutamu', 'kuis', 'angka'],
     depan: ['diam', 'bukutamu', 'susunan'],
     booth: ['digicam', 'diam'],
     band: ['diam'],              // lirik Lagu Acara menyusul (milik chat Lagu Acara)
-    besar: ['diam', 'susunan', 'kuis', 'digicam', 'bukutamu'],
+    besar: ['diam', 'susunan', 'kuis', 'digicam', 'bukutamu', 'angka'],
   };
   const peran = PERAN[q.get('peran')] ? q.get('peran') : 'utama';
-  const NAMA_MODE = { diam: 'Layar sambutan', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis pengantin', undian: 'Undian doorprize', susunan: 'Susunan acara', penutup: 'Penutup' };
+  const NAMA_MODE = { diam: 'Layar sambutan', digicam: 'Slideshow foto', bukutamu: 'Dinding ucapan', kuis: 'Kuis pengantin', undian: 'Undian doorprize', susunan: 'Susunan acara', penutup: 'Penutup', angka: 'Angka acara' };
   const e = encodeURIComponent(slug);
   const SUMBER = { // mode → alamat layar TV produk + syarat paket
     digicam: (a) => a.paket?.['qr-digicam'] && kodeDigicam ? `../qr-digicam/tv/?e=${e}&k=${encodeURIComponent(kodeDigicam)}` : null,
@@ -26,7 +26,7 @@
     kuis: (a) => a.paket?.['kuis-pengantin'] ? `../kuis-pengantin/tv/?e=${e}` : null,
   };
   // Mode yang digambar halaman ini sendiri (bukan bingkai) + syarat tampilnya.
-  const BAGIAN = { diam: () => true, undian: () => true, susunan: (a) => kegiatan(a).length > 0, penutup: () => true };
+  const BAGIAN = { diam: () => true, undian: () => true, susunan: (a) => kegiatan(a).length > 0, penutup: () => true, angka: () => true };
   const ada = (m) => (BAGIAN[m] ? BAGIAN[m](acara) : !!(SUMBER[m] && SUMBER[m](acara)));
   const SIMPAN = `layar-acara:${slug}`;
   let acara = null, daftar = ['diam'], posisi = 0, papanT, versiRemote = 0, undianId = null;
@@ -136,6 +136,38 @@
     suDetik = setTimeout(isiSusunan, 1000 - (now % 1000));
   }
 
+  // ---------- angka hidup: hanya jumlah (fungsi layar_angka), dibaca tiap 10 detik selama tampil ----------
+  let angkaT;
+  const naikKe = (el, ke) => { // angka naik pelan ke nilai baru; tanpa gerak bila pengguna minta kurangi gerak
+    const dari = +el.dataset.n || 0, fmt = (n) => n.toLocaleString('id-ID');
+    el.dataset.n = ke;
+    if (dari === ke || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ringan')) { el.textContent = fmt(ke); return; }
+    let f = 0; const BINGKAI = 60; // ±1 detik di 60 fps; dihitung per bingkai supaya tidak bergantung jam
+    const langkah = () => { const p = Math.min(1, ++f / BINGKAI), e = 1 - (1 - p) ** 3; el.textContent = fmt(Math.round(dari + (ke - dari) * e)); if (p < 1 && +el.dataset.n === ke) requestAnimationFrame(langkah); };
+    requestAnimationFrame(langkah);
+  };
+  function isiAngka(d) {
+    let ada = 0;
+    for (const li of document.querySelectorAll('#angka [data-k]')) {
+      const n = Math.max(0, +d[li.dataset.k] || 0);
+      li.hidden = !n; if (n) { ada++; naikKe(li.querySelector('b'), n); }
+    }
+    $('#angka-ajak').hidden = ada > 0;
+    $('.angka-daftar').hidden = !ada;
+  }
+  async function tarikAngka() {
+    clearTimeout(angkaT);
+    if ($('#angka').hidden) return;
+    if (C.SUPABASE_URL && slug) {
+      try {
+        const r = await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/layar_angka`, { method: 'POST',
+          headers: { ...(C.SKEMA || {}), apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) });
+        if (r.ok) { const d = await r.json(); if (d) isiAngka(d); }
+      } catch {} // sinyal putus: angka terakhir tetap tampil
+    }
+    angkaT = setTimeout(tarikAngka, document.hidden ? 30000 : 10000);
+  }
+
   function isiPenutup(a) {
     const n = (a.names || []).filter(Boolean).slice(0, 2);
     $('#pe-nama').textContent = n.length === 2 ? `${n[0]} & ${n[1]}` : n[0] || a.label || '';
@@ -157,6 +189,7 @@
       for (const m of Object.keys(BAGIAN)) $(`#${m}`).hidden = m !== mode;
       if (mode === 'diam') pasNama();
       if (mode === 'susunan') { suKunci = ''; isiSusunan(); }
+      if (mode === 'angka') tarikAngka();
     } else {
       const src = SUMBER[mode](acara);
       if (bingkai.getAttribute('src') !== src) bingkai.src = src;

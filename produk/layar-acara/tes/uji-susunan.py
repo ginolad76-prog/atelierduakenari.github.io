@@ -15,14 +15,14 @@ hasil = []
 def cek(n, ok): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + n)
 STUB = "window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};"
 
-def buka(b, w, h, jam, a, baca=None):
+def buka(b, w, h, jam, a, baca=None, angka=None):
     pg = b.new_page(viewport={'width': w, 'height': h})
     pg.err = []; pg.on('pageerror', lambda e: pg.err.append(str(e)))
     pg.clock.set_fixed_time(datetime(2027, 6, 6, *jam, tzinfo=WITA))
     pg.route('**/undangan-digital/config.js', lambda r: r.fulfill(content_type='application/javascript', body=STUB))
     pg.route('https://fonts.**/**', lambda r: r.abort())
     pg.route('**/kuis-pengantin/tv/**', lambda r: r.fulfill(content_type='text/html', body='<p>kuis</p>'))
-    pg.route('https://stub.test/**', lambda r: r.fulfill(json=a if 'get_event' in r.request.url else (baca or {})))
+    pg.route('https://stub.test/**', lambda r: r.fulfill(json=a if 'get_event' in r.request.url else (angka if 'layar_angka' in r.request.url else (baca or {}))))
     pg.goto(BASE + '/produk/layar-acara/?e=sekar-wisnu'); pg.wait_for_selector('#memuat', state='hidden', timeout=8000); time.sleep(2.6)
     return pg
 mode = lambda pg: pg.evaluate("document.body.dataset.mode")
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     baca = {"keadaan": [{"peran": "utama", "mode": "penutup", "versi": 2}], "undian": None}
     for w, h in [(1280, 720), (1920, 1080)]:
         pg = buka(b, w, h, (21, 0), acara(), baca)
-        time.sleep(2.5)
+        pg.wait_for_timeout(2500)
         cek(f'{w}: remote memilih penutup', mode(pg) == 'penutup')
         t = pg.locator('#penutup').inner_text()
         cek(f'{w}: penutup berisi terima kasih + nama', 'Terima kasih' in t and 'Sekar' in t and 'Wisnu' in t)
@@ -94,6 +94,27 @@ with sync_playwright() as p:
         rapi(pg, w, h, '#penutup')
         pg.screenshot(path=f'{OUT}/penutup-{w}.png')
         pg.close()
+    # ---- irisan 4: angka hidup (hanya jumlah) ----
+    baca = {"keadaan": [{"peran": "utama", "mode": "angka", "versi": 2}], "undian": None}
+    for w, h in [(1280, 720), (1920, 1080)]:
+        pg = buka(b, w, h, (20, 0), acara(), baca, {"hadir": 128, "ucapan": 45, "foto": 1312})
+        pg.wait_for_timeout(4500)
+        cek(f'{w}: remote memilih angka hidup', mode(pg) == 'angka')
+        t = pg.locator('#angka').inner_text()
+        cek(f'{w}: tiga angka tampil ({t!r})', all(x in t for x in ['128', '45', '1.312']) and 'tamu hadir' in t and 'ucapan' in t and 'foto' in t)
+        rapi(pg, w, h, '#angka')
+        pg.screenshot(path=f'{OUT}/angka-{w}.png')
+        pg.close()
+    pg = buka(b, 1280, 720, (8, 0), acara(), baca, {"hadir": 0, "ucapan": 0, "foto": 0})
+    pg.wait_for_timeout(4500)
+    t = pg.locator('#angka').inner_text()
+    cek(f'semua nol: ajakan pindai QR, bukan angka 0 ({t!r})', 'Pindai' in t and '0' not in t)
+    pg.close()
+    pg = buka(b, 1280, 720, (20, 0), acara(), baca, {"hadir": 7, "ucapan": 0, "foto": 3})
+    pg.wait_for_timeout(4500)
+    t = pg.locator('#angka').inner_text()
+    cek(f'angka nol disembunyikan ({t!r})', '7' in t and '3' in t and 'ucapan' not in t)
+    pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos')
 sys.exit(0 if all(hasil) else 1)
