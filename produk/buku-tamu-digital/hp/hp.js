@@ -35,20 +35,33 @@
     { id: 'c2', nama: 'Dimas Pratama', pos: 'B', status: 'disetujui', dibuat: lalu(40), terakhir: lalu(1) }],
     log: [{ at: lalu(1), nama: 'Dimas Pratama', aksi: 'catat' }, { at: lalu(38), nama: null, aksi: 'setujui' }, { at: lalu(40), nama: 'Dimas Pratama', aksi: 'daftar' }] };
   const contoh = async (fn, a) => {
-    if (fn === 'gb_hp_list') return D;
+    // pratinjau: HP kedua datang di muat ulang kedua, supaya nyala kartu baru terlihat
+    if (fn === 'gb_hp_list') { if (++contoh.n === 2) D.hp.unshift({ id: 'c3', nama: 'Sari Kusuma', pos: 'A', status: 'menunggu', dibuat: new Date().toISOString() }); return D; }
     if (fn === 'gb_hp_atur') { D.hp.find((h) => h.id === a.p_id).status = a.p_status; D.log.unshift({ at: new Date().toISOString(), nama: null, aksi: a.p_status === 'disetujui' ? 'setujui' : 'cabut' }); }
     return null;
   };
+  contoh.n = 0;
 
   if (!slug) return status('Alamat kurang lengkap. Buka halaman ini dari dasbor pemilik.');
   if (!sesi && !demo) { $('#status').innerHTML = 'Masuk dulu di <a href="../../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.'; return; }
 
+  // waktu ramah: "baru saja", "5 menit lalu"; lebih dari 6 jam pakai tanggal & jam
+  const lalu2 = (t) => { if (!t) return '–'; const m = Math.round((Date.now() - new Date(t)) / 60000);
+    return m < 1 ? 'baru saja' : m < 60 ? `${m} menit lalu` : m < 360 ? `${Math.floor(m / 60)} jam lalu` : jam(t); };
+  const awal = (n) => esc((String(n || '?').trim()[0] || '?').toUpperCase());
+  const dilihat = new Set(); let pertama = true;   // kartu menunggu yang baru datang menyala sekali, bukan tiap muat ulang
   function kartu(h) {
     const el = document.createElement('div'); el.className = `hp-kartu ${h.status}`;
-    el.innerHTML = `<div class="hp-baris">${h.pos ? `<span class="hp-pos">Pos ${esc(h.pos)}</span>` : ''}<span class="hp-nama">${esc(h.nama)}</span></div>
-      <p class="hp-waktu">Daftar ${jam(h.dibuat)}${h.terakhir ? ` · terakhir aktif ${jam(h.terakhir)}` : ''}</p>
+    const aktif = h.status === 'disetujui' && h.terakhir && Date.now() - new Date(h.terakhir) < 10 * 60000;
+    const ket = h.status === 'menunggu' ? `Minta izin ${lalu2(h.dibuat)}`
+      : h.status === 'disetujui' ? (h.terakhir ? `${aktif ? '<span class="hp-titik" aria-hidden="true"></span>' : ''}Terakhir mencatat ${lalu2(h.terakhir)}` : `Disetujui · daftar ${lalu2(h.dibuat)}`)
+      : `Daftar ${jam(h.dibuat)}`;
+    el.innerHTML = `<span class="hp-inisial" aria-hidden="true">${awal(h.nama)}</span>
+      <div class="hp-isi"><div class="hp-baris"><span class="hp-nama">${esc(h.nama)}</span>${h.pos ? `<span class="hp-pos">Pos ${esc(h.pos)}</span>` : ''}</div>
+      <p class="hp-waktu">${ket}</p></div>
       <div class="hp-aksi">${h.status === 'menunggu' ? '<button type="button" class="btn btn-primary" data-s="disetujui">Setujui</button><button type="button" class="btn" data-s="dicabut">Tolak</button>'
         : h.status === 'disetujui' ? '<button type="button" class="btn" data-s="dicabut">Cabut akses</button>' : '<button type="button" class="btn" data-s="disetujui">Izinkan lagi</button>'}</div>`;
+    if (h.status === 'menunggu' && !dilihat.has(h.id)) { dilihat.add(h.id); if (!pertama) el.classList.add('baru'); }
     el.querySelectorAll('[data-s]').forEach((b) => { b.onclick = async () => {
       b.disabled = true;
       try { await (demo ? contoh : rpc)('gb_hp_atur', { p_id: h.id, p_status: b.dataset.s }); await muat(); }
@@ -56,16 +69,22 @@
     }; });
     return el;
   }
+  const KOSONG = { menunggu: 'Belum ada HP yang minta izin. Kru cukup memindai QR pos di meja, lalu namanya muncul di sini.',
+    disetujui: 'Belum ada HP yang boleh mencatat.', dicabut: 'Belum ada.' };
   async function muat() {
     try {
       const d = await (demo ? contoh : rpc)('gb_hp_list', { p_slug: slug });
       const grup = { menunggu: $('#tunggu'), disetujui: $('#aktif'), dicabut: $('#cabut') };
       Object.values(grup).forEach((g) => { g.innerHTML = ''; });
       for (const h of d.hp) grup[h.status].append(kartu(h));
-      for (const [s, g] of Object.entries(grup)) if (!g.children.length) g.innerHTML = `<p class="hp-kosong">${s === 'menunggu' ? 'Tidak ada HP yang menunggu.' : 'Belum ada.'}</p>`;
-      $('#log').innerHTML = d.log.slice(0, 60).map((l) => `<li>${jam(l.at)} · <b>${esc(l.nama || 'Pemilik')}</b> ${esc(AKSI[l.aksi] || l.aksi)}</li>`).join('') || '<li class="hp-kosong">Belum ada.</li>';
-      const n = d.hp.filter((h) => h.status === 'menunggu').length;
-      status(n ? `${n} HP menunggu persetujuan.` : 'Semua HP sudah diatur. Halaman ini diperbarui sendiri.');
+      pertama = false;
+      for (const [s, g] of Object.entries(grup)) if (!g.children.length) g.innerHTML = `<p class="hp-kosong">${KOSONG[s]}</p>`;
+      const hit = (s) => d.hp.filter((h) => h.status === s).length;
+      $('#n-tunggu').textContent = hit('menunggu'); $('#n-aktif').textContent = hit('disetujui'); $('#n-cabut').textContent = hit('dicabut');
+      $('#ringkas').classList.toggle('ada-tunggu', hit('menunggu') > 0);
+      $('#log').innerHTML = d.log.slice(0, 60).map((l) => `<li><time>${lalu2(l.at)}</time><span><b>${esc(l.nama || 'Pemilik')}</b> ${esc(AKSI[l.aksi] || l.aksi)}</span></li>`).join('') || '<li class="hp-kosong">Belum ada.</li>';
+      const n = hit('menunggu');
+      status(n ? `${n} HP menunggu persetujuan kalian.` : 'Semua HP sudah diatur. Halaman ini diperbarui sendiri.');
       document.title = `${n ? `(${n}) ` : ''}HP kru · Buku Tamu`;
     } catch (x) { status(/tidak ditemukan/.test(x.message) ? 'Acara ini bukan milik akun yang sedang masuk.' : 'Belum bisa memuat. Periksa sinyal.'); }
   }
