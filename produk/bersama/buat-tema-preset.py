@@ -16,7 +16,7 @@ NAMA = {
 
 # Tema yang masih ditawarkan. Yang lain bertanda "lama": tidak muncul di pilihan acara baru, tetapi acara yang sudah
 # memakainya tetap tampil normal. Mengembalikan satu tema = tambahkan di sini lalu jalankan skrip ini lagi.
-DIJUAL = {'gebyok-asri', 'jawa'}
+DIJUAL = {'gebyok-asri'}
 
 def var(css, name):
     m = re.search(rf'--{name}\s*:\s*([^;]+);', css)
