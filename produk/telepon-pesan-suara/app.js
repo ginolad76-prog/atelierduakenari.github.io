@@ -24,14 +24,14 @@
   function show(name) {
     document.querySelectorAll('[data-screen]').forEach((s) => (s.hidden = s.dataset.screen !== name));
     clearTimeout(idleTimer);
-    if (!['ringing', 'record'].includes(name)) { fase = 'diam'; cermin(null); }
+    if (!['izin', 'ringing', 'record'].includes(name)) { fase = 'diam'; cermin(null); }
     if (name === 'idle') teksDiam();
     // Tamu pergi di tengah jalan: kembali ke layar diam.
     const wait = { consent: 45e3, name: 60e3, review: 30e3, saved: 30e3, error: 30e3 }[name];
     // Tinjau: tamu pergi tanpa memilih → pesan tetap dikirim (ia sudah setuju dan merekam).
     if (wait) idleTimer = setTimeout(() => (name === 'review' ? keep() : show('idle')), wait);
     if (name !== 'name') stopScan();
-    $('#help').hidden = !['idle', 'consent', 'name', 'review'].includes(name);
+    $('#help').hidden = !['idle', 'consent', 'name', 'review', 'izin'].includes(name);
     $('#help-text').hidden = true; window.speechSynthesis?.cancel();
     const f = document.querySelector(`[data-screen="${name}"] input, [data-screen="${name}"] .key:not(.key-ghost)`);
     f?.focus({ preventScroll: true });
@@ -249,6 +249,11 @@
       $('#ring-title').textContent = T('Sedang menyapa Anda…');
       await greeting();
       if (my !== session) return;
+      if (video && !suaraSaja) { // kamera tidak dinyalakan sebelum tamu jelas setuju
+        const ok = await mintaIzin(my);
+        if (ok === null) return;
+        suaraSaja = !ok; teksIzin(); show('ringing');
+      }
       if (lewatGagang) { // tanpa layar ketik nama: minta tamu menyebutkan namanya
         $('#ring-title').textContent = T('Sebutkan nama Anda dulu, ya');
         await ucap([T('Setelah bunyi tuut, sebutkan nama Anda, lalu sampaikan ucapan.'),
@@ -284,6 +289,26 @@
       stream.getVideoTracks().forEach((t) => t.stop()); stream = new MediaStream(stream.getAudioTracks());
     }
     record(stream, my);
+  }
+  // Izin rekam wajah (data pribadi). Waktu baca memakai kecepatan orang tua (±1,5 kata per detik) + 5 detik, minimal 15 detik.
+  // Tidak memilih sampai waktu habis = hanya suara (pilihan paling aman). Diangkat/ditutup ulang = batal (null).
+  function mintaIzin(my) {
+    const teks = [`${T('Wajah dan suara Anda direkam paling lama')} ${cfg.max_seconds} ${T('detik, khusus untuk pengantin.')}`,
+      $('#film-note').hidden ? '' : T('Bisa diputar di film pesan suara pengantin.'),
+      T('Anda bisa minta dihapus kapan saja lewat QR sesudah merekam.')].filter(Boolean).join(' ');
+    const detik = Number(cfg.izin_detik) > 0 ? Number(cfg.izin_detik) : Math.max(15, Math.ceil(teks.split(/\s+/).length / 1.5) + 5);
+    $('#izin-teks').textContent = teks;
+    $('#izin-batas').textContent = `${T('Kalau tidak memilih dalam')} ${detik} ${T('detik, hanya suara Anda yang direkam.')}`;
+    $('[data-screen="izin"]').dataset.detik = detik;
+    show('izin');
+    ucap(`${T('Boleh wajah Anda direkam untuk pengantin?')} ${T('Sentuh Setuju di layar. Kalau tidak memilih, hanya suara Anda yang direkam.')}`);
+    return new Promise((resolve) => {
+      const akhir = (v) => { clearTimeout(waktu); clearInterval(jaga); $('#izin-setuju').onclick = $('#izin-suara').onclick = null; window.speechSynthesis?.cancel(); resolve(v); };
+      const waktu = setTimeout(() => akhir(false), detik * 1000);
+      const jaga = setInterval(() => { if (my !== session) akhir(null); }, 200);
+      $('#izin-setuju').onclick = () => akhir(true);
+      $('#izin-suara').onclick = () => akhir(false);
+    });
   }
   // Kamera gagal, ditolak, atau tablet hampir penuh: tetap rekam suaranya saja.
   async function ambilAlir() {
@@ -784,12 +809,14 @@
     id: {
       idle: 'Sentuh layar ini atau angkat gagang telepon. Anda akan mendengar sapaan pengantin, lalu bunyi tuut. Setelah itu, bicaralah seperti menelepon.',
       consent: 'Pesan suara Anda akan disimpan untuk pengantin. Sentuh tombol Setuju untuk lanjut, atau Batal kalau tidak jadi.',
+      izin: 'Kamera tablet ingin merekam wajah Anda untuk pengantin. Sentuh Setuju, rekam video. Kalau tidak mau, sentuh Suara saja.',
       name: 'Ketik nama Anda, lalu sentuh Mulai menelepon. Setelah bunyi tuut, sampaikan ucapan Anda.',
       review: 'Pesan Anda sudah terekam. Sentuh Kirim pesan. Kalau mau mengulang, sentuh Rekam ulang.',
     },
     en: {
       idle: 'Touch the screen or pick up the handset. You will hear the couple’s greeting, then a beep. After that, speak as if on a phone call.',
       consent: 'Your voice message will be kept for the couple. Touch I agree to continue, or Cancel.',
+      izin: 'The tablet camera would like to record your face for the couple. Touch Agree, record video. If not, touch Voice only.',
       name: 'Type your name, then touch Start the call. After the beep, say your message.',
       review: 'Your message is recorded. Touch Send message. To try again, touch Record again.',
     },

@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="ikon-dk-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 <script src="../bersama/bunyi.js" defer></script>
@@ -120,6 +120,17 @@
         </div>
       </section>
 
+      <!-- 4a. Izin rekam wajah (tambahan video): kamera baru menyala sesudah tamu menyentuh Setuju -->
+      <section class="screen" data-screen="izin" aria-labelledby="izin-judul" hidden>
+        <h1 id="izin-judul" data-t>Boleh wajah Anda direkam?</h1>
+        <p class="izin-teks" id="izin-teks"></p>
+        <div class="row">
+          <button class="key key-big" id="izin-setuju" data-t>Setuju, rekam video</button>
+          <button class="key key-ghost" id="izin-suara" data-t>Suara saja</button>
+        </div>
+        <p class="small izin-batas" id="izin-batas"></p>
+      </section>
+
       <!-- 4. Nada sambung + sapaan -->
       <section class="screen" data-screen="ringing" data-bunyi-diam hidden>
         <div class="dial dialing" aria-hidden="true"></div>
@@ -128,7 +139,6 @@
         <p class="lead" id="ring-step">Menyambungkan…</p>
         <p class="small consent-line" id="izin"></p>
         <div class="row">
-          <button class="key key-ghost" id="ringing-suara" data-suara data-t aria-pressed="false" hidden>Suara saja, tanpa video</button>
           <button class="key key-ghost" id="hangup-early" data-t>Tutup telepon</button>
         </div>
       </section>

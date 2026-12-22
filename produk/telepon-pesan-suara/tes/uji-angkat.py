@@ -12,7 +12,8 @@ B = f"http://127.0.0.1:{srv.server_port}/telepon-pesan-suara/"; gagal = []
 def cek(nama, ok, info=""):
     print(("LULUS  " if ok else "GAGAL  ") + nama + (f"  ({info})" if info != "" else "")); ok or gagal.append(nama)
 # Dibuat cepat: nada dan suara mesin dipendekkan; perilaku lain asli.
-CEPAT = """window.speechSynthesis && (speechSynthesis.speak = (u) => { (window.UCAP ||= []).push(u.text); setTimeout(() => u.onend && u.onend(), 150); });"""
+CEPAT = """{const g0 = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = (c) => { if (c.video && document.body.dataset.gagang !== 'belum') window.KAMERA_DIMINTA = true; return g0(c); };}
+window.speechSynthesis && (speechSynthesis.speak = (u) => { (window.UCAP ||= []).push(u.text); setTimeout(() => u.onend && u.onend(), 150); });"""
 TANPA_KAMERA = """{const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = (c) => c.video ? Promise.reject(new DOMException('x', 'NotAllowedError')) : g(c);}"""
 PESAN = """async () => { const d = await new Promise((r) => { const q = indexedDB.open('telepon-pesan-suara', 1); q.onupgradeneeded = () => q.result.createObjectStore('messages', { keyPath: 'id' }).createIndex('event_slug', 'event_slug'); q.onsuccess = () => r(q.result); });
@@ -37,8 +38,13 @@ with sync_playwright() as pw:
     p = buka(GV)
     cek("sebelum siap: layar meminta satu sentuhan kru", "sekali" in p.inner_text("#idle-title").lower(), p.inner_text("#idle-title"))
     siap(p); foto(p, "1-siap")
-    p.keyboard.down("Space"); tunggu(p, "ringing")
-    cek("izin wajah dan suara tampil sebelum merekam", "wajah" in p.inner_text("#izin").lower() and p.is_visible("#ringing-suara"), p.inner_text("#izin"))
+    p.keyboard.down("Space"); tunggu(p, "izin", 20000)
+    cek("izin wajah tampil di layar sendiri sebelum kamera menyala", "wajah" in p.inner_text("#izin-teks").lower() and p.evaluate("!window.KAMERA_DIMINTA"), p.inner_text("#izin-teks"))
+    ukur = p.evaluate("() => { const t = getComputedStyle(document.querySelector('#izin-teks')); return [parseFloat(t.fontSize), t.opacity]; }")
+    cek("teks izin minimal 16 px dan tidak dipudarkan", ukur[0] >= 16 and ukur[1] == "1", ukur)
+    cek("waktu baca untuk orang tua minimal 15 detik", p.evaluate("+document.querySelector('[data-screen=izin]').dataset.detik") >= 15)
+    p.wait_for_timeout(12000); cek("tamu lambat membaca: 12 detik kemudian belum merekam", layar(p) == "izin" and p.evaluate("!window.KAMERA_DIMINTA"))
+    p.click("#izin-setuju")
     p.wait_for_selector("[data-screen=ringing] .cermin", state="visible", timeout=15000); foto(p, "2-hitung")
     muat = "() => [...document.querySelectorAll('[data-screen]:not([hidden]) .key')].filter((b) => b.offsetParent).every((b) => b.getBoundingClientRect().bottom <= innerHeight)"
     cek("iPad mendatar: semua tombol hitung mundur terlihat tanpa menggulir", p.evaluate(muat))
@@ -52,19 +58,21 @@ with sync_playwright() as pw:
     cek("isi video ada, tidak ditaruh di daftar pesan", m[0]["isi"] > 20000 and m[0]["diBaris"] == 0)
     p.keyboard.down("Space"); tunggu(p, "ringing"); cek("diangkat lagi dari layar terima kasih: panggilan baru", True)
     p.keyboard.up("Space"); tunggu(p, "idle"); cek("langsung ditutup sebelum rekam: tidak ada pesan", len(p.evaluate(PESAN)) == 1)
-    p.keyboard.down("Space"); tunggu(p, "record", 20000); p.wait_for_timeout(500); p.keyboard.up("Space"); tunggu(p, "idle")
+    p.evaluate("window.KAMERA_DIMINTA = false"); p.keyboard.down("Space"); tunggu(p, "izin", 20000); p.keyboard.up("Space"); tunggu(p, "idle")
+    cek("ditutup saat membaca izin: tidak ada pesan, kamera tidak pernah menyala", len(p.evaluate(PESAN)) == 1 and p.evaluate("!window.KAMERA_DIMINTA"))
+    p.keyboard.down("Space"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(500); p.keyboard.up("Space"); tunggu(p, "idle")
     cek("rekaman terlalu pendek tidak disimpan", len(p.evaluate(PESAN)) == 1)
     # Diangkat lagi saat masih menyimpan: pesan pertama utuh, panggilan kedua jalan.
     p.evaluate("() => { const s = TPS_VIDEO.simpan; TPS_VIDEO.simpan = async (...a) => { await new Promise((r) => setTimeout(r, 900)); return s(...a); }; }")
-    p.keyboard.down("Space"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("Space"); p.wait_for_timeout(250); p.keyboard.down("Space")
+    p.keyboard.down("Space"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("Space"); p.wait_for_timeout(250); p.keyboard.down("Space")
     tunggu(p, "ringing"); cek("diangkat saat menyimpan: pesan sebelumnya tetap tersimpan", len(p.evaluate(PESAN)) == 2)
     # Suara saja
-    p.wait_for_selector("#ringing-suara", state="visible"); p.click("#ringing-suara"); cek("setelah pilih suara saja, izin tidak menyebut wajah", "wajah" not in p.inner_text("#izin").lower(), p.inner_text("#izin"))
+    tunggu(p, "izin", 20000); p.click("#izin-suara"); tunggu(p, "ringing"); cek("setelah pilih suara saja, tulisan tidak menyebut wajah", "wajah" not in p.inner_text("#izin").lower(), p.inner_text("#izin"))
     tunggu(p, "record", 20000); cek("suara saja: cermin tidak tampil", not p.is_visible("[data-screen=record] .cermin")); p.wait_for_timeout(2000); p.keyboard.up("Space"); tunggu(p, "saved")
     m = p.evaluate(PESAN); cek("suara saja tersimpan sebagai audio", len(m) == 3 and not m[2]["video"] and m[2]["mime"].startswith("audio/"), m[2]["mime"])
     # Gagang tercabut: trek mikrofon berakhir
     p.evaluate("() => { const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async (c) => (window.ALIR = await g(c)); }")
-    p.keyboard.down("Space"); tunggu(p, "record", 20000); p.wait_for_timeout(2200)
+    p.keyboard.down("Space"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2200)
     p.evaluate("() => { const t = ALIR.getAudioTracks()[0]; t.stop(); t.dispatchEvent(new Event('ended')); }"); tunggu(p, "saved")
     cek("gagang tercabut saat merekam: yang sudah terekam disimpan", len(p.evaluate(PESAN)) == 4); p.keyboard.up("Space")
     # Halaman pengantin dan dengar ulang memutar video
@@ -76,13 +84,17 @@ with sync_playwright() as pw:
     q.goto(tautan); q.wait_for_selector("#player-video", state="visible"); cek("QR tamu: video bisa ditonton ulang", True); q.close()
     cek("tanpa error JavaScript", not p.salah, p.salah); p.context.close()
 
-    p = buka(GV, ukuran=(390, 844)); siap(p); p.keyboard.down("Space"); tunggu(p, "record", 20000); p.wait_for_timeout(900); foto(p, "7-hp")
-    cek("HP tegak: tidak melebar ke samping", p.evaluate("document.documentElement.scrollWidth <= innerWidth")); p.context.close()
-    p = buka(GV, awal=TANPA_KAMERA); siap(p); p.keyboard.down("Space"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("Space"); tunggu(p, "saved"); m = p.evaluate(PESAN)
+    for nama, uk, besar in (("iPad tegak", (820, 1180), False), ("HP tegak", (390, 844), False), ("teks sistem 200%", (1180, 820), True)):
+        p = buka(GV, ukuran=uk, awal="document.documentElement.style.zoom = '1.6';" if besar else ""); siap(p); p.keyboard.down("Space"); tunggu(p, "izin", 20000)
+        p.locator("#izin-setuju").scroll_into_view_if_needed(); foto(p, "8-izin-" + nama.split()[0].lower() + ("-besar" if besar else ""))
+        cek(f"{nama}: layar izin tidak melebar dan tombol setuju bisa disentuh", p.evaluate("document.documentElement.scrollWidth <= innerWidth") and p.locator("#izin-setuju").is_visible()
+            and p.evaluate("() => { const r = document.querySelector('#izin-setuju').getBoundingClientRect(); return r.height >= 44 && r.bottom <= innerHeight; }")); p.context.close()
+    p = buka(GV, awal=TANPA_KAMERA); siap(p); p.keyboard.down("Space"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("Space"); tunggu(p, "saved"); m = p.evaluate(PESAN)
     cek("kamera ditolak: otomatis suara saja", len(m) == 1 and not m[0]["video"] and m[0]["mime"].startswith("audio/")); p.context.close()
 
-    ev = json.loads((AKAR / "undangan-digital/events/contoh-minimal.json").read_text(encoding="utf-8")); ev["audio_guestbook"] = {"max_seconds": 3}
-    p = buka(GV, acara=ev); siap(p); p.keyboard.down("Space"); tunggu(p, "record", 20000); tunggu(p, "saved", 8000)
+    ev = json.loads((AKAR / "undangan-digital/events/contoh-minimal.json").read_text(encoding="utf-8")); ev["audio_guestbook"] = {"max_seconds": 3, "izin_detik": 3}
+    p = buka(GV, acara=ev); siap(p); p.keyboard.down("Space"); tunggu(p, "izin", 20000); tunggu(p, "record", 20000)
+    cek("waktu baca habis tanpa pilihan: hanya suara, kamera tidak menyala", not p.is_visible("[data-screen=record] .cermin") and p.evaluate("!window.KAMERA_DIMINTA")); tunggu(p, "saved", 8000)
     cek("gagang lupa ditutup: berhenti di batas waktu dan tersimpan", len(p.evaluate(PESAN)) == 1 and "kembali" in p.inner_text("#taruh").lower(), p.inner_text("#taruh"))
     p.click("[data-screen=saved] [data-go=idle]"); cek("layar diam mengingatkan menaruh gagang", "kembali" in p.inner_text("#idle-title").lower(), p.inner_text("#idle-title"))
     p.keyboard.up("Space"); p.wait_for_timeout(200); cek("setelah ditaruh, siap untuk tamu berikutnya", "angkat" in p.inner_text("#idle-title").lower()); p.context.close()
@@ -90,6 +102,8 @@ with sync_playwright() as pw:
     p = buka("?e=contoh-minimal&gagang=ketuk"); siap(p); p.keyboard.press("Space"); tunggu(p, "ringing"); cek("tanpa tambahan video: izin hanya suara", "wajah" not in p.inner_text("#izin").lower())
     tunggu(p, "record", 20000); p.wait_for_timeout(1900); p.keyboard.press("Space"); tunggu(p, "saved"); m = p.evaluate(PESAN); cek("satu ketukan per angkat/tutup: tersimpan audio", len(m) == 1 and not m[0]["video"]); p.context.close()
 
+    p = buka("?e=contoh-minimal&video=1"); p.click("#start"); tunggu(p, "name"); p.click("#call"); tunggu(p, "izin", 20000)
+    cek("alur sentuh dengan video: tetap lewat layar izin", p.evaluate("!window.KAMERA_DIMINTA")); p.context.close()
     # Alur sentuh lama (tanpa gagang, tanpa video) tetap sama; lalu menu kru mengatur tombol.
     p = buka("?e=contoh-minimal"); p.click("#start"); tunggu(p, "name"); p.fill("#guest-name", "Tante Rina"); p.click("#call"); tunggu(p, "record", 20000); p.wait_for_timeout(1900); p.click("#stop"); tunggu(p, "saved")
     m = p.evaluate(PESAN); cek("alur sentuh lama tetap jalan", m[0]["name"] == "Tante Rina" and m[0]["mime"].startswith("audio/") and not m[0]["video"])
@@ -117,10 +131,10 @@ with sync_playwright() as pw:
         c = br.new_context(viewport={"width": 1180, "height": 820}, service_workers="block")
         c.route("**/undangan-digital/config.js", lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x'};", content_type="text/javascript"))
         c.route("https://stub.test/**", jawab); c.add_init_script(CEPAT + KODE + "localStorage.setItem('telepon:gagang', JSON.stringify({mode:'tahan',tombol:'F9'}));"); p = c.new_page(); p.goto(B + "?e=contoh-minimal"); tunggu(p, "idle"); siap(p); return p, jejak
-    p, j = server(False); p.keyboard.down("F9"); tunggu(p, "record", 20000); p.wait_for_timeout(2500); p.keyboard.up("F9"); tunggu(p, "saved"); p.wait_for_function("document.querySelector('#queue-btn').dataset.state === 'ok'", timeout=9000)
+    p, j = server(False); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2500); p.keyboard.up("F9"); tunggu(p, "saved"); p.wait_for_function("document.querySelector('#queue-btn').dataset.state === 'ok'", timeout=9000)
     cek("video terunggah dan tercatat", j["sign"][0]["ext"] in ("mp4", "webm") and j["sign"][0]["size"] > 20000 and j["reg"][0]["p_mime"].startswith("video/"), j["sign"][0]); p.context.close()
-    p, j = server(True); p.keyboard.down("F9"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved")
-    p.wait_for_timeout(600); p.keyboard.down("F9"); tunggu(p, "ringing"); p.click("#ringing-suara"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved"); p.wait_for_timeout(1500)
+    p, j = server(True); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved")
+    p.wait_for_timeout(600); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-suara"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved"); p.wait_for_timeout(1500)
     cek("server belum menerima video: pesan suara tetap terkirim, video aman di tablet", len(j["reg"]) == 1 and [x["status"] for x in p.evaluate(PESAN)] == ["local", "done"] and "video" in p.inner_text("#queue-label"), p.inner_text("#queue-label")); p.context.close()
     br.close()
 srv.shutdown(); print(f"\n{len(gagal)} gagal" + (": " + "; ".join(gagal) if gagal else "")); sys.exit(bool(gagal))

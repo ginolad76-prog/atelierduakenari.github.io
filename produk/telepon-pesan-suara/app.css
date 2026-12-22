@@ -357,3 +357,7 @@ dialog h3 { margin: 22px 0 8px; font: 600 15px var(--tema-huruf-teks); letter-sp
   .screen:has(.cermin:not([hidden])) > :not(.cermin-kotak, .cermin) { grid-column: 2; }
   .screen .cermin { max-height: 56vh; }
 }
+
+/* Layar izin rekam wajah: teks penuh (tanpa dipudarkan), besar, terbaca orang tua */
+.izin-teks { margin: 0; max-width: 32ch; font-size: clamp(20px, 2.8vw, 26px); line-height: 1.5; color: var(--tema-fg); text-wrap: pretty; }
+.izin-batas { opacity: 1; }
