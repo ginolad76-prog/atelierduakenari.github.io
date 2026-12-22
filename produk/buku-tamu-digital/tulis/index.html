@@ -30,7 +30,7 @@
   <div class="lang-pick" id="lang" role="group" aria-label="Bahasa" hidden><button type="button" data-l="id">ID</button><button type="button" data-l="en">EN</button></div>
   <p class="kicker" data-t>Buku Tamu</p>
   <h1 class="tulis-names" id="names"></h1>
-  <p class="muted" id="lead" data-t>Tulis ucapan dan doa. Ucapan Anda akan tampil di layar acara.</p>
+  <p class="muted" id="lead" data-t>Tulis ucapan dan doa. Nanti muncul di layar acara.</p>
 
   <div class="seg-tabs" role="group" aria-label="Jenis pesan">
     <button type="button" data-kind="wish" aria-pressed="true" data-t>Ucapan</button>
@@ -40,7 +40,7 @@
 
   <form id="form" class="form" novalidate>
     <div class="field">
-      <label for="name" data-t>Nama Anda</label>
+      <label for="name" data-t>Nama</label>
       <input id="name" name="name" autocomplete="name" maxlength="60" required>
     </div>
     <div class="field">
@@ -55,9 +55,9 @@
   </form>
 
   <section id="done" class="done" hidden tabindex="-1" aria-live="polite">
-    <p class="done-mark" aria-hidden="true">✓</p>
+    <p class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></p>
     <h2 id="done-title" data-t>Terima kasih!</h2>
-    <p id="done-msg">Ucapan Anda sedang terbang ke layar.</p>
+    <p id="done-msg">Ucapan sedang terbang ke layar.</p>
     <div class="done-bagi">
       <button type="button" class="btn btn-primary" id="kartu" hidden data-t>Simpan kartu ucapan</button>
       <button type="button" class="btn" id="again" data-t>Tulis ucapan lagi</button>
@@ -66,7 +66,7 @@
       <a class="btn" id="ke-kamera" hidden target="_blank" rel="noopener">Foto pakai kamera acara</a>
     </div>
     <a class="minta-hapus" id="kenangan" hidden>Kenangan saya di acara ini</a>
-    <p class="ajak" id="ajak" hidden>Suka buku tamu ini? <a href="../../../website/?dari=buku-tamu" target="_blank" rel="noopener">Pakai juga di acara Anda</a></p>
+    <p class="ajak" id="ajak" hidden>Suka buku tamu ini? <a href="../../../website/?dari=buku-tamu" target="_blank" rel="noopener">Pakai juga di acara kalian</a></p>
     <a class="minta-hapus" id="minta-hapus" data-t>Minta hapus data saya</a>
   </section>
 

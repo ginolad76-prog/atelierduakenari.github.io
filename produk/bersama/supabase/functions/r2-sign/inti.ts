@@ -81,10 +81,16 @@ export const PRIBADI_TYPES: Record<string, { mime: string; max: number }> = {
   mp3: TYPES.mp3, m4a: TYPES.m4a, jpg: TYPES.jpg, png: TYPES.png, webp: TYPES.webp, json: { mime: 'application/json', max: 5e5 },
 };
 export const PRIBADI_EXT = Object.keys(PRIBADI_TYPES);
-export type PribadiReq = { op: 'list' } | { op: 'put'; name: string; ext: string; size: number } | { op: 'get' | 'hapus'; files: string[] };
+export type PribadiReq = { op: 'list' } | { op: 'lama' } | { op: 'salin-lama'; dari: string } | { op: 'put'; name: string; ext: string; size: number } | { op: 'get' | 'hapus'; files: string[] };
 export function validatePribadi(b: any): PribadiReq {
   const op = b?.op;
   if (op === 'list') return { op };
+  // Pindahan project (Des 2026) mengganti id akun: lagu lama tertinggal di pribadi/<id lama>/. 'lama' = cari, 'salin-lama' = salin ke folder sendiri.
+  if (op === 'lama') return { op };
+  if (op === 'salin-lama') {
+    if (typeof b.dari !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(b.dari)) throw new Error('BAD_FILES');
+    return { op, dari: b.dari };
+  }
   if (op === 'put') {
     const ext = String(b.ext || '').toLowerCase(), t = PRIBADI_TYPES[ext];
     if (!t) throw new Error('BAD_TYPE');
@@ -152,6 +158,33 @@ export function validateKoi(b: any): KoiReq {
   throw new Error('BAD_MODE');
 }
 export const kunciKoi = (path: string) => `koi-booth/${path}`;
+
+// Channel Koi (website Koi, schema public): folder channel/<station>/<tanggal>/<id>.<ext>, TERPISAH dari events/ (pagar Kenari).
+// unggah = pemilik Koi yang login (SQL channel_boleh_unggah); putar = siapa saja, tapi hanya file lagu channel yang tampil (channel_boleh_lihat).
+export const CHANNEL_TYPES: Record<string, { mime: string; max: number }> = { mp3: TYPES.mp3, m4a: TYPES.m4a, webp: TYPES.webp, jpg: TYPES.jpg };
+const STATION = /^[a-z0-9-]{2,30}$/;
+export type ChannelReq = { op: 'unggah'; station: string; ext: string; size: number } | { op: 'putar'; station: string; files: string[] };
+export function validateChannel(b: any): ChannelReq {
+  const station = b?.station;
+  if (typeof station !== 'string' || !STATION.test(station)) throw new Error('BAD_SLUG');
+  if (b.op === 'unggah') {
+    const ext = String(b.ext || '').toLowerCase(), t = CHANNEL_TYPES[ext];
+    if (!t) throw new Error('BAD_TYPE');
+    if (!Number.isInteger(b.size) || b.size <= 0 || b.size > t.max) throw new Error('BAD_SIZE');
+    return { op: 'unggah', station, ext, size: b.size };
+  }
+  if (b.op === 'putar') {
+    const pola = new RegExp(`^channel/${station}/[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9a-f-]{36}\\.(mp3|m4a|webp|jpg)$`);
+    const files = Array.isArray(b.files) ? b.files.slice(0, 50) : [];
+    if (!files.length || files.some((f: unknown) => typeof f !== 'string' || !pola.test(f))) throw new Error('BAD_FILES');
+    return { op: 'putar', station, files };
+  }
+  throw new Error('BAD_MODE');
+}
+export function kunciChannel(station: string, now: Date, id: string, ext: string): string {
+  const day = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10); // tanggal WITA
+  return `channel/${station}/${day}/${id}.${ext}`;
+}
 
 // Rewrites every file address of one event inside its config (photos, gallery, music, theme pictures) to the new base.
 export function gantiAlamat(config: unknown, lama: string, baru: string): { config: unknown; jumlah: number } {

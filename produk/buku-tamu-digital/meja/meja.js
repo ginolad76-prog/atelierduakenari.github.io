@@ -50,7 +50,7 @@
 
   // ---------- gerbang HP usher (QR pos): daftar -> tunggu persetujuan pemilik -> mulai ----------
   function gerbangHp(m) {
-    ['#s-cari', '#s-tamu', '#s-ok'].forEach((s) => { $(s).hidden = true; }); $('#s-hp').hidden = false;
+    ['#s-cari', '#s-tamu', '#s-ok', '.mj-stat'].forEach((s) => { $(s).hidden = true; }); $('#s-hp').hidden = false;   // angka meja baru tampil sesudah HP disetujui
     const tunggu = () => {
       $('#hp-form').hidden = true; $('#hp-tunggu').hidden = false; $('#hp-h').textContent = 'HP sudah terdaftar';
       const cek = setInterval(async () => { try { if (await BT.meja.statusHp() === 'disetujui') { clearInterval(cek); location.reload(); } } catch {} }, 4000);
@@ -65,7 +65,7 @@
     $('#hp-form').addEventListener('submit', async (e) => {
       e.preventDefault(); fail('#hp-err');
       const nama = $('#hp-nama').value.trim();
-      if (!nama) { fail('#hp-err', 'Tulis nama Anda dulu.'); $('#hp-nama').focus(); return; }
+      if (!nama) { fail('#hp-err', 'Tulis nama dulu.'); $('#hp-nama').focus(); return; }
       $('#hp-kirim').disabled = true;
       try { const st = await BT.meja.daftarHp(nama); if (st === 'disetujui') return location.reload(); tunggu(); }
       catch (x) { fail('#hp-err', /waktu acara/.test(x.message) ? 'QR ini sudah tidak berlaku.' : /Terlalu banyak/.test(x.message) ? 'Terlalu banyak HP menunggu di pos ini. Hubungi pemilik acara.' : net(x) ? 'Sinyal lemah. Coba lagi.' : 'Belum terdaftar. Coba lagi.'); }
@@ -85,9 +85,13 @@
   }
   function angka() {
     const l = Object.values(log());
-    $('#n-tamu').textContent = l.length;
-    $('#n-orang').textContent = l.reduce((a, r) => a + (r.pax || 1), 0);
-    $('#n-hadiah').textContent = l.reduce((a, r) => a + r.n, 0);
+    const isi = (s, v) => {   // angka yang bertambah berdenyut sekali (CSS .naik; diam di reduced-motion)
+      const e = $(s), lama = e.textContent; if (lama === String(v)) return;
+      e.textContent = v; if (Number(v) > Number(lama)) { e.classList.remove('naik'); void e.offsetWidth; e.classList.add('naik'); }
+    };
+    isi('#n-tamu', l.length);
+    isi('#n-orang', l.reduce((a, r) => a + (r.pax || 1), 0));
+    isi('#n-hadiah', l.reduce((a, r) => a + r.n, 0));
     const baru = l.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
     $('#baru').innerHTML = baru.map((r) => `<li><button type="button" data-id="${r.id}"><span>${BT.esc(r.nama)}</span>
       <span class="tag">${r.pax} orang · ${r.n ? `${r.n} hadiah` : 'tanpa hadiah'}</span></button></li>`).join('')
@@ -241,12 +245,17 @@
 
   function selesai(nama, v, offline, r) {
     const nomor = v.hadiah.map((h) => h.nomor).filter(Boolean);
-    $('#ok-h').textContent = nomor.length ? `${nama} tercatat · tempel stempel ${nomor.join(', ')}` : `${nama} tercatat`;
+    $('#ok-h').textContent = `${nama} tercatat`;
+    // nomor stempel dibuat besar seperti label kertas: usher membacanya sambil menempel stempel di kado
+    $('#ok-nomor').hidden = !nomor.length;
+    $('#ok-nomor').innerHTML = nomor.length ? `<p class="lbl">Tempel stempel</p><div>${nomor.map((x) => `<span class="mj-stempel">${BT.esc(x)}</span>`).join('')}</div>` : '';
     // tamu undangan yang sudah masuk lewat pos lain: usher langsung tahu
     const lain = r && r.first === false && r.pos_awal && r.pos_awal !== POS ? ` · sudah tercatat di Pos ${r.pos_awal}${r.at_awal ? `, ${BT.fmt(r.at_awal, { hour: '2-digit', minute: '2-digit' })}` : ''}` : '';
     $('#ok-p').textContent = `${v.pax} orang${v.hadiah.length ? ` · ${v.hadiah.length} hadiah` : ''}${lain}${offline ? ' · tersimpan di HP, terkirim otomatis saat sinyal kembali (belum tersinkron)' : ''}`;
+    const lama = nomor.length || (r && r.first === false) ? 3500 : 2200;   // waktu membaca nomor stempel
+    $('#s-ok').style.setProperty('--lama', `${lama}ms`);   // garis waktu di bawah: kapan layar kembali sendiri
     show('#s-ok'); $('#s-ok').focus();
-    setTimeout(kembali, nomor.length || (r && r.first === false) ? 3500 : 2200); // time to read the stamp number
+    setTimeout(kembali, lama);
   }
   function kembali() {
     show('#s-cari'); $('#q').value = ''; $('#kode').value = ''; $('#hasil').innerHTML = ''; fail('#err');

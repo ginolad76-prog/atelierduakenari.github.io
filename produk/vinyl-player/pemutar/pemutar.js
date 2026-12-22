@@ -5,7 +5,7 @@
 import { rpc, urlFile, keadaan, posisiRuang, slug, qs, siap, contoh, bacaKode, simpanKode, uuid, $, esc, fmtWaktu, jagaLayar } from '../bersama/api.js';
 import { Turntable } from '../bersama/vinyl.js';
 import { Pemutar, sesiMedia } from '../bersama/audio.js';
-import { proses, goyang } from '../bersama/interaksi.js';
+import { proses, goyang, ganti } from '../bersama/interaksi.js';
 
 const layarSaja = qs.get('layar') === '1';
 const modeKru = qs.get('kru') === '1';
@@ -33,8 +33,10 @@ const lapor = (args) => rpc('vinyl_host', { p_slug: slug, p_code: kode, ...args 
 
 async function renderInfo() {
   const st = paket.state, tr = paket.track, ev = paket.event, l = playlist();
-  $('#judul').textContent = tr ? tr.title : 'Belum ada lagu';
-  $('#artis').textContent = tr ? tr.artist : 'Pilih lagu dari remote';
+  // Layar ini dilihat tamu: saat belum ada lagu, sapa tamu (bukan petunjuk untuk kru).
+  ganti($('#judul'), tr ? tr.title : 'Sebentar lagi musik dimulai');
+  ganti($('#artis'), tr ? tr.artist : '\u00a0');
+  $('.info').classList.toggle('kosong', !tr);
   $('#tg').classList.toggle('main', st.status === 'playing');
   const i = l.findIndex((t) => t.id === tr?.id), nx = l.length && tr ? l[(i + 1) % l.length] : null;
   $('#berikut').innerHTML = nx ? `Berikutnya: <b>${esc(nx.title)}</b>` : '';
@@ -56,7 +58,7 @@ function terapkanAcara() {
   DK_TEMA.terapkan(ev.theme);
   tt.setStyle(ev.vinyl.gaya || 'acara');
   tt.el.style.setProperty('--tt-font', getComputedStyle(document.documentElement).getPropertyValue('--tema-huruf-judul'));
-  $('#acara').textContent = ev.title;
+  $('#acara').textContent = ev.title; $('#mulai-acara').textContent = ev.title;
   $('#pesan').textContent = (paket.phase === 'live' ? ev.vinyl.pesan_sambut : ev.vinyl.pesan_tutup) || '';
   document.title = `Pemutar · ${ev.title}`;
 }

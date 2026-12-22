@@ -3,7 +3,7 @@
 import { rpc, urlFile, slug, qs, siap, contoh, $, esc, fmtWaktu } from './bersama/api.js';
 import { Turntable } from './bersama/vinyl.js';
 import { Pemutar, sesiMedia } from './bersama/audio.js';
-import { tanda, getar } from './bersama/interaksi.js';
+import { tanda, getar, ganti } from './bersama/interaksi.js';
 
 const kunci = qs.get('k') || (contoh ? 'contoh1234' : '');
 const FASE = { live: 'Lagu untuk hari kami', keepsake: 'Piringan kenangan', ended: 'Arsip sudah ditutup' };
@@ -40,7 +40,7 @@ async function render() {
 
 function tampilkan() {
   const t = lagu[idx];
-  $('#judul').textContent = t ? t.title : '—';
+  ganti($('#judul'), t ? t.title : '—');
   const cover = t && url[t.cover_key];
   tt.setLabel({ title: t ? t.title : '', sub: t ? `A${idx + 1}` : '', cover });
   tandaiDaftar();
@@ -79,13 +79,13 @@ function detak() {
   const t = lagu[idx];
   if (t) {
     const pos = pemutar.kunci === t.id ? pemutar.posisiMs() : 0, dur = pemutar.durasiMs() || t.duration_ms;
-    tt.setProgress(dur ? pos / dur : 0, dur); $('#waktu').textContent = `${fmtWaktu(pos)} / ${fmtWaktu(dur)}`;
+    tt.setProgress(dur ? pos / dur : 0, dur); $('#garis').style.transform = `scaleX(${dur ? Math.min(1, pos / dur) : 0})`; $('#waktu').textContent = `${fmtWaktu(pos)} / ${fmtWaktu(dur)}`;
   }
   requestAnimationFrame(detak);
 }
 async function venue() {
   if (data?.phase !== 'live' || document.hidden) return;
-  try { const r = await rpc('vinyl_public', { p_slug: slug, p_key: kunci }); const np = r?.now_playing; $('#venue').hidden = !np; if (np) $('#venue').innerHTML = `Di ruang acara sekarang: <b>${esc(np.title)}</b>`; } catch {}
+  try { const r = await rpc('vinyl_public', { p_slug: slug, p_key: kunci }); const np = r?.now_playing; $('#venue').hidden = !np; if (np) $('#venue').innerHTML = `Sedang diputar di ruang acara: <b>${esc(np.title)}</b>`; } catch {}
 }
 function gagal(pesan) { document.querySelector('.sampul').hidden = true; $('#gagal').hidden = false; $('#gagal-pesan').textContent = pesan; }
 

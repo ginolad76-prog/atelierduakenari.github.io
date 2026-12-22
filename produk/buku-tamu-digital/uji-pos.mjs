@@ -29,7 +29,7 @@ const nomor = await ev(`[...document.querySelectorAll('.mj-h-nomor')].map((i) =>
 ok(nomor === 'A-1,A-2', `nomor stempel otomatis (${nomor})`);
 await shot('pos-kartu');
 await klik('#simpan'); await sleep(900);
-ok(/tempel stempel A-1, A-2/.test(await ev(`document.querySelector('#ok-h').textContent`)), 'layar selesai menyebut nomor stempel');
+ok(await ev(`[...document.querySelectorAll('#ok-nomor .mj-stempel')].map((e) => e.textContent).join(',')`) === 'A-1,A-2' && /Tempel stempel/.test(await ev(`document.querySelector('#s-ok').textContent`)), 'layar selesai menampilkan nomor stempel besar');
 await shot('pos-selesai');
 await sleep(3000);
 // nomor kembar ditolak
