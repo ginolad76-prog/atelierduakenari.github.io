@@ -153,7 +153,7 @@ create or replace function public.riwayat_daftar(p_event uuid) returns table (id
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.boleh_acara(p_event) then raise exception 'Tidak boleh melihat acara ini' using errcode = '42501'; end if;
-  return query select r.id, r.oleh, coalesce(nullif(s.nama, ''), u.email::text, ''), r.oleh_jenis, r.bagian, r.baris, r.sebelum, r.sesudah, r.dikembalikan_dari, r.dibuat
+  return query select r.id, r.oleh, coalesce(nullif(s.nama, ''), case when public.is_pemilik() then u.email::text end, r.oleh_jenis) -- email hanya untuk pemilik, r.oleh_jenis, r.bagian, r.baris, r.sebelum, r.sesudah, r.dikembalikan_dari, r.dibuat
     from public.riwayat r left join public.staf s on s.user_id = r.oleh left join auth.users u on u.id = r.oleh
     where r.event_id = p_event order by r.dibuat desc, r.id desc limit 500;
 end $$;

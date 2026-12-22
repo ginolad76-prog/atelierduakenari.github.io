@@ -31,6 +31,7 @@ const sebagai = async (uid, q, p) => {
   try { return (await db.query(q, p)).rows; } finally { await db.exec('reset role; reset request.jwt.claim.sub'); }
 };
 const satu = async (uid, q, p) => Object.values((await sebagai(uid, q, p))[0])[0];
+const nol = async (uid, t) => (await sebagai(uid, `select count(*)::int n from ${t}`).catch((e) => (/permission denied/.test(e.message) ? [{ n: 0 }] : Promise.reject(e))))[0].n; // ditolak = juga tidak terbaca
 const tolak = (p, re = /hanya|tidak boleh|permission denied/i) => assert.rejects(p, re);
 
 // ---------- T4: peran ----------
@@ -69,8 +70,8 @@ assert.equal(await satu(AD, `select kenari.boleh_uang()`), false, 'admin tidak p
 await sebagai(O, `select kenari.staf_ubah($1, 'manajer', false)`, [MJ]);
 assert.equal(await satu(MJ, `select kenari.boleh_uang()`), false);
 // tabel staf tidak bisa dibaca langsung oleh staf / orang lain
-assert.equal((await sebagai(MJ, `select count(*)::int n from kenari.staf`))[0].n, 0);
-assert.equal((await sebagai(X, `select count(*)::int n from kenari.staf_acara`))[0].n, 0);
+assert.equal(await nol(MJ, 'kenari.staf'), 0);
+assert.equal(await nol(X, 'kenari.staf_acara'), 0);
 // cabut: langsung kehilangan akses
 await sebagai(O, `select kenari.staf_cabut($1)`, [MJ]);
 assert.equal(await satu(MJ, `select kenari.peran_saya()`), null);
@@ -90,7 +91,7 @@ assert.ok((await sebagai(AD, `select * from kenari.riwayat_daftar($1)`, [E1])).l
 await tolak(sebagai(AD, `select * from kenari.riwayat_daftar($1)`, [E2]));
 await tolak(sebagai(X, `select * from kenari.riwayat_daftar($1)`, [E1]));
 await tolak(sebagai(null, `select * from kenari.riwayat_daftar($1)`, [E1]));
-assert.equal((await sebagai(X, `select count(*)::int n from kenari.riwayat`))[0].n, 0, 'tabel riwayat tidak terbaca langsung');
+assert.equal(await nol(X, 'kenari.riwayat'), 0, 'tabel riwayat tidak terbaca langsung');
 // Kembalikan (oleh admin bertugas): isi lama pulih dan Kembalikan ikut tercatat
 await sebagai(AD, `select kenari.riwayat_kembalikan($1)`, [nama.id]);
 assert.deepEqual((await db.query(`select config->'names' n from kenari.events where id = $1`, [E1])).rows[0].n, ['Rina', 'Budi']);
@@ -118,7 +119,7 @@ const hapus = tamu.find((x) => x.sesudah === null);
 await sebagai(O, `select kenari.riwayat_kembalikan($1)`, [hapus.id]);
 assert.equal((await db.query(`select name from kenari.guests where code = 'tamu01'`)).rows[0]?.name, 'Pak Joko Santoso', 'tamu yang terhapus kembali utuh');
 // label pengantin hanya bisa dari fungsi server (akun masuk tidak bisa memalsukan)
-await sebagai(O, `select set_config('kenari.oleh', 'pengantin', false); update kenari.events set config = config || '{"x":1}' where id = '${E1}'`);
+await sebagai(O, `update kenari.events set config = config || jsonb_build_object('x', 1 + 0 * length(set_config('kenari.oleh', 'pengantin', true))) where id = $1`, [E1]);
 const palsu = (await sebagai(O, `select * from kenari.riwayat_daftar($1)`, [E1])).find((x) => x.bagian === 'config.x');
 assert.equal(palsu.oleh_jenis, 'pemilik', 'akun masuk tidak bisa menyamar sebagai pengantin');
 // pembersihan: riwayat acara yang sudah lewat lama dibuang, acara lain aman
