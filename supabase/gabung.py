@@ -43,7 +43,7 @@ def contoh():
         guests = ev.pop('demo_guests', {})
         ev.pop('demo_wishes', None)
         # Missing theme keys fall back to the style's preset, so one sample looks the same in every product.
-        base = {k: v for k, v in PRESET.get(style, {}).items() if k != 'nama'}
+        base = {k: v for k, v in PRESET.get(style, {}).items() if k not in ('nama', 'lama')}
         ev['theme'] = {**base, **(ev.get('theme') or {})}
         ev['paket'] = {**PAKET_CONTOH, **(ev.get('paket') or {})}
         ev.setdefault('suka_ucapan', True); ev.setdefault('konfirmasi_hadiah', True)  # samples show likes, replies and gift confirmation live  # a sample's own packages win, every other service stays on for testing
