@@ -156,7 +156,7 @@ h1 {
   /* memuat: piringan memutar nomor bolak-balik seperti sedang menelepon (bukan berputar terus) */
   .spin .wheel { animation: dialing 2s cubic-bezier(.4, 0, .2, 1) infinite; transform-origin: 100px 100px; }
   .rec-dot { animation: denyut 1.6s ease-in-out infinite; } /* tanda merekam yang nyata: berdenyut halus, bukan berkedip patah */
-  @keyframes denyut { 50% { opacity: .35; transform: scale(.8); } }
+  @keyframes denyut { 50% { opacity: .35; } } /* hanya terang-redup: ringan saat kamera merekam */
   .screen:not([hidden]) { animation: rise .35s ease-out; }
   @keyframes rise { from { opacity: 0; translate: 0 10px; } }
 }
@@ -378,8 +378,10 @@ dialog h3 { margin: 22px 0 8px; font: 600 15px var(--tema-huruf-teks); letter-sp
 #saved-untuk:empty { display: none; }
 .kredit { margin-top: 22px; font-size: 14px; }
 @media (prefers-reduced-motion: no-preference) {
-  .plate > .mawar { animation: mawar-goyang 7s ease-in-out infinite; }
-  .mawar-b { animation-duration: 8.5s; animation-delay: -3s; }
+  /* Goyang hanya di layar awal, 2 ayunan (<5 detik, WCAG 2.2.2). Tanpa henti di semua layar membuat perekaman video
+     di tablet tersendat (uji-angkat gagal 5/8 kali; tanpa gerak 4/4 lolos, 23 Des). Saat merekam mawar diam. */
+  .plate:has(> [data-screen="idle"]:not([hidden])) > .mawar { animation: mawar-goyang 2.4s ease-in-out 2 alternate; }
+  .plate:has(> [data-screen="idle"]:not([hidden])) > .mawar-b { animation-delay: .4s; }
   @keyframes mawar-goyang { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
   [data-screen="saved"]:not([hidden]) .mekar img { animation: mekar .9s cubic-bezier(.2, .8, .2, 1) both; }
   [data-screen="saved"]:not([hidden]) .mekar img:nth-child(2) { animation-delay: .12s; }
