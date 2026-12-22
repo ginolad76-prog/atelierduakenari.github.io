@@ -36,8 +36,8 @@
 .msgs b { overflow-wrap: anywhere; }
 .kredit { margin: 4px 0 0; font-size: 14px; opacity: .7; text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .bunga-nama .mawar { animation: mawar-goyang 7s ease-in-out infinite; }
-  .bunga-nama .mawar:last-child { animation-duration: 8.5s; animation-delay: -3s; }
+  .bunga-nama .mawar { animation: mawar-goyang 2.4s ease-in-out 2 alternate; } /* 2 ayunan (<5 dtk, WCAG 2.2.2); tanpa henti membuat video tersendat */
+  .bunga-nama .mawar:last-child { animation-delay: .4s; }
   @keyframes mawar-goyang { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 }
 .ringan .bunga-nama .mawar { animation: none; }
