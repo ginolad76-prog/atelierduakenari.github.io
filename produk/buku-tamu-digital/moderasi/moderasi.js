@@ -55,7 +55,11 @@
     : `Paket: ${pk.meja ? 'Meja Penerima Tamu + Layar TV' : pk.polaroid ? 'TV + Polaroid' : 'Layar TV'}${pk.kapsul ? ' · kapsul waktu' : ''}${pk.checkin ? ' · check-in' : ''}${pk.cetak ? ' · buku dicetak oleh tim Dua Kenari' : ''}.`;
 
   if (pk.meja) {
-    $('#mode-tamu-wrap').hidden = false; $('#mode-tamu').value = BT.meja.modeSekarang();
+    $('#mode-tamu-wrap').hidden = false; $('#mode-tamu').value = BT.meja.modeSekarang(); $('#hapus-hari').value = String(BT.meja.hapusSekarang());
+    $('#hapus-hari').addEventListener('change', async (e) => {
+      const lama = BT.meja.hapusSekarang();
+      try { await BT.meja.hapusHari(Number(e.target.value)); } catch { e.target.value = String(lama); alert('Belum tersimpan. Coba lagi.'); }
+    });
     $('#mode-tamu').addEventListener('change', async (e) => {
       const lama = BT.meja.modeSekarang();
       try { await BT.meja.modeTamu(e.target.value); } catch { e.target.value = lama; alert('Mode belum tersimpan. Coba lagi.'); }

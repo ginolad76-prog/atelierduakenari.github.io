@@ -23,12 +23,6 @@
   $('#loading').hidden = true; $('#main').hidden = false;
 
   const NOMINAL = BT.meja.nominal();
-  // Pos HP usher (label perangkat "Pos A"), mode tamu, dan nomor stempel hadiah berikutnya (A-38) yang diingat per HP.
-  const INFO = await BT.meja.info().catch(() => ({ pos: null, mode: 'santai', nomor: 0 }));
-  const POS = INFO.pos, PRIVATE = INFO.mode === 'private', NK = `meja-nomor:${BT.slug}:${POS}`;
-  if (POS) $('.mj-top .kicker').textContent = `Pos ${POS} · Meja penerima tamu`;
-  if (PRIVATE) $('#walkin').textContent = 'Tamu tidak ada di daftar';
-  const nomorBerikut = () => { const n = Math.max(INFO.nomor || 0, BT.store.get(NK, 0)) + 1; BT.store.set(NK, n); return `${POS}-${n}`; };
   const JENIS = { amplop: 'Amplop', kado: 'Kado', transfer: 'Transfer', lainnya: 'Lainnya' };
   const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
   const net = (x) => x instanceof TypeError || !navigator.onLine;
@@ -37,9 +31,48 @@
   const pesan = (x) => /perangkat/.test(x.message) ? 'Kode perangkat salah. Hubungi kru Dua Kenari.'
     : /tamu tidak/i.test(x.message) ? 'Kode tamu tidak ditemukan. Coba cari dengan nama.'
     : /paket/.test(x.message) ? 'Paket acara ini belum termasuk Meja Penerima Tamu.'
+    : /dicabut|menunggu persetujuan|belum terdaftar|waktu acara/.test(x.message) ? 'Akses HP ini dicabut atau QR sudah tidak berlaku. Hubungi pemilik acara.'
     : /daftar/.test(x.message) ? 'Tamu tidak ada di daftar. Panggil tuan rumah dulu.'
     : /sudah dipakai/.test(x.message) ? 'Nomor stempel ini sudah dipakai. Ganti nomornya.'
     : /Nomor hadiah/.test(x.message) ? `Nomor stempel harus berawalan ${POS || 'pos'}-, misalnya ${POS || 'A'}-12.` : 'Belum tersimpan. Coba lagi.';
+  // Pos HP usher (label perangkat "Pos A"), mode tamu, dan nomor stempel hadiah berikutnya (A-38) yang diingat per HP.
+  let INFO;
+  try { INFO = await BT.meja.info(); }
+  catch (x) {
+    const m = String(x.message || '');
+    if (!/HP|waktu acara/.test(m)) INFO = { pos: null, mode: 'santai', nomor: 0 };   // kode tablet lama / sinyal: tetap jalan
+    else return gerbangHp(m);                                                       // QR pos: HP harus terdaftar & disetujui
+  }
+  const POS = INFO.pos, PRIVATE = INFO.mode === 'private', NK = `meja-nomor:${BT.slug}:${POS}`;
+  if (POS) $('.mj-top .kicker').textContent = `Pos ${POS}${INFO.nama ? ` · ${INFO.nama}` : ''} · Meja penerima tamu`;
+  if (PRIVATE) $('#walkin').textContent = 'Tamu tidak ada di daftar';
+  const nomorBerikut = () => { const n = Math.max(INFO.nomor || 0, BT.store.get(NK, 0)) + 1; BT.store.set(NK, n); return `${POS}-${n}`; };
+
+  // ---------- gerbang HP usher (QR pos): daftar -> tunggu persetujuan pemilik -> mulai ----------
+  function gerbangHp(m) {
+    ['#s-cari', '#s-tamu', '#s-ok'].forEach((s) => { $(s).hidden = true; }); $('#s-hp').hidden = false;
+    const tunggu = () => {
+      $('#hp-form').hidden = true; $('#hp-tunggu').hidden = false; $('#hp-h').textContent = 'HP sudah terdaftar';
+      const cek = setInterval(async () => { try { if (await BT.meja.statusHp() === 'disetujui') { clearInterval(cek); location.reload(); } } catch {} }, 4000);
+    };
+    if (/menunggu/.test(m)) return tunggu();
+    if (/dicabut|waktu acara/.test(m)) {
+      $('#hp-form').hidden = true; $('#hp-h').textContent = /dicabut/.test(m) ? 'HP ini sudah dicabut' : 'QR ini sudah tidak berlaku';
+      $('#hp-p').textContent = /dicabut/.test(m) ? 'Pemilik acara mencabut akses HP ini. Hubungi pemilik acara kalau ini keliru.'
+        : 'QR pos hanya berlaku sehari sebelum sampai pagi sesudah hari acara. Minta QR baru ke pemilik acara.';
+      return;
+    }
+    $('#hp-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); fail('#hp-err');
+      const nama = $('#hp-nama').value.trim();
+      if (!nama) { fail('#hp-err', 'Tulis nama Anda dulu.'); $('#hp-nama').focus(); return; }
+      $('#hp-kirim').disabled = true;
+      try { const st = await BT.meja.daftarHp(nama); if (st === 'disetujui') return location.reload(); tunggu(); }
+      catch (x) { fail('#hp-err', /waktu acara/.test(x.message) ? 'QR ini sudah tidak berlaku.' : /Terlalu banyak/.test(x.message) ? 'Terlalu banyak HP menunggu di pos ini. Hubungi pemilik acara.' : net(x) ? 'Sinyal lemah. Coba lagi.' : 'Belum terdaftar. Coba lagi.'); }
+      finally { $('#hp-kirim').disabled = false; }
+    });
+    $('#hp-nama').focus();
+  }
 
   // ---------- catatan tablet ini: kunjungan yang sudah dicatat (untuk angka di atas & "baru tercatat") ----------
   const LOG = `meja-log:${BT.slug}`;

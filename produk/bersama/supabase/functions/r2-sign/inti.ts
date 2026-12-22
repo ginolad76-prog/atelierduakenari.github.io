@@ -26,7 +26,8 @@ export function viewerCall(r: GetReq): { fn: string; args: Record<string, unknow
 const SLUG = /^[a-z0-9-]{3,60}$/;
 
 // code = event device code; guest = invitation guest code (only for a remote voice message, Telepon 'pesan-jauh').
-export type PutReq = { mode: 'put'; slug: string; code?: string; guest?: string; product: string; ext: string; size: number };
+// hp = kunci HP usher (QR pos Buku Tamu): unggah foto hadiah hanya dari HP yang disetujui pemilik (SQL gb_hp_boleh).
+export type PutReq = { mode: 'put'; slug: string; code?: string; guest?: string; hp?: string; product: string; ext: string; size: number };
 export type GetReq = { mode: 'get'; slug: string; key: string; product: string; files: string[] };
 
 export function validate(b: any): PutReq | GetReq {
@@ -45,6 +46,11 @@ export function validate(b: any): PutReq | GetReq {
       return { mode: 'put', slug: b.slug, guest: b.guest, product: b.product, ext, size: b.size };
     }
     if (typeof b.code !== 'string' || b.code.length < 6 || b.code.length > 40) throw new Error('BAD_CODE');
+    if (b.hp !== undefined) { // HP usher dari QR pos: hanya foto hadiah buku tamu
+      if (b.product !== 'buku-tamu-digital' || !['jpg', 'png', 'webp'].includes(ext)) throw new Error('BAD_TYPE');
+      if (typeof b.hp !== 'string' || !/^[a-f0-9]{32}$/.test(b.hp)) throw new Error('BAD_CODE');
+      return { mode: 'put', slug: b.slug, code: b.code, hp: b.hp, product: b.product, ext, size: b.size };
+    }
     return { mode: 'put', slug: b.slug, code: b.code, product: b.product, ext, size: b.size };
   }
   if (b.mode === 'get') {
@@ -163,6 +169,8 @@ export function validateDaftar(b: any): { email: string; password: string } {
 }
 
 // KONVENSI: events/<slug>/<produk>/<tahun-bulan-tanggal>/<id>.<ext>
+// Foto hadiah buku tamu yang boleh dihapus mode "bersihkan" (antrean gb_hapus_r2 milik pemilik yang login).
+export const KUNCI_HAPUS_BT = /^events\/[a-z0-9-]+\/buku-tamu-digital\/[0-9-]+\/[a-z0-9-]+\.(jpg|png|webp)$/;
 export function objectKey(r: PutReq, now: Date, id: string): string {
   const day = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10); // tanggal WITA
   return `events/${r.slug}/${r.product}/${day}/${id}.${r.ext}`;

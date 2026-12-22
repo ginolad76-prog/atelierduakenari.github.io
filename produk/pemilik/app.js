@@ -84,6 +84,8 @@
   }
   async function muatAcara() {
     acara = await api('/rest/v1/events?select=id,slug,style,config,status,created_at&order=created_at.desc');
+    // Buku Tamu: hapus otomatis data meja yang lewat batas simpan klien, lalu foto hadiahnya di R2 (tidak menghalangi dasbor)
+    api('/rest/v1/rpc/gb_bersihkan', { method: 'POST', body: '{}' }).then(async () => fetch(`${C.SUPABASE_URL}/functions/v1/r2-sign`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'bersihkan' }) })).catch(() => {});
     for (const k of Object.keys(hitungan)) delete hitungan[k];
   }
   const jenis = (a) => a.config?.uji ? 'uji' : a.config?.is_sample ? 'contoh' : 'klien';
@@ -189,7 +191,8 @@
       const dc = pk['qr-digicam'] && kode.digidev ? `&dc=${kode.digidev}` : '';
       L.push(['Buku tamu: formulir tamu', u(`buku-tamu-digital/tulis/?e=${e}${dc}`)], ['Buku tamu: layar TV', u(`buku-tamu-digital/tv/?e=${e}${dc}`)]); // mode TV mengikuti tema acara
       if (kode.dev && (pk['buku-tamu-digital'].tambahan || []).includes('checkin')) L.push(['Check-in tamu (tablet)', u(`buku-tamu-digital/checkin/?e=${e}&d=${kode.dev}${dc}`)]);
-      if (kode.dev && pk['buku-tamu-digital'].pilihan === 'meja-tamu') L.push(['Meja penerima tamu (tablet)', u(`buku-tamu-digital/meja/?e=${e}&d=${kode.dev}${dc}`)]);
+      if (kode.dev && pk['buku-tamu-digital'].pilihan === 'meja-tamu') L.push(['Meja penerima tamu (QR pos / tablet)', u(`buku-tamu-digital/meja/?e=${e}&d=${kode.dev}${dc}`)]);
+      if (pk['buku-tamu-digital'].pilihan === 'meja-tamu') L.push(['HP kru penerima tamu: setujui / cabut (pemilik)', u(`buku-tamu-digital/hp/?e=${e}`)]);
       if (kode.dev && pk['buku-tamu-digital'].pilihan === 'polaroid') L.push(['Polaroid buku tamu (tablet)', u(`buku-tamu-digital/polaroid/?e=${e}&d=${kode.dev}`)]);
       if (kode.gb) L.push(['Moderasi buku tamu (pengantin)', u(`buku-tamu-digital/moderasi/?e=${e}&k=${kode.gb}`)], ['Rekap tamu & hadiah (pengantin)', u(`buku-tamu-digital/rekap/?e=${e}&k=${kode.gb}`)]);
     }
@@ -612,7 +615,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   async function buatKode(fn) {
     const a = sedang, args = { p_slug: a.slug };
-    if (fn === 'device_new') { const l = prompt('Nama perangkat. Untuk penerima tamu tulis Pos A, Pos B, Pos C, atau Pos D (dua HP di satu pos: Pos A1, Pos A2). Lainnya misalnya iPad booth 1.', 'Pos A'); if (l === null) return; args.p_label = l; }
+    if (fn === 'device_new') { const l = prompt('Nama perangkat. Untuk penerima tamu tulis Pos A, Pos B, Pos C, atau Pos D (dua HP di satu pos: Pos A1, Pos A2). Lainnya misalnya iPad booth 1.', 'Pos A'); if (l === null) return; args.p_label = l; if (/^\s*pos\s+[a-d][1-9]?\b/i.test(l)) args.p_produk = 'buku-tamu-pos'; } // QR pos: hanya untuk mendaftarkan HP kru, disetujui di halaman HP kru
     try {
       const kode = await api(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) });
       const kunci = { device_new: 'dev', digicam_new_key: 'digi', guestbook_new_key: 'gb', audio_new_listen_key: 'suara' }[fn];

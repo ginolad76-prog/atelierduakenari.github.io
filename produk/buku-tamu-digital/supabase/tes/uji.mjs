@@ -347,3 +347,90 @@ test('penerima tamu banyak pos: pos dari label, nomor hadiah A-, mode Private, p
   assert.equal(await one(null, 'select gb_mod_mode_tamu($1,$2,$3)', ['acara-a', key, 'santai']), 'santai')
   assert.equal((await info(posA)).mode, 'santai')
 })
+
+test('pengaman lengkap pos: QR hanya untuk daftar HP, persetujuan pemilik, batas waktu, cabut, catatan akses, hapus otomatis', async () => {
+  const id = () => crypto.randomUUID()
+  const hp1 = 'a'.repeat(32), hp2 = 'b'.repeat(32), hpLuar = 'c'.repeat(32)
+  const hari = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10)
+  const setTanggal = (d) => as(O, `update events set config = jsonb_set(config, '{date}', to_jsonb($1::text)) where slug = 'acara-a'`, [hari(d)])
+  await as(O, `update events set config = config || '{"paket":{"buku-tamu-digital":{"pilihan":"meja-tamu"}}}' where slug = 'acara-a'`)
+  await setTanggal(0)
+  const qr = await one(O, `select device_new('acara-a', 'Pos C', 'buku-tamu-pos')`)
+  const daftar = (hp, nama = 'Rani') => one(null, 'select gb_hp_daftar($1,$2,$3,$4)', ['acara-a', qr, hp, nama])
+  const info = (hp) => one(null, 'select gb_meja_info($1,$2,$3)', ['acara-a', qr, hp])
+  const cari = (hp) => as(null, 'select * from gb_guest_search($1,$2,$3,$4)', ['acara-a', qr, 'a', hp])
+  const catat = (hp, nama) => one(null, 'select gb_meja_catat($1,$2,$3,null,$4,null,1,null,false,$5)', ['acara-a', qr, id(), nama, hp])
+
+  // QR pos sendiri bukan kunci: tanpa HP terdaftar tidak bisa apa-apa
+  assert.match(await err(info(null)), /HP belum terdaftar/)
+  assert.match(await err(cari(null)), /HP belum terdaftar/)
+  assert.match(await err(one(null, 'select gb_meja_catat($1,$2,$3,null,$4,null,1)', ['acara-a', qr, id(), 'Penyusup'])), /HP belum terdaftar/)
+
+  // HP kru mendaftar -> menunggu; belum disetujui tidak bisa membaca/mencatat
+  assert.equal(await daftar(hp1, 'Rani'), 'menunggu')
+  assert.match(await err(info(hp1)), /menunggu persetujuan/)
+  assert.match(await err(cari(hp1)), /menunggu persetujuan/)
+  // pemilik menyetujui satu ketuk; orang lain (bukan pemilik acara) tidak bisa
+  const daftarHp = await one(O, `select gb_hp_list('acara-a')`)
+  const rani = daftarHp.hp.find((h) => h.nama === 'Rani')
+  assert.equal(rani.pos, 'C'); assert.equal(rani.status, 'menunggu')
+  assert.match(await err(one(X, 'select gb_hp_atur($1,$2)', [rani.id, 'disetujui'])), /tidak ditemukan/)
+  assert.match(await err(one(null, 'select gb_hp_atur($1,$2)', [rani.id, 'disetujui'])), /permission denied|tidak ditemukan/)
+  assert.equal(await one(O, 'select gb_hp_atur($1,$2)', [rani.id, 'disetujui']), 'disetujui')
+  assert.equal((await info(hp1)).pos, 'C')
+  const t = await catat(hp1, 'Tamu Pos C')
+  assert.ok(t.id)
+
+  // HP kedua dengan QR yang sama (mis. diteruskan ke orang luar) tetap tertahan sampai disetujui
+  assert.equal(await daftar(hpLuar, 'Orang Luar'), 'menunggu')
+  assert.match(await err(catat(hpLuar, 'Palsu')), /menunggu persetujuan/)
+  assert.match(await err(cari(hpLuar)), /menunggu persetujuan/)
+  // kunci HP salah format ditolak
+  assert.match(await err(daftar('xyz', 'A')), /HP tidak valid/)
+
+  // pencarian dibatasi per HP
+  for (let i = 0; i < 30; i++) await cari(hp1)
+  assert.match(await err(cari(hp1)), /Terlalu banyak pencarian/)
+
+  // pencabutan langsung berlaku
+  assert.equal(await one(O, 'select gb_hp_atur($1,$2)', [rani.id, 'dicabut']), 'dicabut')
+  assert.match(await err(info(hp1)), /dicabut/)
+  // QR pos tidak bisa dipakai untuk unggah foto lewat kode perangkat biasa
+  assert.equal((await db.query(`select public.device_event('acara-a', $1, 'buku-tamu-digital') as e`, [qr])).rows[0].e, null)
+  assert.equal((await db.query(`select public.gb_hp_boleh('acara-a', $1, $2) as b`, [qr, hp1])).rows[0].b, false, 'HP dicabut tidak boleh unggah')
+
+  // batas waktu: sebelum H-1 12.00 dan sesudah H+1 06.00 WITA QR pos mati, juga untuk HP yang sudah disetujui
+  await one(O, 'select gb_hp_atur($1,$2)', [rani.id, 'disetujui'])
+  assert.equal((await db.query(`select public.gb_hp_boleh('acara-a', $1, $2) as b`, [qr, hp1])).rows[0].b, true)
+  await setTanggal(-3)
+  assert.match(await err(info(hp1)), /Di luar waktu acara/)
+  assert.match(await err(daftar(hp2, 'Telat')), /Di luar waktu acara/)
+  await setTanggal(5)
+  assert.match(await err(info(hp1)), /Di luar waktu acara/)
+  await setTanggal(0)
+
+  // catatan akses: pemilik melihat siapa melakukan apa
+  const log = (await one(O, `select gb_hp_list('acara-a')`)).log
+  assert.ok(log.some((l) => l.aksi === 'catat' && l.nama === 'Rani'))
+  assert.ok(log.some((l) => l.aksi === 'setujui'))
+
+  // hapus otomatis: klien memilih 30/60/90 hari; lewat batas -> data meja, HP, catatan, foto (antre R2) terhapus
+  assert.match(await err(one(null, 'select gb_mod_hapus_hari($1,$2,$3)', ['acara-a', key, 7])), /Pilihan tidak valid/)
+  assert.equal(await one(null, 'select gb_mod_hapus_hari($1,$2,$3)', ['acara-a', key, 30]), 30)
+  const cid = (await db.query(`select id from guestbook_checkins where nama = 'Tamu Pos C'`)).rows[0].id
+  await db.query(`insert into guestbook_gifts(id, event_id, checkin_id, jenis, r2_key) values ($1, (select id from events where slug='acara-a'), $2, 'kado', 'events/acara-a/buku-tamu-digital/2027-02-14/foto1.jpg')`, [id(), cid])
+  assert.equal(await one(O, 'select gb_bersihkan()'), 0, 'belum lewat batas: tidak ada yang dihapus')
+  await setTanggal(-31)
+  assert.ok(await one(O, 'select gb_bersihkan()') > 0)
+  assert.equal((await db.query(`select count(*)::int n from guestbook_checkins where event_id = (select id from events where slug='acara-a')`)).rows[0].n, 0)
+  assert.equal((await db.query(`select count(*)::int n from gb_hp`)).rows[0].n, 0)
+  assert.equal((await db.query(`select count(*)::int n from gb_log where event_id = (select id from events where slug='acara-a')`)).rows[0].n, 0)
+  const antre = await one(O, 'select gb_hapus_r2_ambil()')
+  assert.ok(antre.includes('events/acara-a/buku-tamu-digital/2027-02-14/foto1.jpg'), 'foto hadiah ikut diantre untuk dihapus dari R2')
+  assert.deepEqual(await one(X, 'select gb_hapus_r2_ambil()'), [], 'pemilik lain tidak melihat antrean foto acara ini')
+  await one(O, 'select gb_hapus_r2_selesai($1)', [antre])
+  assert.deepEqual(await one(O, 'select gb_hapus_r2_ambil()'), [])
+  assert.match(await err(as(null, 'select * from gb_hp')), /permission denied/)
+  assert.match(await err(as(null, 'select * from gb_log')), /permission denied/)
+  await setTanggal(0)
+})

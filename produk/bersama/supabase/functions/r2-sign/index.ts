@@ -4,7 +4,7 @@
 // Secrets: supabase secrets set R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET=dua-kenari-media
 //          R2_PUBLIC_BUCKET=dua-kenari-undangan R2_PUBLIC_URL=https://pub-....r2.dev   (isi undangan; tanpa ini dasbor tetap memakai Supabase Storage)
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { gantiAlamat, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
+import { KUNCI_HAPUS_BT, gantiAlamat, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const aws = new AwsClient({ accessKeyId: env('R2_ACCESS_KEY_ID'), secretAccessKey: env('R2_SECRET_ACCESS_KEY'), service: 's3', region: 'auto' });
@@ -30,6 +30,19 @@ async function rpc(fn: string, args: unknown) {
   return r.json();
 }
 const rest = (path: string, init: RequestInit = {}) => fetch(`${env('SUPABASE_URL')}${path}`, { ...init, headers: { ...AUTH, ...(path.startsWith('/rest/v1/') ? SKEMA : {}), 'Content-Type': 'application/json', ...(init.headers || {}) } });
+
+// Hapus otomatis: foto hadiah buku tamu yang datanya sudah dihapus (batas simpan klien). Token login pemilik yang memutuskan:
+// SQL gb_hapus_r2_ambil hanya mengembalikan antrean acara miliknya.
+async function bersihkan(req: Request) {
+  const h = { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '', ...SKEMA, 'Content-Type': 'application/json' };
+  const ambil = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/gb_hapus_r2_ambil`, { method: 'POST', headers: h, body: '{}' });
+  if (!ambil.ok) return json({ error: 'LOGIN' }, 401);
+  const keys = ((await ambil.json()) || []).filter((k: unknown) => typeof k === 'string' && KUNCI_HAPUS_BT.test(k));
+  const dasar = `https://${cfg.account}.r2.cloudflarestorage.com/${cfg.bucket}`, ok: string[] = [];
+  for (const k of keys) { const r = await aws.fetch(`${dasar}/${k}`, { method: 'DELETE' }); if (r.ok || r.status === 404) ok.push(k); }
+  if (ok.length) await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/gb_hapus_r2_selesai`, { method: 'POST', headers: h, body: JSON.stringify({ p_keys: ok }) });
+  return json({ dihapus: ok.length });
+}
 
 // Owner dashboard: the caller's login token decides; only files of an event that user owns are signed.
 async function ownerFiles(req: Request, body: unknown) {
@@ -176,6 +189,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: 'BAD_REQUEST' }, 400); }
   try {
     if (body?.mode === 'pemilik') return await ownerFiles(req, body);
+    if (body?.mode === 'bersihkan') return await bersihkan(req);
     if (body?.mode === 'daftar-pemilik') return await firstOwner(body);
     if (body?.mode === 'pribadi') return await pribadi(req, body);
     if (body?.mode === 'undangan') return await undangan(req, body);
@@ -191,6 +205,7 @@ Deno.serve(async (req) => {
       // A guest code gets a one-file "ticket" (Telepon SQL checks the add-on, the guest, and the limits); a device needs its code.
       const ok = r.guest
         ? await rpc('audio_jauh_tiket_baru', { p_slug: r.slug, p_guest_code: r.guest, p_r2_key: key })
+        : r.hp ? await rpc('gb_hp_boleh', { p_slug: r.slug, p_kode: r.code, p_hp: r.hp })   // HP usher harus disetujui pemilik
         : await rpc('device_event', { p_slug: r.slug, p_code: r.code, p_produk: r.product });  // kode QR digicam hanya untuk digicam
       if (!ok) return json({ error: 'BAD_CODE' }, 403);
       const headers = { 'content-type': TYPES[r.ext].mime, 'content-length': String(r.size) };

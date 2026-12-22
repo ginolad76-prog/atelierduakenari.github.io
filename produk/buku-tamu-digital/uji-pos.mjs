@@ -62,5 +62,26 @@ await shot('pos-rekap');
 // moderasi: pilihan mode tamu
 await buka('moderasi/?e=contoh-jawa&demo=1&k=demo');
 ok(await ev(`!document.querySelector('#mode-tamu-wrap').hidden && document.querySelector('#mode-tamu').value === 'santai'`), 'moderasi: pilihan Santai/Private');
+ok(await ev(`!document.querySelector('#hapus-hari') ? false : document.querySelector('#hapus-hari').value === '90'`), 'moderasi: batas simpan data (bawaan 90 hari)');
+
+// gerbang HP usher (QR pos): belum terdaftar -> daftar -> menunggu -> disetujui pemilik -> bisa mencatat
+await buka('meja/?e=contoh-jawa&demo=1&d=demo&pos=C&hp=belum');
+ok(!(await ev(`document.querySelector('#s-hp').hidden`)) && await ev(`document.querySelector('#s-cari').hidden`), 'HP baru: layar daftar, tidak bisa mencari');
+await klik('#hp-kirim'); await sleep(300);
+ok(/Tulis nama/.test(await ev(`document.querySelector('#hp-err').textContent`)), 'daftar tanpa nama ditolak');
+await ev(`document.querySelector('#hp-nama').value='Rani'`); await ev(`document.querySelector('#hp-form').requestSubmit()`); await sleep(900);
+ok(!(await ev(`document.querySelector('#hp-tunggu').hidden`)), 'sesudah daftar: menunggu persetujuan');
+await shot('pos-hp-tunggu');
+for (let i = 0; i < 40; i++) { await sleep(300); if (await ev(`!!document.querySelector('#main:not([hidden]) #s-cari:not([hidden])')`)) break; }
+ok(await ev(`!document.querySelector('#s-cari').hidden`), 'disetujui: halaman terbuka sendiri, siap mencatat');
+for (const [hp, teks] of [['dicabut', 'sudah dicabut'], ['luar', 'tidak berlaku']]) {
+  await send('Network.clearBrowserCookies'); await buka(`meja/?e=contoh-jawa&demo=1&d=demo&pos=C&hp=${hp}`);
+  await ev(`localStorage.removeItem('meja-hp-demo:contoh-jawa')`); await buka(`meja/?e=contoh-jawa&demo=1&d=demo&pos=C&hp=${hp}`);
+  ok((await ev(`document.querySelector('#hp-h').textContent`)).includes(teks) && await ev(`document.querySelector('#s-cari').hidden`), `HP ${hp}: tertahan (${teks})`);
+}
+await shot('pos-hp-dicabut');
+// halaman HP kru pemilik tanpa login: tidak membuka apa pun
+await send('Page.navigate', { url: B + 'buku-tamu-digital/hp/?e=contoh-jawa' }); await sleep(1500);
+ok(/Masuk dulu/.test(await ev(`document.querySelector('#status').textContent`)), 'halaman HP kru: wajib login pemilik');
 ok(errs.length === 0, `tanpa error JS ${errs.join(' | ')}`);
 ws.close(); chrome.kill();

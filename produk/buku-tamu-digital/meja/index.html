@@ -41,6 +41,18 @@
   </header>
   <p class="mj-antre" id="antre" role="status" hidden></p>
 
+  <!-- 0. HP usher dari QR pos: daftar, tunggu persetujuan pemilik -->
+  <section id="s-hp" class="mj-hp" hidden>
+    <h2 id="hp-h">Daftarkan HP ini</h2>
+    <p id="hp-p">Tulis nama Anda. Pemilik acara menyetujui HP ini dulu, baru HP bisa dipakai mencatat tamu.</p>
+    <form id="hp-form" class="mj-hp-form" novalidate>
+      <div class="field big"><label for="hp-nama">Nama Anda</label><input id="hp-nama" maxlength="40" autocomplete="name" required></div>
+      <button class="btn btn-primary" type="submit" id="hp-kirim">Daftarkan HP ini</button>
+    </form>
+    <p class="mj-hp-tunggu" id="hp-tunggu" role="status" hidden><span class="dk-kuncup besar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Menunggu persetujuan pemilik acara… Halaman ini terbuka sendiri begitu disetujui.</span></p>
+    <p class="err" id="hp-err" role="alert" hidden></p>
+  </section>
+
   <!-- 1. cari / pindai / tamu tanpa undangan -->
   <section id="s-cari" class="mj-cari">
     <div class="field big"><label for="q">Cari nama tamu undangan</label><input id="q" type="search" autocomplete="off" placeholder="mis. Rahman"></div>

@@ -148,3 +148,10 @@ body.bt-page{margin:0}
 .mj-h-nomor{width:7.5em;min-height:44px;font:700 20px/1 var(--font-body);letter-spacing:.04em;text-transform:uppercase;text-align:center}
 .rk-nomor{font-variant-numeric:tabular-nums;margin-right:4px}
 .mj-simpan .btn{white-space:nowrap}
+/* meja: gerbang HP usher (QR pos) */
+.mj-hp{display:grid;gap:14px;padding:8px 0}
+.mj-hp h2{margin:0;font:400 28px/1.2 var(--font-display)}
+.mj-hp p{margin:0;font-size:17px}
+.mj-hp-form{display:grid;gap:12px}
+.mj-hp-tunggu{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--card)}
+.mj-hp-tunggu .dk-kuncup{color:var(--accent);flex:none}
