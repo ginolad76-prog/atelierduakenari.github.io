@@ -7,7 +7,8 @@
     "card": "#2B3063",
     "font_display": "Pixelify Sans",
     "font_body": "Pixelify Sans",
-    "motif": "pixel"
+    "motif": "pixel",
+    "lama": true
   },
   "jawa": {
     "nama": "Keraton Jawa",
@@ -18,7 +19,8 @@
     "font_display": "Vidaloka",
     "font_body": "Poppins",
     "motif": "jawa",
-    "bingkai": "M.5 0C.6 .1.93 .22 1 .44V1H0V.44C.07 .22.4 .1.5 0Z"
+    "bingkai": "M.5 0C.6 .1.93 .22 1 .44V1H0V.44C.07 .22.4 .1.5 0Z",
+    "lama": true
   },
   "gebyok-asri": {
     "nama": "Gebyok Asri",
@@ -39,7 +41,8 @@
     "font_display": "IM Fell English",
     "font_body": "Jost",
     "motif": "bugis",
-    "bingkai": "M.08 1V.08Q.5 0 .92 .08Q.78 .5 .92 1Z"
+    "bingkai": "M.08 1V.08Q.5 0 .92 .08Q.78 .5 .92 1Z",
+    "lama": true
   },
   "banjar": {
     "nama": "Banjar Sasirangan",
@@ -49,7 +52,8 @@
     "card": "#ECE4D3",
     "font_display": "Prata",
     "font_body": "Jost",
-    "motif": "banjar"
+    "motif": "banjar",
+    "lama": true
   },
   "kutai-dayak": {
     "nama": "Kutai & Dayak",
@@ -59,7 +63,8 @@
     "card": "#221C19",
     "font_display": "Tenor Sans",
     "font_body": "Jost",
-    "motif": "kutai-dayak"
+    "motif": "kutai-dayak",
+    "lama": true
   },
   "peranakan": {
     "nama": "Peranakan",
@@ -70,7 +75,8 @@
     "font_display": "Yeseva One",
     "font_body": "Jost",
     "motif": "peranakan",
-    "bingkai": "M.5 0A.5 .5 0 1 1 .5 1A.5 .5 0 1 1 .5 0Z"
+    "bingkai": "M.5 0A.5 .5 0 1 1 .5 1A.5 .5 0 1 1 .5 0Z",
+    "lama": true
   },
   "surat": {
     "nama": "Surat & Perangko",
@@ -80,7 +86,8 @@
     "card": "#EADFC8",
     "font_display": "IM Fell English",
     "font_body": "Jost",
-    "motif": "surat"
+    "motif": "surat",
+    "lama": true
   },
   "bioskop": {
     "nama": "Tiket Bioskop",
@@ -90,7 +97,8 @@
     "card": "#241316",
     "font_display": "Limelight",
     "font_body": "Jost",
-    "motif": "bioskop"
+    "motif": "bioskop",
+    "lama": true
   },
   "scrapbook": {
     "nama": "Scrapbook Polaroid",
@@ -100,7 +108,8 @@
     "card": "#4A2328",
     "font_display": "Cormorant Garamond",
     "font_body": "Jost",
-    "motif": "scrapbook"
+    "motif": "scrapbook",
+    "lama": true
   },
   "vinyl": {
     "nama": "Vinyl & Kaset",
@@ -110,7 +119,8 @@
     "card": "#241C17",
     "font_display": "Gloock",
     "font_body": "Jost",
-    "motif": "vinyl"
+    "motif": "vinyl",
+    "lama": true
   },
   "strip": {
     "nama": "Strip Photobooth",
@@ -120,7 +130,8 @@
     "card": "#FFFDF8",
     "font_display": "Young Serif",
     "font_body": "Jost",
-    "motif": "strip"
+    "motif": "strip",
+    "lama": true
   },
   "minimal": {
     "nama": "Modern Minimal",
@@ -130,7 +141,8 @@
     "card": "#F0EFEA",
     "font_display": "Bodoni Moda",
     "font_body": "Jost",
-    "motif": "minimal"
+    "motif": "minimal",
+    "lama": true
   },
   "cat-air": {
     "nama": "Taman Cat Air",
@@ -140,7 +152,8 @@
     "card": "#F1EEE6",
     "font_display": "Italiana",
     "font_body": "Jost",
-    "motif": "cat-air"
+    "motif": "cat-air",
+    "lama": true
   },
   "islami": {
     "nama": "Islami Elegan",
@@ -150,7 +163,8 @@
     "card": "#134238",
     "font_display": "Amiri",
     "font_body": "Jost",
-    "motif": "islami"
+    "motif": "islami",
+    "lama": true
   },
   "segel-lilin": {
     "nama": "Segel Lilin",
@@ -160,7 +174,8 @@
     "card": "#FBF8F2",
     "font_display": "Cormorant Garamond",
     "font_body": "Figtree",
-    "motif": "segel-lilin"
+    "motif": "segel-lilin",
+    "lama": true
   },
   "pusaka-senja": {
     "nama": "Pusaka Senja",
@@ -171,7 +186,8 @@
     "font_display": "Bodoni Moda",
     "font_body": "Manrope",
     "motif": "pusaka-senja",
-    "bingkai": "M0 1V.36C0 .16.22 0 .5 0S1 .16 1 .36V1Z"
+    "bingkai": "M0 1V.36C0 .16.22 0 .5 0S1 .16 1 .36V1Z",
+    "lama": true
   },
   "lukis": {
     "nama": "Lukis Nusantara",
@@ -182,7 +198,8 @@
     "font_display": "Cormorant Garamond",
     "font_body": "Jost",
     "motif": "lukis",
-    "bingkai": "M0 1V.34C0 .15.22 0 .5 0S1 .15 1 .34V1Z"
+    "bingkai": "M0 1V.34C0 .15.22 0 .5 0S1 .15 1 .34V1Z",
+    "lama": true
   },
   "taman": {
     "nama": "Taman Mawar",
@@ -193,7 +210,8 @@
     "font_display": "Cormorant Garamond",
     "font_body": "Jost",
     "motif": "taman",
-    "bingkai": "M0 1V.34C0 .15.22 0 .5 0S1 .15 1 .34V1Z"
+    "bingkai": "M0 1V.34C0 .15.22 0 .5 0S1 .15 1 .34V1Z",
+    "lama": true
   },
   "ruang-teduh": {
     "nama": "Ruang Teduh",
@@ -204,7 +222,8 @@
     "font_display": "Instrument Serif",
     "font_body": "Inter Tight",
     "motif": "ruang-teduh",
-    "bingkai": "M0 0H1V1H0Z"
+    "bingkai": "M0 0H1V1H0Z",
+    "lama": true
   },
   "komik": {
     "nama": "Komik Pahlawan",
@@ -215,7 +234,8 @@
     "font_display": "Bangers",
     "font_body": "Nunito",
     "motif": "komik",
-    "bingkai": "M.05 0H1L.95 1H0Z"
+    "bingkai": "M.05 0H1L.95 1H0Z",
+    "lama": true
   },
   "ulang-tahun-anak": {
     "nama": "Ulang Tahun Anak",
@@ -225,7 +245,8 @@
     "card": "#FFFFFF",
     "font_display": "Baloo 2",
     "font_body": "Baloo 2",
-    "motif": "ulang-tahun-anak"
+    "motif": "ulang-tahun-anak",
+    "lama": true
   },
   "pesta": {
     "nama": "Pesta & Sweet Seventeen",
@@ -235,7 +256,8 @@
     "card": "#2A1A3A",
     "font_display": "Righteous",
     "font_body": "Jost",
-    "motif": "pesta"
+    "motif": "pesta",
+    "lama": true
   },
   "kota-neon": {
     "nama": "Kota Neon",
@@ -246,6 +268,7 @@
     "font_display": "Bungee",
     "font_body": "Jost",
     "motif": "kota-neon",
-    "bingkai": "M.08 0H1V.92L.92 1H0V.08Z"
+    "bingkai": "M.08 0H1V.92L.92 1H0V.08Z",
+    "lama": true
   }
 }

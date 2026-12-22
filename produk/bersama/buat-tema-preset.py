@@ -14,6 +14,10 @@ NAMA = {
     'islami': 'Islami Elegan', 'segel-lilin': 'Segel Lilin', 'pusaka-senja': 'Pusaka Senja', 'lukis': 'Lukis Nusantara', 'taman': 'Taman Mawar', 'ruang-teduh': 'Ruang Teduh', 'komik': 'Komik Pahlawan', 'ulang-tahun-anak': 'Ulang Tahun Anak', 'pesta': 'Pesta & Sweet Seventeen', 'kota-neon': 'Kota Neon',
 }
 
+# Tema yang masih ditawarkan. Yang lain bertanda "lama": tidak muncul di pilihan acara baru, tetapi acara yang sudah
+# memakainya tetap tampil normal. Mengembalikan satu tema = tambahkan di sini lalu jalankan skrip ini lagi.
+DIJUAL = {'gebyok-asri'}
+
 def var(css, name):
     m = re.search(rf'--{name}\s*:\s*([^;]+);', css)
     return m.group(1).strip() if m else None
@@ -45,6 +49,8 @@ for style, nama in NAMA.items():
     m = re.search(r"bingkai:\s*'([^']+)'", js.read_text(encoding='utf-8-sig')) if js.exists() else None
     if m:
         t['bingkai'] = m.group(1)
+    if style not in DIJUAL:
+        t['lama'] = True
     missing = [k for k, v in t.items() if not v]
     assert not missing, f'{style}: tidak ada {missing} di theme.css'
     assert all(re.fullmatch(r'#[0-9A-Fa-f]{3,8}', t[k]) for k in ('bg', 'fg', 'accent', 'card')), f'{style}: warna bukan hex'
