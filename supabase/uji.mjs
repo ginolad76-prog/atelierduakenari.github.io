@@ -179,5 +179,5 @@ await db.query(`insert into guests(event_id, code, name, grp) select id, 'kel1',
 const lihat = async (k) => (await anon(`select public.get_event('uji-kelompok', ${k ? `'${k}'` : 'null'}) as e`)).rows[0].e;
 const kel = await lihat('kel1'); assert.deepEqual(kel.schedule.map((s) => s.title), ['Akad', 'Resepsi']); assert.equal(kel.rundown.length, 2); assert.equal(kel.date, '2027-09-19T08:00:00+08:00');
 for (const k of ['tem1', null]) { const e = await lihat(k); assert.ok(!/Rahasia|Akad|Ijab/.test(JSON.stringify(e))); assert.deepEqual(e.schedule.map((s) => s.title), ['Resepsi']); assert.equal(e.date, '2027-09-20T10:00:00+08:00', 'tanggal pindah ke acara yang terlihat'); }
-await db.query(`delete from events where slug = 'uji-kelompok'`);
+await db.query(`update events set status = 'archived' where slug = 'uji-kelompok'`); // arsip, bukan hapus: riwayat menolak hapus acara yang punya tamu
 console.log('OK: Pintu Tamu (sampul saja, kode bersama, minta izin, RSVP/ucapan/hadiah terkunci); kunci suara tidak bocor');
