@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'; import { mkdtempSync } from 'node:fs
 const B = process.argv[2] || 'http://127.0.0.1:8790/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const port = 9600 + Math.floor(Math.random() * 90);
-const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'uf-'))}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'uf-'))}`, 'about:blank'], { stdio: 'ignore' });
 let t; for (let i = 0; i < 150 && !t; i++) { await sleep(200); t = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page')).catch(() => null); }
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((ok) => { ws.onopen = ok; });
 let seq = 0; const wait = new Map(); let errs = [];
@@ -32,7 +32,7 @@ for (const hal of ['rekap', 'moderasi']) {
   await ev(pasangThumb); await ketuk(); await sleep(60);
   const awal = await ev(`${D}.open && ${D}.querySelector('img').style.transform`);
   ok(/scale\(0\.[0-9]/.test(awal || ''), `${hal}: foto tumbuh dari thumbnail (${(awal || '').slice(0, 40)})`);
-  await sleep(1800); // spring settles to 0.0008; headless frames can be slow
+  for (let i = 0; i < 80 && await ev(`${D}.querySelector('img').style.transform`); i++) await sleep(100); // until the spring settles, max 8 s: slow machines draw few frames
   const penuh = await ev(`[${D}.open, ${D}.querySelector('img').style.transform, ${D}.getAttribute('aria-label')].join('/')`); ok(penuh === 'true//Foto kado dari Tes', `${hal}: terbuka penuh, berlabel (${penuh})`);
   ok(await ev(`document.activeElement === ${D}.querySelector('button')`), `${hal}: fokus di tombol Tutup`);
   await ev(`${D}.querySelector('button').click()`); await sleep(60);
