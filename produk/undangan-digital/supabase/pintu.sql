@@ -8,6 +8,33 @@
 --   * Selama pintu aktif, RSVP / ucapan / konfirmasi hadiah tanpa kode tamu ditolak (trigger), jadi link yang nyasar tidak bisa
 --     menambah tamu asing. config.pintu tidak pernah ikut terkirim ke tamu (kode bersama tetap rahasia).
 
+-- Jadwal per kelompok tamu: item schedule/rundown yang punya "groups" hanya dikirim ke tamu dengan guests.grp yang cocok, jadi alamat
+-- akad tidak ikut terkirim ke HP tamu resepsi. Aturannya sama dengan engine/jadwal.js, termasuk pindahnya tanggal utama.
+create or replace function public.jadwal_untuk(c jsonb, p_grp text)
+returns jsonb language sql immutable set search_path = public as $$
+  with item as (
+    select k.kunci, x.v, x.n,
+      case when jsonb_typeof(x.v->'groups') = 'array' and jsonb_array_length(x.v->'groups') > 0
+        then coalesce(btrim(p_grp), '') <> '' and exists (select 1 from jsonb_array_elements_text(x.v->'groups') g where lower(btrim(g)) = lower(btrim(p_grp)))
+        else true end as boleh
+    from (values ('schedule'), ('rundown')) k(kunci)
+    cross join lateral jsonb_array_elements(case when jsonb_typeof(c->k.kunci) = 'array' then c->k.kunci else '[]'::jsonb end) with ordinality x(v, n)
+  ), j as (
+    select min(v->>'start') filter (where boleh and v->>'start' <> '') as awal,
+      coalesce(bool_or(boleh and v->>'start' = c->>'date'), false) as utama_terlihat,
+      coalesce(bool_or(not boleh and v->>'start' = c->>'date'), false) as utama_tertutup,
+      coalesce(bool_or(boleh and left(v->>'start', 10) = left(c->>'date', 10)), false) as hari_terlihat,
+      coalesce(bool_or(not boleh), false) as ada_tertutup
+    from item where kunci = 'schedule'
+  )
+  select c
+    || case when jsonb_typeof(c->'schedule') = 'array' then jsonb_build_object('schedule', (select coalesce(jsonb_agg(v order by n), '[]'::jsonb) from item where kunci = 'schedule' and boleh)) else '{}'::jsonb end
+    || case when jsonb_typeof(c->'rundown') = 'array' then jsonb_build_object('rundown', (select coalesce(jsonb_agg(v order by n), '[]'::jsonb) from item where kunci = 'rundown' and boleh)) else '{}'::jsonb end
+    || case when j.awal is not null and j.ada_tertutup and not j.utama_terlihat and (j.utama_tertutup or not j.hari_terlihat) then jsonb_build_object('date', j.awal) else '{}'::jsonb end
+  from j;
+$$;
+revoke all on function public.jadwal_untuk(jsonb, text) from public, anon, authenticated;
+
 -- Tamu (undangan): sampul saja kalau terkunci; isi lengkap tanpa config.pintu kalau kode tamu cocok atau pintu mati.
 create or replace function public.get_event(p_slug text, p_code text default null)
 returns jsonb language sql stable security definer set search_path = public as $$
@@ -22,7 +49,7 @@ returns jsonb language sql stable security definer set search_path = public as $
         'style', e.style, 'pintu_terkunci', true,
         'pintu_bersama', coalesce(e.config->'pintu'->>'kode', '') <> '',
         'pintu_wa', nullif(regexp_replace(coalesce(e.config->'pintu'->>'wa', ''), '[^0-9]', '', 'g'), '')))
-    else (e.config - 'pintu') || jsonb_build_object(
+    else public.jadwal_untuk(e.config - 'pintu', g.grp) || jsonb_build_object(
            'style', e.style,
            'guest_name', g.name, 'guest_group', g.grp, 'guest_max', coalesce(g.max_pax, 10))
   end) #- '{guestbook,kunci_suara}' #- '{guestbook,link_suara}'

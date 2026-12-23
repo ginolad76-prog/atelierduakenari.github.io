@@ -18,6 +18,9 @@ NAMA = {
 # memakainya tetap tampil normal. Mengembalikan satu tema = tambahkan di sini lalu jalankan skrip ini lagi.
 DIJUAL = {'gebyok-asri', 'rumah-kenari'}
 
+# Nama warna bawaan untuk tema yang punya pilihan warna sendiri (baris .theme-x[data-warna=...] di theme.css-nya).
+WARNA_BAWAAN = {'gebyok-asri': 'Marun', 'rumah-kenari': 'Hijau Zaitun'}
+
 def var(css, name):
     m = re.search(rf'--{name}\s*:\s*([^;]+);', css)
     return m.group(1).strip() if m else None
@@ -49,6 +52,9 @@ for style, nama in NAMA.items():
     m = re.search(r"bingkai:\s*'([^']+)'", js.read_text(encoding='utf-8-sig')) if js.exists() else None
     if m:
         t['bingkai'] = m.group(1)
+    pilihan = re.findall(r'\[data-warna=([a-z]+)\]\{/\* ([^*]+?) \*/ --accent:(#[0-9A-Fa-f]{6})', css)
+    if pilihan:
+        t['warna'] = [{'id': '', 'nama': WARNA_BAWAAN[style], 'accent': t['accent']}] + [{'id': i, 'nama': n, 'accent': h} for i, n, h in pilihan]
     if style not in DIJUAL:
         t['lama'] = True
     missing = [k for k, v in t.items() if not v]

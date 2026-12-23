@@ -16,7 +16,7 @@
   },
   "schedule": [
     {
-      "title": "Akad Nikah",
+      "title": "Akad Nikah", "groups": ["keluarga"],
       "start": "2027-09-19T08:00:00+08:00",
       "end": "2027-09-19T09:30:00+08:00",
       "place": "Aula Kenari, Samarinda",
@@ -180,11 +180,11 @@
   "rundown": [
     {
       "time": "08.00",
-      "title": "Akad nikah"
+      "title": "Akad nikah", "groups": ["keluarga"]
     },
     {
       "time": "09.30",
-      "title": "Foto keluarga"
+      "title": "Foto keluarga", "groups": ["keluarga"]
     },
     {
       "time": "10.00",
@@ -213,7 +213,7 @@
     "Keluarga Besar Bapak Agus Firmansyah"
   ],
   "demo_guests": {
-    "k7x2": "Ibu Ratna & Keluarga"
+    "k7x2": { "name": "Ibu Ratna & Keluarga", "grp": "keluarga" }, "d4mz": { "name": "Dimas & Pasangan", "grp": "teman", "max": 2 }
   },
   "demo_wishes": [
     {

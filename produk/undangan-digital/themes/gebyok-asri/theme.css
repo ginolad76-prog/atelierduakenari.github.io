@@ -3,7 +3,7 @@
    Inside is calm, like a good printed invitation: cream paper over a faded hill landscape, maroon small capitals,
    the photo in a gold oval. Rich places: the cover, the joglo that melts into the carved gebyok behind the photo, and the waterfall behind the countdown. */
 .theme-gebyok-asri{
-  --bg:#F4EDE0; --fg:#3A2A20; --muted:#5E4A3A; --accent:#5A1414; --on-accent:#F8EBD0; --card:#FBF6EC; --line:rgba(90,20,20,.22);
+  --bg:#F4EDE0; --fg:#3A2A20; --muted:#5E4A3A; --accent:#5A1414; --on-accent:#F8EBD0; --card:#FBF6EC; --line:rgba(90,20,20,.22); --teduh-1:rgba(58,14,14,.78); --teduh-2:rgba(58,14,14,.9);
   --emas:#A8803C; --emas-terang:#E9CC86; --radius:0px;
   --font-display:'Cormorant SC',Georgia,serif; --font-body:'EB Garamond',Georgia,serif; --font-nama:'Cormorant SC',Georgia,serif;
   --display-size:clamp(40px,12vw,56px);
@@ -49,7 +49,7 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 /* ---------- opening: the gebyok doors part ---------- */
 .gj-stage{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center;transition:opacity .45s cubic-bezier(.4,0,1,1)}
 .gj-stage video{width:100%;height:100%;object-fit:cover}
-.gj-lewati{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:1px solid rgba(90,20,20,.55);
+.gj-lewati{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:1px solid var(--accent);
   border-radius:999px;background:rgba(244,237,224,.85);color:var(--accent);font:600 14px/1 var(--font-display);letter-spacing:.14em;cursor:pointer}
 .gj-stage.gj-habis{opacity:0}
 
@@ -68,7 +68,7 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 .theme-gebyok-asri .card h3{font:600 24px/1.2 var(--font-display);color:var(--accent);letter-spacing:.04em}
 .theme-gebyok-asri .btn{border-radius:999px;font-family:var(--font-display);font-weight:600;letter-spacing:.12em}
 .theme-gebyok-asri .btn:not(.btn-primary){border:1px solid var(--accent);color:var(--accent);background:transparent}
-.theme-gebyok-asri input,.theme-gebyok-asri select,.theme-gebyok-asri textarea{background:#FFFCF6;border:1px solid rgba(90,20,20,.3);border-radius:0;font-family:var(--font-body);font-size:17px}
+.theme-gebyok-asri input,.theme-gebyok-asri select,.theme-gebyok-asri textarea{background:#FFFCF6;border:1px solid var(--line);border-radius:0;font-family:var(--font-body);font-size:17px}
 .theme-gebyok-asri .wish-text,.theme-gebyok-asri .wish-list blockquote,.theme-gebyok-asri .wish-list p{font-family:var(--font-body);font-variant:normal;text-transform:none;font-size:17px}
 .theme-gebyok-asri .wish-list li{background:rgba(255,252,246,.86);border:1px solid rgba(168,128,60,.45);border-radius:0}
 .theme-gebyok-asri .ad-dress{display:none}
@@ -128,7 +128,7 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 .gj-adegan{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;z-index:0!important}
 .theme-gebyok-asri .sec.countdown::before{content:"";position:absolute;inset:0 0 auto;height:46%;z-index:0;background:linear-gradient(rgba(250,244,236,.86),rgba(250,244,236,.55) 60%,rgba(250,244,236,0))}
 .theme-gebyok-asri .sec.countdown .cd{gap:8px;justify-content:center}
-.theme-gebyok-asri .sec.countdown .cd div{background:rgba(90,20,20,.9);color:var(--on-accent);border:0;border-radius:10px;min-width:64px}
+.theme-gebyok-asri .sec.countdown .cd div{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;min-width:64px}
 .theme-gebyok-asri .sec.countdown .cd b{font:600 clamp(24px,8vw,34px)/1.1 var(--font-display);color:var(--on-accent)}
 .theme-gebyok-asri .sec.countdown .cd span,.theme-gebyok-asri .sec.countdown .cd small{color:#F3DDB4}
 
@@ -140,7 +140,7 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 /* a full screen of the couple; flowers bank over its foot and lead into the story */
 .gj-potret{position:relative;height:100svh;max-height:900px;margin-bottom:-1px;overflow:clip;overflow-clip-margin:0;background:#3a2a20}
 .gj-potret>img:not(.gj-o){position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover}
-.gj-potret::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(58,14,14,.78) 82%,rgba(58,14,14,.9))}
+.gj-potret::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,var(--teduh-1) 82%,var(--teduh-2))}
 .gj-potret-kata{position:absolute;z-index:1;left:24px;right:24px;bottom:calc(min(100vw,560px)*.5 + 12px);margin:0;text-align:center;color:#FBEFD8;font:500 18px/1.4 var(--font-body);letter-spacing:.06em}
 .gj-potret-kata span{display:block;font:600 clamp(30px,9.5vw,46px)/1.1 var(--font-nama);letter-spacing:.02em;color:var(--emas-terang);margin-bottom:6px;text-wrap:balance}
 .gj-potret>.gj-potret-bunga{z-index:2;left:50%;bottom:-6px;width:max(104%,0px);margin-left:-52%}
@@ -212,3 +212,10 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
   .theme-gebyok-asri .sec.countdown .cd{max-width:460px;margin-inline:auto}
   .gj-pulang{-webkit-mask-image:linear-gradient(transparent,#000 42%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 42%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 }
+
+/* colour choices offered in the dashboard (buat-tema-preset.py reads id, name and accent from these lines). Only the ink and the dark
+   rooms change; the painting and the paper stay, so every choice suits the picture. */
+.theme-gebyok-asri[data-warna=jati]{/* Cokelat Jati */ --accent:#4A2C17; --line:rgba(74,44,23,.26); --teduh-1:rgba(46,27,14,.76); --teduh-2:rgba(46,27,14,.9)}
+.theme-gebyok-asri[data-warna=lumut]{/* Hijau Lumut */ --accent:#2F4430; --line:rgba(47,68,48,.26); --teduh-1:rgba(29,42,30,.76); --teduh-2:rgba(29,42,30,.9)}
+.theme-gebyok-asri[data-warna=wedelan]{/* Biru Wedelan */ --accent:#24405A; --line:rgba(36,64,90,.26); --teduh-1:rgba(22,40,56,.76); --teduh-2:rgba(22,40,56,.9)}
+.theme-gebyok-asri[data-warna=manggis]{/* Ungu Manggis */ --accent:#4B2140; --line:rgba(75,33,64,.26); --teduh-1:rgba(46,20,40,.76); --teduh-2:rgba(46,20,40,.9)}

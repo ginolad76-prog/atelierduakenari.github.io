@@ -30,7 +30,34 @@
     "card": "#FBF6EC",
     "font_display": "Cormorant SC",
     "font_body": "EB Garamond",
-    "motif": "gebyok-asri"
+    "motif": "gebyok-asri",
+    "warna": [
+      {
+        "id": "",
+        "nama": "Marun",
+        "accent": "#5A1414"
+      },
+      {
+        "id": "jati",
+        "nama": "Cokelat Jati",
+        "accent": "#4A2C17"
+      },
+      {
+        "id": "lumut",
+        "nama": "Hijau Lumut",
+        "accent": "#2F4430"
+      },
+      {
+        "id": "wedelan",
+        "nama": "Biru Wedelan",
+        "accent": "#24405A"
+      },
+      {
+        "id": "manggis",
+        "nama": "Ungu Manggis",
+        "accent": "#4B2140"
+      }
+    ]
   },
   "rumah-kenari": {
     "nama": "Rumah Kenari",
@@ -41,7 +68,34 @@
     "font_display": "Marcellus",
     "font_body": "Lora",
     "motif": "rumah-kenari",
-    "bingkai": "bingkai"
+    "bingkai": "bingkai",
+    "warna": [
+      {
+        "id": "",
+        "nama": "Hijau Zaitun",
+        "accent": "#36472F"
+      },
+      {
+        "id": "biru",
+        "nama": "Biru Senja",
+        "accent": "#2A4358"
+      },
+      {
+        "id": "bata",
+        "nama": "Merah Bata",
+        "accent": "#74361F"
+      },
+      {
+        "id": "anggur",
+        "nama": "Merah Anggur",
+        "accent": "#5C2236"
+      },
+      {
+        "id": "kayu",
+        "nama": "Cokelat Kayu",
+        "accent": "#54391F"
+      }
+    ]
   },
   "bugis": {
     "nama": "Bugis Makassar",

@@ -46,3 +46,10 @@
 .theme-rumah-kenari .story-foto{border-radius:999px 999px 0 0}
 .theme-rumah-kenari .fl-pulang{aspect-ratio:9/13}
 @media (min-aspect-ratio:4/5) and (min-height:560px){.theme-rumah-kenari .sec.hero{padding-inline:110px}.theme-rumah-kenari .sec.countdown{background:none}}
+
+/* colour choices offered in the dashboard (buat-tema-preset.py reads id, name and accent from these lines). Only the ink and the dark
+   rooms change; the painting and the paper stay, so every choice suits the picture. */
+.theme-rumah-kenari[data-warna=biru]{/* Biru Senja */ --accent:#2A4358; --line:rgba(42,67,88,.26); --teduh-1:rgba(26,42,55,.76); --teduh-2:rgba(26,42,55,.9)}
+.theme-rumah-kenari[data-warna=bata]{/* Merah Bata */ --accent:#74361F; --line:rgba(116,54,31,.26); --teduh-1:rgba(72,33,19,.76); --teduh-2:rgba(72,33,19,.9)}
+.theme-rumah-kenari[data-warna=anggur]{/* Merah Anggur */ --accent:#5C2236; --line:rgba(92,34,54,.26); --teduh-1:rgba(57,21,33,.76); --teduh-2:rgba(57,21,33,.9)}
+.theme-rumah-kenari[data-warna=kayu]{/* Cokelat Kayu */ --accent:#54391F; --line:rgba(84,57,31,.26); --teduh-1:rgba(52,35,19,.76); --teduh-2:rgba(52,35,19,.9)}

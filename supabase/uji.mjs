@@ -173,4 +173,11 @@ assert.equal((await db.query(`select attend from rsvps where lower(name) = 'tamu
 await db.query(`update events set config = jsonb_set(config, '{guestbook}', coalesce(config->'guestbook','{}') || '{"kunci_suara":"rahasia","link_suara":"https://x/?k=rahasia","catat_nominal":true}') where slug = 'contoh-pixel'`);
 const gb = (await anon(`select public.get_event('contoh-pixel', null) as e`)).rows[0].e.guestbook;
 assert.equal(gb.kunci_suara, undefined); assert.equal(gb.link_suara, undefined); assert.equal(gb.catat_nominal, true, 'other guestbook settings stay');
+// jadwal per kelompok: alamat akad tidak pernah terkirim ke tamu kelompok lain atau ke link umum
+await db.query(`insert into events(slug, style, config, status, owner) select 'uji-kelompok', 'gebyok-asri', '{"names":["A","B"],"date":"2027-09-19T08:00:00+08:00","schedule":[{"title":"Akad","start":"2027-09-19T08:00:00+08:00","place":"Rumah Rahasia","groups":["Keluarga"]},{"title":"Resepsi","start":"2027-09-20T10:00:00+08:00","place":"Gedung"}],"rundown":[{"title":"Ijab","groups":["keluarga"]},{"title":"Makan"}]}', 'live', owner from events limit 1`);
+await db.query(`insert into guests(event_id, code, name, grp) select id, 'kel1', 'Bu Kel', ' keluarga ' from events where slug = 'uji-kelompok' union all select id, 'tem1', 'Teman', 'teman' from events where slug = 'uji-kelompok'`);
+const lihat = async (k) => (await anon(`select public.get_event('uji-kelompok', ${k ? `'${k}'` : 'null'}) as e`)).rows[0].e;
+const kel = await lihat('kel1'); assert.deepEqual(kel.schedule.map((s) => s.title), ['Akad', 'Resepsi']); assert.equal(kel.rundown.length, 2); assert.equal(kel.date, '2027-09-19T08:00:00+08:00');
+for (const k of ['tem1', null]) { const e = await lihat(k); assert.ok(!/Rahasia|Akad|Ijab/.test(JSON.stringify(e))); assert.deepEqual(e.schedule.map((s) => s.title), ['Resepsi']); assert.equal(e.date, '2027-09-20T10:00:00+08:00', 'tanggal pindah ke acara yang terlihat'); }
+await db.query(`delete from events where slug = 'uji-kelompok'`);
 console.log('OK: Pintu Tamu (sampul saja, kode bersama, minta izin, RSVP/ucapan/hadiah terkunci); kunci suara tidak bocor');
