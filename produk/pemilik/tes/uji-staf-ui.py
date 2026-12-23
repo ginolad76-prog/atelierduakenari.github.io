@@ -97,7 +97,9 @@ with sync_playwright() as p:
     pg.fill('#staf-email', 'belum@contoh.test'); pg.fill('#staf-nama', 'Sari'); pg.select_option('#staf-peran', 'admin'); pg.click('#staf-tambah button[type=submit]')
     cek('email belum punya akun: pesan jelas di dekat isian', tunggu(pg, '#staf-pesan', 'belum punya akun') and pg.locator('#staf-pesan').get_attribute('role') == 'alert')
     pg.fill('#staf-email', 'sari@contoh.test'); pg.click('#staf-tambah button[type=submit]')
-    cek('tambah staf: dikirim ke server dengan peran admin', tunggu(pg, '#akun-staf', 'Sari') and panggil('staf_tambah')[-1] == {'p_email': 'sari@contoh.test', 'p_peran': 'admin', 'p_nama': 'Sari'})
+    ok = tunggu(pg, '#akun-staf', 'Sari') and panggil('staf_tambah')[-1] == {'p_email': 'sari@contoh.test', 'p_peran': 'admin', 'p_nama': 'Sari'}
+    if not ok: print('  bukti:', panggil('staf_tambah'), '| pesan:', pg.locator('#staf-pesan').inner_text(), '| tombol mati:', pg.locator('#staf-tambah button[type=submit]').is_disabled())
+    cek('tambah staf: dikirim ke server dengan peran admin', ok)
     cek('isian dikosongkan setelah berhasil', pg.input_value('#staf-email') == '')
     pg.locator('[data-staf=u1] .staf-uang input').check()
     cek('manajer: sakelar lihat uang dikirim', tunggu(pg, '#akun-staf', 'Rani') and any(x == {'p_user': 'u1', 'p_peran': 'manajer', 'p_uang': True} for x in panggil('staf_ubah')))

@@ -67,10 +67,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Pasang Playwright (Chrome + WebKit)
+      - name: Pasang Playwright (Chrome + WebKit), ffmpeg untuk Serah Terima
         run: |
           pip install --quiet playwright==1.65.3
           python -m playwright install --with-deps chrome webkit
+          if [ "${{ matrix.bagian }}" = alat ]; then sudo apt-get install -y -q ffmpeg; fi
       - name: Server lokal (menyajikan repo, config.js di-stub di dalam tiap uji)
         run: |
           nohup python -m http.server 8790 --bind 127.0.0.1 > /tmp/server.txt 2>&1 &
