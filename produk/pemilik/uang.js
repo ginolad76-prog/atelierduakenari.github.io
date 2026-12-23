@@ -4,7 +4,8 @@
 // Buku uang (pemasukan/pengeluaran usaha) tetap di dasbor keuangan pemilik; di sini hanya pesanan & invoice.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
-  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e[k] = v; e.append(...kids.flat().filter((k) => k !== '' && k != null && k !== false)); return e; };
+  const ada = (kids) => kids.flat().filter((k) => k !== '' && k != null && k !== false);   // append(null) menulis kata "null" ke layar
+  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e[k] = v; e.append(...ada(kids)); return e; };
   const D = () => window.DK_DASBOR;
   const rest = (p, opt) => D().api(`/rest/v1/${p}`, opt);
   const rpc = (f, isi) => rest(`rpc/${f}`, { method: 'POST', body: JSON.stringify(isi) });
@@ -42,14 +43,14 @@
     }
     gambar();
   }
-  const gambar = () => $('#uang-acara').replaceChildren(...(pes ? [kartuPesanan(), kartuBukti(), kartuTagihan(), kartuKuesioner()] : [kartuBaru()]), kartuAturan());
+  const gambar = () => $('#uang-acara').replaceChildren(...ada([...(pes ? [kartuPesanan(), kartuBukti(), kartuTagihan(), kartuKuesioner()] : [kartuBaru()]), kartuAturan()]));
 
   // ---------- pesanan baru ----------
   function kartuBaru() {
     const tanggal = /^\d{4}-\d{2}-\d{2}/.test(a.config?.date || '') ? a.config.date.slice(0, 10) : '';
     const f = el('form', { className: 'balas-form' });
     const isian = (label, name, at = {}) => el('label', {}, label, el('input', { name, ...at }));
-    f.append(
+    f.append(...ada([
       isian('Nama klien', 'klien', { required: true, maxLength: 80, value: (a.config?.names || []).join(' & '), autocomplete: 'off' }),
       isian('WhatsApp klien', 'wa', { inputMode: 'tel', placeholder: '0812…', autocomplete: 'off' }),
       isian('Tanggal acara', 'tanggal', { type: 'date', required: true, value: tanggal }),
@@ -61,7 +62,7 @@
       el('p', { className: 'catatan total-akhir', role: 'status' }),
       el('p', { className: 'catatan', textContent: aturan ? `DP ${aturan.dp_persen}% jatuh tempo ${aturan.tahan_hari} hari lagi (tanggal ditahan sampai itu), pelunasan H-${aturan.lunas_hari}.${aturan.contoh ? ' Angka aturan masih CONTOH: pastikan dulu di "Aturan pembayaran" di bawah.' : ''}` : '' }),
       el('p', { className: 'catatan galat-kecil', role: 'alert' }),
-      el('button', { type: 'submit', className: 'tombol utama', textContent: 'Buat pesanan & tagihan' }));
+      el('button', { type: 'submit', className: 'tombol utama', textContent: 'Buat pesanan & tagihan' })]));
     // Pratinjau potongan (angka resminya dihitung ulang di server oleh ajak_pesanan_buat).
     let voucher = null;
     const hitung = () => {
@@ -147,9 +148,9 @@
       salin.disabled = true;
       try {
         const r = await rpc('kuesioner_salin', { p_pesanan: pes.id });
-        hasil.replaceChildren(el('p', { textContent: r.diisi.length ? `Terisi di brief: ${r.diisi.join(', ')}.` : 'Tidak ada kolom brief kosong yang bisa diisi.' }),
+        hasil.replaceChildren(...ada([el('p', { textContent: r.diisi.length ? `Terisi di brief: ${r.diisi.join(', ')}.` : 'Tidak ada kolom brief kosong yang bisa diisi.' }),
           r.beda.length ? el('p', { className: 'galat-kecil', textContent: 'Berbeda dengan brief (tidak ditimpa, cek di tab Kru):' }) : null,
-          r.beda.length ? el('ul', {}, r.beda.map((b) => el('li', { textContent: `${b.label}: brief "${b.brief}", klien "${b.klien}"` }))) : null);
+          r.beda.length ? el('ul', {}, r.beda.map((b) => el('li', { textContent: `${b.label}: brief "${b.brief}", klien "${b.klien}"` }))) : null]));
         kq.disalin = new Date().toISOString(); salin.textContent = 'Salin lagi ke brief kru';
       } catch (e) { hasil.textContent = `Gagal menyalin: ${e.message}`; }
       salin.disabled = false;
@@ -231,7 +232,7 @@
     if (!aturan) return null;
     const f = el('form', { className: 'balas-form' });
     const isian = (label, name, at) => el('label', {}, label, el('input', { name, ...at }));
-    f.append(
+    f.append(...ada([
       aturan.contoh ? el('p', { className: 'catatan galat-kecil', textContent: 'Angka di bawah masih CONTOH. Ubah sesuai keputusan Anda lalu simpan; invoice klien menampilkan tanda CONTOH sampai disimpan.' }) : null,
       isian('DP (% dari total)', 'dp', { type: 'number', min: 0, max: 100, value: aturan.dp_persen, inputMode: 'numeric' }),
       isian('Pelunasan H-berapa sebelum acara', 'lunas', { type: 'number', min: 0, max: 90, value: aturan.lunas_hari, inputMode: 'numeric' }),
@@ -244,7 +245,7 @@
       el('label', {}, 'Rekening tujuan transfer (tampil di invoice)', el('textarea', { name: 'rekening', rows: 2, maxLength: 300, value: aturan.rekening, placeholder: 'Contoh: BCA 1234567890 a.n. …' })),
       el('label', {}, 'Aturan batal & pindah tanggal (tampil di invoice)', el('textarea', { name: 'batal', rows: 4, maxLength: 800, value: aturan.aturan_batal })),
       el('p', { className: 'catatan', role: 'status' }),
-      el('button', { type: 'submit', className: 'tombol utama', textContent: 'Simpan aturan' }));
+      el('button', { type: 'submit', className: 'tombol utama', textContent: 'Simpan aturan' })]));
     f.onsubmit = async (e) => {
       e.preventDefault();
       const x = Object.fromEntries(new FormData(f)), info = f.querySelector('[role=status]');
