@@ -1,6 +1,6 @@
-// Gebyok Asri, konsep A "Gebyok Jati" (23 Des 2026). One painted world from the studio library's "bukit" family:
-// the closed teak gebyok on the cover; tapping opens it (film: janur comes down, the doors part, the camera walks to the
-// joglo under the waterfall). Inside stays calm; the countdown and the closing are the two full scenes.
+// Gebyok Asri, "Joglo di tepi telaga" (24 Des 2026). Our own composition, built by RANCANGAN/undangan/film_telaga.py:
+// the closed teak doors with jasmine strings on the cover; tapping opens them (film: the doors swing in, the camera goes
+// through to the joglo by the lake). Inside stays calm; the countdown and the closing are the two full scenes.
 // Motion: GSAP (cdnjs) for entrances only; CSS for the slow sway from the root. Without GSAP or with reduced motion
 // everything is simply shown.
 (() => {
@@ -55,12 +55,14 @@
     navBawah: false,
     adegan: { partikel: '' },
     cover(cover, ev) {
-      if (!reduce) { filmBuka = video('pembuka.mp4', '', 'pintu.jpg', false); filmBuka.load(); } // 10 MB: starts loading while the guest reads the cover
+      if (!reduce) { filmBuka = video('pembuka.mp4', '', 'pintu.jpg', false); filmBuka.load(); } // large: starts loading while the guest reads the cover
       if (!document.querySelector('.gj-latar')) document.body.prepend(Object.assign(document.createElement('div'), { className: 'gj-latar' }));
       cover.classList.remove('ber-foto', 'sampul-setengah', 'sampul-atas');
       cover.insertAdjacentHTML('afterbegin', `<img class="gj-pintu" src="${A}pintu.jpg" alt="" aria-hidden="true" fetchpriority="high"><i class="gj-gelap" aria-hidden="true"></i>`);
-      cover.insertAdjacentHTML('beforeend', o('bunga-rapat', 'gj-sampul-bunga', '', 'naik'));
+      // the jasmine strings sway while the guest reads the cover; without it the still picture stays
+      if (!reduce) { const d = siapkan('pintu', 'pintu.jpg'); d.classList.add('gj-pintu'); cover.querySelector('.gj-gelap').before(d); film.pintu.tampak = true; selaras(); }
       const inner = cover.querySelector('.cover-inner');
+      cover.classList.toggle('gj-panjang', (ev?.names || []).join('').length > 28); // full names run over the gunungan: darker doors
       const kicker = inner.querySelector('.cover-kicker'); kicker.hidden = false;
       // names on three lines: name, ampersand, name (built from text, never from HTML)
       const nm = inner.querySelector('.cover-names');
@@ -91,6 +93,7 @@
       if (reduce) return Promise.resolve();
       return new Promise((done) => {
         stage.innerHTML = '<div class="gj-stage"><button type="button" class="gj-lewati">Lewati</button></div>';
+        if (film.pintu) { film.pintu.tampak = false; selaras(); }
         const s = stage.firstElementChild, v = filmBuka || video('pembuka.mp4', '', 'pintu.jpg', false);
         s.prepend(v);
         const muatJoglo = () => { siapkan('joglo', 'akhir.jpg').preload = 'auto'; };
@@ -101,7 +104,7 @@
           const c = document.querySelector('#cover'); if (c) c.style.visibility = 'hidden';
           // reached the end: hand over at once, the first screen inside is this very frame (no cut, no fade);
           // skipped early: fade, since the picture underneath differs
-          if (v.ended || v.currentTime > 11.9) done(); else { s.classList.add('gj-habis'); setTimeout(done, 450); }
+          if (v.ended || v.currentTime > v.duration - .15) done(); else { s.classList.add('gj-habis'); setTimeout(done, 450); }
         };
         v.playbackRate = 1.15;
         v.play().catch(tutup);
@@ -116,7 +119,7 @@
       const sec = (q) => main.querySelector(q);
       const hias = (q, html, tempat = 'afterbegin') => sec(q)?.insertAdjacentHTML(tempat, html);
       // one continuous scene: the joglo where the opening stopped stays in place and keeps moving; scrolling melts it into the
-      // carved gebyok with janur and wayang, and the couple's photo and names come up in the frame's open middle
+      // teak door frame with jasmine strings, and the couple's photo and names come up in the frame's open middle
       const hero = sec('.sec.hero');
       if (hero && !main.querySelector('.gj-alam')) {
         const alam = Object.assign(document.createElement('div'), { className: 'gj-alam' });
@@ -142,7 +145,7 @@
       hias('.sec.couple', o('bunga-tangkai', 'gj-tangkai-ki gj-ayun', '--t:8s', 'tumbuh') + o('bunga-tangkai-ka', 'gj-tangkai-ka gj-ayun', '--t:9s;--d:-3s', 'tumbuh'));
       // verse: teak carving above and below the maroon band
       hias('.sec.quote', o('list-ukir', 'gj-list gj-list-atas') + o('list-ukir', 'gj-list gj-list-bawah'));
-      // countdown: the same painting, closer to the waterfall, moving while seen
+      // countdown: the same painting, closer to the joglo, moving while seen
       const cd = sec('.sec.countdown');
       if (cd && !reduce) {
         const v = siapkan('adegan', 'adegan.jpg'); v.classList.add('gj-o', 'gj-adegan'); cd.prepend(v);
