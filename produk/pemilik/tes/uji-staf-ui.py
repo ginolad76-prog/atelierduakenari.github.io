@@ -98,7 +98,7 @@ with sync_playwright() as p:
     cek('email belum punya akun: pesan jelas di dekat isian', tunggu(pg, '#staf-pesan', 'belum punya akun') and pg.locator('#staf-pesan').get_attribute('role') == 'alert')
     pg.fill('#staf-email', 'sari@contoh.test'); pg.click('#staf-tambah button[type=submit]')
     ok = tunggu(pg, '#akun-staf', 'Sari') and panggil('staf_tambah')[-1] == {'p_email': 'sari@contoh.test', 'p_peran': 'admin', 'p_nama': 'Sari'}
-    if not ok: print('  bukti:', panggil('staf_tambah'), '| pesan:', pg.locator('#staf-pesan').inner_text(), '| tombol mati:', pg.locator('#staf-tambah button[type=submit]').is_disabled())
+    if not ok: print('  bukti:', panggil('staf_tambah'), '| pesan:', pg.locator('#staf-pesan').inner_text(), '| tombol mati:', pg.locator('#staf-tambah button[type=submit]').is_disabled(), '| isian:', pg.evaluate("[...document.querySelectorAll('#staf-tambah input,#staf-tambah select')].map(e=>[e.id,e.value,e.validationMessage])"), '| di atas tombol:', pg.evaluate("(()=>{const b=document.querySelector('#staf-tambah button[type=submit]').getBoundingClientRect();const e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return e&&(e.tagName+'#'+e.id+'.'+e.className)})()"))
     cek('tambah staf: dikirim ke server dengan peran admin', ok)
     cek('isian dikosongkan setelah berhasil', pg.input_value('#staf-email') == '')
     pg.locator('[data-staf=u1] .staf-uang input').check()
