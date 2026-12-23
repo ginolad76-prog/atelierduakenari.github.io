@@ -13,7 +13,7 @@ body.theme-gebyok-asri{background:var(--bg);font-size:18px}
 html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 /* the faded hills behind the paper, like a toile print */
 .gj-latar{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
-.gj-latar::before{content:"";position:absolute;inset:0;background:url(a/latar-bukit.jpg) center 30%/cover no-repeat;opacity:.2;filter:sepia(.45)}
+.gj-latar::before{content:"";position:absolute;inset:0;background:url(a/latar-bukit.jpg) center 30%/cover no-repeat;opacity:.2;filter:sepia(.6)}
 
 .gj-o{position:absolute;pointer-events:none;user-select:none;max-width:none}
 @media (prefers-reduced-motion:no-preference){
@@ -31,7 +31,7 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 .theme-gebyok-asri .cover{background:#3b2414;padding:0;display:grid;place-items:stretch;overflow:hidden;min-height:100svh}
 .theme-gebyok-asri .cover.ber-foto::after,.theme-gebyok-asri .cover-foto,.theme-gebyok-asri .cover-mono{display:none}
 .gj-pintu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.gj-gelap{position:absolute;inset:0;background:linear-gradient(180deg,rgba(38,16,6,.62) 0%,rgba(38,16,6,.12) 40%,rgba(38,16,6,.1) 56%,rgba(38,16,6,.66) 100%)}
+.gj-gelap{position:absolute;inset:0;background:linear-gradient(180deg,rgba(38,16,6,.66) 0%,rgba(38,16,6,.52) 38%,rgba(38,16,6,.14) 52%,rgba(38,16,6,.14) 60%,rgba(38,16,6,.66) 100%)}
 .gj-sampul-bunga{left:50%;bottom:-4svh;width:min(124vw,560px);margin-left:calc(min(124vw,560px) / -2);z-index:2}
 .theme-gebyok-asri .cover-inner{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
   width:100%;max-width:440px;margin:0 auto;padding:13svh 24px calc(min(124vw,560px)*.34 + 2svh);background:none;border:0;outline:0;gap:0;text-align:center}
@@ -123,10 +123,10 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 .gj-list-bawah{bottom:0;transform:scaleY(-1)}
 
 /* countdown: the same painting closer to the waterfall; its top and bottom melt into the paper */
-.theme-gebyok-asri .sec.countdown{max-width:none;min-height:100svh;padding:12svh 20px 0;overflow:hidden;background:#e9e4ea url(a/adegan.jpg) center/cover no-repeat;
+.theme-gebyok-asri .sec.countdown{max-width:none;min-height:100svh;padding:12svh 20px 0;overflow:hidden;background:#EFE6D6 url(a/adegan.jpg) center/cover no-repeat;
   -webkit-mask-image:linear-gradient(transparent,#000 9%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 86%,transparent)}
 .gj-adegan{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;z-index:0!important}
-.theme-gebyok-asri .sec.countdown::before{content:"";position:absolute;inset:0 0 auto;height:46%;z-index:0;background:linear-gradient(rgba(250,244,236,.86),rgba(250,244,236,.55) 60%,rgba(250,244,236,0))}
+.theme-gebyok-asri .sec.countdown::before{content:"";position:absolute;inset:0 0 auto;height:46%;z-index:0;background:linear-gradient(rgba(244,237,224,.88),rgba(244,237,224,.6) 60%,rgba(244,237,224,0))}
 .theme-gebyok-asri .sec.countdown .cd{gap:8px;justify-content:center}
 .theme-gebyok-asri .sec.countdown .cd div{background:rgba(90,20,20,.9);color:var(--on-accent);border:0;border-radius:10px;min-width:64px}
 .theme-gebyok-asri .sec.countdown .cd b{font:600 clamp(24px,8vw,34px)/1.1 var(--font-display);color:var(--on-accent)}

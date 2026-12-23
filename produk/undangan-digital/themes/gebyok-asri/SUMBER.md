@@ -13,3 +13,5 @@ semua dicerminkan agar susunannya milik kita. Warna asli lukisan dipertahankan (
 - Skrip: `C:\1.SEMUA YANG DIBUKA\RANCANGAN\undangan\gebyok-asri\olah_aset_a.py`.
 - Huruf: Cormorant SC + EB Garamond (Google Fonts, OFL). GSAP 3.12.5 dari cdnjs.
 Tanpa nama, logo, atau watermark pihak lain.
+
+Rona lukisan, film, dan hiasan disamakan dengan halaman (krem, marun, emas, jati, hijau redup) pada 24 Des 2026 lewat satu resep warna; bingkai emas dan list ukir tidak diubah.
