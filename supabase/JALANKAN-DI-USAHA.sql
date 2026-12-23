@@ -518,6 +518,10 @@ create policy owner_event_devices on kenari.event_devices for all to authenticat
 -- tidak boleh membuka buku tamu, telepon, booth, atau pemutar lagu. produk kosong = kode tablet/perangkat umum (seperti dulu).
 alter table kenari.event_devices add column if not exists produk text
   check (produk is null or produk in ('buku-tamu-digital', 'ipadbooth-acara', 'qr-digicam', 'telepon-pesan-suara', 'vinyl-player'));
+-- 'buku-tamu-pos' = QR pos penerima tamu: hanya untuk mendaftarkan HP kru, yang baru bekerja setelah disetujui pemilik (guestbook.sql).
+alter table kenari.event_devices drop constraint if exists event_devices_produk_check;
+alter table kenari.event_devices add constraint event_devices_produk_check
+  check (produk is null or produk in ('buku-tamu-digital', 'ipadbooth-acara', 'qr-digicam', 'telepon-pesan-suara', 'vinyl-player', 'buku-tamu-pos'));
 
 -- Pemilik: buat kode perangkat baru untuk satu acara. Kode hanya tampil sekali (yang disimpan hanya hash).
 drop function if exists kenari.device_new(text, text);
@@ -1491,6 +1495,329 @@ end $$;
 revoke all on function kenari.gb_serah(text,text) from public, anon, authenticated;
 grant execute on function kenari.gb_serah(text,text) to anon, authenticated;
 
+-- =====================================================================================
+-- Penerima tamu banyak pos + pengaman lengkap (pemilik 20-22 Des 2026). Rancangan: RANCANGAN/kenari/buku-tamu/
+-- SKETSA-TAHAP-1-HP-USHER.md dan PENGAMAN-LENGKAP-POS.md. Kolom/tabel baru hanya milik buku tamu (bukan events/guests).
+-- * Pos dari label perangkat ("Pos A", "Pos B2"); nomor stempel hadiah A-38; mode Santai/Private; pihak tamu.
+-- * QR pos (event_devices.produk = 'buku-tamu-pos') BUKAN kunci: hanya untuk mendaftarkan HP. HP baru bekerja setelah
+--   pemilik menyetujui (satu ketuk), bisa dicabut, dan QR hanya berlaku H-1 12.00 s.d. H+1 06.00 WITA.
+-- * Catatan akses (gb_log) dan hapus otomatis sesudah batas simpan pilihan klien (30/60/90 hari).
+-- =====================================================================================
+alter table kenari.guestbook_checkins add column if not exists pihak text check (pihak in ('pria', 'wanita', 'keluarga', 'teman'));
+alter table kenari.guestbook_checkins add column if not exists izin boolean not null default false;   -- mode Private: diizinkan tuan rumah
+alter table kenari.guestbook_gifts add column if not exists nomor text check (nomor ~ '^[A-D][1-9]?-[0-9]{1,4}$');
+create unique index if not exists guestbook_gifts_nomor on kenari.guestbook_gifts(event_id, nomor) where nomor is not null;
+
+-- HP kru yang mendaftar lewat QR pos. Kunci HP dibuat di HP (128 bit acak); server hanya menyimpan sha256-nya.
+create table if not exists kenari.gb_hp (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  pos_id uuid not null references kenari.event_devices(id) on delete cascade,
+  rahasia text not null unique,
+  nama text not null check (char_length(nama) between 1 and 40),
+  status text not null default 'menunggu' check (status in ('menunggu', 'disetujui', 'dicabut')),
+  dibuat timestamptz not null default now(),
+  diatur timestamptz,
+  terakhir timestamptz
+);
+alter table kenari.gb_hp enable row level security;
+revoke all on kenari.gb_hp from anon, authenticated;
+alter table kenari.guestbook_checkins add column if not exists hp_id uuid references kenari.gb_hp(id) on delete set null;
+alter table kenari.guestbook_gifts add column if not exists hp_id uuid references kenari.gb_hp(id) on delete set null;
+
+-- Catatan akses: siapa (HP/pemilik) melakukan apa, kapan. Dibaca pemilik lewat gb_hp_list.
+create table if not exists kenari.gb_log (
+  id bigint generated always as identity primary key,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  hp_id uuid references kenari.gb_hp(id) on delete set null,
+  nama text,
+  aksi text not null check (aksi in ('daftar', 'setujui', 'cabut', 'cari', 'catat', 'hadiah', 'hapus')),
+  at timestamptz not null default now()
+);
+create index if not exists gb_log_hp on kenari.gb_log(hp_id, aksi, at);
+alter table kenari.gb_log enable row level security;
+revoke all on kenari.gb_log from anon, authenticated;
+
+-- Foto hadiah yang datanya sudah dihapus: menunggu r2-sign (mode "bersihkan", login pemilik) menghapus filenya di R2.
+create table if not exists kenari.gb_hapus_r2 (
+  r2_key text primary key,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  at timestamptz not null default now()
+);
+alter table kenari.gb_hapus_r2 enable row level security;
+revoke all on kenari.gb_hapus_r2 from anon, authenticated;
+
+-- Pos perangkat dari labelnya: "Pos A" -> A, "Pos B2" -> B2.
+create or replace function kenari.gb__pos(p_label text) returns text language sql immutable as $$
+  select upper((regexp_match(coalesce(p_label, ''), '^\s*pos\s+([a-d][1-9]?)\M', 'i'))[1]);
+$$;
+
+-- QR pos berlaku H-1 12.00 sampai H+1 06.00 WITA. Tanpa tanggal acara = tidak berlaku (gagal tertutup).
+create or replace function kenari.gb__jendela(p_event uuid) returns boolean language sql stable security definer set search_path = kenari as $$
+  select coalesce((select now() between (left(config->>'date', 10)::date::timestamp at time zone 'Asia/Makassar') - interval '12 hours'
+                                     and (left(config->>'date', 10)::date::timestamp at time zone 'Asia/Makassar') + interval '30 hours'
+                   from events where id = p_event and config->>'date' ~ '^\d{4}-\d{2}-\d{2}'), false);
+$$;
+
+-- Penjaga semua fungsi HP usher. Kode tablet umum (produk kosong/buku-tamu-digital) bekerja seperti dulu;
+-- kode QR pos wajib HP yang disetujui, belum dicabut, dan masih dalam jendela waktu acara.
+create or replace function kenari.gb__usher(p_slug text, p_device text, p_hp text, p_paket_meja boolean default true,
+  out v_event uuid, out v_device uuid, out v_hp uuid, out v_nama text)
+language plpgsql volatile security definer set search_path = kenari, extensions as $$
+declare v_produk text; v_status text;
+begin
+  select e.id, d.id, d.produk into v_event, v_device, v_produk from events e join event_devices d on d.event_id = e.id
+  where e.slug = p_slug and e.status = 'live' and not d.revoked
+    and (d.produk is null or d.produk in ('buku-tamu-digital', 'buku-tamu-pos'))
+    and char_length(coalesce(p_device, '')) between 6 and 40 and d.code_hash = crypt(lower(p_device), d.code_hash)
+  limit 1;
+  if v_event is null then raise exception 'Kode perangkat salah'; end if;
+  if p_paket_meja and not exists (select 1 from events where id = v_event and config #>> '{paket,buku-tamu-digital,pilihan}' = 'meja-tamu') then raise exception 'Tidak termasuk paket'; end if;
+  if v_produk = 'buku-tamu-pos' then
+    if not gb__jendela(v_event) then raise exception 'Di luar waktu acara'; end if;
+    if coalesce(p_hp, '') !~ '^[a-f0-9]{32}$' then raise exception 'HP belum terdaftar'; end if;
+    select id, status, nama into v_hp, v_status, v_nama from gb_hp where rahasia = encode(digest(p_hp, 'sha256'), 'hex') and pos_id = v_device;
+    if v_hp is null then raise exception 'HP belum terdaftar'; end if;
+    if v_status = 'menunggu' then raise exception 'HP menunggu persetujuan pemilik'; end if;
+    if v_status = 'dicabut' then raise exception 'HP ini sudah dicabut'; end if;
+    update gb_hp set terakhir = now() where id = v_hp;
+  end if;
+end $$;
+
+-- Kru memindai QR pos: HP didaftarkan dan menunggu persetujuan pemilik. Hasil: status HP ini.
+create or replace function kenari.gb_hp_daftar(p_slug text, p_kode text, p_hp text, p_nama text)
+returns text language plpgsql volatile security definer set search_path = kenari, extensions as $$
+declare v_event uuid; v_device uuid; v_nama text := btrim(coalesce(p_nama, '')); v_status text;
+begin
+  if coalesce(p_hp, '') !~ '^[a-f0-9]{32}$' then raise exception 'HP tidak valid'; end if;
+  select e.id, d.id into v_event, v_device from events e join event_devices d on d.event_id = e.id
+  where e.slug = p_slug and e.status = 'live' and not d.revoked and d.produk = 'buku-tamu-pos'
+    and char_length(coalesce(p_kode, '')) between 6 and 40 and d.code_hash = crypt(lower(p_kode), d.code_hash) limit 1;
+  if v_event is null then raise exception 'Kode perangkat salah'; end if;
+  if not gb__jendela(v_event) then raise exception 'Di luar waktu acara'; end if;
+  select status into v_status from gb_hp where rahasia = encode(digest(p_hp, 'sha256'), 'hex');
+  if v_status is not null then return v_status; end if;
+  if char_length(v_nama) not between 1 and 40 then raise exception 'Nama tidak valid'; end if;
+  if (select count(*) from gb_hp where pos_id = v_device and status = 'menunggu') >= 20 then raise exception 'Terlalu banyak HP menunggu'; end if;
+  insert into gb_hp(event_id, pos_id, rahasia, nama) values (v_event, v_device, encode(digest(p_hp, 'sha256'), 'hex'), v_nama);
+  insert into gb_log(event_id, hp_id, nama, aksi) select v_event, id, v_nama, 'daftar' from gb_hp where rahasia = encode(digest(p_hp, 'sha256'), 'hex');
+  return 'menunggu';
+end $$;
+
+-- HP menunggu menanyakan statusnya (tanpa membedakan "tidak ada" dari "kode salah").
+create or replace function kenari.gb_hp_status(p_slug text, p_kode text, p_hp text)
+returns text language sql stable security definer set search_path = kenari, extensions as $$
+  select h.status from gb_hp h join event_devices d on d.id = h.pos_id join events e on e.id = h.event_id
+  where e.slug = p_slug and coalesce(p_hp, '') ~ '^[a-f0-9]{32}$' and h.rahasia = encode(digest(p_hp, 'sha256'), 'hex')
+    and char_length(coalesce(p_kode, '')) between 6 and 40 and d.code_hash = crypt(lower(p_kode), d.code_hash);
+$$;
+
+-- r2-sign (unggah foto hadiah dari HP usher): boleh hanya bila HP disetujui & dalam jendela waktu.
+create or replace function kenari.gb_hp_boleh(p_slug text, p_kode text, p_hp text) returns boolean
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform gb__usher(p_slug, p_kode, p_hp);
+  return true;
+exception when others then return false;
+end $$;
+
+-- Pemilik (login): daftar HP kru + 150 catatan akses terakhir untuk acaranya.
+create or replace function kenari.gb_hp_list(p_slug text)
+returns jsonb language plpgsql stable security definer set search_path = kenari as $$
+declare v_event uuid;
+begin
+  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
+  return jsonb_build_object(
+    'hp', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'nama', h.nama, 'pos', gb__pos(d.label), 'status', h.status,
+            'dibuat', h.dibuat, 'terakhir', h.terakhir) order by h.status <> 'menunggu', h.dibuat desc)
+          from gb_hp h join event_devices d on d.id = h.pos_id where h.event_id = v_event), '[]'),
+    'log', coalesce((select jsonb_agg(x order by x.at desc) from (select l.aksi, l.nama, l.at from gb_log l where l.event_id = v_event order by l.at desc limit 150) x), '[]'));
+end $$;
+
+-- Pemilik: setujui atau cabut satu HP (satu ketuk).
+create or replace function kenari.gb_hp_atur(p_id uuid, p_status text)
+returns text language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid; v_nama text;
+begin
+  if p_status not in ('disetujui', 'dicabut') then raise exception 'Status tidak valid'; end if;
+  select h.event_id, h.nama into v_event, v_nama from gb_hp h join events e on e.id = h.event_id where h.id = p_id and e.owner = auth.uid();
+  if v_event is null then raise exception 'HP tidak ditemukan'; end if;
+  update gb_hp set status = p_status, diatur = now() where id = p_id;
+  insert into gb_log(event_id, hp_id, nama, aksi) values (v_event, p_id, v_nama, case when p_status = 'disetujui' then 'setujui' else 'cabut' end);
+  return p_status;
+end $$;
+
+-- Info awal HP usher: pos, mode tamu, nomor stempel terbesar pos ini.
+drop function if exists kenari.gb_meja_info(text,text);
+create or replace function kenari.gb_meja_info(p_slug text, p_device text, p_hp text default null)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare m record; v_pos text;
+begin
+  select * into m from gb__usher(p_slug, p_device, p_hp);
+  select gb__pos(label) into v_pos from event_devices where id = m.v_device;
+  return jsonb_build_object('pos', v_pos, 'nama', m.v_nama,
+    'mode', case when (select config #>> '{guestbook,mode_tamu}' from events where id = m.v_event) = 'private' then 'private' else 'santai' end,
+    'nomor', coalesce((select max(split_part(nomor, '-', 2)::int) from guestbook_gifts where event_id = m.v_event and split_part(nomor, '-', 1) = v_pos), 0));
+end $$;
+
+-- Cari nama tamu undangan. Kode QR pos: HP disetujui, maksimal 8 nama, 30 pencarian per menit per HP, tercatat.
+drop function if exists kenari.gb_guest_search(text,text,text);
+create or replace function kenari.gb_guest_search(p_slug text, p_device text, p_q text, p_hp text default null)
+returns table(code text, name text, checked_in boolean) language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := device_event(p_slug, p_device, 'buku-tamu-digital'); m record; v_batas int := 10;
+begin
+  if v_event is null then
+    select * into m from gb__usher(p_slug, p_device, p_hp, false);   -- QR pos (atau kode salah -> galat yang sama)
+    v_event := m.v_event; v_batas := 8;
+    if (select count(*) from gb_log where hp_id = m.v_hp and aksi = 'cari' and at > now() - interval '1 minute') >= 30 then raise exception 'Terlalu banyak pencarian'; end if;
+    insert into gb_log(event_id, hp_id, nama, aksi) values (v_event, m.v_hp, m.v_nama, 'cari');
+  end if;
+  if not exists (select 1 from events where id = v_event and (config #> '{paket,buku-tamu-digital,tambahan}' ? 'checkin'
+      or config #>> '{paket,buku-tamu-digital,pilihan}' = 'meja-tamu')) then raise exception 'Tidak termasuk paket'; end if;
+  if char_length(btrim(coalesce(p_q, ''))) < 2 then return; end if;
+  return query select g.code, g.name, exists (select 1 from guestbook_checkins c where c.guest_id = g.id)
+    from guests g where g.event_id = v_event and g.name ilike '%' || replace(replace(btrim(p_q), '%', ''), '_', '') || '%'
+    order by g.name limit v_batas;
+end $$;
+
+drop function if exists kenari.gb_meja_catat(text,text,uuid,text,text,text,int);
+drop function if exists kenari.gb_meja_catat(text,text,uuid,text,text,text,int,text,boolean);
+create or replace function kenari.gb_meja_catat(p_slug text, p_device text, p_id uuid, p_code text, p_nama text, p_asal text, p_pax int,
+  p_pihak text default null, p_izin boolean default false, p_hp text default null)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare m record; v_guest uuid; v_name text; v_id uuid; v_first boolean; v_pax int := least(greatest(coalesce(p_pax, 1), 1), 50); v_awal record;
+begin
+  select * into m from gb__usher(p_slug, p_device, p_hp);
+  if p_pihak is not null and p_pihak not in ('pria', 'wanita', 'keluarga', 'teman') then raise exception 'Pihak tidak valid'; end if;
+  if nullif(btrim(coalesce(p_code, '')), '') is not null then
+    select id, name into v_guest, v_name from guests where event_id = m.v_event and code = lower(btrim(p_code));
+    if v_guest is null then raise exception 'Kode tamu tidak ditemukan'; end if;
+    insert into guestbook_checkins as c (id, event_id, guest_id, pax, perangkat_id, pihak, hp_id) values (coalesce(p_id, gen_random_uuid()), m.v_event, v_guest, v_pax, m.v_device, p_pihak, m.v_hp)
+      on conflict (event_id, guest_id) do update set pax = excluded.pax, pihak = coalesce(excluded.pihak, c.pihak)
+      returning c.id, (xmax = 0) into v_id, v_first;
+  else
+    -- mode Private: tamu yang tidak ada di daftar hanya masuk bila tuan rumah mengizinkan (usher tidak memutuskan sendiri)
+    if (select config #>> '{guestbook,mode_tamu}' from events where id = m.v_event) = 'private' and not coalesce(p_izin, false)
+       and not exists (select 1 from guestbook_checkins where id = p_id and event_id = m.v_event) then raise exception 'Tidak ada di daftar'; end if;
+    v_name := btrim(coalesce(p_nama, ''));
+    if char_length(v_name) not between 1 and 80 then raise exception 'Nama tidak valid'; end if;
+    if p_asal is not null and p_asal not in ('keluarga', 'kantor', 'teman', 'lainnya') then raise exception 'Asal tidak valid'; end if;
+    if p_id is null then raise exception 'Id tidak valid'; end if;
+    insert into guestbook_checkins as c (id, event_id, nama, asal, pax, perangkat_id, pihak, izin, hp_id) values (p_id, m.v_event, v_name, p_asal, v_pax, m.v_device, p_pihak, coalesce(p_izin, false), m.v_hp)
+      on conflict (id) do update set pax = excluded.pax, pihak = coalesce(excluded.pihak, c.pihak) where c.event_id = m.v_event
+      returning c.id, (xmax = 0) into v_id, v_first;
+    if v_id is null then raise exception 'Id tidak valid'; end if;
+  end if;
+  if m.v_hp is not null then insert into gb_log(event_id, hp_id, nama, aksi) values (m.v_event, m.v_hp, m.v_nama, 'catat'); end if;
+  select gb__pos(d.label) as pos, c.at into v_awal from guestbook_checkins c left join event_devices d on d.id = c.perangkat_id where c.id = v_id;
+  return jsonb_build_object('id', v_id, 'name', v_name, 'first', v_first,
+    'hadiah', (select count(*) from guestbook_gifts where checkin_id = v_id),
+    'pos_awal', v_awal.pos, 'at_awal', v_awal.at);   -- "Sudah tercatat di Pos B, 19.42"
+end $$;
+
+drop function if exists kenari.gb_meja_hadiah(text,text,uuid,uuid,text,text,text,bigint);
+drop function if exists kenari.gb_meja_hadiah(text,text,uuid,uuid,text,text,text,bigint,text);
+create or replace function kenari.gb_meja_hadiah(p_slug text, p_device text, p_id uuid, p_checkin uuid, p_jenis text, p_r2_key text, p_catatan text, p_nominal bigint,
+  p_nomor text default null, p_hp text default null)
+returns uuid language plpgsql volatile security definer set search_path = kenari as $$
+declare m record; v_nominal boolean; v_pos text; v_nomor text := nullif(upper(btrim(coalesce(p_nomor, ''))), '');
+begin
+  select * into m from gb__usher(p_slug, p_device, p_hp);
+  if p_id is null or not exists (select 1 from guestbook_checkins where id = p_checkin and event_id = m.v_event) then raise exception 'Tamu tidak ditemukan'; end if;
+  if coalesce(p_jenis, '') not in ('amplop', 'kado', 'transfer', 'lainnya') then raise exception 'Jenis tidak valid'; end if;
+  if p_r2_key is not null and p_r2_key !~ ('^events/' || p_slug || '/buku-tamu-digital/[0-9-]+/[a-z0-9-]+\.(jpg|png|webp)$') then raise exception 'File tidak valid'; end if;
+  if char_length(coalesce(p_catatan, '')) > 300 then raise exception 'Catatan terlalu panjang'; end if;
+  if v_nomor is not null then
+    select gb__pos(label) into v_pos from event_devices where id = m.v_device;
+    if v_nomor !~ '^[A-D][1-9]?-[0-9]{1,4}$' or (v_pos is not null and split_part(v_nomor, '-', 1) <> v_pos) then raise exception 'Nomor hadiah tidak valid'; end if;
+    if exists (select 1 from guestbook_gifts where event_id = m.v_event and nomor = v_nomor and id <> p_id) then raise exception 'Nomor hadiah sudah dipakai'; end if;
+  end if;
+  select coalesce((config #>> '{guestbook,catat_nominal}')::boolean, false) into v_nominal from events where id = m.v_event;
+  insert into guestbook_gifts(id, event_id, checkin_id, jenis, r2_key, catatan, nominal, perangkat_id, nomor, hp_id)
+    values (p_id, m.v_event, p_checkin, p_jenis, p_r2_key, nullif(btrim(coalesce(p_catatan, '')), ''),
+            case when v_nominal and p_nominal >= 0 then p_nominal end, m.v_device, v_nomor, m.v_hp)
+    on conflict (id) do nothing;
+  if m.v_hp is not null then insert into gb_log(event_id, hp_id, nama, aksi) values (m.v_event, m.v_hp, m.v_nama, 'hadiah'); end if;
+  return p_id;
+end $$;
+
+-- Rekap pengantin: + pos, pihak, izin, nomor hadiah, nama kru yang mencatat.
+create or replace function kenari.gb_meja_rekap(p_slug text, p_key text)
+returns jsonb language plpgsql stable security definer set search_path = kenari as $$
+declare v_event uuid := gb_event_by_key(p_slug, p_key);
+begin
+  if v_event is null then raise exception 'Kode moderasi salah'; end if;
+  return jsonb_build_object(
+    'catat_nominal', (select coalesce((config #>> '{guestbook,catat_nominal}')::boolean, false) from events where id = v_event),
+    'mode', case when (select config #>> '{guestbook,mode_tamu}' from events where id = v_event) = 'private' then 'private' else 'santai' end,
+    'tamu', coalesce((select jsonb_agg(x order by x.at) from (
+      select c.id, coalesce(g.name, c.nama) as nama, c.asal, c.pax, (c.guest_id is not null) as undangan, g.grp as grup, c.at,
+        coalesce(h.nama, d.label) as perangkat, gb__pos(d.label) as pos, c.pihak, c.izin,
+        coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'jenis', x.jenis, 'r2_key', x.r2_key, 'catatan', x.catatan,
+          'nominal', x.nominal, 'nomor', x.nomor, 'at', x.created_at) order by x.created_at) from guestbook_gifts x where x.checkin_id = c.id), '[]') as hadiah
+      from guestbook_checkins c left join guests g on g.id = c.guest_id left join event_devices d on d.id = c.perangkat_id left join gb_hp h on h.id = c.hp_id
+      where c.event_id = v_event) x), '[]'));
+end $$;
+
+-- Pengantin memilih mode tamu (Santai/Private) dan batas simpan data meja (30/60/90 hari sesudah acara).
+create or replace function kenari.gb_mod_mode_tamu(p_slug text, p_key text, p_mode text)
+returns text language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := gb_event_by_key(p_slug, p_key);
+begin
+  if v_event is null then raise exception 'Kode moderasi salah'; end if;
+  if p_mode not in ('santai', 'private') then raise exception 'Mode tidak valid'; end if;
+  update events set config = jsonb_set(config, '{guestbook}', coalesce(config->'guestbook', '{}') || jsonb_build_object('mode_tamu', p_mode)) where id = v_event;
+  return p_mode;
+end $$;
+create or replace function kenari.gb_mod_hapus_hari(p_slug text, p_key text, p_hari int)
+returns int language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := gb_event_by_key(p_slug, p_key);
+begin
+  if v_event is null then raise exception 'Kode moderasi salah'; end if;
+  if p_hari not in (30, 60, 90) then raise exception 'Pilihan tidak valid'; end if;
+  update events set config = jsonb_set(config, '{guestbook}', coalesce(config->'guestbook', '{}') || jsonb_build_object('hapus_hari', p_hari)) where id = v_event;
+  return p_hari;
+end $$;
+
+-- Hapus otomatis (pemilik login; dipanggil dasbor & halaman HP kru): acara yang sudah lewat batas simpan -> data meja,
+-- HP kru, catatan akses dihapus; foto hadiah masuk antrean gb_hapus_r2 untuk dihapus r2-sign. Hasil: jumlah check-in yang dihapus.
+create or replace function kenari.gb_bersihkan() returns int language plpgsql volatile security definer set search_path = kenari as $$
+declare v_ev record; v_n int := 0; v_k int;
+begin
+  for v_ev in select e.id from events e where e.owner = auth.uid() and e.config->>'date' ~ '^\d{4}-\d{2}-\d{2}'
+      and left(e.config->>'date', 10)::date + coalesce(nullif(e.config #>> '{guestbook,hapus_hari}', '')::int, 90) < (now() at time zone 'Asia/Makassar')::date loop
+    insert into gb_hapus_r2(r2_key, event_id) select r2_key, event_id from guestbook_gifts where event_id = v_ev.id and r2_key is not null on conflict do nothing;
+    delete from guestbook_gifts where event_id = v_ev.id;
+    delete from guestbook_checkins where event_id = v_ev.id;
+    get diagnostics v_k = row_count; v_n := v_n + v_k;
+    delete from gb_log where event_id = v_ev.id;
+    delete from gb_hp where event_id = v_ev.id;
+  end loop;
+  return v_n;
+end $$;
+create or replace function kenari.gb_hapus_r2_ambil() returns text[] language sql stable security definer set search_path = kenari as $$
+  select coalesce(array_agg(r.r2_key order by r.at), '{}') from (select h.r2_key, h.at from gb_hapus_r2 h join events e on e.id = h.event_id where e.owner = auth.uid() limit 200) r;
+$$;
+create or replace function kenari.gb_hapus_r2_selesai(p_keys text[]) returns int language plpgsql volatile security definer set search_path = kenari as $$
+declare v int;
+begin
+  delete from gb_hapus_r2 h using events e where e.id = h.event_id and e.owner = auth.uid() and h.r2_key = any(p_keys);
+  get diagnostics v = row_count; return v;
+end $$;
+
+revoke all on function kenari.gb__pos(text), kenari.gb__jendela(uuid), kenari.gb__usher(text,text,text,boolean), kenari.gb_hp_daftar(text,text,text,text),
+  kenari.gb_hp_status(text,text,text), kenari.gb_hp_boleh(text,text,text), kenari.gb_hp_list(text), kenari.gb_hp_atur(uuid,text),
+  kenari.gb_meja_info(text,text,text), kenari.gb_guest_search(text,text,text,text), kenari.gb_meja_catat(text,text,uuid,text,text,text,int,text,boolean,text),
+  kenari.gb_meja_hadiah(text,text,uuid,uuid,text,text,text,bigint,text,text), kenari.gb_meja_rekap(text,text), kenari.gb_mod_mode_tamu(text,text,text),
+  kenari.gb_mod_hapus_hari(text,text,int), kenari.gb_bersihkan(), kenari.gb_hapus_r2_ambil(), kenari.gb_hapus_r2_selesai(text[]) from public, anon, authenticated;
+grant execute on function kenari.gb_hp_daftar(text,text,text,text), kenari.gb_hp_status(text,text,text), kenari.gb_meja_info(text,text,text),
+  kenari.gb_guest_search(text,text,text,text), kenari.gb_meja_catat(text,text,uuid,text,text,text,int,text,boolean,text),
+  kenari.gb_meja_hadiah(text,text,uuid,uuid,text,text,text,bigint,text,text), kenari.gb_meja_rekap(text,text), kenari.gb_mod_mode_tamu(text,text,text),
+  kenari.gb_mod_hapus_hari(text,text,int) to anon, authenticated;
+grant execute on function kenari.gb_hp_list(text), kenari.gb_hp_atur(uuid,text), kenari.gb_bersihkan(), kenari.gb_hapus_r2_ambil(), kenari.gb_hapus_r2_selesai(text[]) to authenticated;
+grant execute on function kenari.gb_hp_boleh(text,text,text) to service_role;   -- r2-sign
+
 
 -- ===================== Serah Terima (produk/serah-terima/supabase/delivery.sql)
 -- Serah Terima Kenangan · Atelier Dua Kenari
@@ -1681,6 +2008,10 @@ create table if not exists kenari.audio_messages (
   recorded_at timestamptz not null,
   created_at timestamptz not null default now()
 );
+-- Tambahan 'video-penelepon': pesan boleh berformat video (sama dengan video-penelepon.sql).
+alter table kenari.audio_messages drop constraint if exists audio_messages_mime_check;
+alter table kenari.audio_messages add constraint audio_messages_mime_check
+  check (mime ~ '^(audio/(webm|mp4|ogg|mpeg)|video/(webm|mp4))(;.*)?$');
 create index if not exists audio_messages_event_time on kenari.audio_messages(event_id, recorded_at);
 -- Tingkat Lanjut: beberapa telepon per acara (no. 84) dan kotak terpisah untuk orang tua mempelai (no. 87).
 alter table kenari.audio_messages add column if not exists phone text check (phone is null or char_length(phone) between 1 and 40);
@@ -4177,6 +4508,369 @@ grant execute on function kenari.kuis_status(text, text), kenari.kuis_gabung(tex
 grant execute on function kenari.kuis_kunci_baru(text) to authenticated;
 
 
+-- ===================== Satu dasbor: peran staf + riwayat ubahan (produk/pemilik/supabase/staf.sql)
+-- Satu dasbor Kenari (T4 + T5, 22 Des 2026): peran staf (pemilik / manajer / admin) + riwayat ubahan & Kembalikan.
+-- Ditulis dengan "kenari." seperti produk lain; supabase/gabung.py mengganti ke schema "kenari". Aman diulang.
+-- Kesepakatan dengan chat Koi · Satu dasbor pemilik: nama staf, peran_saya(), boleh(text[]) (RANCANGAN/kenari/satu-dasbor).
+-- Keamanan: semua akses lewat fungsi security definer yang memeriksa peran di server; tabel staf, staf_acara, riwayat
+-- ber-RLS TANPA policy (tidak terbaca langsung oleh siapa pun selain service role). Batal: BATAL-staf.sql.
+
+-- ---------- T4: staf & tugas per acara ----------
+create table if not exists kenari.staf (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  peran text not null check (peran in ('manajer', 'admin')),
+  nama text not null default '' check (char_length(nama) <= 60),
+  uang_nyala boolean not null default false,          -- manajer boleh melihat uang hanya bila pemilik menyalakan; admin tidak pernah
+  dicabut timestamptz,                                -- terisi = tidak punya akses lagi (diperiksa di setiap panggilan)
+  dibuat timestamptz not null default now()
+);
+create table if not exists kenari.staf_acara (        -- admin hanya melihat acara yang ditugaskan (riset 13.1)
+  user_id uuid not null references kenari.staf(user_id) on delete cascade,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  dibuat timestamptz not null default now(),
+  primary key (user_id, event_id)
+);
+alter table kenari.staf enable row level security;
+alter table kenari.staf_acara enable row level security;
+revoke all on kenari.staf, kenari.staf_acara from anon, authenticated;
+
+create or replace function kenari.peran_saya() returns text language sql stable security definer set search_path = kenari as $$
+  select case when auth.uid() is null then null
+              when kenari.is_pemilik() then 'pemilik'
+              else (select s.peran from kenari.staf s where s.user_id = auth.uid() and s.dicabut is null) end
+$$;
+create or replace function kenari.boleh(p_peran text[]) returns boolean language sql stable security definer set search_path = kenari as $$
+  select coalesce(kenari.is_pemilik() or kenari.peran_saya() = any(p_peran), false)
+$$;
+create or replace function kenari.boleh_acara(p_event uuid) returns boolean language sql stable security definer set search_path = kenari as $$
+  select coalesce(kenari.is_pemilik()
+    or kenari.peran_saya() = 'manajer'
+    or (kenari.peran_saya() = 'admin' and exists (select 1 from kenari.staf_acara a where a.user_id = auth.uid() and a.event_id = p_event)), false)
+$$;
+create or replace function kenari.boleh_uang() returns boolean language sql stable security definer set search_path = kenari as $$
+  select coalesce(kenari.is_pemilik()
+    or exists (select 1 from kenari.staf s where s.user_id = auth.uid() and s.dicabut is null and s.peran = 'manajer' and s.uang_nyala), false)
+$$;
+
+create or replace function kenari.staf__hanya_pemilik() returns void language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not kenari.is_pemilik() then raise exception 'Hanya pemilik yang mengatur staf' using errcode = '42501'; end if;
+end $$;
+
+-- Akun staf dibuat dulu di Supabase (Authentication > Add user) atau lewat undangan email; di sini hanya diberi peran.
+create or replace function kenari.staf_tambah(p_email text, p_peran text, p_nama text) returns uuid
+language plpgsql volatile security definer set search_path = kenari as $$
+declare u uuid;
+begin
+  perform kenari.staf__hanya_pemilik();
+  if p_peran not in ('manajer', 'admin') then raise exception 'Peran harus manajer atau admin' using errcode = '22023'; end if;
+  select id into u from auth.users where lower(email) = lower(trim(coalesce(p_email, '')));
+  if u is null then raise exception 'Email ini belum punya akun. Buat akunnya dulu, lalu tambahkan lagi.' using errcode = 'P0002'; end if;
+  if exists (select 1 from kenari.pemilik where user_id = u) then raise exception 'Akun ini sudah pemilik' using errcode = '22023'; end if;
+  insert into kenari.staf(user_id, peran, nama) values (u, p_peran, left(trim(coalesce(p_nama, '')), 60))
+    on conflict (user_id) do update set peran = excluded.peran, nama = excluded.nama, dicabut = null, uang_nyala = false;
+  return u;
+end $$;
+create or replace function kenari.staf_ubah(p_user uuid, p_peran text, p_uang boolean) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  if p_peran not in ('manajer', 'admin') then raise exception 'Peran harus manajer atau admin' using errcode = '22023'; end if;
+  update kenari.staf set peran = p_peran, uang_nyala = coalesce(p_uang, false) and p_peran = 'manajer' where user_id = p_user;
+  if not found then raise exception 'Staf tidak ditemukan' using errcode = 'P0002'; end if;
+end $$;
+create or replace function kenari.staf_cabut(p_user uuid) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  update kenari.staf set dicabut = now(), uang_nyala = false where user_id = p_user and dicabut is null;
+  delete from kenari.staf_acara where user_id = p_user;
+end $$;
+create or replace function kenari.staf_tugaskan(p_user uuid, p_event uuid, p_nyala boolean) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  if p_nyala then
+    insert into kenari.staf_acara(user_id, event_id) select p_user, p_event
+      where exists (select 1 from kenari.staf where user_id = p_user and dicabut is null) on conflict do nothing;
+  else
+    delete from kenari.staf_acara where user_id = p_user and event_id = p_event;
+  end if;
+end $$;
+create or replace function kenari.staf_daftar() returns table (user_id uuid, email text, nama text, peran text, uang_nyala boolean, dicabut timestamptz, acara uuid[])
+language plpgsql stable security definer set search_path = kenari as $$
+begin
+  perform kenari.staf__hanya_pemilik();
+  return query select s.user_id, u.email::text, s.nama, s.peran, s.uang_nyala, s.dicabut,
+    coalesce((select array_agg(a.event_id) from kenari.staf_acara a where a.user_id = s.user_id), '{}')
+    from kenari.staf s join auth.users u on u.id = s.user_id order by s.dicabut nulls first, s.dibuat;
+end $$;
+
+-- ---------- T4b (izin pemilik 23 Des): staf MEMBACA acara & tamu sesuai peran. Hanya SELECT: mengubah tetap pemilik. ----------
+-- Manajer: semua acara; admin: acara yang dicentang; dicabut: tidak ada. Uang ada di tabel lain (pesanan/tagihan/pembayaran), tidak ikut.
+drop policy if exists staf_baca_events on kenari.events;
+create policy staf_baca_events on kenari.events for select to authenticated
+  using (kenari.peran_saya() in ('manajer', 'admin') and kenari.boleh_acara(id));
+drop policy if exists staf_baca_guests on kenari.guests;
+create policy staf_baca_guests on kenari.guests for select to authenticated
+  using (kenari.peran_saya() in ('manajer', 'admin') and kenari.boleh_acara(event_id));
+
+-- ---------- T5: riwayat ubahan (siapa, kapan, bagian, isi lama, isi baru) + Kembalikan ----------
+create table if not exists kenari.riwayat (
+  id bigint generated always as identity primary key,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  oleh uuid,                                          -- akun yang mengubah; kosong = pengantin (lewat fungsi server) atau sistem
+  oleh_jenis text not null check (oleh_jenis in ('pemilik', 'manajer', 'admin', 'pengantin', 'sistem')),
+  bagian text not null check (char_length(bagian) <= 80),   -- 'config.<kunci>', 'status', 'tamu'
+  baris uuid,                                         -- id tamu untuk bagian 'tamu'
+  sebelum jsonb,
+  sesudah jsonb,
+  dikembalikan_dari bigint references kenari.riwayat(id) on delete set null,
+  dibuat timestamptz not null default now()
+);
+create index if not exists riwayat_acara on kenari.riwayat(event_id, dibuat desc);
+alter table kenari.riwayat enable row level security;
+revoke all on kenari.riwayat from anon, authenticated;
+
+-- Siapa yang mengubah: akun yang masuk selalu dicatat dengan perannya sendiri (tidak bisa menyamar sebagai pengantin);
+-- tanpa akun, fungsi server pengantin menandai dirinya lewat set_config('kenari.oleh', 'pengantin', true).
+create or replace function kenari.riwayat__jenis() returns text language sql stable security definer set search_path = kenari as $$
+  select case when auth.uid() is not null then coalesce(kenari.peran_saya(), 'sistem')
+              when current_setting('kenari.oleh', true) = 'pengantin' then 'pengantin' else 'sistem' end
+$$;
+create or replace function kenari.riwayat__acara() returns trigger language plpgsql security definer set search_path = kenari as $$
+declare k text; j text := kenari.riwayat__jenis(); dari bigint := nullif(current_setting('kenari.kembali', true), '')::bigint;
+begin
+  for k in select x from jsonb_object_keys(coalesce(old.config, '{}') || coalesce(new.config, '{}')) x loop
+    if old.config -> k is distinct from new.config -> k then
+      insert into kenari.riwayat(event_id, oleh, oleh_jenis, bagian, sebelum, sesudah, dikembalikan_dari)
+        values (new.id, auth.uid(), j, 'config.' || left(k, 70), old.config -> k, new.config -> k, dari);
+    end if;
+  end loop;
+  if old.status is distinct from new.status then
+    insert into kenari.riwayat(event_id, oleh, oleh_jenis, bagian, sebelum, sesudah, dikembalikan_dari)
+      values (new.id, auth.uid(), j, 'status', to_jsonb(old.status), to_jsonb(new.status), dari);
+  end if;
+  return new;
+end $$;
+drop trigger if exists riwayat_acara on kenari.events;
+create trigger riwayat_acara after update of config, status on kenari.events for each row execute function kenari.riwayat__acara();
+
+create or replace function kenari.riwayat__tamu() returns trigger language plpgsql security definer set search_path = kenari as $$
+declare dari bigint := nullif(current_setting('kenari.kembali', true), '')::bigint;
+begin
+  if tg_op = 'UPDATE' and to_jsonb(old) = to_jsonb(new) then return new; end if;
+  insert into kenari.riwayat(event_id, oleh, oleh_jenis, bagian, baris, sebelum, sesudah, dikembalikan_dari)
+    values (coalesce(new.event_id, old.event_id), auth.uid(), kenari.riwayat__jenis(), 'tamu', coalesce(new.id, old.id),
+            case when tg_op = 'INSERT' then null else to_jsonb(old) end, case when tg_op = 'DELETE' then null else to_jsonb(new) end, dari);
+  return coalesce(new, old);
+end $$;
+drop trigger if exists riwayat_tamu on kenari.guests;
+create trigger riwayat_tamu after insert or update or delete on kenari.guests for each row execute function kenari.riwayat__tamu();
+
+create or replace function kenari.riwayat_daftar(p_event uuid) returns table (id bigint, oleh uuid, oleh_nama text, oleh_jenis text, bagian text, baris uuid,
+  sebelum jsonb, sesudah jsonb, dikembalikan_dari bigint, dibuat timestamptz)
+language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not kenari.boleh_acara(p_event) then raise exception 'Tidak boleh melihat acara ini' using errcode = '42501'; end if;
+  return query select r.id, r.oleh, coalesce(nullif(s.nama, ''), case when kenari.is_pemilik() then u.email::text end, r.oleh_jenis) /* email hanya untuk pemilik */, r.oleh_jenis, r.bagian, r.baris, r.sebelum, r.sesudah, r.dikembalikan_dari, r.dibuat
+    from kenari.riwayat r left join kenari.staf s on s.user_id = r.oleh left join auth.users u on u.id = r.oleh
+    where r.event_id = p_event order by r.dibuat desc, r.id desc limit 500;
+end $$;
+
+-- Kembalikan satu baris riwayat ke isi "sebelum". Kembalikan sendiri ikut tercatat (dikembalikan_dari), jadi bisa dibatalkan.
+create or replace function kenari.riwayat_kembalikan(p_id bigint) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+declare r kenari.riwayat; k text;
+begin
+  select * into r from kenari.riwayat where id = p_id;
+  if r.id is null or not kenari.boleh_acara(r.event_id) then raise exception 'Tidak boleh mengubah acara ini' using errcode = '42501'; end if;
+  perform set_config('kenari.kembali', r.id::text, true);
+  if r.bagian like 'config.%' then
+    k := substr(r.bagian, 8);
+    update kenari.events set config = case when r.sebelum is null then config - k else jsonb_set(config, array[k], r.sebelum, true) end where id = r.event_id;
+  elsif r.bagian = 'status' then
+    update kenari.events set status = r.sebelum #>> '{}' where id = r.event_id;
+  elsif r.bagian = 'tamu' then
+    if r.sebelum is null then
+      delete from kenari.guests where id = r.baris and event_id = r.event_id;
+    elsif exists (select 1 from kenari.guests where id = r.baris) then
+      update kenari.guests g set code = x.code, name = x.name, grp = x.grp, max_pax = x.max_pax, phone = x.phone, sent_at = x.sent_at
+        from jsonb_populate_record(null::kenari.guests, r.sebelum) x where g.id = r.baris and g.event_id = r.event_id;
+    else
+      insert into kenari.guests select * from jsonb_populate_record(null::kenari.guests, r.sebelum) x where x.event_id = r.event_id;
+    end if;
+  else
+    raise exception 'Bagian ini tidak bisa dikembalikan' using errcode = '22023';
+  end if;
+  perform set_config('kenari.kembali', '', true);
+end $$;
+
+-- Simpan riwayat sampai kira-kira serah terima + 30 hari.
+-- shortcut: patokannya tanggal acara + 60 hari (serah terima biasanya <30 hari); ganti ke tanggal serah terima asli bila sudah tercatat.
+create or replace function kenari.riwayat_bersihkan() returns integer
+language plpgsql volatile security definer set search_path = kenari as $$
+declare n integer;
+begin
+  if not kenari.is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  delete from kenari.riwayat r using kenari.events e
+    where e.id = r.event_id and (e.config ->> 'date') is not null
+      and left(e.config ->> 'date', 10) ~ '^\d{4}-\d{2}-\d{2}$' and left(e.config ->> 'date', 10)::date < current_date - 60;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- Fungsi pembantu & pemicu tidak dipanggil langsung dari luar.
+revoke execute on function kenari.staf__hanya_pemilik(), kenari.riwayat__jenis(), kenari.riwayat__acara(), kenari.riwayat__tamu() from anon, authenticated, public;
+revoke execute on function kenari.peran_saya(), kenari.boleh(text[]), kenari.boleh_acara(uuid), kenari.boleh_uang(), kenari.staf_tambah(text, text, text),
+  kenari.staf_ubah(uuid, text, boolean), kenari.staf_cabut(uuid), kenari.staf_tugaskan(uuid, uuid, boolean), kenari.staf_daftar(),
+  kenari.riwayat_daftar(uuid), kenari.riwayat_kembalikan(bigint), kenari.riwayat_bersihkan() from anon, public;
+grant execute on function kenari.peran_saya(), kenari.boleh(text[]), kenari.boleh_acara(uuid), kenari.boleh_uang(), kenari.staf_tambah(text, text, text),
+  kenari.staf_ubah(uuid, text, boolean), kenari.staf_cabut(uuid), kenari.staf_tugaskan(uuid, uuid, boolean), kenari.staf_daftar(),
+  kenari.riwayat_daftar(uuid), kenari.riwayat_kembalikan(bigint), kenari.riwayat_bersihkan() to authenticated;
+
+
+-- ===================== Layar Acara: remote layar + undian (produk/layar-acara/supabase/layar.sql)
+-- Layar Acara (22 Des 2026): keadaan layar per peran + remote kru (L2) dan undian doorprize (L5).
+-- Ditulis dengan "kenari." seperti produk lain; supabase/gabung.py mengganti ke schema "kenari". Aman diulang. Batal: BATAL-layar.sql.
+-- Keamanan: layar (anon) hanya MEMBACA mode & pemenang terakhir. Semua perubahan lewat fungsi yang memeriksa kode perangkat kru
+-- (device_event dengan produk 'layar-acara': kode umum diterima, kode QR digicam / kode produk lain ditolak).
+-- Pola sama dengan Lagu Acara: versi anti bentrok + nomor perintah anti ketuk ganda.
+
+create table if not exists kenari.layar_keadaan (
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  peran text not null check (peran in ('utama', 'depan', 'booth', 'band', 'besar')),
+  mode text not null check (mode ~ '^[a-z]{2,20}$'),
+  versi integer not null default 1,
+  diubah timestamptz not null default now(),
+  primary key (event_id, peran)
+);
+create table if not exists kenari.layar_perintah_lihat (   -- anti ketuk ganda; baris > 10 menit dibersihkan saat ada perintah baru
+  cmd uuid primary key,
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  dibuat timestamptz not null default now()
+);
+create table if not exists kenari.layar_undian (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references kenari.events(id) on delete cascade,
+  guest_id uuid references kenari.guests(id) on delete set null,
+  nama text not null,
+  hadiah text not null check (char_length(hadiah) between 1 and 60),
+  ditarik timestamptz not null default now(),
+  batal boolean not null default false
+);
+create index if not exists layar_undian_acara on kenari.layar_undian(event_id, ditarik desc);
+alter table kenari.layar_keadaan enable row level security;
+alter table kenari.layar_perintah_lihat enable row level security;
+alter table kenari.layar_undian enable row level security;
+revoke all on kenari.layar_keadaan, kenari.layar_perintah_lihat, kenari.layar_undian from anon, authenticated;
+
+-- Layar membaca: mode tiap peran + pemenang undian terakhir yang tidak dibatalkan. Acara tidak ada / belum live = null.
+create or replace function kenari.layar_baca(p_slug text) returns jsonb language sql stable security definer set search_path = kenari as $$
+  select jsonb_build_object(
+    'keadaan', coalesce((select jsonb_agg(jsonb_build_object('peran', k.peran, 'mode', k.mode, 'versi', k.versi) order by k.peran)
+                         from layar_keadaan k where k.event_id = e.id), '[]'::jsonb),
+    'undian', (select jsonb_build_object('id', u.id, 'nama', u.nama, 'hadiah', u.hadiah, 'ditarik', u.ditarik)
+               from layar_undian u where u.event_id = e.id and not u.batal
+                 and u.ditarik > now() - interval '12 hours' -- privasi: nama pemenang hanya terbaca selama acara
+               order by u.ditarik desc limit 1))
+  from events e where e.slug = p_slug and e.status = 'live'
+$$;
+
+-- Angka hidup di layar: HANYA tiga jumlah (tanpa nama/isi). Yang disembunyikan, belum disetujui, atau minta dihapus tidak dihitung.
+-- hadir = jumlah orang check-in (pax); ucapan = ucapan undangan + tulisan buku tamu; foto = Digicam + photobooth.
+create or replace function kenari.layar_angka(p_slug text) returns jsonb language sql stable security definer set search_path = kenari as $$
+  select jsonb_build_object(
+    'hadir', (select coalesce(sum(c.pax), 0)::int from guestbook_checkins c where c.event_id = e.id),
+    'ucapan', (select count(*)::int from wishes w where w.event_id = e.id and not coalesce(w.hidden, false))
+            + (select count(*)::int from guestbook_entries g where g.event_id = e.id and not coalesce(g.hidden, false)),
+    'foto', (select count(*)::int from digicam_photos d where d.event_id = e.id and not d.hidden and d.approved and d.delete_requested_at is null)
+          + (select count(*)::int from booth_photos b where b.event_id = e.id and b.status = 'tampil' and b.kind = 'foto'))
+  from events e where e.slug = p_slug and e.status = 'live'
+$$;
+
+create or replace function kenari.layar__kru(p_slug text, p_code text) returns uuid language plpgsql stable security definer set search_path = kenari as $$
+declare v uuid := kenari.device_event(p_slug, p_code, 'layar-acara');
+begin
+  if v is null then raise exception 'Kode kru salah atau acara belum aktif' using errcode = '42501'; end if;
+  return v;
+end $$;
+
+-- Remote kru: ganti mode satu peran, atau 'semua' (ambil alih / layar tenang). p_versi = versi yang dilihat remote; lebih lama = bentrok.
+create or replace function kenari.layar_perintah(p_slug text, p_code text, p_peran text, p_mode text, p_versi integer, p_cmd uuid)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := kenari.layar__kru(p_slug, p_code); v_baru boolean; v_kini integer; v_konflik boolean := false;
+begin
+  if p_peran not in ('utama', 'depan', 'booth', 'band', 'besar', 'semua') then raise exception 'Peran layar tidak dikenal' using errcode = '22023'; end if;
+  if coalesce(p_mode, '') !~ '^[a-z]{2,20}$' then raise exception 'Mode layar tidak dikenal' using errcode = '22023'; end if;
+  delete from layar_perintah_lihat where dibuat < now() - interval '10 minutes';
+  insert into layar_perintah_lihat(cmd, event_id) values (coalesce(p_cmd, gen_random_uuid()), v_event) on conflict do nothing;
+  get diagnostics v_baru = row_count;
+  if v_baru then
+    if p_peran = 'semua' then
+      insert into layar_keadaan(event_id, peran, mode) values (v_event, 'utama', p_mode) on conflict (event_id, peran) do nothing;
+      update layar_keadaan set mode = p_mode, versi = versi + 1, diubah = now() where event_id = v_event;
+    else
+      select versi into v_kini from layar_keadaan where event_id = v_event and peran = p_peran;
+      if v_kini is not null and p_versi is not null and p_versi < v_kini then
+        v_konflik := true;
+      else
+        insert into layar_keadaan(event_id, peran, mode) values (v_event, p_peran, p_mode)
+          on conflict (event_id, peran) do update set mode = excluded.mode, versi = layar_keadaan.versi + 1, diubah = now();
+      end if;
+    end if;
+  end if;
+  return kenari.layar_baca(p_slug) || jsonb_build_object('konflik', v_konflik);
+end $$;
+
+-- Undian: acak dari tamu yang sudah check-in dan belum pernah ditarik (termasuk yang dibatalkan, supaya tidak terpilih lagi).
+-- gen_random_uuid memakai pembangkit acak kriptografis Postgres.
+create or replace function kenari.undian_tarik(p_slug text, p_code text, p_hadiah text) returns jsonb
+language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := kenari.layar__kru(p_slug, p_code); g record; v_id uuid; v_sisa integer;
+begin
+  if char_length(btrim(coalesce(p_hadiah, ''))) not between 1 and 60 then raise exception 'Nama hadiah 1 sampai 60 huruf' using errcode = '22023'; end if;
+  perform pg_advisory_xact_lock(hashtext('undian:' || v_event::text));   -- dua tarikan bersamaan tidak memilih orang yang sama
+  select gs.id, gs.name into g from guestbook_checkins c join guests gs on gs.id = c.guest_id
+    where c.event_id = v_event and not exists (select 1 from layar_undian u where u.event_id = v_event and u.guest_id = gs.id)
+    order by gen_random_uuid() limit 1;
+  if g.id is null then
+    if exists (select 1 from guestbook_checkins where event_id = v_event) then raise exception 'Semua tamu yang hadir sudah pernah menang: undian habis' using errcode = 'P0002'; end if;
+    raise exception 'Belum ada tamu yang check-in untuk diundi' using errcode = 'P0002';
+  end if;
+  insert into layar_undian(event_id, guest_id, nama, hadiah) values (v_event, g.id, g.name, btrim(p_hadiah)) returning id into v_id;
+  select count(*) into v_sisa from guestbook_checkins c where c.event_id = v_event
+    and not exists (select 1 from layar_undian u where u.event_id = v_event and u.guest_id = c.guest_id);
+  return jsonb_build_object('id', v_id, 'nama', g.name, 'hadiah', btrim(p_hadiah), 'sisa', v_sisa);
+end $$;
+
+create or replace function kenari.undian_batal(p_slug text, p_code text, p_id uuid) returns void
+language plpgsql volatile security definer set search_path = kenari as $$
+declare v_event uuid := kenari.layar__kru(p_slug, p_code);
+begin
+  update layar_undian set batal = true where id = p_id and event_id = v_event;
+  if not found then raise exception 'Undian tidak ditemukan' using errcode = 'P0002'; end if;
+end $$;
+
+-- Catatan undian untuk pemilik (diunduh dari dasbor).
+create or replace function kenari.undian_catatan(p_event uuid) returns table (nama text, hadiah text, ditarik timestamptz, batal boolean)
+language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not exists (select 1 from events where id = p_event and owner = auth.uid()) then raise exception 'Hanya pemilik acara' using errcode = '42501'; end if;
+  return query select u.nama, u.hadiah, u.ditarik, u.batal from layar_undian u where u.event_id = p_event order by u.ditarik;
+end $$;
+
+revoke execute on function kenari.layar__kru(text, text) from public, anon, authenticated;
+revoke execute on function kenari.layar_angka(text) from public;
+grant execute on function kenari.layar_angka(text) to anon, authenticated;
+revoke execute on function kenari.layar_baca(text), kenari.layar_perintah(text, text, text, text, integer, uuid), kenari.undian_tarik(text, text, text),
+  kenari.undian_batal(text, text, uuid), kenari.undian_catatan(uuid) from public;
+grant execute on function kenari.layar_baca(text), kenari.layar_perintah(text, text, text, text, integer, uuid), kenari.undian_tarik(text, text, text),
+  kenari.undian_batal(text, text, uuid) to anon, authenticated;
+grant execute on function kenari.undian_catatan(uuid) to authenticated;
+revoke execute on function kenari.undian_catatan(uuid) from anon;
+
+
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)
 insert into kenari.events(slug, style, config, status, owner) values ('contoh-banjar', 'banjar', '{"is_sample": true, "label": "Undangan Pernikahan", "names": ["Siti Rahmah", "Ahmad Fauzi"], "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari\nPutra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "date": "2027-04-24T09:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Bismillah. Dengan rahmat Allah, kami menyatukan dua keluarga.", "source": "Siti & Fauzi"}, "schedule": [{"title": "Akad Nikah", "start": "2027-04-24T09:00:00+08:00", "end": "2027-04-24T10:00:00+08:00", "place": "Masjid Al-Ikhlas, Samarinda", "maps_query": "Samarinda"}, {"title": "Bausung & Resepsi", "start": "2027-04-24T11:00:00+08:00", "end": "2027-04-24T15:00:00+08:00", "place": "Balai Pertemuan Melati, Samarinda", "maps_query": "Samarinda"}], "theme": {"bg": "#F6F1E7", "fg": "#21312A", "accent": "#1F5E4A", "card": "#ECE4D3", "font_display": "Prata", "font_body": "Jost", "motif": "banjar"}, "couple": [{"full_name": "Siti Rahmah", "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari"}, {"full_name": "Ahmad Fauzi", "parents": "Putra dari Bapak Suryo Pranoto & Ibu Endah Lestari"}], "tanpa_foto": true, "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "gagang", "tambahan": ["film-suara", "foto-penelepon", "pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';
 insert into kenari.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Bapak Hasan & Keluarga', null, null from kenari.events where slug = 'contoh-banjar' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
@@ -4186,6 +4880,8 @@ insert into kenari.events(slug, style, config, status, owner) values ('contoh-bu
 insert into kenari.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Puang Hasnah & Keluarga', null, null from kenari.events where slug = 'contoh-bugis' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
 insert into kenari.events(slug, style, config, status, owner) values ('contoh-cat-air', 'cat-air', '{"is_sample": true, "label": "Undangan Pernikahan", "names": ["Kirana", "Bayu"], "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari\nPutra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "date": "2027-06-19T16:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Kami memilih merayakan di taman, di antara bunga dan orang-orang yang kami sayangi.", "source": "Kirana & Bayu"}, "schedule": [{"title": "Pemberkatan & Garden Party", "start": "2027-06-19T16:00:00+08:00", "end": "2027-06-19T20:00:00+08:00", "place": "Taman Kota, Samarinda", "maps_query": "Samarinda"}], "theme": {"bg": "#FBF8F3", "fg": "#33402F", "accent": "#6F8C69", "card": "#F1EEE6", "font_display": "Italiana", "font_body": "Jost", "motif": "cat-air"}, "photos": {"cover": {"src": "https://images.unsplash.com/photo-1762708551194-de4ef6baff9b?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di jalan setapak taman", "w": 1080, "h": 1620, "pos": "50% 55%"}, "hero": {"src": "https://images.unsplash.com/photo-1762708551194-de4ef6baff9b?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di taman", "w": 1080, "h": 1620, "pos": "50% 55%"}, "countdown": {"src": "https://images.unsplash.com/photo-1762708551197-24c74ea894b8?w=1080&q=70&auto=format&fit=crop", "alt": ""}, "closing": {"src": "https://images.unsplash.com/photo-1762709414221-f8011b8ffcef?w=1080&q=70&auto=format&fit=crop", "alt": ""}}, "gallery": [{"src": "https://images.unsplash.com/photo-1762708551197-24c74ea894b8?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di bawah pepohonan", "w": 1080, "h": 720}, {"src": "https://images.unsplash.com/photo-1762709414221-f8011b8ffcef?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan berfoto berdua", "w": 1080, "h": 720}, {"src": "https://images.unsplash.com/photo-1762708551194-de4ef6baff9b?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di taman", "w": 1080, "h": 1620}], "couple": [{"full_name": "Kirana", "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari"}, {"full_name": "Bayu", "parents": "Putra dari Bapak Suryo Pranoto & Ibu Endah Lestari"}], "sampul": "lengkung", "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "gagang", "tambahan": ["film-suara", "foto-penelepon", "pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';
 insert into kenari.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Kak Mega & Keluarga', null, null from kenari.events where slug = 'contoh-cat-air' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
+insert into kenari.events(slug, style, config, status, owner) values ('contoh-gebyok-asri', 'gebyok-asri', '{"is_sample": true, "label": "Undangan Pernikahan", "names": ["Sekar", "Wisnu"], "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari\nPutra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "date": "2027-06-06T09:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya.", "source": "QS. Ar-Rum: 21"}, "schedule": [{"title": "Akad Nikah", "start": "2027-06-06T09:00:00+08:00", "end": "2027-06-06T10:00:00+08:00", "place": "Masjid Al-Ikhlas, Sempaja, Samarinda", "maps_query": "Samarinda", "notes": "Parkir tersedia di halaman masjid."}, {"title": "Panggih & Resepsi", "start": "2027-06-06T11:00:00+08:00", "end": "2027-06-06T14:00:00+08:00", "place": "Pendopo Ndalem Sekar, Samarinda", "maps_query": "Samarinda", "notes": "Parkir di lapangan sebelah pendopo."}], "theme": {"bg": "#F4EDE0", "fg": "#3A2A20", "accent": "#5A1414", "card": "#FBF6EC", "font_display": "Cormorant SC", "font_body": "EB Garamond", "motif": "gebyok-asri"}, "photos": {"cover": {"src": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan pengantin berbusana adat", "w": 1080, "h": 1620, "pos": "50% 30%"}, "hero": {"src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan pengantin berdiri berdampingan", "w": 1080, "h": 1620, "pos": "50% 35%"}, "countdown": {"src": "https://images.unsplash.com/photo-1541700513212-79f419c0221d?w=1080&q=70&auto=format&fit=crop", "alt": ""}, "venue": {"src": "https://images.unsplash.com/photo-1610425303802-f09737e52e28?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pendopo joglo dengan kursi tamu di taman", "w": 1080, "h": 1440}}, "couple": [{"full_name": "Sekar Ayuningtyas", "parents": "Putri kedua Bapak Hadi Santoso & Ibu Ratna Wulandari", "photo": {"src": "https://images.unsplash.com/photo-1650377509428-11e7fe8614a9?w=1080&h=1440&q=70&auto=format&fit=crop", "alt": "Foto contoh: potret pengantin wanita", "w": 1080, "h": 1440, "pos": "50% 20%"}, "instagram": "contoh.sekar"}, {"full_name": "Wisnu Aji Pradana", "parents": "Putra pertama Bapak Suryo Pranoto & Ibu Endah Lestari", "photo": {"src": "https://images.unsplash.com/photo-1650377509488-724221735c19?rect=560,1760,1560,2080&w=1080&q=70&auto=format", "alt": "Foto contoh: potret pengantin pria", "w": 1080, "h": 1440}, "instagram": "contoh.wisnu"}], "gallery": [{"src": "https://images.unsplash.com/photo-1650472185090-a8cfdd9a38d3?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan duduk berdua", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1551843326-629cf58c42a5?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pengantin wanita berbusana emas", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1673073220743-ee78b02eb029?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: tangan pengantin berhias henna", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan pengantin berdiri", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1673073206031-5294044a9433?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pengantin wanita tersenyum", "w": 1080, "h": 1620}], "story": [{"date": "2021", "title": "Bertemu", "text": "Kami berkenalan di sanggar tari Sekar Pandan. Wisnu menabuh gamelan, Sekar menari.", "photo": {"src": "https://images.unsplash.com/photo-1551843326-629cf58c42a5?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: bertemu", "pos": "50% 30%"}}, {"date": "2022", "title": "Saling mengenal", "text": "Sering latihan bareng, lalu Wisnu mulai rutin mengantar Sekar pulang setelah latihan.", "photo": {"src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: saling mengenal", "pos": "50% 35%"}}, {"date": "2026", "title": "Lamaran", "text": "Keluarga Wisnu datang nontoni dan melamar dengan sederhana di rumah.", "photo": {"src": "https://images.unsplash.com/photo-1673073220743-ee78b02eb029?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: lamaran", "pos": "50% 30%"}}, {"date": "2027", "title": "Menikah", "text": "Ijab kabul di Masjid Al-Ikhlas, lalu panggih di pendopo bersama keluarga dan sahabat.", "photo": {"src": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: menikah", "pos": "50% 30%"}}], "gift": [{"bank": "Bank Contoh", "holder": "Sekar Ayuningtyas", "number": "0000 1111 2222"}], "gift_address": {"name": "Sekar Ayuningtyas", "phone": "0812-0000-0000", "address": "Jl. Contoh Melati No. 7, Sempaja, Samarinda 75119"}, "qris": {"src": "../events/foto-contoh/qris-contoh.svg", "alt": "Contoh kode QRIS (bukan kode pembayaran asli)"}, "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "satu", "tambahan": ["pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "city": "Samarinda", "rundown": [{"time": "08.30", "title": "Tamu akad tiba"}, {"time": "09.00", "title": "Akad nikah"}, {"time": "11.00", "title": "Upacara panggih"}, {"time": "11.30", "title": "Resepsi dan ramah tamah"}, {"time": "13.30", "title": "Foto bersama keluarga"}], "dress_code": {"text": "Batik atau kebaya, nuansa cokelat sogan dan krem.", "colors": ["#4A2C17", "#845E1C", "#C99A45", "#EBDDBE", "#F4EBD6"]}, "livestream": {"url": "https://www.youtube.com/live/aqz-KE-bpKQ", "note": "Bagi keluarga dan sahabat yang berhalangan hadir, tonton langsung di sini."}, "videos": [{"youtube": "aqz-KE-bpKQ", "title": "Contoh video (nanti diganti video pengantin)"}], "rules": ["Mohon hadir 15 menit sebelum acara dimulai.", "Tunjukkan kode QR undangan di meja penerima tamu."], "rsvp_tanya": [{"id": "menu", "label": "Pilihan menu", "tipe": "pilihan", "pilihan": ["Biasa", "Vegetarian"], "wajib": false}], "turut": ["Keluarga Besar Bapak Hadi Santoso", "Keluarga Besar Bapak Suryo Pranoto", "Keluarga Besar Eyang Sastro Wiryo"], "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';
+insert into kenari.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Bapak Rudi & Keluarga', null, null from kenari.events where slug = 'contoh-gebyok-asri' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
 insert into kenari.events(slug, style, config, status, owner) values ('contoh-islami', 'islami', '{"is_sample": true, "label": "Walimatul ''Ursy", "names": ["Aisyah", "Fikri"], "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari\nPutra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "date": "2027-10-15T08:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.", "source": "QS. Ar-Rum: 21"}, "schedule": [{"title": "Akad Nikah", "start": "2027-10-15T08:00:00+08:00", "end": "2027-10-15T09:00:00+08:00", "place": "Masjid Al-Ikhlas, Samarinda", "maps_query": "Samarinda"}, {"title": "Walimah", "start": "2027-10-15T11:00:00+08:00", "end": "2027-10-15T13:30:00+08:00", "place": "Balai Pertemuan Melati, Samarinda", "maps_query": "Samarinda"}], "theme": {"bg": "#0B2E26", "fg": "#F4EEDC", "accent": "#D4AF5A", "card": "#134238", "font_display": "Amiri", "font_body": "Jost", "motif": "islami"}, "photos": {"cover": {"src": "https://images.unsplash.com/photo-1771539552926-3adb525631a0?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan tertawa memegang buku nikah", "w": 1080, "h": 744, "pos": "50% 40%"}, "hero": {"src": "https://images.unsplash.com/photo-1779144962387-9670037ff44a?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan berbusana putih saling menatap", "w": 1080, "h": 1620, "pos": "50% 30%"}, "countdown": {"src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop", "alt": ""}, "closing": {"src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop", "alt": ""}}, "gallery": [{"src": "https://images.unsplash.com/photo-1771539552926-3adb525631a0?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan tertawa", "w": 1080, "h": 744}, {"src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan berdampingan", "w": 1080, "h": 1415}, {"src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pengantin wanita menatap jauh", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan tersenyum", "w": 1080, "h": 1529}], "couple": [{"full_name": "Aisyah", "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari"}, {"full_name": "Fikri", "parents": "Putra dari Bapak Suryo Pranoto & Ibu Endah Lestari"}], "sampul": "setengah", "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "gagang", "tambahan": ["film-suara", "foto-penelepon", "pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';
 insert into kenari.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Bapak Rudi & Keluarga', null, null from kenari.events where slug = 'contoh-islami' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
 insert into kenari.events(slug, style, config, status, owner) values ('contoh-jawa-keraton', 'jawa-keraton', '{"is_sample": true, "label": "Pawiwahan", "names": ["Sekar Ayu", "Bagus Wicaksono"], "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari\nPutra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "date": "2027-06-12T08:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.", "source": "QS. Ar-Rum: 21"}, "schedule": [{"title": "Ijab Kabul", "start": "2027-06-12T08:00:00+08:00", "end": "2027-06-12T09:30:00+08:00", "place": "Pendopo Ndalem Sekar, Samarinda", "maps_query": "Samarinda"}, {"title": "Panggih & Resepsi", "start": "2027-06-12T11:00:00+08:00", "end": "2027-06-12T14:00:00+08:00", "place": "Pendopo Ndalem Sekar, Samarinda", "maps_query": "Samarinda", "notes": "Parkir tamu tersedia di halaman samping pendopo."}], "story": [{"date": "2021", "title": "Bertemu di sanggar tari", "text": "Kami berkenalan saat sama-sama ikut latihan tari, lalu berteman hampir dua tahun."}, {"date": "2026", "title": "Nontoni & lamaran", "text": "Keluarga bertemu, dan lamaran berlangsung sederhana di rumah."}], "gallery": [{"src": "https://images.unsplash.com/photo-1650472185090-a8cfdd9a38d3?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan duduk berdua", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1551843326-629cf58c42a5?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pengantin wanita berbusana emas", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1673073220743-ee78b02eb029?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: tangan pengantin berhias henna", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan pengantin berdiri", "w": 1080, "h": 1620}, {"src": "https://images.unsplash.com/photo-1673073206031-5294044a9433?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pengantin wanita tersenyum", "w": 1080, "h": 1620}], "dress_code": {"text": "Kebaya atau batik, nuansa marun dan krem.", "colors": ["#6E1E24", "#F1E6CF", "#4F5B3A"]}, "theme": {"bg": "#F1E6CF", "fg": "#2E1C14", "accent": "#6E1E24", "card": "#EADCBF", "font_display": "Cormorant Garamond", "font_body": "Lora", "motif": "jawa-keraton"}, "photos": {"cover": {"src": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan pengantin berbusana adat", "w": 1080, "h": 1620, "pos": "50% 30%"}, "hero": {"src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan pengantin berdiri berdampingan", "w": 1080, "h": 1620, "pos": "50% 35%"}, "countdown": {"src": "https://images.unsplash.com/photo-1541700513212-79f419c0221d?w=1080&q=70&auto=format&fit=crop", "alt": ""}, "venue": {"src": "https://images.unsplash.com/photo-1610425303802-f09737e52e28?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pendopo joglo dengan kursi tamu di taman", "w": 1080, "h": 1440}, "closing": {"src": "https://images.unsplash.com/photo-1650472185090-a8cfdd9a38d3?w=1080&q=70&auto=format&fit=crop", "alt": ""}}, "couple": [{"full_name": "Sekar Ayu", "parents": "Putri dari Bapak Hadi Santoso & Ibu Ratna Wulandari", "photo": {"src": "https://images.unsplash.com/photo-1650377509428-11e7fe8614a9?w=1080&h=1440&q=70&auto=format&fit=crop", "alt": "Foto contoh: potret pengantin wanita", "w": 1080, "h": 1440, "pos": "50% 20%"}}, {"full_name": "Bagus Wicaksono", "parents": "Putra dari Bapak Suryo Pranoto & Ibu Endah Lestari", "photo": {"src": "https://images.unsplash.com/photo-1650377509488-724221735c19?rect=560,1760,1560,2080&w=1080&q=70&auto=format", "alt": "Foto contoh: potret pengantin pria", "w": 1080, "h": 1440}}], "city": "Samarinda", "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "gagang", "tambahan": ["film-suara", "foto-penelepon", "pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';

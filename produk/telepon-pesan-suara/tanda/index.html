@@ -29,6 +29,7 @@
   [data-motif="jawa"] .frame, [data-motif="banjar"] .frame, [data-motif="kutai-dayak"] .frame { border-color: #b38a36; }
   .kicker { margin: 0; font: 600 5mm/1 var(--tema-huruf-teks); letter-spacing: .3em; text-transform: uppercase; color: var(--tema-aksen); }
   h1 { margin: 0; font: 400 22mm/1 var(--tema-huruf-judul); }
+  .ket { margin: 2mm 0 0; font: 400 5mm/1.2 var(--tema-huruf-teks); opacity: .75; }
   .names { margin: 0; font: 400 11mm/1.1 var(--tema-huruf-judul); color: var(--tema-aksen); }
   svg { width: 70mm; color: var(--tema-fg); }
   ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 5mm; text-align: left; font: 500 7mm/1.3 var(--tema-huruf-teks); }
@@ -47,7 +48,8 @@
 <div class="tools"><button onclick="print()">Cetak / simpan PDF (A4)</button></div>
 <article class="sheet">
   <div class="frame" aria-hidden="true"></div>
-  <h1 id="title">Telepon Pesan Suara</h1>
+  <h1 id="title">Halo, Pengantin!</h1>
+  <p class="ket" id="ket">pesan suara untuk pengantin</p>
   <p class="names" id="names"></p>
   <svg viewBox="0 0 200 100" aria-hidden="true"><path d="M40 62 Q100 0 160 62" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"/><rect x="6" y="58" width="72" height="30" rx="12" fill="currentColor"/><rect x="122" y="58" width="72" height="30" rx="12" fill="currentColor"/></svg>
   <ol>
@@ -61,6 +63,7 @@
 </article>
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js"></script>
+<script src="../sapaan.js"></script>
 <script>
 (async () => {
   const slug = (new URLSearchParams(location.search).get('e') || '').toLowerCase(), C = window.UNDANGAN_CONFIG || {};
@@ -72,6 +75,8 @@
   if (!ev) return;
   DK_TEMA.terapkan({ motif: ev.style, ...ev.theme });
   document.getElementById('names').textContent = (ev.names || []).join(' & ');
+  const sapa = window.TPS_SAPA(ev.jenis);
+  document.getElementById('title').textContent = sapa.nama; document.getElementById('ket').textContent = sapa.ket;
   const gagang = (ev.paket?.['telepon-pesan-suara']?.pilihan || 'gagang') === 'gagang';
   document.getElementById('s1').textContent = gagang ? 'Angkat gagang telepon' : 'Sentuh layar telepon';
   document.getElementById('maker').hidden = ev.kredit === false;

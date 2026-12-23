@@ -53,6 +53,12 @@
           "harga": null
         },
         {
+          "id": "video-penelepon",
+          "nama": "Video siapa yang mengucapkan",
+          "isi": "Kamera tablet merekam video tamu selama bicara (dengan izin, tamu boleh memilih suara saja). Menggantikan foto",
+          "harga": null
+        },
+        {
           "id": "pesan-jauh",
           "nama": "Pesan suara dari jauh",
           "isi": "Tamu yang tidak bisa datang merekam ucapan langsung dari undangan digital",

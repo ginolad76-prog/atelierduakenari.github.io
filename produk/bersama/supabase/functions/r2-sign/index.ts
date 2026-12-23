@@ -4,7 +4,7 @@
 // Secrets: supabase secrets set R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET=dua-kenari-media
 //          R2_PUBLIC_BUCKET=dua-kenari-undangan R2_PUBLIC_URL=https://pub-....r2.dev   (isi undangan; tanpa ini dasbor tetap memakai Supabase Storage)
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { gantiAlamat, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
+import { CHANNEL_TYPES, KUNCI_HAPUS_BT, gantiAlamat, kunciChannel, validateChannel, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const aws = new AwsClient({ accessKeyId: env('R2_ACCESS_KEY_ID'), secretAccessKey: env('R2_SECRET_ACCESS_KEY'), service: 's3', region: 'auto' });
@@ -30,6 +30,19 @@ async function rpc(fn: string, args: unknown) {
   return r.json();
 }
 const rest = (path: string, init: RequestInit = {}) => fetch(`${env('SUPABASE_URL')}${path}`, { ...init, headers: { ...AUTH, ...(path.startsWith('/rest/v1/') ? SKEMA : {}), 'Content-Type': 'application/json', ...(init.headers || {}) } });
+
+// Hapus otomatis: foto hadiah buku tamu yang datanya sudah dihapus (batas simpan klien). Token login pemilik yang memutuskan:
+// SQL gb_hapus_r2_ambil hanya mengembalikan antrean acara miliknya.
+async function bersihkan(req: Request) {
+  const h = { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '', ...SKEMA, 'Content-Type': 'application/json' };
+  const ambil = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/gb_hapus_r2_ambil`, { method: 'POST', headers: h, body: '{}' });
+  if (!ambil.ok) return json({ error: 'LOGIN' }, 401);
+  const keys = ((await ambil.json()) || []).filter((k: unknown) => typeof k === 'string' && KUNCI_HAPUS_BT.test(k));
+  const dasar = `https://${cfg.account}.r2.cloudflarestorage.com/${cfg.bucket}`, ok: string[] = [];
+  for (const k of keys) { const r = await aws.fetch(`${dasar}/${k}`, { method: 'DELETE' }); if (r.ok || r.status === 404) ok.push(k); }
+  if (ok.length) await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/gb_hapus_r2_selesai`, { method: 'POST', headers: h, body: JSON.stringify({ p_keys: ok }) });
+  return json({ dihapus: ok.length });
+}
 
 // Owner dashboard: the caller's login token decides; only files of an event that user owns are signed.
 async function ownerFiles(req: Request, body: unknown) {
@@ -61,6 +74,38 @@ async function pribadi(req: Request, body: any) {
     const files = [...xml.matchAll(/<Contents>[\s\S]*?<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g)]
       .map((m) => ({ file: m[1].split('/').pop(), size: Number(m[2]) }));
     return json({ files });
+  }
+  // Folder pribadi lain yang pemiliknya sudah tidak ada sebagai akun (sisa pindahan project). Akun yang masih ada tidak pernah ditampilkan/disalin.
+  const daftarKunci = async (prefix: string) => {
+    const r = await aws.fetch(`${dasar}?list-type=2&max-keys=1000&prefix=${encodeURIComponent(prefix)}`);
+    if (!r.ok) throw new Error('R2');
+    return [...(await r.text()).matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+  };
+  const akunAda = async (uid: string) => (await fetch(`${env('SUPABASE_URL')}/auth/v1/admin/users/${uid}`, { headers: AUTH })).status !== 404;
+  if (p.op === 'lama') {
+    const r = await aws.fetch(`${dasar}?list-type=2&max-keys=1000&delimiter=/&prefix=pribadi/`);
+    if (!r.ok) return json({ error: 'SERVER' }, 500);
+    const folder = [...(await r.text()).matchAll(/<Prefix>pribadi\/([0-9a-f-]{36})\/<\/Prefix>/g)].map((m) => m[1]).filter((u) => u !== id);
+    const hasil = [];
+    for (const u of folder) {
+      if (await akunAda(u)) continue;
+      const k = await daftarKunci(kunciPribadi(u, ''));
+      hasil.push({ dari: u, lagu: k.filter((x) => /\.(mp3|m4a)$/i.test(x)).length, file: k.length });
+    }
+    return json({ folder: hasil });
+  }
+  if (p.op === 'salin-lama') {
+    if (p.dari === id || await akunAda(p.dari)) return json({ error: 'NOT_OWNER' }, 403);
+    const asal = await daftarKunci(kunciPribadi(p.dari, '')), punya = new Set((await daftarKunci(kunciPribadi(id, ''))).map((k) => k.split('/').pop()));
+    const adaLagu = [...punya].some((f) => /\.(mp3|m4a)$/i.test(f as string));
+    let disalin = 0;
+    for (const k of asal) {
+      const f = k.split('/').pop() as string;
+      if (punya.has(f) && !(f === 'rak.json' && !adaLagu)) continue; // rak.json lama dipakai bila folder baru belum punya lagu
+      const r = await aws.fetch(`${dasar}/${kunciPribadi(id, f)}`, { method: 'PUT', headers: { 'x-amz-copy-source': `/${cfg.bucket}/${k.split('/').map(encodeURIComponent).join('/')}` } });
+      if (r.ok) disalin++;
+    }
+    return json({ disalin, total: asal.length });
   }
   if (p.op === 'put') {
     const file = `${p.name}.${p.ext}`, headers = { 'content-type': PRIBADI_TYPES[p.ext].mime, 'content-length': String(p.size) };
@@ -169,6 +214,21 @@ async function koi(req: Request, body: unknown) {
   return json({ urls });
 }
 
+// Channel Koi: unggah dengan token login pemilik Koi; putar dengan kunci server, file dicek satu per satu oleh SQL.
+async function channel(req: Request, body: unknown) {
+  const c = validateChannel(body);
+  if (c.op === 'unggah') {
+    if ((await koiRpc('channel_boleh_unggah', {}, req)) !== true) return json({ error: 'DITOLAK' }, 403);
+    const key = kunciChannel(c.station, new Date(), crypto.randomUUID(), c.ext);
+    const headers = { 'content-type': CHANNEL_TYPES[c.ext].mime, 'content-length': String(c.size) };
+    return json({ key, url: await presign(aws, cfg, key, 'PUT', 600, headers), headers });
+  }
+  if ((await koiRpc('channel_boleh_lihat', { p_station: c.station, p_files: c.files })) !== true) return json({ error: 'DITOLAK' }, 403);
+  const urls: Record<string, string> = {};
+  for (const f of c.files) urls[f] = await presign(aws, cfg, f, 'GET', 3600);
+  return json({ urls });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return json({ error: 'METHOD' }, 405);
@@ -176,10 +236,12 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: 'BAD_REQUEST' }, 400); }
   try {
     if (body?.mode === 'pemilik') return await ownerFiles(req, body);
+    if (body?.mode === 'bersihkan') return await bersihkan(req);
     if (body?.mode === 'daftar-pemilik') return await firstOwner(body);
     if (body?.mode === 'pribadi') return await pribadi(req, body);
     if (body?.mode === 'undangan') return await undangan(req, body);
     if (body?.mode === 'koi') return await koi(req, body);
+    if (body?.mode === 'channel') return await channel(req, body);
   } catch (e) {
     const m = (e as Error).message;
     return /^BAD_/.test(m) ? json({ error: m }, 400) : json({ error: 'SERVER' }, 500);
@@ -191,6 +253,7 @@ Deno.serve(async (req) => {
       // A guest code gets a one-file "ticket" (Telepon SQL checks the add-on, the guest, and the limits); a device needs its code.
       const ok = r.guest
         ? await rpc('audio_jauh_tiket_baru', { p_slug: r.slug, p_guest_code: r.guest, p_r2_key: key })
+        : r.hp ? await rpc('gb_hp_boleh', { p_slug: r.slug, p_kode: r.code, p_hp: r.hp })   // HP usher harus disetujui pemilik
         : await rpc('device_event', { p_slug: r.slug, p_code: r.code, p_produk: r.product });  // kode QR digicam hanya untuk digicam
       if (!ok) return json({ error: 'BAD_CODE' }, 403);
       const headers = { 'content-type': TYPES[r.ext].mime, 'content-length': String(r.size) };

@@ -1,6 +1,7 @@
 /* Kotak surat suara pengantin. Dasar warna/huruf dari ../dengar/dengar.css (var(--tema-*)). */
 .inbox { justify-content: flex-start; max-width: 640px; }
 .inbox header { display: grid; gap: 6px; margin-top: 12px; }
+.inbox .ket { margin: -4px 0 0; font-size: 15px; opacity: .8; }
 .now {
   position: sticky; top: 0; z-index: 1; width: 100%;
   display: grid; gap: 10px; padding: 14px 0 16px;
@@ -12,14 +13,32 @@
 .msgs { list-style: none; margin: 0; padding: 0; width: 100%; text-align: left; }
 .msgs li { border-bottom: 1px solid color-mix(in srgb, var(--tema-fg) 14%, transparent); }
 .msgs button {
-  width: 100%; min-height: 60px; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px;
-  padding: 10px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  width: 100%; min-height: 68px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  padding: 12px 6px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .msgs button:focus-visible { outline: 3px solid var(--tema-aksen); outline-offset: -3px; }
-.msgs .ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tema-aksen); color: var(--tema-bg); font-size: 15px; }
+.msgs .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tema-aksen); color: var(--tema-bg); font-size: 15px; }
 /* Foto penelepon (tambahan 'foto-penelepon'): wajah tamu menggantikan lingkaran, tanda putar tetap terbaca. */
 .msgs .ico.foto { width: 56px; height: 56px; background: var(--tema-aksen) center / cover no-repeat; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .7); }
 .msgs b { display: block; font-weight: 600; }
 .msgs span.t { font-size: 15px; opacity: .75; }
 .msgs .d { font-size: 15px; opacity: .75; font-variant-numeric: tabular-nums; }
 .msgs li[aria-current="true"] button { background: color-mix(in srgb, var(--tema-aksen) 10%, transparent); }
+.now #player-video { justify-self: center; display: block; margin-inline: auto; }
+.inbox header .meta, .now .small { justify-self: center; margin-inline: auto; }
+
+/* poles 22 Des: dua kepala mawar antik mengapit nama pengantin (bunga saja, tanpa daun); diam saat kurangi gerakan */
+.bunga-nama { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; }
+.bunga-nama .mawar { width: clamp(48px, 14vw, 72px); height: auto; }
+.bunga-nama .mawar:first-child { rotate: -16deg; transform-origin: 80% 60%; }
+.bunga-nama .mawar:last-child { rotate: 14deg; transform-origin: 20% 60%; }
+.names { overflow-wrap: anywhere; }
+.msgs b { overflow-wrap: anywhere; }
+.kredit { margin: 4px 0 0; font-size: 14px; opacity: .7; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .bunga-nama .mawar { animation: mawar-goyang 2.4s ease-in-out 2 alternate; } /* 2 ayunan (<5 dtk, WCAG 2.2.2); tanpa henti membuat video tersendat */
+  .bunga-nama .mawar:last-child { animation-delay: .4s; }
+  @keyframes mawar-goyang { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+}
+.ringan .bunga-nama .mawar { animation: none; }
+button { touch-action: manipulation; }

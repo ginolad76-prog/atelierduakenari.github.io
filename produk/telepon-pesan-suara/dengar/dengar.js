@@ -37,10 +37,11 @@
     $('meta[name="theme-color"]').content = t.accent;
     $('#names').textContent = (names || []).join(' & ');
   }
-  function ready(name, duration, at, src) {
+  function ready(name, duration, at, src, mime) {
     guestName = name; durSec = duration; recAt = at; audioSrc = src;
     $('#meta').textContent = [name && `dari ${name}`, fmt(duration), at && new Date(at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' · ');
-    $('#player').src = src;
+    const vid = /^video\//.test(mime || ''), p = $(vid ? '#player-video' : '#player');
+    p.src = src; p.hidden = false; $(vid ? '#player' : '#player-video').hidden = true;
     show('ready');
     if (window.DK_TAMU && live) { // ingat pesan ini untuk halaman Kenangan saya
       window.DK_TAMU.catat(slug, { suara: token, nama: name });
@@ -59,7 +60,7 @@
         $('.maker').hidden = ev.kredit === false;
         localMsg = await localFind();
         if (!localMsg) return show('sending');
-        return ready(localMsg.guest_name, localMsg.duration, localMsg.created_at, URL.createObjectURL(new Blob([localMsg.audio], { type: localMsg.mime })));
+        return ready(localMsg.guest_name, localMsg.duration, localMsg.created_at, URL.createObjectURL(new Blob([await window.TPS_VIDEO.isi(localMsg)], { type: localMsg.mime })), localMsg.mime);
       }
       const m = await rpc('get_my_message', { p_token: token });
       // Pesan belum di server (token belum dikenal): tema & nama tetap diambil dari acaranya.
@@ -73,7 +74,7 @@
         localMsg = await localFind();
         if (!localMsg) return show('sending');
         $('#sample').hidden = false;
-        return ready(localMsg.guest_name, localMsg.duration, localMsg.created_at, URL.createObjectURL(new Blob([localMsg.audio], { type: localMsg.mime })));
+        return ready(localMsg.guest_name, localMsg.duration, localMsg.created_at, URL.createObjectURL(new Blob([await window.TPS_VIDEO.isi(localMsg)], { type: localMsg.mime })), localMsg.mime);
       }
       const r = await fetch(`${SB.SUPABASE_URL}/functions/v1/r2-sign`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB.SUPABASE_ANON_KEY },
@@ -81,7 +82,7 @@
       });
       if (!r.ok) throw new Error('r2');
       const { urls } = await r.json();
-      ready(m.guest_name, m.duration, m.recorded_at, urls[m.r2_key]);
+      ready(m.guest_name, m.duration, m.recorded_at, urls[m.r2_key], m.mime);
     } catch {
       $('#fail-msg').textContent = navigator.onLine ? 'Server sedang sibuk. Coba lagi sebentar lagi.' : 'HP Anda sedang offline. Sambungkan internet, lalu coba lagi.';
       show('fail');
@@ -97,7 +98,8 @@
         r.onsuccess = () => { localMsg.deleted = true; const tx = r.result.transaction('messages', 'readwrite'); tx.objectStore('messages').put(localMsg); tx.oncomplete = res; tx.onerror = rej; };
         r.onerror = rej;
       });
-      $('#player').pause(); show('deleted');
+      if (localMsg?.video) await window.TPS_VIDEO.hapus(localMsg.id);
+      $('#player').pause(); $('#player-video').pause(); show('deleted');
     } catch { alert('Belum berhasil dihapus. Periksa internet, lalu coba lagi.'); }
   };
   // ---------- Kartu gelombang suara (FITUR-200 no. 78): PNG 1080×1350 untuk WhatsApp/Instagram ----------

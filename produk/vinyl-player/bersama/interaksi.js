@@ -19,6 +19,8 @@ export const getar = (pola = 10) => { // browser menolak getar sebelum ada sentu
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('button, .btn, [role="button"], .seret, .opsi');
   if (!el || el.disabled || el.getAttribute('aria-busy') === 'true') return;
+  // Tautan dilewati: menambah isi/klik lewat kode saat jari menyentuh tautan membuat Safari iPhone batal pindah halaman.
+  if (el.closest('a[href]')) return;
   getar(10);
   if (diam.matches) return;
   const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2;
@@ -35,6 +37,11 @@ export function tanda(el, kelas, ms = 800) {
   if (!el) return;
   el.classList.remove(kelas); void el.offsetWidth; el.classList.add(kelas);
   clearTimeout(el[`_t_${kelas}`]); el[`_t_${kelas}`] = setTimeout(() => el.classList.remove(kelas), ms);
+}
+// Teks berganti (judul lagu): isi baru masuk halus, hanya bila memang berubah.
+export function ganti(el, teks) {
+  if (el.textContent === teks) return;
+  el.textContent = teks; el.classList.remove('masuk'); void el.offsetWidth; el.classList.add('masuk');
 }
 export const goyang = (el) => { tanda(el, 'goyang', 500); getar([20, 40, 20]); };
 

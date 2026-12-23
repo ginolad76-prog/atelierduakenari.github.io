@@ -23,13 +23,13 @@ window.BT = (() => {
   let lang = ((qs.get('lang') || '').match(/^(id|en)$/) || [])[1] || (() => { try { return localStorage.getItem('gb-lang'); } catch { return null; } })() || 'id';
   const DICT = {
     en: {
-      'Buku Tamu': 'Guest Book', 'Tulis ucapan dan doa. Ucapan Anda akan tampil di layar acara.': 'Write your wishes. They will appear on the event screen.',
-      'Nama Anda': 'Your name', 'Ucapan': 'Your wish', 'karakter tersisa': 'characters left', 'Sembunyikan nama saya di layar': 'Hide my name on screen',
+      'Buku Tamu': 'Guest Book', 'Tulis ucapan dan doa. Nanti muncul di layar acara.': 'Write your wishes. They will appear on the event screen.',
+      'Nama': 'Your name', 'Ucapan': 'Your wish', 'karakter tersisa': 'characters left', 'Sembunyikan nama saya di layar': 'Hide my name on screen',
       'Kirim ucapan': 'Send wish', 'Mengirim…': 'Sending…', 'Terima kasih!': 'Thank you!', 'Tulis ucapan lagi': 'Write another wish', 'Simpan kartu ucapan': 'Save wish card', 'Asli': 'Original', 'Hangat': 'Warm', 'Pudar': 'Faded', 'Hitam putih': 'Black & white',
       'Kapsul waktu': 'Time capsule', 'Kunci di kapsul waktu': 'Seal in time capsule',
-      'Pesan untuk dibuka 1 tahun lagi': 'Message to open in one year', 'Ucapan Anda sedang terbang ke layar.': 'Your wish is flying to the screen.',
-      'Tulis nama Anda dulu.': 'Please write your name first.', 'Tulis ucapan Anda dulu.': 'Please write your wish first.',
-      'Pindai & tulis ucapan Anda': 'Scan & write your wish', 'Pindai & foto pakai kamera acara': 'Scan & use the event camera', 'Ucapan & doa untuk': 'Wishes for', 'ucapan': 'wishes', 'tamu hadir': 'guests arrived',
+      'Pesan untuk dibuka 1 tahun lagi': 'Message to open in one year', 'Ucapan sedang terbang ke layar.': 'Your wish is flying to the screen.',
+      'Tulis nama dulu.': 'Please write your name first.', 'Tulis ucapan dulu.': 'Please write your wish first.',
+      'Pindai, lalu tulis ucapan': 'Scan, then write your wish', 'Pindai & foto pakai kamera acara': 'Scan & use the event camera', 'Ucapan & doa untuk': 'Wishes for', 'ucapan': 'wishes', 'tamu hadir': 'guests arrived',
       'Pilihan pengantin': "Couple's pick", 'Tamu undangan': 'Guest', 'Selamat datang': 'Welcome',
       'Minta hapus data saya': 'Ask to delete my data', 'offline': 'Offline · will send automatically when the signal is back',
       'Ambil polaroid': 'Take a polaroid', 'Boleh kami memotret Anda?': 'May we take your photo?', 'Ya, saya setuju': 'Yes, I agree', 'Tidak, kembali': 'No, go back',
@@ -85,8 +85,14 @@ window.BT = (() => {
   const blobUrl = (b) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
 
   // Unggah JPEG ke R2 lewat r2-sign (kode perangkat). Hasil: kunci file untuk dicatat di database.
-  async function upload(blob) {
-    const up = await edge({ mode: 'put', code: device, ext: 'jpg', size: blob.size });
+  // Kunci HP usher (QR pos): 128 bit acak, dibuat sekali di HP ini; server hanya menyimpan sha256-nya.
+  function hpKunci() {
+    const k = `meja-hp:${slug}:${device}`; let v = store.get(k, null);
+    if (!/^[a-f0-9]{32}$/.test(v || '')) { v = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set(k, v); }
+    return v;
+  }
+  async function upload(blob, extra = {}) {
+    const up = await edge({ mode: 'put', code: device, ext: 'jpg', size: blob.size, ...extra });
     const r = await fetch(up.url, { method: 'PUT', headers: { 'content-type': up.headers['content-type'] }, body: blob });
     if (!r.ok) throw new Error(`Unggah gagal (${r.status})`);
     return up.key;
@@ -172,6 +178,7 @@ window.BT = (() => {
   const KASAR = /(^|[^a-z])(anjing|anjir|anjay|bangsat|bajingan|brengsek|kontol|memek|ngentot|entot|jancok|jancuk|cuk|asu|goblok|goblog|tolol|bego|idiot|babi|tai|taik|kampret|keparat|setan|sialan|pelacur|lonte|perek|fuck|shit|bitch)([^a-z]|$)/;
   const kasar = (w) => KASAR.test(`${w.name || ''} ${w.text}`.toLowerCase());
   const demoLog = (action, target) => { const l = store.get(K.log, []); l.unshift({ actor: 'kode moderasi', action, target, at: new Date().toISOString() }); store.set(K.log, l.slice(0, 50)); };
+  const demoPrivate = () => qs.get('mode') === 'private' || store.get(`mode-tamu:${slug}`, null) === 'private';
   const demoDevice = () => { if (device !== 'demo') throw new Error('Kode perangkat salah'); };
   async function demoPhotos() {
     const hidden = store.get(K.entHidden, []);
@@ -368,7 +375,7 @@ window.BT = (() => {
     // Check-in di pintu masuk dengan kode undangan tamu (atau cari nama).
     checkin: {
       async search(q) {
-        if (live) return rpc('gb_guest_search', { p_slug: slug, p_device: device, p_q: q });
+        if (live) return rpc('gb_guest_search', { p_slug: slug, p_device: device, p_q: q, p_hp: hpKunci() });
         demoDevice();
         const done = [...store.get(K.chk, []).map((c) => c.code), ...api.meja.demoHadir()], t = q.trim().toLowerCase();
         return t.length < 2 ? [] : Object.entries(ev.demo_guests || {}).filter(([, n]) => n.toLowerCase().includes(t)).slice(0, 10)
@@ -391,27 +398,42 @@ window.BT = (() => {
     // IndexedDB lalu dikirim berurutan (kirim ulang aman: id dibuat tablet). DEMO: localStorage + IndexedDB perangkat ini.
     meja: {
       nominal() { return ev?.guestbook?.catat_nominal === true || (!live && !!ev?.is_sample); },
+      // Pos HP usher (dari label perangkat "Pos A"), mode tamu Santai/Private, nomor hadiah terbesar pos ini. CONTOH: ?pos=A&mode=private
+      async info() {
+        if (live) return rpc('gb_meja_info', { p_slug: slug, p_device: device, p_hp: hpKunci() });
+        const hpDemo = store.get(`meja-hp-demo:${slug}`, qs.get('hp'));   // CONTOH: ?hp=belum|menunggu|dicabut|luar
+        if (hpDemo === 'belum') throw new Error('HP belum terdaftar');
+        if (hpDemo === 'menunggu') throw new Error('HP menunggu persetujuan pemilik');
+        if (hpDemo === 'dicabut') throw new Error('HP ini sudah dicabut');
+        if (hpDemo === 'luar') throw new Error('Di luar waktu acara');
+        const pos = (qs.get('pos') || '').toUpperCase().match(/^[A-D][1-9]?$/)?.[0] || null;
+        const nomor = Math.max(0, ...store.get(K.meja, []).flatMap((t) => t.hadiah).filter((h) => h.nomor?.startsWith(`${pos}-`)).map((h) => +h.nomor.split('-')[1]));
+        return { pos, mode: demoPrivate() ? 'private' : 'santai', nomor };
+      },
       async kirim(v) {
         if (live) {
-          const c = await rpc('gb_meja_catat', { p_slug: slug, p_device: device, p_id: v.id, p_code: v.code || null, p_nama: v.code ? null : v.nama, p_asal: v.code ? null : v.asal || null, p_pax: v.pax });
+          const c = await rpc('gb_meja_catat', { p_slug: slug, p_device: device, p_id: v.id, p_code: v.code || null, p_nama: v.code ? null : v.nama, p_asal: v.code ? null : v.asal || null, p_pax: v.pax, p_pihak: v.pihak || null, p_izin: !!v.izin, p_hp: hpKunci() });
           for (const h of v.hadiah) {
-            if (h.blob && !h.r2_key) { h.r2_key = await upload(h.blob); delete h.blob; await api.meja.antre.simpan(v); }
-            await rpc('gb_meja_hadiah', { p_slug: slug, p_device: device, p_id: h.id, p_checkin: c.id, p_jenis: h.jenis, p_r2_key: h.r2_key || null, p_catatan: h.catatan || null, p_nominal: h.nominal ?? null });
+            if (h.blob && !h.r2_key) { h.r2_key = await upload(h.blob, { hp: hpKunci() }); delete h.blob; await api.meja.antre.simpan(v); }
+            await rpc('gb_meja_hadiah', { p_slug: slug, p_device: device, p_id: h.id, p_checkin: c.id, p_jenis: h.jenis, p_r2_key: h.r2_key || null, p_catatan: h.catatan || null, p_nominal: h.nominal ?? null, p_nomor: h.nomor || null, p_hp: hpKunci() });
           }
           return c;
         }
         demoDevice(); await wait(300);
         if (v.code) { const n = (ev.demo_guests || {})[v.code]; if (!n) throw new Error('Kode tamu tidak ditemukan'); v.nama = n; }
         const l = store.get(K.meja, []);
+        if (!v.code && demoPrivate() && !v.izin && !l.some((x) => x.id === v.id)) throw new Error('Tidak ada di daftar');
+        for (const h of v.hadiah) if (h.nomor && l.some((x) => x.hadiah.some((y) => y.nomor === h.nomor && y.id !== h.id))) throw new Error('Nomor hadiah sudah dipakai');
+        const awal = v.code ? l.find((x) => x.code === v.code) : null;
         let t = v.code ? l.find((x) => x.code === v.code) : l.find((x) => x.id === v.id);
         if (!t) { t = { id: v.id, code: v.code || null, nama: v.nama, asal: v.code ? null : v.asal || null, undangan: !!v.code, at: new Date().toISOString(), hadiah: [] }; l.push(t); }
-        t.pax = v.pax;
+        t.pax = v.pax; if (v.pihak) t.pihak = v.pihak; if (v.izin) t.izin = true; t.pos = t.pos || (qs.get('pos') || '').toUpperCase() || null;
         for (const h of v.hadiah) if (!t.hadiah.some((x) => x.id === h.id)) {
           if (h.blob) await idb.set(`meja-foto:${slug}:${h.id}`, await blobUrl(h.blob));
-          t.hadiah.push({ id: h.id, jenis: h.jenis, r2_key: h.blob ? `demo:${h.id}` : null, catatan: h.catatan || null, nominal: h.nominal ?? null, at: new Date().toISOString() });
+          t.hadiah.push({ id: h.id, jenis: h.jenis, r2_key: h.blob ? `demo:${h.id}` : null, catatan: h.catatan || null, nominal: h.nominal ?? null, nomor: h.nomor || null, at: new Date().toISOString() });
         }
         store.set(K.meja, l.slice(-2000));
-        return { id: t.id, name: t.nama };
+        return { id: t.id, name: t.nama, first: !awal, pos_awal: awal?.pos || null, at_awal: awal?.at || null };
       },
       // Tamu undangan yang sudah tercatat (DEMO) supaya pencarian menandai "sudah hadir".
       demoHadir() { return store.get(K.meja, []).filter((x) => x.code).map((x) => x.code); },
@@ -434,6 +456,28 @@ window.BT = (() => {
         await api.media(foto).catch(() => {});
         return r;
       },
+      // HP usher mendaftar lewat QR pos lalu menunggu persetujuan pemilik. CONTOH: disetujui sendiri setelah ±4 detik.
+      async daftarHp(nama) {
+        if (live) return rpc('gb_hp_daftar', { p_slug: slug, p_kode: device, p_hp: hpKunci(), p_nama: nama });
+        store.set(`meja-hp-demo:${slug}`, 'menunggu'); store.set(`meja-hp-demo-t:${slug}`, Date.now()); return 'menunggu';
+      },
+      async statusHp() {
+        if (live) return rpc('gb_hp_status', { p_slug: slug, p_kode: device, p_hp: hpKunci() });
+        if (store.get(`meja-hp-demo:${slug}`, null) === 'menunggu' && Date.now() - store.get(`meja-hp-demo-t:${slug}`, 0) > 4000) store.set(`meja-hp-demo:${slug}`, 'ok');
+        return store.get(`meja-hp-demo:${slug}`, null) === 'ok' ? 'disetujui' : 'menunggu';
+      },
+      // Pengantin memilih mode tamu (kode moderasi). CONTOH: hanya diingat di perangkat ini.
+      async modeTamu(mode) {
+        if (live) { await rpc('gb_mod_mode_tamu', { p_slug: slug, p_key: key, p_mode: mode }); ev.guestbook = { ...(ev.guestbook || {}), mode_tamu: mode }; return mode; }
+        store.set(`mode-tamu:${slug}`, mode); return mode;
+      },
+      // Batas simpan data meja sesudah acara (30/60/90 hari); lewat itu terhapus otomatis.
+      async hapusHari(n) {
+        if (live) { await rpc('gb_mod_hapus_hari', { p_slug: slug, p_key: key, p_hari: n }); ev.guestbook = { ...(ev.guestbook || {}), hapus_hari: n }; return n; }
+        store.set(`hapus-hari:${slug}`, n); return n;
+      },
+      hapusSekarang() { return Number(live ? ev?.guestbook?.hapus_hari : store.get(`hapus-hari:${slug}`, null)) || 90; },
+      modeSekarang() { return (live ? ev?.guestbook?.mode_tamu : store.get(`mode-tamu:${slug}`, null)) === 'private' ? 'private' : 'santai'; },
     },
 
     // Kode QR sebagai <svg>. Butuh qrcode-generator (dimuat di halaman); tanpa itu kembalikan link teks.

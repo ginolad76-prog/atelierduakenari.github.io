@@ -85,7 +85,7 @@
   }
 
   async function play(m) {
-    try { const u = await signed([m.r2_key]); const p = $('#player'); p.hidden = false; p.src = u[m.r2_key]; p.play().catch(() => {}); }
+    try { const u = await signed([m.r2_key]); const vid = /^video\//.test(m.mime || ''), p = $(vid ? '#player-video' : '#player'), q = $(vid ? '#player' : '#player-video'); q.pause(); q.hidden = true; p.hidden = false; p.src = u[m.r2_key]; p.play().catch(() => {}); }
     catch (e) { alert(e.message); }
   }
   async function setStatus(m, status) {

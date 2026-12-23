@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=DM+Serif+Display&family=Cormorant+Garamond:ital,wght@1,500&display=swap">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 <script src="../bersama/bunyi.js" defer></script>
@@ -19,7 +19,7 @@
 <body>
 <a class="skip" href="#isi">Langsung ke isi</a>
 
-<div id="sample" class="sample" hidden>CONTOH · data dan file di halaman ini hanya contoh</div>
+<div id="sample" class="sample" hidden>CONTOH · semua data di halaman ini hanya contoh</div>
 <button class="bunyi" type="button" data-bunyi></button>
 
 <!-- memuat / gagal -->
@@ -27,6 +27,8 @@
 
 <!-- layar PIN -->
 <section id="gate" class="gate" hidden>
+  <img class="mawar mawar-gate-a" src="../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" decoding="async">
+  <img class="mawar mawar-gate-b" src="../undangan-digital/hiasan/kepala-putih.webp" alt="" width="180" height="132" decoding="async">
   <div class="gate-inner">
     <h1 class="gate-names" id="g-names"></h1>
     <p class="gate-lead">Semua kenangan dari hari bahagia kalian sudah kami rangkai di sini.</p>
@@ -38,17 +40,21 @@
     </form>
     <p class="gate-help">PIN ada di pesan WhatsApp dari kami.</p>
   </div>
-  <p class="made-by small"><span class="dk" aria-hidden="true">dk</span> dibuat oleh dua kenari</p>
+  <p class="made-by small" translate="no"><span class="dk" aria-hidden="true">dk</span> dibuat oleh dua kenari</p>
 </section>
 
 <!-- isi -->
 <main id="isi" tabindex="-1" hidden>
   <header class="hero">
-    <div class="hero-photo" id="h-photo-box" hidden></div>
+    <div class="hero-lengkung">
+      <div class="hero-photo" id="h-photo-box" hidden></div>
+      <img class="mawar mawar-hero-a" src="../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" decoding="async">
+      <img class="mawar mawar-hero-b" src="../undangan-digital/hiasan/kepala-putih.webp" alt="" width="180" height="132" decoding="async">
+    </div>
     <h1 class="hero-names" id="h-names"></h1>
     <p class="hero-date" id="h-date"></p>
     <p class="stats" id="h-stats" hidden></p>
-    <p class="hero-lead">Ucapan, tawa, dan pelukan dari orang-orang tersayang. Semuanya tersimpan di sini untuk kalian.</p>
+    <p class="hero-lead">Doa, tawa, dan pelukan dari orang-orang tersayang di hari itu kami simpan di sini, supaya bisa kalian buka lagi kapan saja.</p>
     <nav class="chips" id="chips" aria-label="Isi halaman"></nav>
   </header>
 
@@ -71,9 +77,9 @@
     <p class="sub">Setiap tulisan, setiap doa</p>
     <div class="book" id="book" tabindex="0" aria-label="Buku tamu, geser ke samping untuk membalik halaman"></div>
     <div class="book-ctrl" id="book-ctrl">
-      <button class="icon-btn" id="book-prev" type="button" aria-label="Halaman sebelumnya">‹</button>
+      <button class="icon-btn" id="book-prev" type="button" aria-label="Halaman sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span id="book-page" aria-live="polite"></span>
-      <button class="icon-btn" id="book-next" type="button" aria-label="Halaman berikutnya">›</button>
+      <button class="icon-btn" id="book-next" type="button" aria-label="Halaman berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="row"><a class="btn" id="book-pdf" download>Unduh PDF siap cetak</a></div>
   </section>
@@ -89,7 +95,7 @@
       <button class="btn" id="album-share" type="button" hidden>Bagikan album ke keluarga</button>
     </div>
     <div class="fav-box" id="fav-box">
-      <p><b>Album cetak:</b> ketuk ♡ saat melihat foto untuk memilih foto terbaik. <span id="fav-info"></span></p>
+      <p><b>Album cetak:</b> ketuk <span class="ikon-hati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span> saat melihat foto untuk memilih foto terbaik. <span id="fav-info"></span></p>
       <button class="btn" id="fav-send" type="button" hidden>Kirim pilihan ke Dua Kenari</button>
       <p class="muted small" id="fav-msg" role="status"></p>
     </div>
@@ -122,6 +128,12 @@
     </div>
   </section>
 
+  <section id="drive" class="sec sec-drive" aria-labelledby="t-drive">
+    <h2 id="t-drive">Semua file aman di Google Drive</h2>
+    <p class="muted" id="drive-note"></p>
+    <div class="row"><a class="btn" id="drive-link" target="_blank" rel="noopener">Buka folder Google Drive</a></div>
+  </section>
+
   <section id="ulang" class="sec" aria-labelledby="t-ulang">
     <h2 id="t-ulang">Kenang lagi tiap tahun</h2>
     <p class="sub">Pengingat ulang tahun pernikahan</p>
@@ -136,11 +148,11 @@
       <fieldset class="stars">
         <legend>Seberapa senang kalian dengan hasilnya?</legend>
         <div class="star-row">
-          <input type="radio" name="rating" id="r5" value="5"><label for="r5" aria-label="5 bintang">★</label>
-          <input type="radio" name="rating" id="r4" value="4"><label for="r4" aria-label="4 bintang">★</label>
-          <input type="radio" name="rating" id="r3" value="3"><label for="r3" aria-label="3 bintang">★</label>
-          <input type="radio" name="rating" id="r2" value="2"><label for="r2" aria-label="2 bintang">★</label>
-          <input type="radio" name="rating" id="r1" value="1"><label for="r1" aria-label="1 bintang">★</label>
+          <input type="radio" name="rating" id="r5" value="5"><label for="r5" aria-label="5 bintang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg></label>
+          <input type="radio" name="rating" id="r4" value="4"><label for="r4" aria-label="4 bintang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg></label>
+          <input type="radio" name="rating" id="r3" value="3"><label for="r3" aria-label="3 bintang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg></label>
+          <input type="radio" name="rating" id="r2" value="2"><label for="r2" aria-label="2 bintang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg></label>
+          <input type="radio" name="rating" id="r1" value="1"><label for="r1" aria-label="1 bintang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg></label>
         </div>
       </fieldset>
       <label class="field" for="rv-text">Ulasan singkat (boleh dikosongkan)</label>
@@ -156,34 +168,44 @@
     </form>
   </section>
 
-  <section id="drive" class="sec sec-drive" aria-labelledby="t-drive">
-    <h2 id="t-drive">Semua file aman di Google Drive</h2>
-    <p class="muted" id="drive-note"></p>
-    <div class="row"><a class="btn" id="drive-link" target="_blank" rel="noopener">Buka folder Google Drive</a></div>
+  <section id="surat" class="sec surat" aria-labelledby="t-surat">
+    <div class="surat-mawar" aria-hidden="true">
+      <img class="mawar" src="../undangan-digital/hiasan/kepala-putih.webp" alt="" width="180" height="132" loading="lazy" decoding="async">
+      <img class="mawar" src="../undangan-digital/hiasan/kepala-merah.webp" alt="" width="180" height="128" loading="lazy" decoding="async">
+      <img class="mawar" src="../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" loading="lazy" decoding="async">
+    </div>
+    <h2 id="t-surat">Sepucuk surat dari kami</h2>
+    <div class="surat-isi">
+      <p class="surat-sapa" id="surat-sapa">Untuk kalian berdua,</p>
+      <p>Terima kasih sudah mengajak kami ikut menjaga hari itu. Kami ikut tersenyum waktu memilih foto-foto ini dan mendengar pesan suara yang dititipkan untuk kalian.</p>
+      <p>Semoga halaman ini jadi tempat kalian pulang setiap kali rindu hari itu. Selamat menempuh hidup baru.</p>
+      <p class="surat-ttd">Dengan sayang,<br><span>tim Atelier Dua Kenari</span></p>
+    </div>
   </section>
 
   <footer class="brand">
     <div class="brand-logo" aria-hidden="true"><span>dk</span><i></i></div>
     <p class="brand-line">Kenangan ini dirangkai dengan sepenuh hati oleh</p>
-    <p class="brand-name"><em>atelier</em> dua kenari</p>
+    <p class="brand-name" translate="no"><em>atelier</em> dua kenari</p>
     <p class="brand-tag">Every Moment, Kept Forever.</p>
     <p class="brand-ask" id="brand-ask">Kalau kalian senang dengan hasilnya, ceritakan kami ke teman yang sebentar lagi menikah. Itu hadiah terbaik untuk kami. <a href="../../website/?dari=serah-terima" target="_blank" rel="noopener">kenari.dkandco.id</a></p>
+    <p class="brand-kredit">Lukisan mawar: P.-J. Redouté dan pelukis botani abad ke-19 (domain publik).</p>
   </footer>
 </main>
 
 <dialog id="lightbox" aria-label="Foto" data-pegas="foto">
   <div class="lb-frame" id="lb-frame"></div>
   <div class="lb-bar">
-    <button class="icon-btn" id="lb-prev" type="button" aria-label="Foto sebelumnya">‹</button>
-    <button class="icon-btn" id="lb-fav" type="button" aria-pressed="false" aria-label="Pilih untuk album cetak">♡</button>
-    <a class="icon-btn" id="lb-dl" download aria-label="Unduh foto ini">↓</a>
-    <button class="icon-btn" id="lb-next" type="button" aria-label="Foto berikutnya">›</button>
-    <button class="icon-btn" id="lb-close" type="button" aria-label="Tutup">✕</button>
+    <button class="icon-btn" id="lb-prev" type="button" aria-label="Foto sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="icon-btn" id="lb-fav" type="button" aria-pressed="false" aria-label="Pilih untuk album cetak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+    <a class="icon-btn" id="lb-dl" download aria-label="Unduh foto ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></a>
+    <button class="icon-btn" id="lb-next" type="button" aria-label="Foto berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="icon-btn" id="lb-close" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 </dialog>
 
 <script src="../undangan-digital/config.js"></script>
 <script src="../bersama/tema.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

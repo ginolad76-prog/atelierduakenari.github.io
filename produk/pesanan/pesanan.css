@@ -43,13 +43,58 @@ form.bukti { display: grid; gap: 8px; padding-top: 6px; }
 label { font-weight: 600; font-size: .95rem; }
 input { width: 100%; font: 500 1.05rem Jost, sans-serif; padding: 12px; min-height: 50px; border: 2px solid var(--garis); border-radius: 12px; background: var(--krem); color: var(--tinta); }
 input[type=file] { padding: 10px; }
-.memuat { display: grid; justify-items: center; gap: 12px; padding: 48px 0; color: var(--pudar); }
-.burung { position: relative; width: 56px; height: 28px; }
-.burung i { position: absolute; top: 8px; width: 18px; height: 14px; border-radius: 60% 60% 50% 50%; background: var(--emas); animation: hinggap 1.2s cubic-bezier(.22,1,.36,1) infinite alternate; }
-.burung i:first-child { left: 6px; } .burung i:last-child { right: 6px; background: var(--marun); animation-delay: .25s; }
-@keyframes hinggap { to { transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .burung i { animation: none; } .tombol { transition: none; } }
 
+
+/* ---------- poles 22 Des: susunan, hiasan mawar, gerak ---------- */
+::selection { background: #EBD6A4; color: #2A1A1C; }
+.sorot { position: relative; overflow: hidden; }
+.sorot > .kecil { padding-right: 84px; } .sorot h1 { padding-right: 60px; }
+.sorot h1 { font-size: 1.9rem; }
+.mawar { position: absolute; pointer-events: none; user-select: none; }
+.mawar.a { width: 92px; height: auto; top: -10px; right: -16px; transform: rotate(-14deg); }
+.mawar.b { width: 54px; height: auto; top: 58px; right: 14px; transform: scaleX(-1) rotate(-8deg); opacity: .9; }
+/* cara bayar & aturan: bagian polos, bukan kotak */
+.polos { display: grid; gap: 8px; padding: 18px 2px 4px; border-top: 1px solid var(--garis); }
+.bayar-ke { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.bayar-ke .rekening { flex: 1 1 14ch; }
+.tombol.kecil-t { min-height: 44px; padding: 8px 14px; font-size: .95rem; }
+.daftar-judul { margin-top: 8px; }
+/* kartu tagihan */
+.kartu .label { justify-self: start; }
+.jumlah { font-size: 2rem; line-height: 1.15; letter-spacing: -.01em; }
+.rincian-t { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; font-size: .95rem; }
+.rincian-t dt { color: var(--pudar); } .rincian-t dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kemajuan { height: 6px; border-radius: 99px; background: var(--garis); overflow: hidden; }
+.kemajuan i { display: block; height: 100%; border-radius: inherit; background: var(--emas); transform-origin: left; }
+.kartu.sekarang { border: 2px solid var(--emas); }
+.kartu.selesai { background: transparent; }
+.kartu.selesai .jumlah { color: var(--pudar); }
+.kartu.selesai .kemajuan i { background: var(--hijau); }
+/* tombol kirim bukti: terlihat seperti tombol, panah berputar */
+details summary { list-style: none; justify-content: space-between; gap: 10px; padding: 10px 16px; min-height: 48px; border: 2px dashed var(--emas); border-radius: 12px; }
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: ''; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform .25s cubic-bezier(.22,1,.36,1); flex: none; }
+details[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.sekarang details summary { background: var(--marun); color: #FBF6EC; border: 2px solid var(--marun); }
+details[open] > form { animation: buka .3s cubic-bezier(.22,1,.36,1); }
+@keyframes buka { from { opacity: 0; transform: translateY(-6px); } }
+.petunjuk { font-size: .95rem; color: var(--pudar); margin-top: -4px; }
+input[type=file]::file-selector-button { font: 600 .95rem Jost, sans-serif; min-height: 40px; margin-right: 10px; padding: 6px 14px; border-radius: 10px; border: 2px solid var(--marun); background: var(--putih); color: var(--marun); cursor: pointer; }
+/* pemuat: kepala mawar mekar pelan */
+.memuat { display: grid; justify-items: center; gap: 14px; padding: 56px 0; color: var(--pudar); text-align: center; }
+.mekar { width: 72px; height: auto; animation: mekar 1.6s cubic-bezier(.45,0,.55,1) infinite alternate; }
+@keyframes mekar { from { transform: scale(.86) rotate(-8deg); opacity: .7; } to { transform: scale(1) rotate(4deg); opacity: 1; } }
+/* masuk sekali saat dibuka: naik lembut berurutan */
+.muncul > * { animation: naik .55s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes naik { from { opacity: 0; transform: translateY(10px); } }
+.kemajuan i { animation: isi .9s .3s cubic-bezier(.22,1,.36,1) both; }
+@keyframes isi { from { transform: scaleX(0); } }
+.kaki { max-width: 560px; margin: 0 auto; padding: 4px 18px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 4px; font-size: .9rem; color: var(--pudar); text-align: center; }
+@media (prefers-color-scheme: dark) { .sekarang details summary { color: #171112; } .mawar { opacity: .75; } ::selection { background: #6b5320; color: #fff; } }
+@media (prefers-reduced-motion: reduce) {
+  .mekar, .muncul > *, .kemajuan i, details[open] > form { animation: none; }
+  .tombol, details summary::after { transition: none; }
+}
 /* ---------- portal acara + data acara (kuesioner) ---------- */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hitung b { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 1.6rem; color: var(--marun); }
@@ -96,6 +141,8 @@ dl.ringkas dt { font-size: .9rem; color: var(--pudar); } dl.ringkas dd { margin:
 .cetak .contoh { background: #FBF0D2; color: #7A5E22; }
 .cetak .tombol.utama { color: #FBF6EC !important; }
 @media print {
-  body.mode-cetak { background: #fff; } body.mode-cetak .atas, .tanpa-cetak { display: none !important; }
+  body.mode-cetak { background: #fff; } body.mode-cetak .atas, body.mode-cetak .kaki, .tanpa-cetak { display: none !important; }
   .cetak { padding: 0; max-width: none; }
 }
+body.mode-cetak .kaki { display: none; }
+@media (hover: hover) { details summary:hover { border-style: solid; } }

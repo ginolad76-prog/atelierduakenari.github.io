@@ -83,10 +83,20 @@
     if (doc.documentElement.getAttribute("data-riak") === "sentuh") return;
     var t = e.target && e.target.closest && e.target.closest("button,a[href],[role=button],[role=radio],summary,label.video-sakelar,.cermin");
     if (!t || t.disabled || t.getAttribute("aria-disabled") === "true") return;
+    if (t.matches("a[href]")) return; // tautan: riak saat klik, tanpa getar (Safari iPhone batal pindah halaman bila isi bertambah saat disentuh)
     getar("ketuk");
-    if (kurangi()) return;
-    var r = doc.createElement("i"); r.className = "dg-riak"; r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
-    doc.body.appendChild(r); setTimeout(function () { r.remove(); }, 500);
+    riakEmas(e.clientX, e.clientY);
   }, { passive: true });
+  doc.addEventListener("click", function (e) {
+    if (doc.documentElement.getAttribute("data-riak") === "sentuh") return;
+    var t = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!t || t.getAttribute("aria-disabled") === "true" || !e.detail) return;
+    riakEmas(e.clientX, e.clientY);
+  });
+  function riakEmas(x, y) {
+    if (kurangi()) return;
+    var r = doc.createElement("i"); r.className = "dg-riak"; r.style.left = x + "px"; r.style.top = y + "px";
+    doc.body.appendChild(r); setTimeout(function () { r.remove(); }, 500);
+  }
   window.DKGerak = { sibuk: sibuk, getar: getar, goyang: goyang, layar: layar, pop: pop, detak: detak, segel: segel, kabar: kabar };
 })();

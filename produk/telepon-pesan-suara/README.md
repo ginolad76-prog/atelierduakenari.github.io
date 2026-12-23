@@ -68,9 +68,19 @@ Tes: `cd supabase/tes && node --test uji.mjs && node uji-zip.mjs`.
 - **Foto penelepon** (tambahan berbayar `foto-penelepon`, bagian paket The Welcome Table): kamera depan tablet memotret tamu sekali saat mulai merekam. Kalimat izinnya tampil di layar nama. Foto diunggah sebagai `.jpg` lewat `r2-sign`, lalu dicatat dengan `register_audio_photo` ke kolom `audio_messages.photo_r2_key`. Foto tampil di kotak suara pengantin dan di halaman pemilik, dan ikut masuk ZIP. Tanpa tambahan ini, kamera tidak dipakai sama sekali. Kalau kamera gagal, suara tetap terekam tanpa foto.
 - **Alur tamu sederhana** (bawaan): sentuh layar atau angkat gagang, isi nama, lalu tekan Mulai menelepon (layar ini sekaligus persetujuan). Setelah itu tamu mendengar sapaan, merekam, dan melihat layar terima kasih dengan QR dengar ulang. `config.audio_guestbook.alur_lengkap = true` mengembalikan layar persetujuan terpisah, tinjau/rekam ulang, kartu gelombang, dan pindai QR undangan.
 - **Pengaturan produk** disimpan di `config.audio_guestbook`: `max_seconds`, `greeting` (file sapaan), `greeting_text`, `dial_tone`, dan `text`. Kalau kosong, dipakai nilai bawaan. Sapaan bawaan dibacakan suara mesin dari nama pengantin.
+- **Hiasan** (poles 22 Des 2026): dua kepala mawar antik domain publik di sudut pelat dan di kepala kotak suara pengantin, bergoyang pelan; diam saat "kurangi gerakan" dan di perangkat lemah (kelas `.ringan`). File dan sumbernya: `hiasan/SUMBER.md`. Gaya pixel tidak memakai mawar.
 - **Merek** hanya muncul kecil sebagai "dibuat oleh dua kenari" + logo mini dk.
 - Kolom pesan di tablet (`event_slug`, `guest_name`, `duration`, `mime`, `peaks`) sudah disiapkan untuk tabel `audio_messages`. Nantinya Buku Tamu (`gb_book`) dan Serah Terima ikut membaca tabel itu.
 
 ## Format rekaman
 
 Utamakan `audio/webm;codecs=opus`. Kalau tidak didukung (Safari/iPad), pakai `audio/mp4`. Untuk menguji format tertentu, tambahkan `&mime=mp4` atau `&mime=webm` di alamat.
+
+## Angkat gagang + video penelepon (Des 2026)
+
+- **Sakelar gagang** (`gagang.js`): sakelar dudukan telepon jadul → papan tombol USB → tombol keyboard. Diatur per tablet di Menu kru: ditahan / satu ketukan / terbalik, dan pilih tombolnya. Bawaan: mati.
+- **Video** (tambahan paket `video-penelepon`): kamera depan + suara gagang, MP4 lebih dulu, 2 Mbps, ±11,5 MB per menit (diukur di Chrome laptop). Menggantikan `foto-penelepon`. Kamera gagal, ditolak, atau ruang tablet < 150 MB → suara saja.
+- Video disimpan di database browser terpisah (`video-lokal.js`), satu file per pesan. Bila sisa ruang < 500 MB, video yang sudah sampai di server dihapus dari tablet.
+- **Sebelum dijual:** pasang `supabase/video-penelepon.sql` (batal: `BATAL-video-penelepon.sql`). Tanpa itu video tetap aman di tablet tetapi tidak terkirim.
+- Mencoba dengan keyboard: `?e=contoh-minimal&gagang=tahan&video=1`, sentuh layar sekali, lalu tahan Spasi.
+- Uji: `node --test tes/uji-gagang.mjs`, `python tes/uji-angkat.py`.

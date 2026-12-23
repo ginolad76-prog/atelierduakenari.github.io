@@ -313,7 +313,7 @@
   }
 
   // Foto misi: tantangan kecil supaya tamu memotret momen yang beragam. Daftar per acara di config.digicam.misi.
-  const MISI = ['Foto bersama mempelai', 'Senyum terlebar di meja Anda', 'Detail dekorasi favorit', 'Foto keluarga besar',
+  const MISI = ['Foto bersama mempelai', 'Senyum terlebar di meja kalian', 'Detail dekorasi favorit', 'Foto keluarga besar',
     'Momen tertawa bersama', 'Sepatu terbaik malam ini', 'Foto dengan orang yang baru dikenal', 'Hidangan favorit'];
   let misiList = MISI, misiIdx = 0;
   function setMisi(i) { misiIdx = (i + misiList.length) % misiList.length; $('#misi-teks').textContent = misiList[misiIdx]; set('misi', misiIdx); }
@@ -416,7 +416,7 @@
     $('#delete-yes').disabled = true;
     try {
       const n = await Rol.rpc('digicam_minta_hapus', { p_slug: slug, p_code: code, p_session: sesi });
-      out.textContent = `Beres. ${n} foto Anda sudah disembunyikan dari album & TV, dan akan dihapus permanen oleh panitia.`;
+      out.textContent = `Beres. ${n} foto kalian sudah hilang dari album & TV, dan akan dihapus permanen oleh panitia.`;
     } catch { out.textContent = 'Gagal mengirim permintaan. Coba lagi sebentar lagi.'; }
     finally { $('#delete-yes').disabled = false; }
   };

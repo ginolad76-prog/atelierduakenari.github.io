@@ -41,15 +41,30 @@
   </header>
   <p class="mj-antre" id="antre" role="status" hidden></p>
 
+  <!-- 0. HP usher dari QR pos: daftar, tunggu persetujuan pemilik -->
+  <section id="s-hp" class="mj-hp" hidden>
+    <h2 id="hp-h">Daftarkan HP ini</h2>
+    <p id="hp-p">Tulis nama, lalu tunggu sebentar. HP ini bisa mencatat tamu begitu pemilik acara menyetujuinya.</p>
+    <form id="hp-form" class="mj-hp-form" novalidate>
+      <div class="field big"><label for="hp-nama">Nama kru penerima tamu</label><input id="hp-nama" maxlength="40" autocomplete="name" required></div>
+      <button class="btn btn-primary" type="submit" id="hp-kirim">Daftarkan HP ini</button>
+    </form>
+    <p class="mj-hp-tunggu" id="hp-tunggu" role="status" hidden><span class="dk-kuncup besar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Menunggu persetujuan pemilik acara… Halaman ini terbuka sendiri begitu disetujui.</span></p>
+    <p class="err" id="hp-err" role="alert" hidden></p>
+  </section>
+
   <!-- 1. cari / pindai / tamu tanpa undangan -->
   <section id="s-cari" class="mj-cari">
-    <div class="field big"><label for="q">Cari nama tamu undangan</label><input id="q" type="search" autocomplete="off" placeholder="mis. Rahman"></div>
+    <div class="field big"><label for="q">Cari nama tamu undangan</label><input id="q" type="search" autocomplete="off" placeholder="mis. Rahman…"></div>
     <ul class="mj-hasil" id="hasil" aria-live="polite"></ul>
-    <div class="mj-aksi">
-      <button class="btn" type="button" id="scan-btn" hidden>Pindai QR undangan</button>
-      <p class="hint-pemindai">Pakai pemindai QR? Sorotkan saja ke QR undangan tamu, tidak perlu mengetuk layar.</p>
-      <form id="kode-form" class="mj-kode"><label class="sr" for="kode">Kode di undangan</label><input id="kode" placeholder="Kode di undangan" autocomplete="off" autocapitalize="none" maxlength="16"><button class="btn" type="submit">Pakai kode</button></form>
-      <button class="btn btn-primary" type="button" id="walkin">+ Tamu tanpa undangan</button>
+    <button class="btn btn-primary mj-walkin" type="button" id="walkin">+ Tamu tanpa undangan</button>
+    <div class="mj-qr" role="group" aria-labelledby="qr-l">
+      <p class="lbl" id="qr-l">Tamu bawa QR atau kode undangan?</p>
+      <div class="mj-aksi">
+        <button class="btn" type="button" id="scan-btn" hidden>Pindai QR undangan</button>
+        <form id="kode-form" class="mj-kode"><label class="sr" for="kode">Kode di undangan</label><input id="kode" placeholder="Kode di undangan…" autocomplete="off" autocapitalize="none" maxlength="16"><button class="btn" type="submit">Pakai kode</button></form>
+      </div>
+      <p class="hint-pemindai">Ada alat pemindai di meja? Arahkan ke QR undangan, layar tidak perlu diketuk.</p>
     </div>
     <div class="scan" id="scan" hidden><video id="video" playsinline muted autoplay></video></div>
     <p class="err" id="err" role="alert" hidden></p>
@@ -73,10 +88,21 @@
         </div>
       </div>
     </div>
+    <div class="mj-private" id="t-private" hidden>
+      <p><b>Tidak ada di daftar tamu.</b> Panggil tuan rumah. Catat hanya kalau tuan rumah mengizinkan.</p>
+      <label class="switch"><input type="checkbox" id="t-izin"> <span><b>Diizinkan tuan rumah</b></span></label>
+    </div>
     <div class="mj-pax">
       <p class="lbl" id="pax-l">Jumlah orang</p>
       <div class="mj-step" role="group" aria-labelledby="pax-l">
         <button type="button" id="pax-min" aria-label="Kurangi">−</button><output id="pax" aria-live="polite">1</output><button type="button" id="pax-plus" aria-label="Tambah">+</button>
+      </div>
+    </div>
+    <div class="mj-pihak">
+      <p class="lbl" id="pihak-l">Pihak <span class="muted">(boleh kosong)</span></p>
+      <div class="mj-pil" role="radiogroup" aria-labelledby="pihak-l" id="t-pihak">
+        <button type="button" role="radio" data-pihak="pria">Pihak pria</button><button type="button" role="radio" data-pihak="wanita">Pihak wanita</button>
+        <button type="button" role="radio" data-pihak="keluarga">Keluarga</button><button type="button" role="radio" data-pihak="teman">Teman</button>
       </div>
     </div>
     <div class="mj-hadiah">
@@ -95,9 +121,11 @@
   </form>
 
   <section id="s-ok" class="mj-ok" hidden tabindex="-1" aria-live="assertive">
-    <p class="done-mark" aria-hidden="true">✓</p>
+    <p class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></p>
     <h2 id="ok-h"></h2>
+    <div class="mj-ok-nomor" id="ok-nomor" hidden></div>
     <p class="muted" id="ok-p"></p>
+    <span class="mj-ok-waktu" aria-hidden="true"></span>
   </section>
   <footer class="credit"><span class="dk">dk</span> dibuat oleh dua kenari</footer>
 </div>
@@ -108,7 +136,8 @@
     <div class="mj-h-isi">
       <label class="mj-foto"><input type="file" accept="image/*" capture="environment" hidden><span class="mj-foto-kosong">Foto hadiah</span></label>
       <div class="mj-h-teks">
-        <input class="mj-h-catatan" maxlength="300" placeholder="Catatan, mis. amplop putih bertuliskan nama" aria-label="Catatan hadiah">
+        <label class="mj-h-nomor-wrap" hidden><span>Nomor stempel</span><input class="mj-h-nomor" maxlength="8" autocomplete="off" autocapitalize="characters" inputmode="text"></label>
+        <input class="mj-h-catatan" maxlength="300" placeholder="Catatan, mis. amplop putih bertuliskan nama…" aria-label="Catatan hadiah">
         <input class="mj-h-nominal" inputmode="numeric" placeholder="Nominal (opsional)" aria-label="Nominal dalam rupiah, opsional" hidden>
       </div>
     </div>

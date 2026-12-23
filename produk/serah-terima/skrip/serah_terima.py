@@ -401,7 +401,7 @@ def jenis(key):
     produk = bagian[2] if len(bagian) > 3 else ""
     ext = Path(key).suffix.lower()
     nama = Path(key).name.lower()
-    if produk.startswith("telepon") and ext in SUARA:
+    if produk.startswith("telepon") and (ext in SUARA or ext == ".mp4"):  # .mp4/.webm = video penelepon, tetap bagian Pesan Suara
         return "suara", "suara"
     if produk.startswith("telepon") and ext in FOTO:
         return "suara", "foto-penelepon"  # audio_messages.photo_r2_key
@@ -419,6 +419,11 @@ def jenis(key):
     if ext in VIDEO:
         return "booth", "video"
     return "lain", "lain"
+
+
+def video_penelepon(key):
+    """Telepon menyimpan suara sebagai .weba/.m4a/.ogg; .mp4/.webm selalu berisi gambar (tambahan 'video-penelepon')."""
+    return key.split("/")[2].startswith("telepon") and Path(key).suffix.lower() in (".mp4", ".webm")
 
 
 def layanan_dibeli(paket):
@@ -523,7 +528,7 @@ def siapkan(ctx, slug, musik=None, hari=None, tegak=False):
         musik = musik or next((p for p in sorted(folder.glob("musik.*"))), None)
         if not musik:
             lapor("     (tanpa musik: taruh file 'musik.mp3' di folder acara atau pakai --musik)")
-        klip = [{"path": o["path"], "jenis": "video" if o["jenis"] == "video" else "suara",
+        klip = [{"path": o["path"], "jenis": "video" if o["jenis"] == "video" or video_penelepon(o["key"]) else "suara",
                  "nama": (info_suara.get(o["key"]) or {}).get("nama")} for o in berkas if o["jenis"] in ("video", "suara")]
         tamu = db.tamu(ev["id"]) + [k["nama"] for k in klip if k.get("nama")]
         film_path, dur, lewat = film.buat_film(klip, hasil / "Film Ucapan.mp4", folder / "kerja-film", tema_acara(ev),
@@ -668,6 +673,7 @@ def siapkan(ctx, slug, musik=None, hari=None, tegak=False):
     if suara and "voice" in layanan:
         manifest["voice"] = [{"file": F(o), "guest": (info_suara.get(o["key"]) or {}).get("nama"),
                               **({"photo": F(foto_suara[o["key"]])} if o["key"] in foto_suara else {}),
+                              **({"video": True} if video_penelepon(o["key"]) else {}),
                               **({"remote": True} if (info_suara.get(o["key"]) or {}).get("jauh") else {}),
                               "duration": (info_suara.get(o["key"]) or {}).get("detik") or round((film.probe(o["path"]) or [0])[0])} for o in suara]
     if wawancara and "interview" in layanan:

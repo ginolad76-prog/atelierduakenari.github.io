@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=18">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -23,12 +23,13 @@
     <a href="#beranda" data-v="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Beranda</a>
     <a href="#acara" data-v="acara"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Acara</a>
     <a href="#uji" data-v="uji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Uji coba</a>
-    <a href="../vinyl-player/pribadi/" data-v="piringan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01"/></svg>Piringan</a>
+    <a href="#produk" data-v="produk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Produk</a>
     <a href="#akun" data-v="akun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Akun</a>
   </nav>
   <button class="bunyi" type="button" data-bunyi></button>
 </header>
 
+<div id="pita-lihat" class="pita-lihat" role="status" hidden><span></span> <button type="button" class="tombol">Kembali ke pemilik</button></div>
 <main id="isi" tabindex="-1">
   <p id="status" class="status" role="status">Memuat…</p>
 
@@ -65,8 +66,11 @@
   <section id="v-beranda" hidden aria-labelledby="h-beranda">
     <h1 id="h-beranda">Beranda</h1>
     <p id="sapa" class="catatan"></p>
+    <div id="riwayat-baru" class="kartu riwayat-baru" hidden></div>
     <a class="kartu-piringan" href="../vinyl-player/pribadi/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01"/></svg>
       <span><b>Piringan Pribadi</b><small>Putar lagu pribadi di HP, laptop, dan TV</small></span><span class="panah" aria-hidden="true">›</span></a>
+    <a class="kartu-piringan" href="../vinyl-player/siaran/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <span><b>Siaran Channel Koi</b><small>Lagu yang diputar di website Koi &amp; Kolam</small></span><span class="panah" aria-hidden="true">›</span></a>
     <a class="kartu-piringan" href="#calon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
       <span><b>Calon klien</b><small id="calon-hitung">Formulir website &amp; DM</small></span><span class="panah" aria-hidden="true">›</span></a>
     <a class="kartu-piringan" href="../cek-barang/pemilik.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M8 13l3 3 5-6"/></svg>
@@ -81,18 +85,18 @@
     <h2>7 hari ke depan</h2>
     <ul id="minggu-ini" class="daftar-acara"></ul>
     <p id="minggu-ini-kosong" class="catatan" hidden>Belum ada acara dalam 7 hari ke depan.</p>
-    <h2>Tagihan perlu ditindaklanjuti</h2>
-    <ul id="tagihan-beranda" class="daftar-acara"></ul>
-    <p id="tagihan-beranda-kosong" class="catatan" hidden>Tidak ada tagihan jatuh tempo dalam 3 hari.</p>
-    <h2>Agenda persiapan 7 hari</h2>
-    <ul id="agenda" class="agenda"></ul>
-    <p id="agenda-kosong" class="catatan" hidden>Tidak ada item persiapan dalam 7 hari. Checklist dibuat di tab Kru tiap acara.</p>
-    <p id="agenda-lebih" class="catatan" hidden></p>
-    <h2>Perlu ditindaklanjuti</h2>
-    <ul id="tindakan" class="daftar-acara"></ul>
-    <p id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
-    <h2>Ringkasan acara klien</h2>
-    <div id="ringkas" class="ringkas"></div>
+    <h2 data-hanya="pemilik">Tagihan perlu ditindaklanjuti</h2>
+    <ul data-hanya="pemilik" id="tagihan-beranda" class="daftar-acara"></ul>
+    <p data-hanya="pemilik" id="tagihan-beranda-kosong" class="catatan" hidden>Tidak ada tagihan jatuh tempo dalam 3 hari.</p>
+    <h2 data-hanya="pemilik">Agenda persiapan 7 hari</h2>
+    <ul data-hanya="pemilik" id="agenda" class="agenda"></ul>
+    <p data-hanya="pemilik" id="agenda-kosong" class="catatan" hidden>Tidak ada item persiapan dalam 7 hari. Checklist dibuat di tab Kru tiap acara.</p>
+    <p data-hanya="pemilik" id="agenda-lebih" class="catatan" hidden></p>
+    <h2 data-hanya="pemilik">Perlu ditindaklanjuti</h2>
+    <ul data-hanya="pemilik" id="tindakan" class="daftar-acara"></ul>
+    <p data-hanya="pemilik" id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
+    <h2 data-hanya="pemilik">Ringkasan acara klien</h2>
+    <div data-hanya="pemilik" id="ringkas" class="ringkas"></div>
   </section>
 
   <section id="v-calon" hidden aria-labelledby="h-calon">
@@ -128,6 +132,14 @@
     </div>
   </section>
 
+  <section id="v-produk" hidden aria-labelledby="h-produk">
+    <h1 id="h-produk">Produk</h1>
+    <p class="catatan">Semua layanan dan alat kerja Dua Kenari. Pengaturan dibuka di sini; layar kru dan pengantin butuh kode acara, jadi bukanya dari <a href="#acara">Acara</a> → Kode &amp; link.</p>
+    <h2>Layanan acara</h2>
+    <ul id="produk-layanan" class="produk-daftar"></ul>
+    <h2>Alat kerja</h2>
+    <ul id="produk-alat" class="produk-daftar"></ul>
+  </section>
   <section id="v-uji" hidden aria-labelledby="h-uji">
     <h1 id="h-uji">Uji coba</h1>
     <p>Satu ketukan membuat acara uji lengkap dengan semua layanan menyala, kode perangkat, dan semua link. Semua hasil tes langsung terlihat di Pantau.</p>
@@ -142,11 +154,25 @@
     <h1 id="h-akun">Akun</h1>
     <div class="kartu">
       <p>Masuk sebagai <b id="akun-email">pemilik</b>.</p>
+      <label data-hanya="pemilik">Lihat dasbor sebagai <select id="lihat-sebagai"><option value="pemilik">Pemilik (semua menu)</option><option value="manajer">Manajer</option><option value="admin">Admin</option></select></label>
       <p class="catatan">Pasang dasbor di layar utama HP: buka menu browser, lalu pilih "Tambahkan ke Layar Utama".</p>
       <div class="tombol-baris">
         <button id="keluar" type="button" class="tombol">Keluar</button>
         <button id="keluar-semua" type="button" class="tombol">Keluar dari semua perangkat</button>
       </div>
+    </div>
+    <div class="kartu" data-hanya="pemilik">
+      <h2>Staf</h2>
+      <p class="catatan">Manajer melihat semua acara. Admin hanya melihat acara yang kamu centang. Laporan uang hanya untukmu, kecuali kamu menyalakan "Boleh lihat uang" untuk manajer.</p>
+      <ul id="akun-staf" class="staf-daftar"></ul>
+      <form id="staf-tambah" class="staf-tambah">
+        <label>Email akun staf <input id="staf-email" type="email" autocomplete="off" required></label>
+        <label>Nama panggilan <input id="staf-nama" maxlength="60" autocomplete="off"></label>
+        <label>Peran <select id="staf-peran"><option value="admin">Admin (acara tertentu)</option><option value="manajer">Manajer (semua acara)</option></select></label>
+        <p id="staf-pesan" class="pesan" role="alert"></p>
+        <button type="submit" class="tombol utama">Tambah staf</button>
+        <p class="catatan">Akun staf harus sudah dibuat dulu (Supabase → Authentication → Add user), baru ditambahkan di sini.</p>
+      </form>
     </div>
   </section>
 
@@ -162,6 +188,7 @@
       <a role="tab" id="t-uang" aria-controls="uang-acara" aria-selected="false">Uang</a>
       <a role="tab" id="t-kuis" aria-controls="kuis-acara" aria-selected="false">Kuis</a>
       <a role="tab" id="t-alat" aria-controls="alat" aria-selected="false">Kode &amp; link</a>
+      <a role="tab" id="t-riwayat" aria-controls="riwayat-acara" aria-selected="false">Riwayat</a>
     </div>
 
     <section id="pantau" role="tabpanel" aria-labelledby="t-pantau" hidden>
@@ -218,6 +245,7 @@
     <section id="kru-acara" role="tabpanel" aria-labelledby="t-kru" hidden></section>
     <section id="uang-acara" role="tabpanel" aria-labelledby="t-uang" hidden></section>
     <section id="kuis-acara" role="tabpanel" aria-labelledby="t-kuis" hidden></section>
+    <section id="riwayat-acara" role="tabpanel" aria-labelledby="t-riwayat" hidden></section>
 
     <form id="form-acara" class="kartu" role="tabpanel" aria-labelledby="t-atur" hidden>
       <fieldset>
@@ -304,7 +332,7 @@
   </section>
 </main>
 
-<footer class="kaki"><p>Dasbor pemilik Atelier Dua Kenari · data acara hanya terlihat oleh akun pemilik</p></footer>
+<footer class="kaki"><p>Dasbor pemilik Atelier Dua Kenari · data acara hanya terlihat oleh pemilik dan staf yang diberi akses</p></footer>
 
 <dialog id="layar" class="layar" aria-label="Foto layar penuh" data-pegas="foto">
   <div class="layar-isi" id="layar-isi"></div>
@@ -321,13 +349,15 @@
 <script src="../bersama/bunyi.js" defer></script>
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
-<script src="app.js?v=18"></script>
-<script src="isi.js?v=4"></script>
+<script src="../bersama/produk.js?v=1"></script>
+<script src="app.js?v=23"></script>
+<script src="isi.js?v=5"></script>
 <script src="tamu.js?v=4"></script>
 <script src="kru.js?v=2"></script>
 <script src="uang.js?v=3"></script>
 <script src="calon.js?v=3"></script>
 <script src="kuis.js?v=1"></script>
 <script src="agenda.js?v=4"></script>
+<script src="staf.js?v=2"></script>
 </body>
 </html>

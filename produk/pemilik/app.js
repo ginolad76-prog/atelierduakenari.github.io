@@ -16,6 +16,10 @@
     'qr-digicam': { pilihan: 'album-tv' },
     'serah-terima': { pilihan: 'standar' },
   };
+  // peran = peran asli akun (dari server); tampilan = menu yang dipakai (pemilik boleh 'lihat sebagai' manajer/admin, satu arah).
+  let peran = 'pemilik', tampilan = 'pemilik';
+  const STAF_TAB = ['tamu', 'riwayat'];
+  const modeStaf = () => tampilan !== 'pemilik';
   let sesi = null, acara = [], preset = {}, paket = {}, sedang = null, ulang = 0, saringStatus = '', saringAsal = '';
   const hitungan = {}; // event id -> usage counts, filled lazily
 
@@ -71,25 +75,34 @@
     if (!sesi) { try { const t = sessionStorage.getItem('dk-owner'); if (t) sesi = { access_token: t, exp: Date.now() + 3600e3 }; } catch {} }
     if (!sesi) return tampil('#v-masuk');
     // Not the owner yet? While nobody holds the owner role, the first account to log in takes it (klaim_pemilik_pertama).
-    const pemilik = (await api('/rest/v1/rpc/is_pemilik', { method: 'POST', body: '{}' }))
-      || (await api('/rest/v1/rpc/klaim_pemilik_pertama', { method: 'POST', body: '{}' }).catch(() => false));
-    if (!pemilik) return halamanIzin();
-    await api('/rest/v1/rpc/klaim_acara_contoh', { method: 'POST', body: '{}' }).catch(() => {}); // samples become this owner's
+    // Peran diperiksa server (peran_saya): pemilik, manajer, admin, atau tidak ada. Staf tidak pernah ikut klaim pemilik.
+    let p = await api('/rest/v1/rpc/peran_saya', { method: 'POST', body: '{}' }).catch(() => undefined);
+    if (p !== undefined && p !== null && !['pemilik', 'manajer', 'admin'].includes(p)) p = undefined; // jawaban aneh: pakai jalur lama
+    if (p === undefined) p = (await api('/rest/v1/rpc/is_pemilik', { method: 'POST', body: '{}' }).catch(() => false)) ? 'pemilik' : null; // fungsi peran belum terpasang
+    if (!p && await api('/rest/v1/rpc/klaim_pemilik_pertama', { method: 'POST', body: '{}' }).catch(() => false)) p = 'pemilik';
+    if (!p) return halamanIzin();
+    peran = p;
+    let lihat = null; try { lihat = sessionStorage.getItem('dk-lihat-sebagai'); } catch {}
+    aturTampilan(peran === 'pemilik' && ['manajer', 'admin'].includes(lihat) ? lihat : peran);
+    if (peran === 'pemilik') await api('/rest/v1/rpc/klaim_acara_contoh', { method: 'POST', body: '{}' }).catch(() => {}); // samples become this owner's
     [preset, paket] = await Promise.all(['../bersama/tema-preset.json', '../bersama/paket.json'].map((x) => fetch(x).then((r) => r.json())));
     isiPilihan();
     $('#nav').hidden = false;
     await muatAcara();
+    if (peran === 'pemilik') api('/rest/v1/rpc/riwayat_bersihkan', { method: 'POST', body: '{}' }).catch(() => {}); // riwayat lewat masa simpan dihapus (tidak menghalangi dasbor)
     addEventListener('hashchange', rute);
     rute();
   }
   async function muatAcara() {
     acara = await api('/rest/v1/events?select=id,slug,style,config,status,created_at&order=created_at.desc');
+    // Buku Tamu: hapus otomatis data meja yang lewat batas simpan klien, lalu foto hadiahnya di R2 (tidak menghalangi dasbor)
+    api('/rest/v1/rpc/gb_bersihkan', { method: 'POST', body: '{}' }).then(async () => fetch(`${C.SUPABASE_URL}/functions/v1/r2-sign`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'bersihkan' }) })).catch(() => {});
     for (const k of Object.keys(hitungan)) delete hitungan[k];
   }
   const jenis = (a) => a.config?.uji ? 'uji' : a.config?.is_sample ? 'contoh' : 'klien';
 
   // ---------- views & routing ----------
-  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender'];
+  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender', '#v-produk'];
   function tampil(id) {
     for (const v of VIEW) $(v).hidden = v !== id;
     $('#status').hidden = true;
@@ -103,15 +116,38 @@
     if (hal === 'acara' && slug) {
       const a = acara.find((x) => x.slug === slug);
       if (!a) { location.hash = '#acara'; return; }
-      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat'].includes(tab) ? tab : 'pantau');
+      if (modeStaf()) return buka(a, STAF_TAB.includes(tab) ? tab : 'tamu'); // staf: hanya tab yang boleh dibaca
+      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat', 'riwayat'].includes(tab) ? tab : 'pantau');
     }
+    if (modeStaf() && ['baru', 'uji', 'produk', 'calon', 'kalender'].includes(hal)) return beranda();
     if (hal === 'baru') return buka(null, 'atur', slug && acara.find((x) => x.slug === slug));
     if (hal === 'acara') return daftarAcara();
     if (hal === 'uji') return halamanUji();
     if (hal === 'akun') return halamanAkun();
+    if (hal === 'produk') return halamanProduk();
     if (hal === 'calon') { tampil('#v-calon'); return window.DK_CALON?.muat(); }
     if (hal === 'kalender') { tampil('#v-kalender'); return window.DK_AGENDA?.kalender(); }
     return beranda();
+  }
+
+  // ---------- Produk: satu pintu ke semua layanan & alat (sumber: ../bersama/produk.js) ----------
+  function halamanProduk() {
+    tampil('#v-produk');
+    const kini = Date.now() - 864e5;
+    const pakai = (id) => acara.filter((a) => jenis(a) === 'klien' && a.config?.paket?.[id] && new Date(a.config?.date || 0).getTime() >= kini);
+    const ikon = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', d); s.append(p); return s; };
+    const kelompok = (judul, isi, link) => isi.length ? el('div', { className: 'produk-layar' }, el('h3', { textContent: judul }),
+      el('ul', {}, ...isi.map((l) => el('li', {}, link ? el('a', { href: `../${l.path}`, textContent: l.label }) : el('span', { textContent: l.label }))))) : '';
+    for (const [wadah, alat] of [['#produk-layanan', false], ['#produk-alat', true]]) {
+      $(wadah).replaceChildren(...window.DK_PRODUK.daftar.filter((p) => !!p.alat === alat).map((p) => {
+        const dipakai = alat ? [] : pakai(p.id);
+        const ket = alat ? '' : dipakai.length ? `Dipakai di ${dipakai.length} acara mendatang` : 'Belum ada acara mendatang';
+        return el('li', { className: 'produk', id: `produk-${p.id}` },
+          el('div', { className: 'produk-kepala' }, ikon(p.ikon), el('div', {}, el('h2', { textContent: p.nama }), el('p', { className: 'catatan', textContent: p.ringkas }), ket ? el('p', { className: 'produk-pakai', textContent: ket }) : '')),
+          kelompok('Pengaturan', p.pemilik, true), kelompok('Layar kru di acara', p.kru, false), kelompok('Layar pengantin', p.pengantin, false),
+          dipakai.length ? el('div', { className: 'produk-layar' }, el('h3', { textContent: 'Acara mendatang' }), el('ul', {}, ...dipakai.slice(0, 3).map((a) => el('li', {}, el('a', { href: `#acara/${a.slug}/alat`, textContent: nama(a) }))))) : '');
+      }));
+    }
   }
 
   // ---------- Beranda: today first, then the week, then what needs attention ----------
@@ -123,9 +159,8 @@
   function isiList(id, items) { $(`#${id}`).replaceChildren(...items); $(`#${id}-kosong`).hidden = items.length > 0; }
   async function beranda() {
     tampil('#v-beranda');
-    window.DK_UANG?.beranda();
-    window.DK_CALON?.beranda();
-    window.DK_AGENDA?.beranda();
+    if (!modeStaf()) { window.DK_UANG?.beranda(); window.DK_CALON?.beranda(); window.DK_AGENDA?.beranda(); }
+    window.DK_STAF?.beranda();
     const klien = acara.filter((a) => jenis(a) === 'klien' && a.status !== 'archived');
     const waktu = (a) => a.config?.date ? new Date(a.config.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: WITA }) : '';
     $('#sapa').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: WITA });
@@ -180,30 +215,8 @@
   for (const b of $$('[data-status]')) b.onclick = () => { saringStatus = b.dataset.status; for (const x of $$('[data-status]')) x.setAttribute('aria-pressed', String(x === b)); daftarAcara(); };
 
   // ---------- Links (fixed + with codes), each with a QR and one WhatsApp message for all ----------
-  function tautan(a, kode = {}) {
-    const e = encodeURIComponent(a.slug), pk = a.config?.paket || {}, L = [['Undangan', u(`undangan-digital/u/?e=${e}`)]];
-    if (kode.tamu) L.push(['Undangan pribadi tamu uji', u(`undangan-digital/u/?e=${e}&u=${kode.tamu}`)]);
-    if (kode.tamu && (pk['telepon-pesan-suara']?.tambahan || []).includes('pesan-jauh')) L.push(['Pesan suara dari jauh (tamu uji)', u(`telepon-pesan-suara/jauh/?e=${e}&u=${kode.tamu}`)]);
-    if (pk['buku-tamu-digital']) {
-      // ?dc= = kode QR Digicam (khusus kamera, sudah tercetak di meja tamu): TV, check-in & meja menampilkan QR kamera acara
-      const dc = pk['qr-digicam'] && kode.digidev ? `&dc=${kode.digidev}` : '';
-      L.push(['Buku tamu: formulir tamu', u(`buku-tamu-digital/tulis/?e=${e}${dc}`)], ['Buku tamu: layar TV', u(`buku-tamu-digital/tv/?e=${e}${dc}`)]); // mode TV mengikuti tema acara
-      if (kode.dev && (pk['buku-tamu-digital'].tambahan || []).includes('checkin')) L.push(['Check-in tamu (tablet)', u(`buku-tamu-digital/checkin/?e=${e}&d=${kode.dev}${dc}`)]);
-      if (kode.dev && pk['buku-tamu-digital'].pilihan === 'meja-tamu') L.push(['Meja penerima tamu (tablet)', u(`buku-tamu-digital/meja/?e=${e}&d=${kode.dev}${dc}`)]);
-      if (kode.dev && pk['buku-tamu-digital'].pilihan === 'polaroid') L.push(['Polaroid buku tamu (tablet)', u(`buku-tamu-digital/polaroid/?e=${e}&d=${kode.dev}`)]);
-      if (kode.gb) L.push(['Moderasi buku tamu (pengantin)', u(`buku-tamu-digital/moderasi/?e=${e}&k=${kode.gb}`)], ['Rekap tamu & hadiah (pengantin)', u(`buku-tamu-digital/rekap/?e=${e}&k=${kode.gb}`)]);
-    }
-    // QR meja dibagikan ke tamu, jadi memakai kode KHUSUS digicam (digidev), bukan kode perangkat umum (keamanan).
-    if (pk['qr-digicam'] && kode.digidev) L.push(['Digicam: QR meja tamu', u(`qr-digicam/?e=${e}&k=${kode.digidev}`)], ['Digicam: layar TV', u(`qr-digicam/tv/?e=${e}&k=${kode.digidev}`)], ['Digicam: cetak kartu meja (PDF)', u(`qr-digicam/kartu/?e=${e}&k=${kode.digidev}`)]);
-    if (pk['qr-digicam'] && kode.digi) L.push(['Digicam: album pengantin', u(`qr-digicam/moderasi/?e=${e}&m=${kode.digi}`)]);
-    if (pk['telepon-pesan-suara']) L.push([`Telepon: tablet${kode.dev ? ` (kode ${kode.dev})` : ' (isi kode perangkat)'}`, u(`telepon-pesan-suara/?e=${e}`)], ['Telepon: halaman pemilik', u(`telepon-pesan-suara/pemilik/?e=${e}`)]);
-    if (pk['telepon-pesan-suara'] && kode.suara) L.push(['Telepon: kotak suara pengantin', u(`telepon-pesan-suara/pengantin/?e=${e}&k=${kode.suara}`)]);
-    if (pk['ipadbooth-acara']) L.push([`iPadBooth: pasang ke acara ${a.slug}${kode.dev ? `, kode ${kode.dev}` : ''}`, u('ipadbooth-acara/')]);
-    if (pk['serah-terima']) L.push(['Serah terima: halaman pemilik', u(`serah-terima/pemilik.html?e=${e}`)]);
-    if (pk['kuis-pengantin']) L.push(['Kuis: layar TV', u(`kuis-pengantin/tv/?e=${e}`)], ['Kuis: HP kru (kode kuis di tab Kuis)', u(`kuis-pengantin/kru/?e=${e}`)], ['Kuis: HP tamu', u(`kuis-pengantin/?e=${e}`)]);
-    L.push(['Lagu Acara: kelola lagu acara', u(`vinyl-player/kelola/?acara=${e}`)]); // Lagu Acara memakai ?acara=, bukan ?e=
-    return L;
-  }
+  // Daftar link acara dibuat di ../bersama/produk.js (satu sumber untuk dasbor & menu Produk). Hasil: [label, url, peran].
+  const tautan = (a, kode = {}) => window.DK_PRODUK.tautanAcara(a, kode, location.href);
   function daftarTautan(L) {
     return L.map(([n, h]) => {
       const qr = el('button', { type: 'button', className: 'tombol kecil', textContent: 'QR' });
@@ -238,11 +251,11 @@
     try {
       const d = new Date(Date.now() + 7 * 86400e3), hari = tglWita(Date.now()).replaceAll('-', '').slice(2);
       const slug = `uji-${hari}-${Math.random().toString(36).slice(2, 6)}`;
-      const t = preset.jawa || {};
+      const t = preset['gebyok-asri'] || {};
       const config = { uji: true, label: 'Acara Uji', names: ['Uji', 'Coba'], date: `${tglWita(d)}T10:00:00+08:00`, timezone: WITA, tz_label: 'WITA', city: 'Samarinda',
         schedule: [{ title: 'Acara uji', start: `${tglWita(d)}T10:00:00+08:00`, place: 'Samarinda' }],
-        theme: { bg: t.bg, fg: t.fg, accent: t.accent, card: t.card, font_display: t.font_display, font_body: t.font_body, motif: 'jawa' }, paket: PAKET_UJI, kredit: true };
-      const [a] = await api('/rest/v1/events', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ slug, style: 'jawa', config, status: 'live' }) });
+        theme: { bg: t.bg, fg: t.fg, accent: t.accent, card: t.card, font_display: t.font_display, font_body: t.font_body, motif: 'gebyok-asri' }, paket: PAKET_UJI, kredit: true };
+      const [a] = await api('/rest/v1/events', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ slug, style: 'gebyok-asri', config, status: 'live' }) });
       st.textContent = 'Membuat kode…';
       const rpc = (fn, args) => api(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) }).catch(() => null);
       const [dev, digidev, digi, gb, suara] = await Promise.all([rpc('device_new', { p_slug: slug, p_label: 'Perangkat uji' }), rpc('device_new', { p_slug: slug, p_label: 'QR meja digicam (uji)', p_produk: 'qr-digicam' }), rpc('digicam_new_key', { p_slug: slug }), rpc('guestbook_new_key', { p_slug: slug }), rpc('audio_new_listen_key', { p_slug: slug })]);
@@ -266,7 +279,22 @@
   };
 
   // ---------- Akun ----------
-  function halamanAkun() { tampil('#v-akun'); $('#akun-email').textContent = sesi?.email || 'pemilik'; }
+  const NAMA_PERAN = { pemilik: 'Pemilik', manajer: 'Manajer', admin: 'Admin' };
+  function halamanAkun() {
+    tampil('#v-akun');
+    $('#akun-email').textContent = `${sesi?.email || 'akun ini'} (${NAMA_PERAN[peran]})`;
+    $('#lihat-sebagai').value = tampilan;
+    if (peran === 'pemilik') window.DK_STAF?.akun();
+  }
+  function aturTampilan(t) {
+    tampilan = t; document.body.dataset.peran = t;
+    const pratinjau = peran === 'pemilik' && t !== 'pemilik';
+    $('#pita-lihat').hidden = !pratinjau;
+    if (pratinjau) $('#pita-lihat span').textContent = `Tampilan ${NAMA_PERAN[t].toLowerCase()}: menu disamakan, data tetap milikmu.`;
+    try { pratinjau ? sessionStorage.setItem('dk-lihat-sebagai', t) : sessionStorage.removeItem('dk-lihat-sebagai'); } catch {}
+  }
+  $('#lihat-sebagai').onchange = (e) => { if (peran === 'pemilik') { aturTampilan(e.target.value); rute(); } };
+  $('#pita-lihat button').onclick = () => { aturTampilan('pemilik'); rute(); };
   $('#keluar').onclick = () => keluarPaksa();
 
   // ---------- Not the owner yet: show who is signed in, plus the one SQL paste that makes this account the owner ----------
@@ -367,7 +395,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       s.photo_r2_key && urls[s.photo_r2_key] ? el('img', { className: 'wajah', src: urls[s.photo_r2_key], alt: `Foto ${s.guest_name || 'penelepon'}`, width: 56, height: 56, loading: 'lazy' }) : '',
       el('b', { textContent: s.guest_name || 'Tanpa nama' }), ` · ${Math.round(s.duration)} detik${s.sumber === 'jauh' ? ' · dari jauh' : ''}${s.untuk === 'orangtua' ? ' · untuk orang tua' : ''}${s.status === 'hidden' ? ' · disembunyikan' : ''} `,
       el('span', { className: 'waktu', textContent: jam(s.recorded_at) }),
-      urls[s.r2_key] ? el('audio', { controls: true, preload: 'none', src: urls[s.r2_key] }) : ''));
+      urls[s.r2_key] ? el(/^video\//.test(s.mime || '') ? 'video' : 'audio', { controls: true, preload: 'none', src: urls[s.r2_key], width: 240 }) : ''));
     $('#konfirmasi-blok').hidden = konfirmasi === null;
     isiDaftar('konfirmasi', konfirmasi, (k) => el('li', {}, el('b', { textContent: k.name }), ` · ${{ transfer: 'transfer', qris: 'QRIS', kado: 'kirim kado' }[k.via] || k.via} `,
       el('span', { className: 'waktu', textContent: jam(k.created_at) }), k.note ? el('div', { textContent: k.note }) : ''));
@@ -450,24 +478,28 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   // ---------- Detail acara: tabs are addresses (#acara/<slug>/pantau|atur|alat) ----------
   function pilihTab(id) {
-    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['kuis', '#kuis-acara'], ['alat', '#alat']]) {
+    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['kuis', '#kuis-acara'], ['alat', '#alat'], ['riwayat', '#riwayat-acara']]) {
       const on = t === id;
       $(`#t-${t}`).setAttribute('aria-selected', String(on));
       $(p).hidden = !on;
       if (on) $(`#t-${t}`).scrollIntoView({ block: 'nearest', inline: 'center' }); // small phones: the chosen tab never hides off the edge
     }
-    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link' }[id]}` : 'Acara baru';
+    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link', riwayat: 'Riwayat' }[id]}` : 'Acara baru';
     clearInterval(ulang);
     if (id === 'isi' && sedang) window.DK_ISI?.muat(sedang);
     if (id === 'tamu' && sedang) window.DK_TAMU?.muat(sedang);
     if (id === 'kru' && sedang) window.DK_KRU?.muat(sedang);
     if (id === 'uang' && sedang) window.DK_UANG?.muat(sedang);
     if (id === 'kuis' && sedang) window.DK_KUIS?.muat(sedang);
+    if (id === 'riwayat' && sedang) window.DK_STAF?.riwayat(sedang);
     if (id === 'pantau' && sedang) { pantau(sedang); ulang = setInterval(() => { if (!document.hidden) pantau(sedang); }, 20000); }
   }
 
+  // Tema lama tidak ditawarkan untuk acara baru; acara yang sudah memakainya tetap melihat temanya sendiri di daftar.
+  const pilihanGaya = (dipakai) => $('#gaya').replaceChildren(...Object.entries(preset).filter(([id, t]) => !t.lama || id === dipakai).map(([id, t]) => new Option(t.lama ? `${t.nama} (tema lama)` : t.nama, id)));
+
   function isiPilihan() {
-    $('#gaya').replaceChildren(...Object.entries(preset).map(([id, t]) => new Option(t.nama, id)));
+    pilihanGaya();
     const jt = (v) => (v / 1e6).toLocaleString('id-ID');
     $('#gabungan').append(...paket.paket_gabungan.map((p) => new Option(`${p.nama} (${p.harga_min ? `Rp${jt(p.harga_min)}–${jt(p.harga_maks)} jt` : 'harga belum ditentukan'})`, p.id)));
     // Per service: its option, its add-ons (config.paket[id].tambahan) and, for the booth, rental hours.
@@ -515,7 +547,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       f().jenis.onchange = () => { if (Object.values(JUDUL_JENIS).includes(f().label.value)) f().label.value = JUDUL_JENIS[f().jenis.value]; };
       f().tanggal.value = a && c.date ? new Date(new Date(c.date).getTime() + 8 * 3600e3).toISOString().slice(0, 16) : '';
       f().slug.value = a?.slug || ''; f().slug.readOnly = !!a;
-      f().gaya.value = (a || dari)?.style || 'jawa';
+      const gaya = a?.style || (dari && preset[dari.style] && !preset[dari.style].lama ? dari.style : 'gebyok-asri');
+      pilihanGaya(a?.style); f().gaya.value = gaya;
       warnaGaya();
       if (c.theme) for (const k of ['bg', 'fg', 'accent', 'card']) if (/^#[0-9a-f]{6}$/i.test(c.theme[k] || '')) f()[k].value = c.theme[k];
       for (const id of Object.keys(paket.layanan)) {
@@ -532,7 +565,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     $('#tab').hidden = !a;
     $('#tindakan-acara').hidden = !a;
     if (a) {
-      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
+      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat', 'riwayat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
       $('#duplikat').href = `#baru/${a.slug}`;
       $('#arsipkan').textContent = a.status === 'archived' ? 'Aktifkan lagi' : 'Arsipkan';
       pilihTab(tab);
@@ -612,7 +645,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   async function buatKode(fn) {
     const a = sedang, args = { p_slug: a.slug };
-    if (fn === 'device_new') { const l = prompt('Nama perangkat (misalnya iPad booth 1, QR meja)', 'Perangkat acara'); if (l === null) return; args.p_label = l; }
+    if (fn === 'device_new') { const l = prompt('Nama perangkat. Untuk penerima tamu tulis Pos A, Pos B, Pos C, atau Pos D (dua HP di satu pos: Pos A1, Pos A2). Lainnya misalnya iPad booth 1.', 'Pos A'); if (l === null) return; args.p_label = l; if (/^\s*pos\s+[a-d][1-9]?\b/i.test(l)) args.p_produk = 'buku-tamu-pos'; } // QR pos: hanya untuk mendaftarkan HP kru, disetujui di halaman HP kru
     try {
       const kode = await api(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) });
       const kunci = { device_new: 'dev', digicam_new_key: 'digi', guestbook_new_key: 'gb', audio_new_listen_key: 'suara' }[fn];
@@ -668,7 +701,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   for (const b of $$('[data-buat]')) b.onclick = () => buatKode(b.dataset.buat);
   // isi.js (tab "Isi undangan") saves through here, so the same merge rules and the list refresh apply.
   window.DK_DASBOR = {
-    C, api, token,
+    C, api, token, nama: (a) => nama(a), jenis: (a) => jenis(a), daftarAcara: () => acara,
     segarkanAcara: () => { window.DK_AGENDA?.segarkan(); return muatAcara(); },
     async simpanIsi(isiBaru) {
       const config = { ...(sedang.config || {}), ...isiBaru };

@@ -30,7 +30,49 @@
   const fail = (el, m) => { $(el).textContent = m || ''; $(el).hidden = !m; };
   const pesan = (x) => /perangkat/.test(x.message) ? 'Kode perangkat salah. Hubungi kru Dua Kenari.'
     : /tamu tidak/i.test(x.message) ? 'Kode tamu tidak ditemukan. Coba cari dengan nama.'
-    : /paket/.test(x.message) ? 'Paket acara ini belum termasuk Meja Penerima Tamu.' : 'Belum tersimpan. Coba lagi.';
+    : /paket/.test(x.message) ? 'Paket acara ini belum termasuk Meja Penerima Tamu.'
+    : /dicabut|menunggu persetujuan|belum terdaftar|waktu acara/.test(x.message) ? 'Akses HP ini dicabut atau QR sudah tidak berlaku. Hubungi pemilik acara.'
+    : /daftar/.test(x.message) ? 'Tamu tidak ada di daftar. Panggil tuan rumah dulu.'
+    : /sudah dipakai/.test(x.message) ? 'Nomor stempel ini sudah dipakai. Ganti nomornya.'
+    : /Nomor hadiah/.test(x.message) ? `Nomor stempel harus berawalan ${POS || 'pos'}-, misalnya ${POS || 'A'}-12.` : 'Belum tersimpan. Coba lagi.';
+  // Pos HP usher (label perangkat "Pos A"), mode tamu, dan nomor stempel hadiah berikutnya (A-38) yang diingat per HP.
+  let INFO;
+  try { INFO = await BT.meja.info(); }
+  catch (x) {
+    const m = String(x.message || '');
+    if (!/HP|waktu acara/.test(m)) INFO = { pos: null, mode: 'santai', nomor: 0 };   // kode tablet lama / sinyal: tetap jalan
+    else return gerbangHp(m);                                                       // QR pos: HP harus terdaftar & disetujui
+  }
+  const POS = INFO.pos, PRIVATE = INFO.mode === 'private', NK = `meja-nomor:${BT.slug}:${POS}`;
+  if (POS) $('.mj-top .kicker').textContent = `Pos ${POS}${INFO.nama ? ` · ${INFO.nama}` : ''} · Meja penerima tamu`;
+  if (PRIVATE) $('#walkin').textContent = 'Tamu tidak ada di daftar';
+  const nomorBerikut = () => { const n = Math.max(INFO.nomor || 0, BT.store.get(NK, 0)) + 1; BT.store.set(NK, n); return `${POS}-${n}`; };
+
+  // ---------- gerbang HP usher (QR pos): daftar -> tunggu persetujuan pemilik -> mulai ----------
+  function gerbangHp(m) {
+    ['#s-cari', '#s-tamu', '#s-ok', '.mj-stat'].forEach((s) => { $(s).hidden = true; }); $('#s-hp').hidden = false;   // angka meja baru tampil sesudah HP disetujui
+    const tunggu = () => {
+      $('#hp-form').hidden = true; $('#hp-tunggu').hidden = false; $('#hp-h').textContent = 'HP sudah terdaftar';
+      const cek = setInterval(async () => { try { if (await BT.meja.statusHp() === 'disetujui') { clearInterval(cek); location.reload(); } } catch {} }, 4000);
+    };
+    if (/menunggu/.test(m)) return tunggu();
+    if (/dicabut|waktu acara/.test(m)) {
+      $('#hp-form').hidden = true; $('#hp-h').textContent = /dicabut/.test(m) ? 'HP ini sudah dicabut' : 'QR ini sudah tidak berlaku';
+      $('#hp-p').textContent = /dicabut/.test(m) ? 'Pemilik acara mencabut akses HP ini. Hubungi pemilik acara kalau ini keliru.'
+        : 'QR pos hanya berlaku sehari sebelum sampai pagi sesudah hari acara. Minta QR baru ke pemilik acara.';
+      return;
+    }
+    $('#hp-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); fail('#hp-err');
+      const nama = $('#hp-nama').value.trim();
+      if (!nama) { fail('#hp-err', 'Tulis nama dulu.'); $('#hp-nama').focus(); return; }
+      $('#hp-kirim').disabled = true;
+      try { const st = await BT.meja.daftarHp(nama); if (st === 'disetujui') return location.reload(); tunggu(); }
+      catch (x) { fail('#hp-err', /waktu acara/.test(x.message) ? 'QR ini sudah tidak berlaku.' : /Terlalu banyak/.test(x.message) ? 'Terlalu banyak HP menunggu di pos ini. Hubungi pemilik acara.' : net(x) ? 'Sinyal lemah. Coba lagi.' : 'Belum terdaftar. Coba lagi.'); }
+      finally { $('#hp-kirim').disabled = false; }
+    });
+    $('#hp-nama').focus();
+  }
 
   // ---------- catatan tablet ini: kunjungan yang sudah dicatat (untuk angka di atas & "baru tercatat") ----------
   const LOG = `meja-log:${BT.slug}`;
@@ -43,9 +85,13 @@
   }
   function angka() {
     const l = Object.values(log());
-    $('#n-tamu').textContent = l.length;
-    $('#n-orang').textContent = l.reduce((a, r) => a + (r.pax || 1), 0);
-    $('#n-hadiah').textContent = l.reduce((a, r) => a + r.n, 0);
+    const isi = (s, v) => {   // angka yang bertambah berdenyut sekali (CSS .naik; diam di reduced-motion)
+      const e = $(s), lama = e.textContent; if (lama === String(v)) return;
+      e.textContent = v; if (Number(v) > Number(lama)) { e.classList.remove('naik'); void e.offsetWidth; e.classList.add('naik'); }
+    };
+    isi('#n-tamu', l.length);
+    isi('#n-orang', l.reduce((a, r) => a + (r.pax || 1), 0));
+    isi('#n-hadiah', l.reduce((a, r) => a + r.n, 0));
     const baru = l.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
     $('#baru').innerHTML = baru.map((r) => `<li><button type="button" data-id="${r.id}"><span>${BT.esc(r.nama)}</span>
       <span class="tag">${r.pax} orang · ${r.n ? `${r.n} hadiah` : 'tanpa hadiah'}</span></button></li>`).join('')
@@ -112,6 +158,8 @@
     $('#t-nama').textContent = walk ? '' : v.nama || `Kode ${v.code}`;
     $('#t-nama').hidden = walk;
     $('#t-nama-wrap').hidden = !walk; $('#t-asal-wrap').hidden = !walk;
+    $('#t-private').hidden = !(walk && PRIVATE); $('#t-izin').checked = false;
+    pilihPihak(v.pihak);
     $('#t-nama-in').value = walk ? v.nama || '' : '';
     pilihAsal(v.asal);
     setPax(v.pax || 1);
@@ -122,6 +170,8 @@
   }
   function pilihAsal(a) { cur.asal = a || null; document.querySelectorAll('[data-asal]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.asal === cur.asal))); }
   document.querySelectorAll('[data-asal]').forEach((b) => { b.onclick = () => pilihAsal(cur.asal === b.dataset.asal ? null : b.dataset.asal); });
+  function pilihPihak(a) { cur.pihak = a || null; document.querySelectorAll('[data-pihak]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.pihak === cur.pihak))); }
+  document.querySelectorAll('[data-pihak]').forEach((b) => { b.onclick = () => pilihPihak(cur.pihak === b.dataset.pihak ? null : b.dataset.pihak); });
   function setPax(n) { cur.pax = Math.min(50, Math.max(1, n)); $('#pax').textContent = cur.pax; $('#pax-min').disabled = cur.pax <= 1; }
   $('#pax-min').onclick = () => setPax(cur.pax - 1);
   $('#pax-plus').onclick = () => setPax(cur.pax + 1);
@@ -137,6 +187,7 @@
     nom.hidden = !NOMINAL || jenis === 'kado';
     nom.addEventListener('input', () => { const d = nom.value.replace(/\D/g, '').slice(0, 12); nom.value = d ? `Rp ${Number(d).toLocaleString('id-ID')}` : ''; });
     li.querySelector('.mj-h-x').onclick = () => { li.remove(); };
+    if (POS) { li.querySelector('.mj-h-nomor-wrap').hidden = false; li.querySelector('.mj-h-nomor').value = nomorBerikut(); } // stempel fisik A-38
     const file = li.querySelector('input[type=file]'), lbl = li.querySelector('.mj-foto');
     file.addEventListener('change', async () => {
       const f = file.files?.[0]; if (!f) return;
@@ -166,17 +217,21 @@
       cur.nama = $('#t-nama-in').value.trim();
       if (!cur.nama) { fail('#t-err', 'Tulis nama tamu dulu.'); $('#t-nama-in').focus(); return; }
     }
+    if (!cur.code && PRIVATE && !$('#t-izin').checked) { fail('#t-err', 'Tamu tidak ada di daftar. Panggil tuan rumah, lalu centang "Diizinkan tuan rumah".'); $('#t-izin').focus(); return; }
     const hadiah = [...$('#hadiah-list').children].map((li) => {
       const n = li.querySelector('.mj-h-nominal').value.replace(/\D/g, '');
       return { id: li.dataset.id, jenis: li.dataset.jenis, blob: li._blob || null, catatan: li.querySelector('.mj-h-catatan').value.trim() || null,
-        nominal: NOMINAL && n ? Number(n) : null };
+        nominal: NOMINAL && n ? Number(n) : null, nomor: POS ? li.querySelector('.mj-h-nomor').value.trim().toUpperCase().replace(/\s+/g, '') || null : null };
     });
-    const v = { id: cur.id, code: cur.code, nama: cur.nama, asal: cur.asal, pax: cur.pax, hadiah, t: Date.now() };
+    const salahNomor = hadiah.find((h) => h.nomor && !new RegExp(`^${POS}-\\d{1,4}$`).test(h.nomor));
+    if (salahNomor) { fail('#t-err', `Nomor stempel harus berawalan ${POS}-, misalnya ${POS}-12.`); return; }
+    if (new Set(hadiah.map((h) => h.nomor).filter(Boolean)).size < hadiah.filter((h) => h.nomor).length) { fail('#t-err', 'Ada dua hadiah dengan nomor stempel yang sama.'); return; }
+    const v = { id: cur.id, code: cur.code, nama: cur.nama, asal: cur.asal, pax: cur.pax, pihak: cur.pihak, izin: !cur.code && PRIVATE && $('#t-izin').checked, hadiah, t: Date.now() };
     $('#simpan').disabled = true;
-    let nama = cur.nama, offline = false;
+    let nama = cur.nama, offline = false, r = null;
     try {
       await BT.meja.antre.simpan(v);
-      const r = await BT.meja.kirim(v);
+      r = await BT.meja.kirim(v);
       await BT.meja.antre.selesai(v); nama = r?.name || nama;
     } catch (x) {
       if (!net(x)) { await BT.meja.antre.selesai(v).catch(() => {}); fail('#t-err', pesan(x)); $('#simpan').disabled = false; return; }
@@ -184,15 +239,23 @@
     }
     $('#simpan').disabled = false;
     catatLokal(v, nama);
-    selesai(nama || `Kode ${cur.code}`, v, offline);
+    selesai(nama || `Kode ${cur.code}`, v, offline, r);
     antrean();
   });
 
-  function selesai(nama, v, offline) {
+  function selesai(nama, v, offline, r) {
+    const nomor = v.hadiah.map((h) => h.nomor).filter(Boolean);
     $('#ok-h').textContent = `${nama} tercatat`;
-    $('#ok-p').textContent = `${v.pax} orang${v.hadiah.length ? ` · ${v.hadiah.length} hadiah` : ''}${offline ? ' · tersimpan di tablet, terkirim otomatis saat sinyal kembali' : ''}`;
+    // nomor stempel dibuat besar seperti label kertas: usher membacanya sambil menempel stempel di kado
+    $('#ok-nomor').hidden = !nomor.length;
+    $('#ok-nomor').innerHTML = nomor.length ? `<p class="lbl">Tempel stempel</p><div>${nomor.map((x) => `<span class="mj-stempel">${BT.esc(x)}</span>`).join('')}</div>` : '';
+    // tamu undangan yang sudah masuk lewat pos lain: usher langsung tahu
+    const lain = r && r.first === false && r.pos_awal && r.pos_awal !== POS ? ` · sudah tercatat di Pos ${r.pos_awal}${r.at_awal ? `, ${BT.fmt(r.at_awal, { hour: '2-digit', minute: '2-digit' })}` : ''}` : '';
+    $('#ok-p').textContent = `${v.pax} orang${v.hadiah.length ? ` · ${v.hadiah.length} hadiah` : ''}${lain}${offline ? ' · tersimpan di HP, terkirim otomatis saat sinyal kembali (belum tersinkron)' : ''}`;
+    const lama = nomor.length || (r && r.first === false) ? 3500 : 2200;   // waktu membaca nomor stempel
+    $('#s-ok').style.setProperty('--lama', `${lama}ms`);   // garis waktu di bawah: kapan layar kembali sendiri
     show('#s-ok'); $('#s-ok').focus();
-    setTimeout(kembali, 2200);
+    setTimeout(kembali, lama);
   }
   function kembali() {
     show('#s-cari'); $('#q').value = ''; $('#kode').value = ''; $('#hasil').innerHTML = ''; fail('#err');

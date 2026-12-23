@@ -2,10 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex"><!-- halaman acara: nama pengantin/tamu, jangan masuk Google -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3ede2">
 <title>Kamera Acara</title>
-<link rel="stylesheet" href="app.css?v=2">
+<script>/* mode ringan: HP murah (memori < 4 GB atau ≤ 4 inti) tanpa efek berat; ?ringan=1 untuk uji */(function(n,q){if(q.indexOf('ringan=1')>-1||(n.deviceMemory&&n.deviceMemory<4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))document.documentElement.classList.add('ringan')})(navigator,location.search)</script>
+<link rel="stylesheet" href="app.css?v=4">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 <script src="../bersama/bunyi.js" defer></script>
@@ -23,6 +25,10 @@
 <!-- 1. Persetujuan -->
 <section id="consent" class="screen light" hidden>
   <div class="hero" aria-hidden="true">
+    <!-- kepala mawar dari lukisan botani antik, domain publik, sumber: ../undangan-digital/hiasan/SUMBER.md -->
+    <img class="bunga bunga-kiri" src="../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" decoding="async">
+    <img class="bunga bunga-kanan" src="../undangan-digital/hiasan/kepala-putih.webp" alt="" width="180" height="132" decoding="async">
+    <i class="bocor"></i>
     <svg class="disposable" viewBox="0 0 320 190">
       <defs><radialGradient id="glass" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#5b6f86"/><stop offset=".55" stop-color="#1b2230"/><stop offset="1" stop-color="#07090c"/></radialGradient></defs>
       <rect x="52" y="10" width="40" height="16" rx="4" class="c-accent-dark"/>
@@ -52,9 +58,9 @@
       <li>Hasilnya bernuansa film, lengkap dengan cap tanggal.</li>
       <li>Foto masuk album acara dan tampil bergantian di TV.</li>
     </ul>
-    <p class="note">Dengan lanjut, Anda setuju foto Anda masuk album acara. <a href="#hapus" id="ask-delete">Minta foto dihapus</a></p>
+    <p class="note">Dengan lanjut, kalian setuju foto kalian masuk album acara. <a href="#hapus" id="ask-delete">Minta foto dihapus</a></p>
     <p id="delete-info" class="note" hidden>Setelah memotret, buka "Rol film saya" lalu ketuk "Minta foto saya dihapus". Foto langsung hilang dari album &amp; TV acara.</p>
-    <p id="inapp-hint" class="warn" hidden>Anda membuka dari WhatsApp/Instagram. Kalau kamera tidak menyala, buka di Chrome atau Safari.</p>
+    <p id="inapp-hint" class="warn" hidden>Halaman ini terbuka di dalam WhatsApp/Instagram. Kalau kamera tidak menyala, buka di Chrome atau Safari.</p>
     <button id="agree" class="btn-primary">Mulai memotret</button>
     <p class="brand"><span class="dk">dk</span> dibuat oleh dua kenari</p>
   </div>
@@ -100,7 +106,7 @@
     </button>
   </div>
   <p id="status" class="status" role="status">Arahkan kamera, lalu tekan tombol bulat.</p>
-  <a id="ajak-cam" class="ajak brand-link" href="../../website/?dari=digicam" target="_blank" rel="noopener" hidden>Mau kamera seperti ini di acara Anda? <b>Lihat Dua Kenari</b></a>
+  <a id="ajak-cam" class="ajak brand-link" href="../../website/?dari=digicam" target="_blank" rel="noopener" hidden>Mau kamera seperti ini di acara kalian? <b>Lihat Dua Kenari</b></a>
   <p class="brand"><span class="dk">dk</span> dibuat oleh dua kenari</p>
 </main>
 
@@ -116,13 +122,13 @@
   </div>
   <button id="delete-mine" class="btn-ghost delete-mine" hidden>Minta foto saya dihapus</button>
   <div id="delete-confirm" class="delete-confirm" hidden>
-    <p>Semua foto yang Anda kirim dari HP ini akan disembunyikan dari album &amp; TV acara, lalu dihapus permanen oleh panitia. Foto di HP Anda tetap ada.</p>
+    <p>Semua foto yang kalian kirim dari HP ini langsung disembunyikan dari album &amp; TV acara, lalu dihapus permanen oleh panitia. Foto di HP kalian tetap ada.</p>
     <div class="row"><button id="delete-yes" class="btn-primary">Ya, hapus foto saya</button><button id="delete-no" class="btn-ghost">Batal</button></div>
     <p id="delete-result" role="status"></p>
   </div>
   <a id="ke-kenangan" class="ajak" hidden>Lihat <b>Kenangan saya</b> di acara ini</a>
   <a id="ke-ucapan" class="ajak" target="_blank" rel="noopener" hidden>Ada pesan untuk pengantin? <b>Tulis ucapan</b></a>
-  <a id="ajak" class="ajak brand-link" href="../../website/?dari=digicam" target="_blank" rel="noopener">Mau kamera seperti ini di acara Anda? <b>Lihat Dua Kenari</b></a>
+  <a id="ajak" class="ajak brand-link" href="../../website/?dari=digicam" target="_blank" rel="noopener">Mau kamera seperti ini di acara kalian? <b>Lihat Dua Kenari</b></a>
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Jepretan" hidden>
     <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" id="lightbox-img" alt="Jepretan">
     <div class="lb-row"><button id="lb-share" class="btn-primary">Simpan &amp; bagikan polaroid</button><button id="lightbox-close" class="btn-ghost">Tutup foto</button></div>
@@ -133,6 +139,7 @@
 <!-- Kamera tidak bisa dibuka -->
 <section id="blocked" class="screen light" hidden>
   <div class="intro">
+    <div class="bunga-kecil" aria-hidden="true"><img src="../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" decoding="async"></div>
     <h1>Kamera belum bisa dibuka</h1>
     <p id="blocked-why"></p>
     <ol id="blocked-steps"></ol>
@@ -142,12 +149,16 @@
   </div>
 </section>
 
-<section id="loading" class="screen light">
-  <div class="intro"><h1>Menyiapkan kamera acara…</h1></div>
+<section id="loading" class="screen light" aria-busy="true">
+  <div class="intro memuat" role="status" aria-live="polite">
+    <span class="dk-kuncup besar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <h1>Menyiapkan kamera acara…</h1>
+    <p>Sebentar, rol filmnya sedang dipasang.</p>
+  </div>
 </section>
 
 <section id="error" class="screen light" hidden>
-  <div class="intro"><h1>QR tidak dikenali</h1><p>Minta panitia memeriksa QR di meja.</p></div>
+  <div class="intro"><div class="bunga-kecil" aria-hidden="true"><img src="../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" decoding="async"></div><h1>QR tidak dikenali</h1><p>Minta panitia memeriksa QR di meja.</p></div>
   <p class="brand"><span class="dk">dk</span> dibuat oleh dua kenari</p>
 </section>
 

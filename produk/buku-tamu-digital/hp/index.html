@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* keamanan: jangan tampil di dalam bingkai situs lain (clickjacking) */try{if(top!==self&&top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display='none'}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>HP kru · Buku Tamu</title>
+<link rel="stylesheet" href="../bersama/dasar.css">
+<link rel="stylesheet" href="../../bersama/sentuh.css">
+<style>
+  .hp-wrap{max-width:600px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+  .hp-kepala{display:grid;gap:4px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .hp-wrap h1{margin:2px 0 0;font:400 clamp(32px,9vw,44px)/1.08 var(--font-display);text-wrap:balance}
+  .hp-wrap h2{margin:0 0 12px;font:400 23px/1.2 var(--font-display);display:flex;align-items:baseline;gap:10px}
+  #status{margin:0;font:600 16px/1.45 var(--font-body);color:var(--fg)}
+  /* ringkasan tiga angka: kotak kertas bergaris ganda seperti meja; kotak "menunggu" diberi aksen bila ada isi */
+  .hp-ringkas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+  .hp-ringkas div{padding:12px 10px;border-radius:var(--radius);background:var(--card);text-align:center;
+    box-shadow:inset 0 0 0 1.5px var(--line),inset 0 0 0 4px var(--card),inset 0 0 0 5px color-mix(in srgb,var(--line) 70%,transparent)}
+  .hp-ringkas dt{font:600 13px/1.2 var(--font-body);color:var(--muted)}
+  .hp-ringkas dd{margin:4px 0 0;font:400 32px/1 var(--font-display);font-variant-numeric:tabular-nums}
+  .hp-ringkas.ada-tunggu div:first-child{background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--accent)}
+  .hp-ringkas.ada-tunggu div:first-child dd{color:var(--accent)}
+  .hp-list{display:grid;gap:10px}
+  .hp-kartu{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center;padding:16px;border-radius:var(--radius);
+    background:var(--card);border:1.5px solid var(--line)}
+  .hp-kartu.menunggu{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+  .hp-kartu.dicabut{opacity:.78}
+  .hp-inisial{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:400 22px/1 var(--font-display);
+    background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
+  .hp-kartu.menunggu .hp-inisial{background:var(--accent);color:var(--on-accent)}
+  .hp-isi{min-width:0;display:grid;gap:4px}
+  .hp-baris{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hp-nama{font:700 19px/1.3 var(--font-body);overflow-wrap:anywhere}
+  .hp-pos{font:700 13px/1 var(--font-body);padding:5px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+  .hp-waktu{margin:0;font-size:15px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .hp-titik{width:9px;height:9px;border-radius:50%;background:#3F8F5A;flex:none}
+  .hp-aksi{grid-column:1/-1;display:flex;gap:10px}
+  .hp-aksi .btn{flex:1;min-height:50px;justify-content:center}
+  .hp-kartu.menunggu .hp-aksi .btn-primary{flex:2}
+  .hp-kosong{margin:0;padding:16px;border-radius:var(--radius);border:1.5px dashed var(--line);color:var(--muted);font-size:15px;line-height:1.5}
+  .hp-wrap details{background:var(--card);border-radius:var(--radius);padding:4px 16px}
+  .hp-wrap summary{min-height:50px;display:flex;align-items:center;font:600 16px var(--font-body);cursor:pointer}
+  .hp-wrap details[open]{padding-bottom:14px}
+  /* catatan akses = garis waktu: titik di garis tipis, waktu di kiri */
+  .hp-log{margin:6px 0 0;padding:0 0 0 14px;list-style:none;font-size:15px;display:grid;gap:10px;border-left:1.5px solid var(--line)}
+  .hp-log li{position:relative;display:grid;gap:1px}
+  .hp-log li:not(.hp-kosong)::before{content:"";position:absolute;left:-18.75px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .hp-log time{font-size:13px;color:var(--muted)}
+  .hp-catatan{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  /* kartu menunggu yang baru datang menyala sekali (bukan tiap muat ulang 5 detik) */
+  @media (prefers-reduced-motion:no-preference){
+    .hp-kartu.baru{animation:hp-baru 1.6s cubic-bezier(.2,.7,.2,1) both}
+    @keyframes hp-baru{0%{transform:translateY(8px);opacity:0;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}
+      30%{transform:none;opacity:1}100%{box-shadow:0 0 0 14px transparent}}
+  }
+</style>
+</head>
+<body class="bt-page">
+<main class="hp-wrap">
+  <header class="hp-kepala"><p class="kicker">HP kru penerima tamu</p>
+  <h1 id="names">HP kru</h1></header>
+  <dl class="hp-ringkas" id="ringkas"><div><dt>Menunggu</dt><dd id="n-tunggu">–</dd></div><div><dt>Mencatat</dt><dd id="n-aktif">–</dd></div><div><dt>Dicabut</dt><dd id="n-cabut">–</dd></div></dl>
+  <p id="status" role="status">Memuat…</p>
+  <section aria-labelledby="h-tunggu"><h2 id="h-tunggu">Menunggu persetujuan</h2><div id="tunggu" class="hp-list"></div></section>
+  <section aria-labelledby="h-aktif"><h2 id="h-aktif">Boleh mencatat</h2><div id="aktif" class="hp-list"></div></section>
+  <details><summary>Dicabut</summary><div id="cabut" class="hp-list"></div></details>
+  <details><summary>Catatan akses</summary><ul id="log" class="hp-log"></ul></details>
+  <p class="hp-catatan">Hanya HP yang kalian setujui yang bisa mencari nama dan mencatat tamu. QR pos berlaku dari sehari sebelum acara sampai pagi sesudahnya.</p>
+</main>
+<script src="../../undangan-digital/config.js"></script>
+<script src="../../bersama/tema.js" defer></script>
+<script src="../bersama/contoh.js" defer></script>
+<script src="../bersama/data.js" defer></script>
+<script src="hp.js" defer></script>
+</body>
+</html>

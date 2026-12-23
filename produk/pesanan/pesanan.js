@@ -20,7 +20,8 @@
   const tgl = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00+08:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' }) : '');
   const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
   const main = $('#isi');
-  let d = null, kq = null;   // kq: kuesioner_klien (sakelar + isian), null bila fitur belum dipasang
+  let d = null, sudahMuncul = false, kq = null;   // kq: kuesioner_klien (sakelar + isian), null bila fitur belum dipasang
+  const MAWAR = '../undangan-digital/hiasan/kepala-jambon.webp';
 
   async function rpc(fn, args) {
     if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('Halaman belum tersambung ke server.');
@@ -44,10 +45,10 @@
     return [lewat ? `Lewat jatuh tempo ${tgl(t.jatuh_tempo)}` : `Bayar sebelum ${tgl(t.jatuh_tempo)}`, lewat ? 'telat' : ''];
   }
   function judulStatus() {
-    if (d.status === 'batal') return ['Pesanan dibatalkan', 'Hubungi Atelier Dua Kenari bila ada pertanyaan soal pengembalian uang.'];
-    if (d.status === 'lunas') return ['Semua tagihan lunas', 'Terima kasih. Sampai jumpa di hari bahagia kalian.'];
-    if (d.status === 'terkunci') return ['Tanggal acara sudah terkunci', `DP sudah kami terima. Tanggal ${tgl(d.tanggal)} khusus untuk kalian.`];
-    return ['Tanggal masih ditahan', `Tanggal ${tgl(d.tanggal)} kami tahan sampai ${tgl(d.ditahan_sampai)}. Tanggal terkunci setelah DP kami terima.`];
+    if (d.status === 'batal') return ['Pesanan dibatalkan', 'Ada pertanyaan soal pengembalian uang? Hubungi Atelier Dua Kenari, kami bantu jelaskan.'];
+    if (d.status === 'lunas') return ['Semua tagihan lunas', 'Terima kasih sudah mempercayakan hari kalian pada kami. Sampai jumpa di hari bahagia.'];
+    if (d.status === 'terkunci') return ['Tanggal acara sudah terkunci', `DP sudah kami terima, jadi ${tgl(d.tanggal)} kini khusus untuk kalian.`];
+    return ['Tanggal masih ditahan', `Kami tahan ${tgl(d.tanggal)} untuk kalian sampai ${tgl(d.ditahan_sampai)}. Begitu DP masuk, tanggal itu terkunci.`];
   }
 
   // ---------- dokumen cetak: invoice per tagihan, kuitansi per pembayaran yang cocok ----------
@@ -105,7 +106,7 @@
       } catch (er) { pesan.textContent = er.message; kirim.disabled = false; kirim.textContent = 'Kirim bukti'; }
     } } },
       el('label', { for: `${id}-j` }, 'Jumlah yang ditransfer (Rp)'), jumlah,
-      el('label', { for: `${id}-f` }, 'Foto bukti transfer'), foto, pesan, kirim);
+      el('label', { for: `${id}-f` }, 'Foto bukti transfer'), el('p', { class: 'petunjuk' }, 'Tangkapan layar dari m-banking atau aplikasi QRIS juga boleh.'), foto, pesan, kirim);
   }
 
 
@@ -197,29 +198,54 @@
 
   function tampil() {
     const [j, ket] = judulStatus();
+    // tagihan yang perlu dibayar sekarang: yang pertama belum lunas dan buktinya belum dikirim
+    const sekarang = d.status === 'batal' ? null : d.tagihan.find((t) => sisaTagihan(t) > 0 && !menunggu(t));
     const kartu = d.tagihan.map((t) => {
       const [st, kelas] = statusTagihan(t);
       const kuitansi = t.bayar.filter((b) => b.kuitansi);
       const ditolak = t.bayar.filter((b) => b.status === 'ditolak').length;
-      return el('section', { class: 'kartu' },
-        el('div', { class: 'baris-judul' }, el('h2', {}, t.judul), el('span', { class: `label ${kelas}` }, st)),
+      const lunas = sisaTagihan(t) === 0;
+      return el('section', { class: `kartu${t === sekarang ? ' sekarang' : ''}${lunas ? ' selesai' : ''}` },
+        el('h2', {}, t.judul),
+        el('span', { class: `label ${kelas}` }, st),
         el('p', { class: 'jumlah' }, rp(t.jumlah)),
-        el('p', { class: 'kecil' }, `${t.nomor} · jatuh tempo ${tgl(t.jatuh_tempo)}${t.masuk ? ` · sudah masuk ${rp(t.masuk)}` : ''}`),
-        ditolak > 0 && sisaTagihan(t) > 0 && !menunggu(t) && el('p', { class: 'kecil telat-teks' }, 'Bukti sebelumnya belum cocok dengan mutasi kami. Kirim ulang atau hubungi kami.'),
+        t.masuk > 0 && el('div', { class: 'kemajuan', 'aria-hidden': 'true' }, el('i', { style: `width:${Math.min(100, (t.masuk / t.jumlah) * 100)}%` })),
+        el('dl', { class: 'rincian-t' },
+          el('dt', {}, 'Nomor'), el('dd', {}, t.nomor),
+          el('dt', {}, 'Jatuh tempo'), el('dd', {}, tgl(t.jatuh_tempo)),
+          t.masuk ? [el('dt', {}, 'Sudah masuk'), el('dd', {}, rp(t.masuk))] : null),
+        ditolak > 0 && sisaTagihan(t) > 0 && !menunggu(t) && el('p', { class: 'kecil telat-teks' }, 'Bukti sebelumnya belum cocok dengan mutasi kami. Kirim ulang, atau hubungi kami kalau bingung.'),
         el('div', { class: 'tombol-baris' },
           el('button', { class: 'tombol', type: 'button', on: { click: () => cetak('invoice', t) } }, 'Lihat invoice'),
           kuitansi.map((b) => el('button', { class: 'tombol', type: 'button', on: { click: () => cetak('kuitansi', t, b) } }, `Kuitansi ${b.kuitansi}`))),
         sisaTagihan(t) > 0 && !menunggu(t) && d.status !== 'batal' && el('details', {}, el('summary', {}, 'Sudah transfer? Kirim bukti'), formBukti(t)));
     });
-    main.replaceChildren(...[   // nilai false/kosong dibuang (dulu "false" tampil di halaman)
+    const salinPesan = el('span', { class: 'kecil', role: 'status', 'aria-live': 'polite' });
+    const salin = () => {
+      const ok = () => { salinPesan.textContent = 'Tersalin'; setTimeout(() => { salinPesan.textContent = ''; }, 2500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(d.rekening).then(ok, () => { salinPesan.textContent = 'Tekan lama teksnya untuk menyalin'; });
+      else salinPesan.textContent = 'Tekan lama teksnya untuk menyalin';
+    };
+    const isi = [   // nilai false/kosong dibuang (dulu "false" tampil di halaman)
       d.contoh && el('p', { class: 'contoh' }, 'CONTOH: aturan pembayaran belum dipastikan Atelier Dua Kenari. Tunggu konfirmasi sebelum membayar.'),
-      el('section', { class: `kartu sorot ${d.status}` }, el('p', { class: 'kecil' }, `${d.acara} · untuk ${d.klien}`), el('h1', {}, j), el('p', {}, ket)),
+      el('section', { class: `kartu sorot ${d.status}` },
+        el('img', { class: 'mawar a', src: MAWAR, alt: '', width: 180, height: 126 }),
+        el('img', { class: 'mawar b', src: MAWAR, alt: '', width: 180, height: 126 }),
+        el('p', { class: 'kecil' }, `${d.acara} · untuk ${d.klien}`), el('h1', {}, j), el('p', {}, ket)),
       kq?.portal && d.status !== 'batal' && kartuPortal(),
       el('p', { id: 'pesan-umum', class: 'pesan', role: 'status', 'aria-live': 'polite' }),
+      d.rekening && d.status !== 'batal' && el('section', { class: 'polos' }, el('h2', {}, 'Cara bayar'),
+        el('div', { class: 'bayar-ke' }, el('p', { class: 'rekening' }, d.rekening),
+          el('button', { class: 'tombol kecil-t', type: 'button', on: { click: salin } }, 'Salin'), salinPesan),
+        el('p', { class: 'kecil' }, 'Sesudah bayar, kirim fotonya lewat tombol “Kirim bukti” di tagihan.')),
+      d.rekening && d.status === 'batal' && el('section', { class: 'polos' }, el('h2', {}, 'Rekening tujuan'), el('p', { class: 'rekening' }, d.rekening)),
       ...kartu,
-      d.rekening && el('section', { class: 'kartu' }, el('h2', {}, 'Rekening tujuan'), el('p', { class: 'rekening' }, d.rekening)),
       kq?.kuesioner && kartuKuesioner(),
-      el('section', { class: 'kartu' }, el('h2', {}, 'Aturan batal & pindah tanggal'), el('p', {}, d.aturan_batal))].filter(Boolean));
+      el('section', { class: 'polos' }, el('h2', {}, 'Aturan batal & pindah tanggal'), el('p', {}, d.aturan_batal))].filter(Boolean);
+    isi.forEach((x, i) => x.style.setProperty('--i', i));
+    main.classList.toggle('muncul', !sudahMuncul);   // gerak masuk hanya saat pertama dibuka
+    sudahMuncul = true;
+    main.replaceChildren(...isi);
   }
 
   async function muat() {

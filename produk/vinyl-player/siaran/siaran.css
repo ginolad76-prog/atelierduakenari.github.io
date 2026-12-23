@@ -1,0 +1,42 @@
+/* Halaman siaran pemilik: memakai warna & tombol dari ../dengar/dengar.css. */
+.siaran { max-width: 760px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.siaran fieldset, .dek > div { min-width: 0; }
+.kepala { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; }
+.kepala h1 { margin: 0; font-size: 22px; }
+.balik { color: var(--fg); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.pendengar { grid-column: 1 / -1; margin: 0; color: var(--aksen); font-size: 15px; }
+.kartu { background: var(--kartu); border-radius: 14px; padding: 18px; }
+.kartu h2 { margin: 0 0 12px; font-size: 18px; }
+.dek { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.dek .piring { width: 100%; }
+.dek .judul { font-size: 24px; margin: 0; }
+.dek .garis { margin-left: 0; }
+@media (max-width: 560px) { .dek { grid-template-columns: minmax(0, 1fr); } .dek .piring { width: min(70vw, 260px); justify-self: center; } }
+.ke { border: 0; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.ke legend { font-size: 14px; color: var(--redup); padding: 0; margin-bottom: 4px; }
+.ke label { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.ke input { width: 20px; height: 20px; accent-color: var(--aksen); }
+.aksi.kiri, .siaran .aksi { justify-content: flex-start; }
+.baris-kepala { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.baris-kepala h2 { margin: 0; }
+.tab { display: flex; gap: 6px; }
+.tab button { min-height: 44px; padding: 0 14px; background: transparent; color: var(--fg); border-color: rgba(217,180,90,.5); }
+.tab button[aria-selected="true"] { background: var(--aksen); color: var(--bg); border-color: var(--aksen); }
+.daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.daftar li { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; }
+.daftar li.aktif { background: rgba(217,180,90,.14); }
+.daftar li.sembunyi .nama { opacity: .55; }
+.daftar .nama { min-width: 0; }
+.daftar .nama b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.daftar .nama small { color: var(--redup); font-size: 14px; }
+.daftar .kosong { display: block; color: var(--redup); padding: 12px 8px; }
+.daftar button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 22px; background: transparent; color: var(--fg); border-color: rgba(217,180,90,.5); font-size: 14px; }
+.daftar .main { padding: 0; font-size: 16px; }
+.isian { display: grid; gap: 6px; font-size: 14px; color: var(--redup); }
+.isian select { width: 100%; min-width: 0; min-height: 48px; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1.5px solid rgba(217,180,90,.5); }
+.tombol-file { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 24px; border: 1.5px solid var(--aksen); font-weight: 600; cursor: pointer; }
+.tombol-file:focus-within { outline: 3px solid var(--fg); outline-offset: 3px; }
+.lembar { width: min(92vw, 560px); max-height: 80dvh; border: 0; border-radius: 16px; background: var(--kartu); color: var(--fg); padding: 18px; }
+.lembar::backdrop { background: rgba(0,0,0,.6); }
+.gagal { min-height: 100dvh; display: grid; place-content: center; text-align: center; gap: 8px; padding: 24px; }
+.tautan { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 24px; text-decoration: none; font-weight: 600; }
