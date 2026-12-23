@@ -104,3 +104,8 @@ Saluran dengar bersama untuk website **Koi**, bukan Kenari. Rancangannya ada di 
 - "Atur urutan" di Semua lagu (siaran) mengubah urutan daftar bawaan website lewat `channel_track_set`.
 - Belum ada: crossfade (Safari iPhone tidak mengizinkan halaman web mengatur volume), jadwal album per jam (perlu perubahan database).
 - Uji: `node produk/vinyl-player/bersama/uji-album.mjs`; `python produk/vinyl-player/uji-album-layar.py pribadi` dan `... siaran`.
+
+## Musik Koi pindah ke repo Koi (23 Des)
+- Halaman siaran dan layar TV sekarang di repo Koi: `siaran/` dan `siaran/tv/` (koi.dkandco.id), login Admin Koi. Alamat lama `siaran/` dan `dengar/` di sini hanya mengantar ke sana.
+- Yang tetap di repo ini: SQL `channel/`, r2-sign mode channel, lagu acara, dan Piringan Pribadi.
+- Piringan Pribadi dan Musik Koi memakai salinan `album.js`, `antrean.js`, `vinyl.js`, `audio.js` masing-masing. Perbaikan bug di satu tempat perlu disalin ke tempat lain.
