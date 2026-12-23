@@ -83,11 +83,11 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
   <a class="b" id="l-rekap" target="_blank" rel="noopener">Rekap tamu &amp; hadiah</a>
   <a class="b" id="l-cap" target="_blank" rel="noopener">Kapsul waktu</a>
   <a class="b" id="l-serah" href="../../serah-terima/index.html?d=contoh-sekar-wisnu" target="_blank" rel="noopener" title="PIN contoh: 123456">Hasil akhir: Serah Terima →</a>
-  <button type="button" id="reset">Kosongkan ucapan uji coba</button>
+  <button type="button" id="reset">Kosongkan ucapan kalian</button>
 </nav>
 <p class="note"><b>Coba juga:</b> buka <b>Tablet check-in</b> di tab lain, cari "Rahman", lalu lihat avatar pixel tamu berjalan masuk di bawah layar TV. Di HP tamu, pilih <b>Kapsul waktu</b> untuk pesan yang baru dibuka setahun lagi.</p>
-<p class="note"><b>Satu ekosistem Dua Kenari:</b> ucapan yang ditulis tamu di <b>Undangan Digital</b> juga terbang ke TV. Setelah acara, buku tamu (PDF) dan poster dimasukkan ke halaman <b>Serah Terima</b> untuk pengantin (contoh Sekar &amp; Wisnu, PIN 123456).</p>
-<p class="note">Semua ini <b>mockup untuk uji coba</b>: belum tersambung ke internet/Supabase. Ucapan yang Anda tulis hanya tersimpan di browser ini. Kode moderasi contoh: <b>demo</b>.</p>
+<p class="note"><b>Satu ekosistem Dua Kenari:</b> ucapan yang ditulis tamu di <b>Undangan Digital</b> juga terbang ke TV saat acara. Setelah acara, buku tamu (PDF) dan poster dimasukkan ke halaman <b>Serah Terima</b> untuk pengantin (contoh Sekar &amp; Wisnu, PIN 123456).</p>
+<p class="note">Silakan dicoba. Tulisan kalian di sini hanya tersimpan di HP atau laptop yang sedang dipakai. Kecuali ucapan di <b>Undangan digital</b>: ucapan itu masuk ke undangan contoh kami dan bisa terbaca pengunjung lain. Kode moderasi contoh: <b>demo</b>.</p>
 
 <script>
   const $ = (s) => document.querySelector(s);
@@ -102,7 +102,7 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
     $('#tv').src = `../tv/index.html?e=${e}&demo=1&mode=${m}&auto=1`;
     $('#hp').src = hp === 'undangan' ? `../../undangan-digital/u/index.html?e=${e}&u=k7x2` : `../tulis/index.html?e=${e}&demo=1`;
     $('#hp-cap').innerHTML = hp === 'undangan'
-      ? 'Undangan digital milik tamu. Ucapan yang ditulis<br>di bagian "Ucapan &amp; doa" juga muncul di TV.'
+      ? 'Undangan digital milik tamu. Di acara kalian nanti,<br>ucapan dari undangan juga muncul di TV.'
       : 'Tamu memindai QR di TV atau meja tamu.<br>Tulis ucapan di sini, lalu lihat ucapan itu muncul di TV.';
     $('#l-mod').href = `../moderasi/index.html?e=${e}&demo=1&k=demo`;
     $('#l-buku').href = `../buku/index.html?e=${e}&demo=1&k=demo`;
