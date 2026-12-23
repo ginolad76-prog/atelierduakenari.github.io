@@ -1,7 +1,7 @@
 // Mesin adegan: lapisan gambar + kamera + partikel untuk semua gaya.
 // - Semua gaya: partikel ringan sesuai gaya, bagian isi muncul saat digulir, ledakan kecil saat layar diketuk,
 //   tombol "Dress code" mengambang, tombol untuk menghentikan gerak hiasan. Tampilan lama tidak diubah.
-// - Gaya yang punya themes/<gaya>/adegan/latar.webp mendapat adegan penuh: sampul berlapis dengan parallax
+// - Gaya yang punya themes/<gaya>/adegan/latar.webp (dan tercatat di PUNYA_LATAR) mendapat adegan penuh: sampul berlapis dengan parallax
 //   (sentuhan + kemiringan HP), pembuka, dan adegan per bagian. Nama lapisan standar (produk/PROMPT-AI-ADEGAN.md):
 //   latar, tengah-kiri, tengah-kanan, depan, pintu, acara (latar bagian jadwal), penutup (latar bagian akhir),
 //   tepi (tanaman di sisi; dicerminkan ke kanan), bawah (bunga di tepi bawah), burung (kawanan burung, topeng alpha).
@@ -24,6 +24,8 @@
     peranakan: 'kelopak', islami: 'bintang', 'cat-air': 'kelopak', scrapbook: 'kelopak', surat: 'kelopak', minimal: null,
     pesta: 'konfeti', 'ulang-tahun-anak': 'konfeti', bioskop: 'bintang', vinyl: 'not', pixel: 'hati',
   };
+  // Styles that own adegan/latar.webp; the others are not probed, so no 404. uji-muat.mjs checks this list against the folders.
+  const PUNYA_LATAR = new Set(['banjar', 'bugis', 'cat-air', 'islami', 'jawa', 'kutai-dayak', 'peranakan', 'scrapbook', 'surat']);
   const ada = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = src; });
   const css = (href) => { if (!document.querySelector(`link[href="${href}"]`)) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href })); };
   const namaBertumpuk = (names) => names.map((n) => `<span class="ad-n" aria-hidden="true">${esc(n)}</span>`).join('<span class="ad-dan" aria-hidden="true">&amp;</span>');
@@ -195,7 +197,7 @@
     const cfg = theme.adegan || {};
     const jenis = 'partikel' in cfg ? cfg.partikel : Object.hasOwn(PARTIKEL, ev.style) ? PARTIKEL[ev.style] : 'kelopak';
     const base = `../themes/${ev.style}/adegan/`;
-    const latar = await ada(base + 'latar.webp');
+    const latar = PUNYA_LATAR.has(ev.style) && await ada(base + 'latar.webp');
     // theme.adegan.lapisan = ['latar', 'acara', 'tepi', ...]: the files this style really has, so nothing else is fetched (no 404s).
     const daftar = Array.isArray(cfg.lapisan) ? cfg.lapisan : null;
     const nama = ['tengah-kiri', 'tengah-kanan', 'depan', 'pintu', 'rumah', 'tepi', 'bawah', 'burung'];
