@@ -96,9 +96,10 @@ with sync_playwright() as p:
     awal(); pg = buka(b, 1280, 860, '#akun'); tunggu(pg, '#akun-staf', 'Rani')
     pg.fill('#staf-email', 'belum@contoh.test'); pg.fill('#staf-nama', 'Sari'); pg.select_option('#staf-peran', 'admin'); pg.click('#staf-tambah button[type=submit]')
     cek('email belum punya akun: pesan jelas di dekat isian', tunggu(pg, '#staf-pesan', 'belum punya akun') and pg.locator('#staf-pesan').get_attribute('role') == 'alert')
-    pg.fill('#staf-email', 'sari@contoh.test'); pg.click('#staf-tambah button[type=submit]')
+    pos = "(()=>{const r=document.querySelector('#staf-tambah button[type=submit]').getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),scrollY,document.fonts.status]})()"
+    pg.fill('#staf-email', 'sari@contoh.test'); p0 = pg.evaluate(pos); pg.click('#staf-tambah button[type=submit]'); p1 = pg.evaluate(pos)
     ok = tunggu(pg, '#akun-staf', 'Sari') and panggil('staf_tambah')[-1] == {'p_email': 'sari@contoh.test', 'p_peran': 'admin', 'p_nama': 'Sari'}
-    if not ok: print('  bukti:', panggil('staf_tambah'), '| pesan:', pg.locator('#staf-pesan').inner_text(), '| tombol mati:', pg.locator('#staf-tambah button[type=submit]').is_disabled(), '| isian:', pg.evaluate("[...document.querySelectorAll('#staf-tambah input,#staf-tambah select')].map(e=>[e.id,e.value,e.validationMessage])"), '| di atas tombol:', pg.evaluate("(()=>{const b=document.querySelector('#staf-tambah button[type=submit]').getBoundingClientRect();const e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return e&&(e.tagName+'#'+e.id+'.'+e.className)})()"))
+    if not ok: print('  bukti: posisi tombol sebelum/sesudah klik', p0, p1, '| panggilan', panggil('staf_tambah'), '| pesan:', pg.locator('#staf-pesan').inner_text(), '| tombol mati:', pg.locator('#staf-tambah button[type=submit]').is_disabled(), '| isian:', pg.evaluate("[...document.querySelectorAll('#staf-tambah input,#staf-tambah select')].map(e=>[e.id,e.value,e.validationMessage])"), '| di atas tombol:', pg.evaluate("(()=>{const b=document.querySelector('#staf-tambah button[type=submit]').getBoundingClientRect();const e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return e&&(e.tagName+'#'+e.id+'.'+e.className)})()"))
     cek('tambah staf: dikirim ke server dengan peran admin', ok)
     cek('isian dikosongkan setelah berhasil', pg.input_value('#staf-email') == '')
     pg.locator('[data-staf=u1] .staf-uang input').check()
