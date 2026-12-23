@@ -79,11 +79,11 @@ export class Pendengar {
 const LAGU_CONTOH = '../contoh/lagu-contoh.mp3';
 const Contoh = {
   muat() {
-    try { const d = JSON.parse(localStorage.getItem('channel-contoh')); if (d?.tracks) return d; } catch {}
+    try { const d = JSON.parse(localStorage.getItem('channel-contoh-2')); if (d?.tracks) return d; } catch {}
     const t = (st, i, title, artist) => ({ id: `${st}-${i}`, station_id: st, title, artist, duration_ms: 20000 /* panjang lagu-contoh.mp3 */, r2_key: `channel/${st}/2026-12-23/0000000${i}-0000-0000-0000-000000000000.mp3`, r2_key_hemat: null, cover_key: null, hidden: false, position: i, rights_class: 'royalty_free_certified' });
-    return { tracks: [t('koi', 1, 'Teh Tarik Sore', 'Dua Koi'), t('koi', 2, 'Karavan Malam', 'Dua Koi'), t('kolam', 1, 'Teh Tarik Sore', 'Dua Koi')], state: {} };
+    return { tracks: [t('koi', 1, 'Teh Tarik Sore', 'Dua Koi'), t('koi', 2, 'Karavan Malam', 'Dua Koi'), t('koi', 3, 'Hujan di Mahakam', 'Tepian'), t('koi', 4, 'Lampu Kota', 'Tepian'), t('koi', 5, 'Pelan-pelan Saja', 'Rumah Kayu'), t('koi', 6, 'Kopi Terakhir', 'Rumah Kayu'), t('kolam', 1, 'Teh Tarik Sore', 'Dua Koi')], state: {} };
   },
-  simpan(d) { localStorage.setItem('channel-contoh', JSON.stringify(d)); },
+  simpan(d) { localStorage.setItem('channel-contoh-2', JSON.stringify(d)); },
   keadaan(d, st) {
     const now = Date.now(), list = d.tracks.filter((t) => t.station_id === st && !t.hidden).sort((a, b) => a.position - b.position);
     const s = d.state[st];
@@ -105,9 +105,9 @@ const Contoh = {
     await new Promise((r) => setTimeout(r, 120));
     const d = this.muat();
     if (fn === 'channel_now') return this.keadaan(d, a.p_station);
-    if (fn === 'channel_library') return { tracks: d.tracks.filter((t) => t.station_id === a.p_station), listeners: 2, stations: [{ id: 'koi', judul: 'Koi', aktif: true }, { id: 'kolam', judul: 'Kolam Koi', aktif: true }], now: this.keadaan(d, a.p_station) };
+    if (fn === 'channel_library') return { tracks: d.tracks.filter((t) => t.station_id === a.p_station).sort((x, y) => x.position - y.position), listeners: 2, stations: [{ id: 'koi', judul: 'Koi', aktif: true }, { id: 'kolam', judul: 'Kolam Koi', aktif: true }], now: this.keadaan(d, a.p_station) };
     if (fn === 'channel_track_add') { const t = { id: `${a.p_station}-${Date.now()}`, station_id: a.p_station, title: a.p_title, artist: a.p_artist || '', duration_ms: a.p_duration_ms, r2_key: a.p_r2_key, r2_key_hemat: null, cover_key: null, hidden: false, position: d.tracks.length + 1, rights_class: a.p_rights }; d.tracks.push(t); this.simpan(d); return t; }
-    if (fn === 'channel_track_set') { const t = d.tracks.find((x) => x.id === a.p_id); if (a.p_hidden !== null) t.hidden = a.p_hidden; this.simpan(d); return t; }
+    if (fn === 'channel_track_set') { const t = d.tracks.find((x) => x.id === a.p_id); if (a.p_hidden !== null) t.hidden = a.p_hidden; if (a.p_position !== null) t.position = a.p_position; if (a.p_title) t.title = a.p_title; if (a.p_artist !== null) t.artist = a.p_artist; this.simpan(d); return t; }
     if (fn === 'channel_command') {
       const now = Date.now();
       for (const st of a.p_stations) {

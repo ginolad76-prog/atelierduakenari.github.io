@@ -9,10 +9,10 @@
 <title>Piringan Pribadi</title>
 <link rel="stylesheet" href="../bersama/vinyl.css">
 <link rel="stylesheet" href="../tamu.css">
-<link rel="stylesheet" href="pribadi.css?v=18">
+<link rel="stylesheet" href="pribadi.css?v=19">
 <link rel="stylesheet" href="../bersama/interaksi.css">
 <script src="../../undangan-digital/config.js"></script>
-<script type="module" src="pribadi.js?v=18"></script>
+<script type="module" src="pribadi.js?v=19"></script>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 <script src="../../bersama/pegas.js" defer></script>
@@ -26,7 +26,8 @@
   </header>
   <section class="dek" aria-label="Pemutar piringan">
     <div id="tt"></div>
-    <div class="sekarang"><p class="judul" id="judul">&nbsp;</p><p class="artis-kini" id="artis-kini"></p></div>
+    <div class="sekarang"><p class="judul" id="judul">&nbsp;</p><p class="artis-kini" id="artis-kini"></p>
+      <button type="button" class="atur suka" id="suka-kini" aria-pressed="false" aria-label="Tambah ke Lagu Disukai" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.3 13a5 5 0 0 1 7.1-7l.6.6.6-.6a5 5 0 0 1 7.1 7z"/></svg></button></div>
     <div class="garis-waktu">
       <input type="range" class="geser" id="geser" min="0" max="1000" value="0" step="1" aria-label="Posisi lagu">
       <p class="waktu mono" id="waktu">0:00 / 0:00</p>
@@ -42,6 +43,8 @@
     </div>
     <div class="alat">
       <button type="button" class="alat-btn teks" id="karaoke" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-6 8a6 6 0 0 0 5 5.9V20H8v2h8v-2h-3v-3.1A6 6 0 0 0 18 11h-2a4 4 0 0 1-8 0Z"/></svg>Karaoke</button>
+      <button type="button" class="alat-btn teks" id="antrean"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h10v2H4zm0 5h10v2H4zm12-4.5v7l5.5-3.5z"/></svg>Antrean</button>
+      <button type="button" class="alat-btn teks" id="timer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.3 3a9 9 0 1 0 8.7 11.2A7.5 7.5 0 0 1 12.3 3z"/></svg><span id="timer-teks">Timer tidur</span></button>
       <button type="button" class="alat-btn teks" id="layar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zm2 2v8h14V7zM8 19h8v2H8z"/></svg><span id="layar-teks">Mode layar</span></button>
     </div>
     <div class="lirik-blok" id="lirik-blok" hidden>
@@ -59,27 +62,36 @@
     <input type="search" id="cari" class="cari" placeholder="Cari judul atau artis" autocomplete="off" aria-label="Cari lagu">
     <div class="tab-rak" role="tablist" aria-label="Kelompokkan">
       <button type="button" role="tab" data-tab="semua" aria-selected="true">Semua</button>
+      <button type="button" role="tab" data-tab="rak" aria-selected="false">Album</button>
       <button type="button" role="tab" data-tab="artis" aria-selected="false">Artis</button>
       <button type="button" role="tab" data-tab="jenis" aria-selected="false">Jenis</button>
-      <button type="button" role="tab" data-tab="rak" aria-selected="false">Rak</button>
     </div>
     <div class="kepala-grup" id="kepala-grup" hidden>
       <button type="button" class="kembali" id="kembali" aria-label="Kembali ke daftar kelompok">‹</button>
       <div class="min0"><h3 id="nama-grup"></h3><p class="jumlah" id="jumlah-grup"></p></div>
       <button type="button" class="putar-grup" id="putar-grup">▶ Putar semua</button>
     </div>
+    <div class="kepala-album" id="kepala-album" hidden>
+      <button type="button" class="kembali" id="album-kembali" aria-label="Kembali ke semua album">‹</button>
+      <div class="album-atas"><div id="album-sampul"></div>
+        <div class="min0"><h3 id="album-nama"></h3><p class="album-catatan" id="album-catatan"></p><p class="jumlah" id="album-jumlah"></p></div></div>
+      <div class="album-aksi"><button type="button" class="putar-grup" id="album-putar">▶ Putar</button><button type="button" class="garis-btn" id="album-acak">Putar acak</button></div>
+      <div class="album-aksi kecil"><button type="button" class="garis-btn" id="album-tambah">+ Pilih lagu</button><button type="button" class="garis-btn" id="album-susun" aria-pressed="false">Atur urutan</button><button type="button" class="garis-btn" id="album-ubah">Ubah album</button></div>
+    </div>
     <ul class="kelompok" id="kelompok" hidden></ul>
+    <select id="urutkan" class="urutkan" aria-label="Urutkan lagu"><option value="judul">Urut judul A–Z</option><option value="artis">Urut artis A–Z</option></select>
     <ol class="daftar" id="daftar"><li class="skeleton">Memuat lagu…</li></ol>
-    <p class="catatan">Tersimpan di cloud, hanya akun Anda yang bisa membukanya. MP3 atau M4A, maks 30 MB. Nama file "Artis - Judul.m4a" jadi judul lagu, dan gambar dengan nama sama jadi sampulnya. Ketuk ⋯ di lagu untuk mengatur jenis dan rak.</p>
+    <p class="catatan">Tersimpan di cloud, cuma kamu yang bisa membukanya. MP3 atau M4A, maks 30 MB. Nama file "Artis - Judul.m4a" jadi judul lagu, dan gambar dengan nama sama jadi sampulnya. Ketuk ⋯ di lagu untuk mengatur jenis dan album.</p>
   </section>
   <dialog class="lembar" id="lembar" aria-labelledby="lembar-judul" data-pegas="lembar">
     <form method="dialog" id="form-lembar">
       <p class="lembar-artis" id="lembar-artis"></p>
       <h3 id="lembar-judul"></h3>
+      <div class="album-aksi kecil"><button type="button" class="garis-btn" id="lembar-depan">Putar berikutnya</button><button type="button" class="garis-btn" id="lembar-antre">Tambah ke antrean</button></div>
       <label class="isian"><span>Jenis lagu</span><input id="isi-jenis" list="daftar-jenis" maxlength="40" placeholder="misalnya R&amp;B, Pop, Jazz" autocomplete="off"></label>
       <datalist id="daftar-jenis"></datalist>
-      <fieldset class="isian"><legend>Masuk rak</legend><div id="pilih-rak" class="pilih-rak"></div>
-        <input id="rak-baru" maxlength="40" placeholder="+ Rak baru, misalnya Santai malam" autocomplete="off"></fieldset>
+      <fieldset class="isian"><legend>Masuk album</legend><div id="pilih-rak" class="pilih-rak"></div>
+        <input id="rak-baru" maxlength="40" placeholder="+ Album baru, misalnya Santai malam" aria-label="Nama album baru" autocomplete="off"></fieldset>
       <div class="lembar-tombol">
         <button type="button" class="hapus-lagu" id="hapus-lagu">Hapus lagu</button>
         <button type="button" class="batal" id="batal-lembar">Batal</button>
@@ -87,6 +99,43 @@
       </div>
     </form>
   </dialog>
+  <dialog class="lembar" id="lembar-album" aria-labelledby="album-judul" data-pegas="lembar">
+    <form method="dialog" id="form-album">
+      <h3 id="album-judul">Album baru</h3>
+      <label class="isian"><span>Nama album</span><input id="album-isi-nama" maxlength="60" required placeholder="misalnya Santai malam" autocomplete="off"></label>
+      <label class="isian"><span>Catatan (boleh kosong)</span><input id="album-isi-catatan" maxlength="160" autocomplete="off"></label>
+      <div class="isian" id="album-foto-blok"><span>Sampul</span><div class="album-aksi kecil">
+        <label class="garis-btn"><input type="file" id="album-foto" accept="image/jpeg,image/png,image/webp" class="sr">Pilih foto</label>
+        <button type="button" class="garis-btn" id="album-foto-hapus">Pakai sampul otomatis</button></div><span id="album-foto-info" role="status"></span></div>
+      <div class="lembar-tombol">
+        <button type="button" class="hapus-lagu" id="album-hapus">Hapus album</button>
+        <button type="button" class="batal" id="album-batal">Batal</button>
+        <button type="submit" class="simpan" id="album-simpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="lembar" id="lembar-pilih" aria-labelledby="pilih-judul">
+    <form method="dialog" id="form-pilih">
+      <h3 id="pilih-judul">Pilih lagu</h3>
+      <input type="search" id="pilih-cari" class="cari" placeholder="Cari judul atau artis" aria-label="Cari lagu untuk album" autocomplete="off">
+      <button type="button" class="garis-btn" id="pilih-semua">Pilih semua</button>
+      <ul class="pilih-daftar" id="pilih-daftar"></ul>
+      <div class="lembar-tombol"><button type="button" class="batal" id="pilih-batal">Nanti saja</button><button type="submit" class="simpan" id="pilih-simpan" disabled>Masukkan</button></div>
+    </form>
+  </dialog>
+  <dialog class="lembar" id="lembar-antrean" aria-labelledby="antrean-judul"><form method="dialog">
+    <h3 id="antrean-judul">Antrean</h3><p class="album-catatan" id="antrean-kini"></p>
+    <ul class="pilih-daftar daftar" id="antrean-daftar"></ul>
+    <div class="lembar-tombol"><button type="button" class="batal" id="antrean-simpan">Simpan jadi album</button><button type="button" class="simpan" id="antrean-tutup">Tutup</button></div>
+  </form></dialog>
+  <dialog class="lembar" id="lembar-timer" aria-labelledby="timer-judul"><form method="dialog">
+    <h3 id="timer-judul">Matikan musik setelah</h3>
+    <div class="album-aksi kecil"><button type="button" class="garis-btn" data-tidur="15">15 menit</button><button type="button" class="garis-btn" data-tidur="30">30 menit</button><button type="button" class="garis-btn" data-tidur="60">1 jam</button><button type="button" class="garis-btn" data-tidur="120">2 jam</button><button type="button" class="garis-btn" data-tidur="lagu">Habis lagu ini</button><button type="button" class="garis-btn" data-tidur="0" id="timer-mati" hidden>Batalkan timer</button></div>
+    <div class="lembar-tombol"><button type="button" class="batal" id="timer-tutup">Tutup</button></div>
+  </form></dialog>
+  <div class="mini" id="mini" aria-label="Pemutar kecil" role="region"><button type="button" class="mini-info" id="mini-info" aria-label="Kembali ke piringan"><span class="sampul-kecil" id="mini-sampul"></span><span class="t"><strong id="mini-judul"></strong><small id="mini-artis"></small></span></button>
+    <button type="button" class="t-btn tombol-mini" id="mini-putar" aria-label="Putar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ik-play" d="M8 5.5v13l11-6.5z"/><g class="ik-pause"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></g></svg></button>
+    <button type="button" class="t-btn" id="mini-berikut" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6h2v12h-2zM14 12 5 18V6z"/></svg></button></div>
   <footer class="kaki"><span id="contoh" class="contoh" hidden>Contoh</span><button type="button" class="keluar" id="keluar">Keluar</button></footer>
 </main>
 <section class="tv" id="tv" aria-label="Mode layar" hidden>

@@ -9,9 +9,9 @@
 <title>Siaran Channel Koi</title>
 <link rel="stylesheet" href="../bersama/vinyl.css">
 <link rel="stylesheet" href="../dengar/dengar.css?v=2">
-<link rel="stylesheet" href="siaran.css?v=2">
+<link rel="stylesheet" href="siaran.css?v=6">
 <script src="../../undangan-digital/config.js"></script>
-<script type="module" src="siaran.js?v=5"></script>
+<script type="module" src="siaran.js?v=6"></script>
 </head>
 <body>
 <main class="siaran" id="siaran" aria-busy="true" hidden>
@@ -27,14 +27,25 @@
       <p class="eyebrow" id="mode">Daftar lagu Koi</p>
       <h2 class="judul" id="judul">&nbsp;</h2>
       <p class="artis" id="artis">&nbsp;</p>
-      <div class="garis" aria-hidden="true"><span id="garis"></span></div>
-      <div class="aksi">
+      <input type="range" class="geser" id="geser" min="0" max="1000" value="0" aria-label="Posisi lagu yang disiarkan" disabled>
+      <p class="waktu" id="waktu">0:00 / 0:00</p>
+      <div class="aksi kendali">
+        <button type="button" class="kedua" id="sebelum" disabled>Sebelumnya</button>
         <button type="button" class="utama" id="putar" disabled>Mulai siaran</button>
-        <button type="button" class="kedua" id="berikut" disabled>Lagu berikutnya</button>
+        <button type="button" class="kedua" id="berikut" disabled>Berikutnya</button>
+        <button type="button" class="kedua pilihan" id="acak" aria-pressed="false">Acak</button>
+        <button type="button" class="kedua pilihan" id="ulang" aria-pressed="false">Ulang lagu ini</button>
         <button type="button" class="kedua" id="selesai" disabled>Kembalikan ke daftar bawaan</button>
       </div>
+      <label class="isian timer"><span>Berhenti otomatis</span><select id="timer"><option value="0">Tidak</option><option value="lagu">Setelah lagu ini</option><option value="30">30 menit</option><option value="60">1 jam</option><option value="120">2 jam</option><option value="240">4 jam</option></select></label>
+      <p class="catatan" id="timer-sisa"></p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </div>
+  </section>
+
+  <section class="kartu" aria-labelledby="judul-antrean">
+    <div class="baris-kepala"><h2 id="judul-antrean">Antrean</h2><button type="button" class="kedua" id="antrean-simpan" disabled>Simpan jadi album</button></div>
+    <ol class="daftar antrean" id="antrean"></ol>
   </section>
 
   <section class="kartu" aria-labelledby="judul-pustaka">
@@ -42,8 +53,16 @@
       <h2 id="judul-pustaka">Perpustakaan Channel</h2>
       <p class="catatan">Diputar di beranda Koi dan Kolam Koi.</p>
     </div>
+    <div class="tab" role="tablist" aria-label="Perpustakaan"><button type="button" role="tab" data-lihat="semua" aria-selected="true">Semua lagu</button><button type="button" role="tab" data-lihat="album" aria-selected="false">Album</button></div>
+    <div id="album-kepala" class="album-kepala" hidden>
+      <div class="baris-album"><button type="button" class="kedua bulat" id="album-kembali" aria-label="Kembali ke semua album">‹</button><div class="nama"><b id="album-nama"></b><small id="album-jumlah"></small></div></div>
+      <div class="aksi"><button type="button" class="utama" id="album-siar">Siarkan album</button><button type="button" class="kedua" id="album-acak">Siarkan acak</button><button type="button" class="kedua" id="album-pilih">+ Pilih lagu</button><button type="button" class="kedua" id="album-ubah">Ubah album</button></div>
+    </div>
+    <div class="alat-daftar"><input type="search" id="cari" class="cari" placeholder="Cari judul atau artis" aria-label="Cari lagu" autocomplete="off"><button type="button" class="kedua pilihan" id="susun" aria-pressed="false">Atur urutan</button></div>
+    <p class="status" id="pustaka-status" role="status" aria-live="polite"></p>
+    <ul class="kartu-album" id="kartu-album" hidden></ul>
     <ol class="daftar" id="daftar"><li class="kosong">Memuat lagu…</li></ol>
-    <p class="catatan">Lagu yang tidak disembunyikan diputar bergiliran sebagai daftar bawaan saat kamu tidak menyiar. Ketuk ▶ untuk menyiarkan lagu itu sekarang.</p>
+    <p class="catatan" id="catatan-daftar">Kalau kamu tidak menyiar, website memutar daftar ini bergiliran sesuai urutannya. Mengubah urutan bisa membuat lagu di website pindah saat itu juga. Ketuk ▶ untuk menyiarkan lagu.</p>
   </section>
 
   <section class="kartu" aria-labelledby="judul-tambah">
@@ -63,6 +82,29 @@
     <p class="catatan">Nama file "Artis - Judul.mp3" jadi judul lagu. Maksimal 30 MB per lagu. Lagu acara pernikahan dan lagu pribadi tidak bisa masuk Channel.</p>
   </section>
 
+  <dialog class="lembar" id="lembar-lagu" aria-labelledby="lagu-kepala"><form method="dialog" id="form-lagu" class="isi-lembar">
+    <h2 id="lagu-kepala">Atur lagu</h2>
+    <div class="aksi"><button type="button" class="kedua" id="lagu-depan">Putar berikutnya</button><button type="button" class="kedua" id="lagu-antre">Tambah ke antrean</button></div>
+    <label class="isian"><span>Judul</span><input id="lagu-judul" maxlength="120" required autocomplete="off"></label>
+    <label class="isian"><span>Artis</span><input id="lagu-artis" maxlength="120" autocomplete="off"></label>
+    <fieldset class="ke"><legend>Masuk album</legend><div id="lagu-album" class="ke"></div></fieldset>
+    <label class="isian"><span>Album baru</span><input id="lagu-album-baru" maxlength="60" placeholder="misalnya Sore santai" autocomplete="off"></label>
+    <div class="aksi"><button type="submit" class="utama">Simpan</button><button type="button" class="kedua" data-tutup>Batal</button><button type="button" class="kedua" id="lagu-sembunyi">Sembunyikan dari website</button></div>
+  </form></dialog>
+  <dialog class="lembar" id="lembar-album" aria-labelledby="album-judul"><form method="dialog" id="form-album" class="isi-lembar">
+    <h2 id="album-judul">Album baru</h2>
+    <label class="isian"><span>Nama album</span><input id="album-isi-nama" maxlength="60" required placeholder="misalnya Sore santai" autocomplete="off"></label>
+    <label class="isian"><span>Catatan (boleh kosong)</span><input id="album-isi-catatan" maxlength="160" autocomplete="off"></label>
+    <div class="aksi"><button type="submit" class="utama" id="album-simpan">Simpan</button><button type="button" class="kedua" data-tutup>Batal</button><button type="button" class="kedua" id="album-hapus">Hapus album</button></div>
+  </form></dialog>
+  <dialog class="lembar" id="lembar-pilih" aria-labelledby="pilih-judul"><form method="dialog" id="form-pilih" class="isi-lembar">
+    <h2 id="pilih-judul">Pilih lagu</h2>
+    <input type="search" id="pilih-cari" class="cari" placeholder="Cari judul atau artis" aria-label="Cari lagu untuk album" autocomplete="off">
+    <button type="button" class="kedua" id="pilih-semua">Pilih semua</button>
+    <ul class="daftar pilih" id="pilih-daftar"></ul>
+    <div class="aksi"><button type="submit" class="utama" id="pilih-simpan" disabled>Masukkan</button><button type="button" class="kedua" data-tutup>Nanti saja</button></div>
+  </form></dialog>
+  <div class="mini" id="mini" role="region" aria-label="Pemutar kecil"><button type="button" id="mini-judul"></button><button type="button" class="utama" id="mini-putar">Jeda</button><button type="button" class="kedua" id="mini-berikut" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6h2v12h-2zM14 12 5 18V6z"/></svg></button></div>
   <dialog class="lembar" id="lembar" aria-labelledby="lembar-judul">
     <form method="dialog">
       <h2 id="lembar-judul">Piringan Pribadi</h2>
