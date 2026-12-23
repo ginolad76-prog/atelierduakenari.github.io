@@ -97,8 +97,12 @@ with sync_playwright() as p:
     pg.fill('#staf-email', 'belum@contoh.test'); pg.fill('#staf-nama', 'Sari'); pg.select_option('#staf-peran', 'admin'); pg.click('#staf-tambah button[type=submit]')
     cek('email belum punya akun: pesan jelas di dekat isian', tunggu(pg, '#staf-pesan', 'belum punya akun') and pg.locator('#staf-pesan').get_attribute('role') == 'alert')
     # Enter, bukan klik: di GitHub (Linux) bilah gulir muncul/hilang saat klik, tombol bergeser 7 px dan klik jatuh di luar tombol.
-    pg.fill('#staf-email', 'sari@contoh.test'); pg.press('#staf-email', 'Enter')
-    cek('tambah staf: dikirim ke server dengan peran admin', tunggu(pg, '#akun-staf', 'Sari') and panggil('staf_tambah')[-1] == {'p_email': 'sari@contoh.test', 'p_peran': 'admin', 'p_nama': 'Sari'})
+    pg.evaluate("window.__kirim=0; document.querySelector('#staf-tambah').addEventListener('submit',()=>window.__kirim++,true)")
+    kd = "[document.querySelector('#staf-tambah button[type=submit]').disabled, window.__kirim, document.querySelector('#staf-pesan').textContent.slice(0,20), document.activeElement && document.activeElement.id]"
+    pg.fill('#staf-email', 'sari@contoh.test'); k0 = pg.evaluate(kd); pg.press('#staf-email', 'Enter'); pg.wait_for_timeout(300); k1 = pg.evaluate(kd)
+    ok = tunggu(pg, '#akun-staf', 'Sari') and panggil('staf_tambah')[-1] == {'p_email': 'sari@contoh.test', 'p_peran': 'admin', 'p_nama': 'Sari'}
+    if not ok: print('  bukti [tombol mati, jumlah submit, pesan, fokus] sebelum/sesudah Enter:', k0, k1, '| panggilan', panggil('staf_tambah'), '| error halaman', pg.err[:3])
+    cek('tambah staf: dikirim ke server dengan peran admin', ok)
     cek('isian dikosongkan setelah berhasil', pg.input_value('#staf-email') == '')
     pg.locator('[data-staf=u1] .staf-uang input').check()
     cek('manajer: sakelar lihat uang dikirim', tunggu(pg, '#akun-staf', 'Rani') and any(x == {'p_user': 'u1', 'p_peran': 'manajer', 'p_uang': True} for x in panggil('staf_ubah')))
