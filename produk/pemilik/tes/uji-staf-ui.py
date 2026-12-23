@@ -101,7 +101,7 @@ with sync_playwright() as p:
     kd = "[document.querySelector('#staf-tambah button[type=submit]').disabled, window.__kirim, document.querySelector('#staf-pesan').textContent.slice(0,20), document.activeElement && document.activeElement.id]"
     pg.fill('#staf-email', 'sari@contoh.test'); k0 = pg.evaluate(kd); pg.press('#staf-email', 'Enter'); pg.wait_for_timeout(300); k1 = pg.evaluate(kd)
     ok = tunggu(pg, '#akun-staf', 'Sari') and panggil('staf_tambah')[-1] == {'p_email': 'sari@contoh.test', 'p_peran': 'admin', 'p_nama': 'Sari'}
-    if not ok: print('  bukti [tombol mati, jumlah submit, pesan, fokus] sebelum/sesudah Enter:', k0, k1, '| panggilan', panggil('staf_tambah'), '| error halaman', pg.err[:3])
+    if not ok: print('  bukti [tombol mati, jumlah submit, pesan, fokus] sebelum/sesudah Enter:', k0, k1, '| panggilan', panggil('staf_tambah'), '| error halaman', pg.err[:3], '| lanjut:', pg.evaluate("(()=>{const f=document.querySelector('#staf-tambah');const r={jumlahForm:document.querySelectorAll('#staf-tambah').length,jumlahEmail:document.querySelectorAll('#staf-email').length,emailDiFormIni:document.querySelector('#staf-email').form===f,tersambung:f.isConnected,sah:f.checkValidity(),onsubmit:typeof f.onsubmit,tersembunyi:!f.offsetParent};f.requestSubmit();r.submitSesudahRequest=window.__kirim;return r})()"))
     cek('tambah staf: dikirim ke server dengan peran admin', ok)
     cek('isian dikosongkan setelah berhasil', pg.input_value('#staf-email') == '')
     pg.locator('[data-staf=u1] .staf-uang input').check()
