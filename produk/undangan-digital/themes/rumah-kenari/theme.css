@@ -1,4 +1,4 @@
-/* Rumah Kenari: a grand house in a garden, line-drawn in cream and olive. Layout comes from engine/film.css; here only colour, type and
+/* Rumah Kenari: a grand house in a garden, line-drawn in ivory under bottle-green roofs, with burgundy flowers. Layout comes from engine/film.css; here only colour, type and
    what makes this house itself: a daylight cover with the names in the sky, window arches, green rooms edged with a lattice. */
 .theme-rumah-kenari{
   --bg:#F6EEDF; --fg:#2F3128; --muted:#5A5B4C; --accent:#36472F; --on-accent:#F7F0DC; --card:#FCF7EC; --line:rgba(54,71,47,.28);
@@ -8,7 +8,7 @@
   color-scheme:light; font-synthesis:none; /* Marcellus has one weight: never fake a bold */
 }
 .theme-rumah-kenari :is(h1,h2,h3,.btn,.names,.closing-names,.cover-names,.cover-to b){font-weight:400!important}
-.theme-rumah-kenari .fl-latar::before{opacity:.14;filter:none}
+.theme-rumah-kenari .fl-latar::before{opacity:.12;filter:sepia(.75)}
 /* cover: daylight, the names stand in the sky above the roof */
 .theme-rumah-kenari .cover{background:#efe6d2}
 .theme-rumah-kenari .fl-pintu{animation:none}
@@ -35,13 +35,13 @@
 .theme-rumah-kenari .sec.countdown::before{background:linear-gradient(rgba(250,244,230,.92),rgba(250,244,230,.6) 60%,rgba(250,244,230,0))}
 .theme-rumah-kenari .fl-list{height:34px;object-fit:cover;opacity:.75}
 .theme-rumah-kenari .sec.quote cite{letter-spacing:.02em}
-/* ornaments: the garland is the full width of the paper, its own lamps included */
+/* ornaments: the garland is the full width of the paper */
 .rk-untaian{left:50%;width:min(100vw,560px);margin-left:calc(min(100vw,560px) / -2)}
-.theme-rumah-kenari .sec.couple{padding-top:calc(min(100vw,560px)*.5)}
+.theme-rumah-kenari .sec.couple{padding-top:calc(min(100vw,560px)*.46)}
 .rk-buket-ki{left:-46px;bottom:-14px;width:min(46%,210px)}
 .rk-buket-ka{right:-46px;bottom:-14px;width:min(46%,210px)}
-.rk-anggrek-ki{left:-26px;width:122px}
-.rk-anggrek-ka{right:-26px;width:122px}
+.rk-sulur-ki{left:-34px;width:104px}
+.rk-sulur-ka{right:-34px;width:104px}
 .theme-rumah-kenari .sec.guide{padding-top:120px}
 .theme-rumah-kenari .story-foto{border-radius:999px 999px 0 0}
 .theme-rumah-kenari .fl-pulang{aspect-ratio:9/13}

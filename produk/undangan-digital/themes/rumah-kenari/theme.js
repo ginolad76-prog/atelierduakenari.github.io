@@ -1,5 +1,5 @@
 // Rumah Kenari: tamu datang ke rumah besar di tengah taman, pintunya dibuka, dan aula bertangga menyambut dengan foto pasangan.
-// Satu film pustaka studio (keluarga kenari); susunannya di engine/film.js.
+// Film pustaka studio dengan rona sendiri (atap hijau botol, dinding gading, bunga marun); hiasannya dirangkai dari beberapa keluarga. Susunan di engine/film.js.
 window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
   const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '../engine/film.css' });
   const milikku = document.querySelector('link[href$="themes/rumah-kenari/theme.css"]');
@@ -8,7 +8,7 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
 }).then(() => {
   const kisi = (o) => o('kisi', 'fl-list fl-list-atas') + o('kisi', 'fl-list fl-list-bawah');
   const buket = (o) => o('buket', 'rk-buket-ki fl-ayun', '--t:9s', 'naik') + o('buket-ka', 'rk-buket-ka fl-ayun', '--t:10s;--d:-4s', 'naik');
-  const anggrek = (o) => o('anggrek-ka', 'rk-anggrek-ki fl-gantung fl-goyang', '', 'turun') + o('anggrek', 'rk-anggrek-ka fl-gantung fl-goyang', '--d:-4s', 'turun');
+  const sulur = (o) => o('sulur', 'rk-sulur-ki fl-gantung fl-goyang', '', 'turun') + o('sulur-ka', 'rk-sulur-ka fl-gantung fl-goyang', '--d:-4s', 'turun');
   window.UNDANGAN_THEME = DK_FILM({
     gaya: 'rumah-kenari',
     fonts: 'https://fonts.googleapis.com/css2?family=Marcellus&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap',
@@ -22,11 +22,11 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
       '.sec.couple': o('untaian', 'rk-untaian fl-gantung', '', 'turun') + buket(o),
       '.sec.story': buket(o),
       '.sec.gallery': kisi(o),
-      '.sec.guide': anggrek(o),
+      '.sec.guide': sulur(o),
       '.sec.rsvp': o('taman', 'fl-wayang', '', 'naik'),
       '.sec.wishes': buket(o),
       '.sec.gift': kisi(o),
-      '.sec.closing': anggrek(o),
+      '.sec.closing': sulur(o),
     }),
   });
 });
