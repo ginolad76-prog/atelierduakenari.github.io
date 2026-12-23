@@ -63,7 +63,8 @@
   addEventListener('pointerdown', (e) => {
     bukaAudio();
     const el = e.target.closest?.('button, .btn, [role="radio"], label.mj-foto');
-    if (el && !el.disabled) { catat(el); hapticIos(); }
+    // tautan tanpa haptic: klik lewat kode saat jari menyentuh membuat Safari iPhone batal pindah halaman
+    if (el && !el.disabled) { catat(el); if (!el.matches('a[href]')) hapticIos(); }
   }, { passive: true });
   addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { bukaAudio(); catat(e.target.closest?.('button, .btn')); } });
 
