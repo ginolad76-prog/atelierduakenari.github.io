@@ -1,0 +1,8 @@
+/* Huruf merek Dua Kenari, dimuat dari situs sendiri. Judul: DM Serif Display. Isi, harga, tombol, formulir: Jost. Logo & slogan: Cormorant miring. Aksen (satu kata saja): Alex Brush. */
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Jost';src:url(jost.woff2) format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url(cormorant-miring.woff2) format('woff2');font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:'Alex Brush';src:url(alex-brush.woff2) format('woff2');font-weight:400;font-display:swap}
+/* cadangan selebar huruf asli, supaya halaman tidak bergeser */
+@font-face{font-family:'Jost Cadangan';src:local('Arial'),local('Roboto'),local('Helvetica Neue');size-adjust:94.7%;ascent-override:113%;descent-override:39.6%;line-gap-override:0%}
+@font-face{font-family:'DM Cadangan';src:local('Georgia'),local('Noto Serif');size-adjust:100.8%;ascent-override:102.8%;descent-override:33.2%;line-gap-override:0%}

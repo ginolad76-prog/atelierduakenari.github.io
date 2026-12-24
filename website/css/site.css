@@ -1,6 +1,6 @@
 /* Atelier Dua Kenari · website. HP dulu. */
 :root{--m:#5E1C26;--m2:#4A1520;--m3:#3A1219;--g:#D2A955;--g2:#866626;--c:#F4F0E2;--c2:#FBF6EC;--ink:#2A1A1C;--mut:#6B5A4E;--line:#E3D8C3;
-  --fd:'DM Serif Display',Georgia,serif;--fi:'Cormorant Garamond',Georgia,serif;--fb:'Jost',system-ui,sans-serif;--r:22px;--hh:64px}
+  --fd:'DM Serif Display','DM Cadangan',Georgia,serif;--fi:'Cormorant Garamond',Georgia,serif;--fb:'Jost','Jost Cadangan',system-ui,sans-serif;--r:22px;--hh:64px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 8px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--c2);color:var(--ink);font:400 17px/1.65 var(--fb);overflow-x:hidden}
@@ -386,3 +386,5 @@ p,li,summary{text-wrap:pretty}
 .lipat[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 @media (max-width:859px){.sec{padding-block:56px}.kalimat{padding-block:48px}}
 @media (min-width:860px){.lipat[open]>summary{display:none}}
+/* aksen tulisan tangan: hanya kata "selamanya." di pembuka */
+.hero h1 em{display:inline-block;padding:.12em .1em 0 0;font:400 1.36em/.72 'Alex Brush',var(--fi);letter-spacing:0}
