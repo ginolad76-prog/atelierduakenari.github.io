@@ -13,6 +13,8 @@ for f in ('index.html', 'website/index.html'):
     cek(f'{f}: judul, deskripsi, canonical, tanpa noindex', '<title>' in t and 'name="description"' in t and 'rel="canonical" href="https://kenari.dkandco.id/website/"' in t and 'noindex' not in t)
     b = Path(g[1]).read_bytes() if g and Path(g[1]).exists() else b''
     cek(f'{f}: gambar tautan ada, 1200x630, < 300 KB', b and ukuran_jpg(b) == (1200, 630) and len(b) < 300_000)
+t = Path('website/index.html').read_text(encoding='utf-8')
+cek('DP 50%, lunas H-7 (keputusan pemilik 16 Des 2026, sama dengan uang_aturan)', 'DP 50% untuk mengunci tanggal, pelunasan paling lambat 7 hari sebelum acara' in t and 'DP 30%' not in t)
 with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
     pg = b.new_page(viewport={'width': 360, 'height': 780}); pg.goto(f'{BASE}/'); pg.wait_for_url('**/website/', timeout=8000)
