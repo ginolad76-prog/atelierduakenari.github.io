@@ -99,6 +99,8 @@ Tamu dengan link pribadi (`&u=<kode>`) melihat "QR check-in di lokasi" di bawah 
 
 ## Menambah gaya baru
 
+**Tema berfilm (cara tercepat).** Pustaka studio punya puluhan film dengan susunan sama: pembuka, dunia, bingkai kosong. Pakai `engine/film.js` + `engine/film.css` seperti `themes/rumah-kenari/`: theme.js cukup berisi nama berkas film dan hiasan per bagian, theme.css cukup warna dan huruf. Cek `sample_aspect_ratio` filmnya dulu: yang 1080x1080 berpiksel 9:16 harus ditegakkan.
+
 Buat folder `themes/<gaya>/` berisi:
 - `theme.css`: variabel warna/huruf dan dekorasi, dengan awalan `.theme-<gaya>`.
 - `theme.js`: mendaftarkan `window.UNDANGAN_THEME = { fonts, openLabel, open(stage, ev, guest), music? }`. Fungsi `open` mengembalikan Promise yang selesai saat momen pembuka berakhir.

@@ -517,9 +517,22 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   }
 
   const f = () => $('#form-acara').elements;
+  // Styles with their own colour choices (preset.warna) show those instead of free colour pickers, which would clash with the painting.
+  function palet(dipilih = '') {
+    const w = preset[f().gaya.value].warna;
+    $('#palet').hidden = !w; $('#warna-bebas').hidden = !!w; $('#reset-warna').hidden = !!w;
+    $('#palet-isi').replaceChildren(...(w || []).map((x) => {
+      const i = el('input', { type: 'radio', name: 'warna', value: x.id, checked: x.id === dipilih });
+      i.onchange = () => { f().accent.value = x.accent; pratinjau(); };
+      const c = el('i'); c.style.background = x.accent;
+      return el('label', {}, i, c, x.nama);
+    }));
+    const kena = w?.find((x) => x.id === dipilih); if (kena) f().accent.value = kena.accent;
+  }
   function warnaGaya() {
     const t = preset[f().gaya.value];
     for (const k of ['bg', 'fg', 'accent', 'card']) f()[k].value = t[k].length === 4 ? '#' + [...t[k].slice(1)].map((x) => x + x).join('') : t[k];
+    palet();
     pratinjau();
   }
   function pratinjau() {
@@ -550,7 +563,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       const gaya = a?.style || (dari && preset[dari.style] && !preset[dari.style].lama ? dari.style : 'gebyok-asri');
       pilihanGaya(a?.style); f().gaya.value = gaya;
       warnaGaya();
-      if (c.theme) for (const k of ['bg', 'fg', 'accent', 'card']) if (/^#[0-9a-f]{6}$/i.test(c.theme[k] || '')) f()[k].value = c.theme[k];
+      if (preset[gaya].warna) palet(preset[gaya].warna.some((x) => x.id === c.theme?.warna) ? c.theme.warna : '');
+      else if (c.theme) for (const k of ['bg', 'fg', 'accent', 'card']) if (/^#[0-9a-f]{6}$/i.test(c.theme[k] || '')) f()[k].value = c.theme[k];
       for (const id of Object.keys(paket.layanan)) {
         $(`[name="paket:${id}"]`).value = c.paket?.[id]?.pilihan || '';
         for (const cb of $$(`[name="tambahan:${id}"]`)) cb.checked = (c.paket?.[id]?.tambahan || []).includes(cb.value);
@@ -594,7 +608,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
         ...lama,
         jenis: f().jenis.value, label: f().label.value.trim(), names: [f().nama1.value.trim(), f().nama2.value.trim()].filter(Boolean),
         date: `${f().tanggal.value}:00+08:00`, timezone: WITA, tz_label: 'WITA', city: f().kota.value.trim() || 'Samarinda',
-        theme: { ...(lama.theme || {}), bg: f().bg.value, fg: f().fg.value, accent: f().accent.value, card: f().card.value, font_display: t.font_display, font_body: t.font_body, motif: f().gaya.value },
+        theme: { ...(lama.theme || {}), bg: f().bg.value, fg: f().fg.value, accent: f().accent.value, card: f().card.value, font_display: t.font_display, font_body: t.font_body, motif: f().gaya.value, warna: (t.warna && $('#palet-isi input:checked')?.value) || undefined },
         paket: pk, kredit: f().kredit.checked,
         suka_ucapan: true, konfirmasi_hadiah: true, // the database supports likes/replies and gift confirmations (schema.sql)
       };

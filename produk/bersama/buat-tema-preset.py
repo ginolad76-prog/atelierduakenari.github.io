@@ -8,7 +8,7 @@ import re
 root = pathlib.Path(__file__).resolve().parents[2]
 themes = root / 'produk/undangan-digital/themes'
 NAMA = {
-    'pixel': 'Pixel Kenangan', 'jawa': 'Keraton Jawa', 'gebyok-asri': 'Gebyok Asri', 'bugis': 'Bugis Makassar', 'banjar': 'Banjar Sasirangan',
+    'pixel': 'Pixel Kenangan', 'jawa': 'Keraton Jawa', 'gebyok-asri': 'Gebyok Asri', 'rumah-kenari': 'Rumah Kenari', 'bugis': 'Bugis Makassar', 'banjar': 'Banjar Sasirangan',
     'kutai-dayak': 'Kutai & Dayak', 'peranakan': 'Peranakan', 'surat': 'Surat & Perangko', 'bioskop': 'Tiket Bioskop',
     'scrapbook': 'Scrapbook Polaroid', 'vinyl': 'Vinyl & Kaset', 'strip': 'Strip Photobooth', 'minimal': 'Modern Minimal', 'cat-air': 'Taman Cat Air',
     'islami': 'Islami Elegan', 'segel-lilin': 'Segel Lilin', 'pusaka-senja': 'Pusaka Senja', 'lukis': 'Lukis Nusantara', 'taman': 'Taman Mawar', 'ruang-teduh': 'Ruang Teduh', 'komik': 'Komik Pahlawan', 'ulang-tahun-anak': 'Ulang Tahun Anak', 'pesta': 'Pesta & Sweet Seventeen', 'kota-neon': 'Kota Neon',
@@ -16,7 +16,10 @@ NAMA = {
 
 # Tema yang masih ditawarkan. Yang lain bertanda "lama": tidak muncul di pilihan acara baru, tetapi acara yang sudah
 # memakainya tetap tampil normal. Mengembalikan satu tema = tambahkan di sini lalu jalankan skrip ini lagi.
-DIJUAL = {'gebyok-asri'}
+DIJUAL = {'gebyok-asri', 'rumah-kenari'}
+
+# Nama warna bawaan untuk tema yang punya pilihan warna sendiri (baris .theme-x[data-warna=...] di theme.css-nya).
+WARNA_BAWAAN = {'gebyok-asri': 'Marun', 'rumah-kenari': 'Hijau Botol'}
 
 def var(css, name):
     m = re.search(rf'--{name}\s*:\s*([^;]+);', css)
@@ -49,6 +52,9 @@ for style, nama in NAMA.items():
     m = re.search(r"bingkai:\s*'([^']+)'", js.read_text(encoding='utf-8-sig')) if js.exists() else None
     if m:
         t['bingkai'] = m.group(1)
+    pilihan = re.findall(r'\[data-warna=([a-z]+)\]\{/\* ([^*]+?) \*/ --accent:(#[0-9A-Fa-f]{6})', css)
+    if pilihan:
+        t['warna'] = [{'id': '', 'nama': WARNA_BAWAAN[style], 'accent': t['accent']}] + [{'id': i, 'nama': n, 'accent': h} for i, n, h in pilihan]
     if style not in DIJUAL:
         t['lama'] = True
     missing = [k for k, v in t.items() if not v]

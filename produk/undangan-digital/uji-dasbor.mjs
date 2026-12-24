@@ -26,12 +26,13 @@ const server = createServer(async (q, r) => {
   if (p.startsWith('/rest/v1/rpc/')) {
     const fn = p.split('/').pop(), a = isi.length ? JSON.parse(isi) : {};
     if (fn === 'peran_saya') return j('pemilik');
-    if (fn === 'get_event') { const e = db.acara.find((x) => x.slug === a.p_slug); return j(e ? { slug: e.slug, style: e.style, ...JSON.parse(JSON.stringify(e.config).replaceAll(ASAL, 'https://foto.tiruan')), guest_name: a.p_code === 'tamu1' ? 'Bapak Tamu Uji' : null, guest_max: 2 } : null); }
+    if (fn === 'get_event') { const e = db.acara.find((x) => x.slug === a.p_slug); return j(e ? { slug: e.slug, style: e.style, ...JSON.parse(JSON.stringify(e.config).replaceAll(ASAL, 'https://foto.tiruan')), guest_group: a.p_code === 'tamu1' ? 'keluarga' : null, guest_name: a.p_code === 'tamu1' ? 'Bapak Tamu Uji' : null, guest_max: 2 } : null); }
     if (/^submit_rsvp/.test(fn)) { db.rsvp.push(a); return j({ ok: true }); }
     if (fn === 'submit_wish') { db.ucapan.push(a); return j({ ok: true }); }
     if (fn === 'get_wishes') return j(db.ucapan.map((w, i) => ({ id: i + 1, name: w.p_name || 'Bapak Tamu Uji', text: w.p_text, created_at: new Date().toISOString() })));
     return j(null);
   }
+  if (p === '/rest/v1/guests' && q.method === 'GET') return j([{ id: 'g1', grp: 'keluarga', name: 'Bapak Tamu Uji', code: 'tamu1' }, { id: 'g2', grp: 'teman', name: 'Dimas', code: 'tamu2' }]);
   if (p.startsWith('/rest/v1/')) { r.writeHead(200, { 'content-type': 'application/json', 'content-range': '*/0' }); return r.end(q.method === 'HEAD' ? '' : '[]'); }
   if (p.startsWith('/functions/v1/')) return j({ error: 'BELUM_SIAP' }, 404); // sama seperti R2 belum siap: dasbor memakai Storage
   if (p.startsWith('/storage/v1/object/public/')) { const b = db.berkas.get(p.replace('/public/', '/')); if (!b) return j({}, 404); r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(b); }
@@ -89,6 +90,29 @@ try {
   const c = db.acara[0].config;
   cek(c.story?.length === 4 && c.story[0].title === 'Mulai dekat' && c.story[0].photo?.src && c.story[1].photo?.src && !c.story[2].photo, 'foto cerita tersimpan dan ikut saat urutan diubah', JSON.stringify(c.story));
   cek(c.photos?.cover?.src && c.photos?.hero?.src && c.couple?.[0]?.full_name, 'foto dan mempelai tersimpan');
+  // 2b. jadwal per kelompok + pilihan warna
+  await ev(`{${isian}const b=${bag('Jadwal acara')};const x=b.querySelectorAll('.baris-isi')[0].querySelectorAll('input');set(x[0],'Akad');set(x[1],'2027-08-14T09:00');set(x[3],'Rumah Rahasia')}`);
+  await ev(`[...${bag('Jadwal acara')}.querySelectorAll('button')].find(b=>/Tambah acara/.test(b.textContent)).click()`);
+  await ev(`{${isian}const r=${bag('Jadwal acara')}.querySelectorAll('.baris-isi');const y=r[1].querySelectorAll('input');set(y[0],'Resepsi');set(y[1],'2027-08-15T11:00');set(y[3],'Gedung');set(r[0].querySelector('.pilih-kelompok select'),'pilih')}`);
+  await ev(`document.querySelector('.isi-form button[type=submit]').click()`); await sleep(500);
+  cek(!db.acara[0].config.schedule.some((s) => s.title === 'Resepsi') && await ev(`/centang dulu kelompok/.test(document.querySelector('.isi-form').lastElementChild.textContent)`), 'kelompok kosong ditolak, bukan terbuka untuk semua');
+  await sampai(`${bag('Jadwal acara')}.querySelectorAll('.baris-isi')[0].querySelectorAll('.kelompok input').length === 2`);
+  await ev(`${bag('Jadwal acara')}.querySelectorAll('.baris-isi')[0].querySelector('.kelompok input').click()`); await sleep(200);
+  const rk = await ev(`document.querySelector('.ringkas-kelompok').innerText`); cek(/keluarga: Akad, Resepsi/.test(rk) && /teman: Resepsi/.test(rk) && /umum: Resepsi/.test(rk), 'ringkasan "yang dilihat tamu" benar', rk);
+  await ev(`${bag('Jadwal acara')}.querySelector('.pilih-kelompok').scrollIntoView({block:'center'})`); await sleep(400); await shot('1b-dasbor-kelompok');
+  await ev(`document.querySelector('.isi-form button[type=submit]').click()`); await sleep(700);
+  cek(JSON.stringify(db.acara[0].config.schedule.map((s) => s.groups || null)) === '[["keluarga"],null]', 'kelompok tersimpan', JSON.stringify(db.acara[0].config.schedule));
+  await ev(`location.hash='#acara/ratri-galih/tamu'`); await sleep(900);
+  const wa = await ev(`[...document.querySelectorAll('#tamu-undangan a[href*="wa.me"]')].map(a=>decodeURIComponent(a.href))`); cek(wa.some((w) => /Dimas/.test(w) && /15 Agustus/.test(w)) && wa.some((w) => /Bapak Tamu/.test(w) && /14 Agustus/.test(w)), 'pesan WA memakai tanggal acara yang boleh dilihat tamu', JSON.stringify(wa).slice(0, 300));
+  await ev(`location.hash='#acara/ratri-galih/atur'`); await sleep(700);
+  const wpil = await ev(`(()=>{const i=[...document.querySelectorAll('#palet-isi input')];i[2]?.click();return {n:i.length,id:i[2]?.value,bebas:document.querySelector('#warna-bebas').hidden}})()`);
+  await ev(`document.querySelector('#palet').scrollIntoView({block:'center'})`); await sleep(400); await shot('1c-dasbor-warna');
+  await ev(`document.querySelector('#form-acara .tombol.utama').click()`); await sleep(800);
+  cek(wpil.n === 5 && wpil.bebas && db.acara[0].config.theme.warna === wpil.id, 'pilihan warna tersimpan', JSON.stringify([wpil, db.acara[0].config.theme]));
+  cek(db.acara[0].config.schedule[0].groups?.[0] === 'keluarga', 'menyimpan pengaturan tidak menghapus kelompok');
+  await buka(`${ASAL}/undangan-digital/u/?e=ratri-galih`); await sampai(`!document.getElementById('cover').hidden && document.querySelector('#sched').children.length > 0`);
+  const umum = await ev(`document.body.textContent`); cek(!/Akad|Rahasia/.test(umum) && /Resepsi/.test(umum) && /15 Agustus 2027/.test(umum) && !/14 Agustus/.test(umum), 'link umum: akad, alamat, dan tanggalnya tidak terlihat');
+  cek(await ev(`getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase()`) === db.acara[0].config.theme.accent.toLowerCase(), 'warna pilihan benar-benar dipakai undangan');
   // 3. tamu membuka undangan
   await buka(`${ASAL}/undangan-digital/u/?e=ratri-galih&u=tamu1`);
   cek(await sampai(`!document.getElementById('cover').hidden && /Ratri/.test(document.querySelector('.cover-names').textContent)`), 'tamu melihat sampul dengan nama pengantin');
