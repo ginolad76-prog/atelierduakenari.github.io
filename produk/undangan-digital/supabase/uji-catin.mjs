@@ -146,7 +146,7 @@ await ok('Kunci: izin hanya untuk HP yang meminta, tolak tetap ditolak', async (
   for (let n = 20; n < 29; n++) await buka(dimas, HP(n), 'Banjir'); await assert.rejects(buka(dimas, HP(29), 'Banjir'), /Terlalu banyak/);
 });
 await ok('Kunci: RSVP, ucapan, dan hadiah hanya dari HP yang masuk', async () => {
-  const r = { attend: 'yes', count: '2' }, u = { text: 'Selamat ya!' }, g = { name: 'Dimas', via: 'BCA' };
+  const r = { attend: 'yes', count: '2' }, u = { text: 'Selamat ya!' }, g = { name: 'Dimas', via: 'transfer' };
   await kirim(dimas, HP(1), 'rsvp', r); await kirim(dimas, HP(1), 'ucapan', u); await kirim(dimas, HP(1), 'hadiah', g);
   for (const [apa, isi] of [['rsvp', r], ['ucapan', u], ['hadiah', g]]) for (const hp of [HP(4), HP(5), '', null]) await assert.rejects(kirim(dimas, hp, apa, isi), /belum diizinkan/, apa);
   for (const kode of [dimas, null]) { await assert.rejects(anon(`select submit_rsvp('acara-a',$1,'Tamu Gelap','no',0)`, [kode]), /belum diizinkan/); await assert.rejects(anon(`select submit_wish('acara-a',$1,'Tamu Gelap','halo semua',false,'')`, [kode]), /belum diizinkan/); }
