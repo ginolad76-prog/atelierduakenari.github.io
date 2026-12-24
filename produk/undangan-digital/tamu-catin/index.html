@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamu undangan kalian</title>
+<meta name="claude:search" content="Pratinjau halaman daftar tamu undangan pernikahan untuk calon pengantin. Masuk dengan PIN, menulis nama tamu, mengirim link pribadi lewat WhatsApp, dan mengizinkan atau menolak HP baru. Bergambar pintu malam hijau tua dan emas, dengan data contoh.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tamu-catin.css">
+</head>
+<body>
+<nav class="peraga" aria-label="Pratinjau">
+  <span>Data contoh</span>
+  <button type="button" data-sisi="catin" aria-pressed="true">Layar catin</button>
+  <button type="button" data-sisi="tamu" aria-pressed="false">HP ketiga</button>
+</nav>
+
+<div id="sisi-catin">
+  <header class="sampul">
+    <p id="acara"></p>
+    <h1 id="pasangan"></h1>
+  </header>
+
+  <main id="layar-pin" class="sempit">
+    <form id="form-pin" class="pin" novalidate>
+      <label for="pin">PIN kalian</label>
+      <p id="pin-bantu">Empat angka yang kami kirim lewat WhatsApp.</p>
+      <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="pin-bantu pin-salah">
+      <p id="pin-salah" class="salah" role="alert"></p>
+      <button class="utama">Buka daftar tamu</button>
+      <p class="kecil">Untuk mencoba pratinjau ini, PIN-nya 2709.</p>
+    </form>
+  </main>
+
+  <main id="layar-tamu" hidden>
+    <section id="izin" aria-labelledby="izin-judul" hidden>
+      <h2 id="izin-judul">Minta izin membuka</h2>
+      <ul id="izin-daftar"></ul>
+    </section>
+
+    <section aria-labelledby="tambah-judul">
+      <h2 id="tambah-judul">Tambah tamu</h2>
+      <form id="form-tambah" novalidate>
+        <label for="nama">Nama tamu, satu per baris</label>
+        <textarea id="nama" rows="3" placeholder="David &amp; Istri&#10;Bapak Rudi sekeluarga 0812 3456 7890" aria-describedby="nama-bantu nama-salah"></textarea>
+        <p id="nama-bantu" class="kecil">Tulis seperti di amplop. Nomor WA boleh ikut di belakang nama.</p>
+        <fieldset>
+          <legend>Mereka diundang ke</legend>
+          <label class="pil"><input type="radio" name="grup" value="teman" id="g-teman" checked><span>Resepsi saja</span></label>
+          <label class="pil"><input type="radio" name="grup" value="keluarga" id="g-keluarga"><span>Akad dan resepsi</span></label>
+        </fieldset>
+        <p id="nama-salah" class="salah" role="alert"></p>
+        <button class="utama" id="tombol-tambah">Masukkan ke daftar</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="daftar-judul">
+      <h2 id="daftar-judul">Daftar tamu</h2>
+      <div class="saring" id="saring" role="group" aria-label="Saring daftar"></div>
+      <label for="cari" class="sembunyi">Cari nama tamu</label>
+      <input id="cari" type="search" placeholder="Cari nama tamu" autocomplete="off">
+      <ul id="daftar"></ul>
+      <p id="kosong" hidden></p>
+    </section>
+
+    <section aria-labelledby="pesan-judul">
+      <details>
+        <summary id="pesan-judul">Ubah isi pesan WhatsApp</summary>
+        <label for="pesan">Pesan untuk semua tamu</label>
+        <textarea id="pesan" rows="11" aria-describedby="pesan-bantu pesan-salah"></textarea>
+        <p id="pesan-bantu" class="kecil">{nama} diganti nama tamu, {link} diganti link pribadinya.</p>
+        <p id="pesan-salah" class="salah" role="alert"></p>
+      </details>
+    </section>
+  </main>
+</div>
+
+<div id="sisi-tamu" hidden>
+  <main class="pintu">
+    <div id="pintu-isi" aria-live="polite"></div>
+  </main>
+</div>
+
+<dialog id="rinci" aria-labelledby="r-judul">
+  <form id="form-rinci" novalidate>
+    <div class="kepala"><h2 id="r-judul">Ubah tamu</h2><button type="button" id="r-tutup" class="garis">Tutup</button></div>
+    <label for="r-nama">Nama di sampul undangan</label>
+    <input id="r-nama" maxlength="60" autocomplete="off">
+    <p id="r-salah" class="salah" role="alert"></p>
+    <label for="r-hp">Nomor WhatsApp (boleh kosong)</label>
+    <input id="r-hp" type="tel" inputmode="tel" autocomplete="off">
+    <fieldset>
+      <legend>Diundang ke</legend>
+      <label class="pil"><input type="radio" name="r-grup" value="teman" id="rg-teman"><span>Resepsi saja</span></label>
+      <label class="pil"><input type="radio" name="r-grup" value="keluarga" id="rg-keluarga"><span>Akad dan resepsi</span></label>
+    </fieldset>
+    <div class="hitung">
+      <span id="r-batas-label">Boleh dibuka di berapa HP</span>
+      <button type="button" class="garis" id="r-kurang" aria-label="Kurangi">−</button>
+      <output id="r-batas" aria-labelledby="r-batas-label"></output>
+      <button type="button" class="garis" id="r-lebih" aria-label="Tambah">+</button>
+    </div>
+    <p id="r-dibuka" class="kecil"></p>
+    <div class="baris">
+      <button class="utama">Simpan</button>
+      <a id="r-lihat" class="garis" target="_blank" rel="noopener">Lihat undangannya</a>
+      <button type="button" id="r-salin" class="garis">Salin pesan</button>
+    </div>
+    <button type="button" id="r-hapus" class="hapus">Hapus dari daftar</button>
+  </form>
+</dialog>
+
+<div id="kabar" role="status"><span></span><button type="button" hidden>Urungkan</button></div>
+<script src="tamu-catin.js"></script>
+</body>
+</html>
