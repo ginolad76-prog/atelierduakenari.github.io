@@ -92,7 +92,7 @@ try {
     if (LEBAR.includes(style)) {
       await send('Page.navigate', { url: `${local}/pratinjau-lebar.html?t=${style}` });
       let siap = false;
-      for (let i = 0; i < 60 && !siap; i++) { await sleep(200); siap = (await send('Runtime.evaluate', { expression: `document.readyState === 'complete' && document.images.length > 1 && [...document.images].every((g) => g.naturalWidth) && location.search === '?t=${style}' && document.fonts.ready.then(() => document.fonts.size > 0)`, awaitPromise: true, returnByValue: true })).result.value; }
+      for (let i = 0; i < 60 && !siap; i++) { await sleep(200); siap = (await send('Runtime.evaluate', { expression: `document.readyState === 'complete' && document.images.length > 1 && [...document.images].every((g) => g.naturalWidth) && location.search === '?t=${style}'`, awaitPromise: true, returnByValue: true })).result.value; }
       if (!siap) throw new Error(`Gambar lebar ${style} gagal dimuat`);
       await sleep(500); await simpan(style); console.log(`- ${style} (lebar)`); continue;
     }
