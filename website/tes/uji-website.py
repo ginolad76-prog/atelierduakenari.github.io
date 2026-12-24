@@ -29,5 +29,13 @@ with sync_playwright() as p:
         if w == 360:
             pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
         pg.close()
+    # -- huruf: dari situs sendiri, termuat, dan halaman tidak bergeser walau huruf datang terlambat --
+    for hal, wajib in (('/website/', {'DM Serif Display', 'Jost', 'Alex Brush'}), ('/produk/undangan-digital/', {'DM Serif Display', 'Jost'})):
+        pg = b.new_page(viewport={'width': 360, 'height': 780}); luar = []; pg.on('request', lambda r: 'fonts.g' in r.url and luar.append(r.url))
+        pg.route('**/*.woff2', lambda r: (pg.wait_for_timeout(350), r.continue_())); pg.route('**/*.mp4', lambda r: r.abort())
+        pg.add_init_script("window.geser=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)geser+=e.value}).observe({type:'layout-shift',buffered:true})")
+        pg.goto(BASE + hal, wait_until='domcontentloaded'); pg.wait_for_timeout(2600)
+        ada = set(pg.evaluate("[...document.fonts].filter(f=>f.status=='loaded').map(f=>f.family.replace(/[\"']/g,''))")); g = pg.evaluate('geser')
+        cek(f'{hal}: huruf merek termuat, tanpa server luar', wajib <= ada and not luar); cek(f'{hal}: pergeseran {g:.3f} <= 0.1', g <= .1); pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)
