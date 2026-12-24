@@ -1,0 +1,16 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><title>Gambar pratinjau link</title>
+<!-- Gambar pratinjau link 1200x630 yang memenuhi kotak, disusun dari lukisan tema. Dipotret oleh buat-pratinjau.mjs: ?t=<gaya> -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&family=Cormorant+SC:wght@600;700&family=Marcellus&display=block">
+<style>
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden}
+main{position:relative;width:1200px;height:630px;overflow:hidden;text-align:center}
+main>*{position:absolute}.l{left:0;width:100%}.b{bottom:-14px}.ka{right:0}.ki{left:0}
+h1{left:0;right:0;font-weight:600;line-height:1}p{left:0;right:0;line-height:1.2}
+</style><main id="m"></main><script>
+const t=new URLSearchParams(location.search).get('t'),a=`themes/${t}/a/`,g=(f,s,k='')=>`<img class="${k}" src="${a}${f}" style="${s}">`;
+const T={
+'serambi-malam':g('kolam.jpg','width:1200px;top:-478px','l')+`<div class="l" style="top:0;height:330px;background:linear-gradient(#0d2a33 20%,#0d2a3300)"></div>`+g('lentera.webp','left:96px;top:-60px;width:112px')+g('lentera.webp','right:96px;top:-60px;width:112px')+g('rumpun.webp','width:300px;bottom:-60px','ki')+g('rumpun-ka.webp','width:300px;bottom:-60px','ka')+`<p style="top:34px;font:600 34px 'EB Garamond';color:#F3E2B8">Undangan Pernikahan</p><h1 style="top:70px;font:italic 600 104px/1 'EB Garamond';color:#FFF6DF">Kami menikah</h1>`,
+'rumah-kenari':`<div class="l" style="top:0;height:630px;background:linear-gradient(#F6E6D5 62%,#6E8A72 80%)"></div>`+g('pohon-hijau.webp','width:420px;left:-90px;bottom:60px')+g('pohon-hijau.webp','width:420px;right:-90px;bottom:60px')+g('taman.jpg','width:960px;left:120px;top:-352px;-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)')+`<div class="l" style="top:0;height:270px;background:linear-gradient(#F6E6D5 58%,#F6E6D500)"></div>`+g('rumpun.webp','width:290px;bottom:-70px','ki')+g('rumpun-ka.webp','width:290px;bottom:-70px','ka')+`<p style="top:30px;font:400 32px Marcellus;color:#6E1F33">Undangan Pernikahan</p><h1 style="top:68px;font:400 92px/1 Marcellus;color:#1F3B2E">Kami menikah</h1>`,
+'gebyok-asri':g('akhir.jpg','width:900px;left:150px;top:-425px')+`<div style="left:150px;width:900px;top:0;height:300px;background:linear-gradient(#F7EBDD 50%,#F7EBDD00)"></div>`+[0,100].map(x=>`<div style="top:0;height:630px;width:152px;${x?'right':'left'}:0;background:url(${a}gebyok.jpg) ${x}% 40%/1750px auto"></div>`).join('')+g('untaian.webp','width:860px;left:170px;top:22px')+g('list-ukir.webp','width:1200px;left:0;top:-82px')+g('rumpun.webp','width:250px;bottom:-60px','ki')+g('rumpun-ka.webp','width:250px;bottom:-60px','ka')+`<p style="top:114px;font:600 32px 'EB Garamond';color:#6B2A20">Undangan Pernikahan</p><h1 style="top:148px;font:700 88px/1 'Cormorant SC';color:#5A1E22">Kami Menikah</h1>`};
+m.innerHTML=T[t]||'';
+</script></html>

@@ -2,7 +2,7 @@
 // Dipakai hanya kalau halaman dibuka tanpa config.js atau dengan ?contoh. PIN contoh: 2709.
 window.DK_CONTOH = (() => {
   const $ = (s) => document.querySelector(s);
-  const SITUS = 'https://kenari.dkandco.id/produk/undangan-digital/u/s/serambi-malam.html?e=contoh-serambi-malam', LINK_HP = 'k7x2';
+  const SITUS = 'https://kenari.dkandco.id/u/serambi-malam?e=contoh-serambi-malam', LINK_HP = 'k7x2';
   const PIN = '2709', AKAD = { title: 'Akad Nikah', start: '2027-09-17T08:00' }, RESEPSI = { title: 'Resepsi', start: '2027-09-19T10:00' };
   const d = { ok: true, slug: 'contoh-serambi-malam', style: 'serambi-malam', names: ['Aisyah', 'Fahri'], mode: 'pantau', tutup: false, pesan: null, pengingat: null, jadwal: { akad: [AKAD], resepsi: [RESEPSI], keduanya: [AKAD, RESEPSI] },
     tamu: [

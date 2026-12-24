@@ -11,7 +11,7 @@
   const PESAN = 'Kepada Yth. {nama},\n\nDengan penuh rasa syukur, kami mengundang Anda ke acara {acara} {pengantin} pada {tanggal}.\n\nUndangan pribadi Anda:\n{link}\n\nMohon konfirmasi kehadiran melalui link tersebut. Terima kasih.';
   let a = null, tamu = [], rsvp = {}, datang = {}, cari = '';
 
-  const linkTamu = (g) => new URL(`../undangan-digital/u/s/${encodeURIComponent(a.style)}.html?e=${encodeURIComponent(a.slug)}&u=${g.code}`, location.href).href;
+  const linkTamu = (g) => new URL(`/u/${encodeURIComponent(a.style)}?e=${encodeURIComponent(a.slug)}&u=${g.code}`, location.href).href;
   function pesanUntuk(g) {
     const c = a.config || {};
     const j = window.DK_JADWAL(c, g.grp); // a guest who is not invited to the main event gets the date of the one they are invited to

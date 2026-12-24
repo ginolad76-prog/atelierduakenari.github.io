@@ -85,7 +85,7 @@
   setInterval(() => segar(false), 60000);
 
   // ---------- daftar ----------
-  const link = (t) => (contoh ? contoh.link(t) : new URL(`../u/s/${encodeURIComponent(data.style)}.html?e=${encodeURIComponent(data.slug)}&u=${encodeURIComponent(t.kode)}`, location.href).href);
+  const link = (t) => (contoh ? contoh.link(t) : new URL(`/u/${encodeURIComponent(data.style)}?e=${encodeURIComponent(data.slug)}&u=${encodeURIComponent(t.kode)}`, location.href).href);
   const isiPesan = (t, teks = pesan) => teks.replaceAll('{nama}', () => t.nama).replaceAll('{jadwal}', () => jadwal(t.acara)).replaceAll('{link}', () => link(t));
   function lihat() {
     let d = data; if (tunda) { d = structuredClone(data); tunda.terap(d); }

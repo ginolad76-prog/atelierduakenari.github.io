@@ -566,8 +566,8 @@
 
   function share() {
     $('#story-ig').onclick = storyIG;
-    // Share via the style's preview page (u/s/<style>.html) so WhatsApp shows that style's cover image.
-    const url = new URL(`s/${ev.style}.html?e=${slug}`, location.href).href;
+    // Share via the style's preview page (/u/<style>) so WhatsApp shows that style's cover image.
+    const url = new URL(`/u/${ev.style}?e=${slug}`, location.href).href;
     const kota = ev.city ? ` · ${ev.city}` : '';
     const pesan = `${ev.label || jenis().label} ${ev.names.join(' & ')}\n${fmtDate(ev.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${kota}\n\nUndangan lengkapnya bisa dibuka di sini:\n${url}`;
     $('#wa-share').href = `https://wa.me/?text=${encodeURIComponent(pesan)}`;
