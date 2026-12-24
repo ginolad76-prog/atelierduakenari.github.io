@@ -19,7 +19,7 @@ NAMA = {
 DIJUAL = {'gebyok-asri', 'rumah-kenari'}
 
 # Nama warna bawaan untuk tema yang punya pilihan warna sendiri (baris .theme-x[data-warna=...] di theme.css-nya).
-WARNA_BAWAAN = {'gebyok-asri': 'Marun', 'rumah-kenari': 'Hijau Zaitun'}
+WARNA_BAWAAN = {'gebyok-asri': 'Marun', 'rumah-kenari': 'Hijau Botol'}
 
 def var(css, name):
     m = re.search(rf'--{name}\s*:\s*([^;]+);', css)

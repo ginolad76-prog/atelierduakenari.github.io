@@ -33,9 +33,9 @@
     }
   ],
   "theme": {
-    "bg": "#F6EEDF",
+    "bg": "#F5EDDC",
     "fg": "#2F3128",
-    "accent": "#36472F",
+    "accent": "#2C4433",
     "card": "#FCF7EC",
     "font_display": "Marcellus",
     "font_body": "Lora",

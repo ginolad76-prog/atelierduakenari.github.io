@@ -1,26 +1,33 @@
-/* Rumah Kenari: a grand house in a garden, line-drawn in ivory under bottle-green roofs, with burgundy flowers. Layout comes from engine/film.css; here only colour, type and
-   what makes this house itself: a daylight cover with the names in the sky, window arches, green rooms edged with a lattice. */
+/* Rumah Kenari: the house at the end of the garden, engraved in bottle green, burgundy and ivory, with a pair of golden canaries. Layout comes from engine/film.css; here only colour, type and
+   what makes this house itself: a daylight cover with the names in the sky above the garden gate, window arches, green rooms edged with the gate's ironwork. */
 .theme-rumah-kenari{
-  --bg:#F6EEDF; --fg:#2F3128; --muted:#5A5B4C; --accent:#36472F; --on-accent:#F7F0DC; --card:#FCF7EC; --line:rgba(54,71,47,.28);
+  --bg:#F5EDDC; --fg:#2F3128; --muted:#5A5B4C; --accent:#2C4433; --on-accent:#F7F0DC; --card:#FCF7EC; --line:rgba(44,68,51,.28);
   --emas:#A98A55; --emas-tua:#7A5E2A; --emas-terang:#E8D3A0; --teduh-1:rgba(34,46,30,.74); --teduh-2:rgba(34,46,30,.9); --radius:0px;
   --font-display:'Marcellus',Georgia,serif; --font-body:'Lora',Georgia,serif; --font-nama:'Marcellus',Georgia,serif;
   --display-size:clamp(38px,11vw,54px);
   color-scheme:light; font-synthesis:none; /* Marcellus has one weight: never fake a bold */
 }
 .theme-rumah-kenari :is(h1,h2,h3,.btn,.names,.closing-names,.cover-names,.cover-to b){font-weight:400!important}
-.theme-rumah-kenari .fl-latar::before{opacity:.12;filter:sepia(.75)}
-/* cover: daylight, the names stand in the sky above the roof */
-.theme-rumah-kenari .cover{background:#efe6d2}
-.theme-rumah-kenari .fl-pintu{animation:none}
-.theme-rumah-kenari .fl-gelap{background:linear-gradient(180deg,rgba(250,244,230,.9) 0%,rgba(250,244,230,.55) 26%,rgba(250,244,230,0) 40%,rgba(250,244,230,0) 58%,rgba(250,244,230,.93) 84%,rgb(250,244,230) 100%)}
-.theme-rumah-kenari .cover-inner{padding:5.5svh 24px calc(34px + env(safe-area-inset-bottom))}
-.theme-rumah-kenari .cover-kicker{font:400 15px/1.3 var(--font-body);letter-spacing:.04em;color:var(--accent)}
-.theme-rumah-kenari .cover-names{color:var(--accent);text-shadow:none;letter-spacing:0;margin-top:6px}
+.theme-rumah-kenari .fl-latar::before{opacity:.13;filter:sepia(.75)}
+/* cover: daylight; the names stand in the sky above the gate, guest and button over the flowers at its foot */
+.theme-rumah-kenari .cover{background:#F1E1CB}
+.theme-rumah-kenari .fl-pintu{animation:none;object-position:50% 100%}
+.theme-rumah-kenari .fl-gelap{background:linear-gradient(180deg,rgba(247,239,223,.72) 0%,rgba(247,239,223,.42) 30%,rgba(247,239,223,0) 42%,rgba(24,42,31,0) 66%,rgba(24,42,31,.7) 81%,rgba(24,42,31,.74) 90%,rgba(24,42,31,.55) 100%)}
+.theme-rumah-kenari .cover-inner{padding:6.5svh 24px calc(26px + env(safe-area-inset-bottom))}
+.theme-rumah-kenari .cover-kicker{font:400 15px/1.3 var(--font-body);letter-spacing:.04em;color:var(--fg)}
+.theme-rumah-kenari .cover-names{color:#22382A;letter-spacing:0;margin-top:6px}
 .theme-rumah-kenari .cover-names{font-size:min(var(--fl-fs,52px),6.4svh)!important;line-height:1.02}
-.theme-rumah-kenari .cover-names .amp{display:block;font:italic 400 .44em/1.1 var(--font-body);color:var(--emas-tua);margin:0}
-.theme-rumah-kenari .fl-tanggal{color:var(--fg);letter-spacing:.02em;margin-top:8px}
-.theme-rumah-kenari .cover-to,.theme-rumah-kenari .cover-to b{color:var(--fg);text-shadow:none}
-.theme-rumah-kenari #open,.theme-rumah-kenari .btn-primary{letter-spacing:.03em;font-size:17px;border-color:var(--emas-terang)}
+.theme-rumah-kenari .cover-names .amp{display:block;font:italic 400 .46em/1.1 var(--font-body);color:#7A1F35;margin:0}
+.theme-rumah-kenari .fl-tanggal{font:400 16px/1.3 var(--font-body);letter-spacing:.02em;color:var(--fg);margin-top:8px}
+.theme-rumah-kenari .cover-to{color:#F7F0DC;font:400 16px/1.4 var(--font-body)}
+.theme-rumah-kenari .cover-to b{color:#FFF8E6;font-size:22px}
+.theme-rumah-kenari .fl-bawah{gap:12px}
+.theme-rumah-kenari :is(.cover-names,.cover-kicker,.fl-tanggal){text-shadow:0 0 10px #F7EFDF,0 0 4px #F7EFDF}
+.theme-rumah-kenari .cover-to{text-shadow:0 0 10px #182A1F,0 0 4px #182A1F}
+.theme-rumah-kenari .cover.fl-panjang .cover-names{font-size:min(27px,3.5svh)!important;line-height:1.1}
+.theme-rumah-kenari .cover.fl-panjang .fl-gelap{background:linear-gradient(180deg,rgba(247,239,223,.9) 0%,rgba(247,239,223,.84) 32%,rgba(247,239,223,0) 46%,rgba(24,42,31,0) 58%,rgba(24,42,31,.8) 72%,rgba(24,42,31,.8) 100%)}
+.theme-rumah-kenari #open,.theme-rumah-kenari .btn-primary{letter-spacing:.03em;font-size:17px}
+.theme-rumah-kenari #open{background:#F7EFDC;color:#22382A;border-color:var(--emas-terang)}
 .theme-rumah-kenari .btn{letter-spacing:.03em}
 .theme-rumah-kenari .fl-lewati,.theme-rumah-kenari .fl-gulir{letter-spacing:.03em;font-weight:400}
 /* headings: roman capitals would shout; sentence case, larger */
@@ -28,24 +35,54 @@
 .theme-rumah-kenari .names .amp,.theme-rumah-kenari .closing-names .amp{font-family:var(--font-body);font-style:italic;color:var(--emas-tua)}
 /* the ampersand gets its own air */
 .theme-rumah-kenari .hero .names .amp,.theme-rumah-kenari .closing-names .amp{display:block;line-height:1.35}
-/* hero: high in the arch between the lamps */
-.theme-rumah-kenari .sec.hero{padding:16svh 15% 25svh}
-.theme-rumah-kenari .hero-foto{height:35svh}
-.theme-rumah-kenari .sec.countdown{background-color:#efe6d2;background-position:50% 100%}
-.theme-rumah-kenari .sec.countdown::before{background:linear-gradient(rgba(250,244,230,.92),rgba(250,244,230,.6) 60%,rgba(250,244,230,0))}
-.theme-rumah-kenari .fl-list{height:34px;object-fit:cover;opacity:.75}
+/* hero: under the arch, below the hanging vines, above the flowers */
+.theme-rumah-kenari .sec.hero{padding:19svh 15% 26svh}
+.theme-rumah-kenari .hero-foto{height:32svh}
+.theme-rumah-kenari .sec.countdown{background-color:#F1E1CB;background-position:50% 100%}
+.theme-rumah-kenari .sec.countdown::before{background:linear-gradient(rgba(247,239,223,.9),rgba(247,239,223,.55) 60%,rgba(247,239,223,0))}
+/* green rooms: the gate's ring rail above and below, vines under it */
+.theme-rumah-kenari .fl-list{height:36px;object-fit:cover}
+.theme-rumah-kenari :is(.sec.quote,.sec.fl-gelap-ruang){padding-top:190px}
+.theme-rumah-kenari .sec.quote{padding-inline:46px}
 .theme-rumah-kenari .sec.quote cite{letter-spacing:.02em}
-/* ornaments: the garland is the full width of the paper */
-.rk-untaian{left:50%;width:min(100vw,560px);margin-left:calc(min(100vw,560px) / -2)}
-.theme-rumah-kenari .sec.couple{padding-top:calc(min(100vw,560px)*.46)}
-.rk-buket-ki{left:-46px;bottom:-14px;width:min(46%,210px)}
-.rk-buket-ka{right:-46px;bottom:-14px;width:min(46%,210px)}
-.rk-sulur-ki{left:-34px;width:104px}
-.rk-sulur-ka{right:-34px;width:104px}
-.theme-rumah-kenari .sec.guide{padding-top:120px}
-.theme-rumah-kenari .story-foto{border-radius:999px 999px 0 0}
+.rk-untai{left:50%;top:32px;width:min(100%,520px);margin-left:max(-50%,-260px)}
+/* the divider under a heading: the pair of canaries on their branch */
+.theme-rumah-kenari .fl-garis{width:210px;height:44px;margin:12px auto 24px;background:url(a/kenari-garis.webp) center/auto 100% no-repeat,linear-gradient(90deg,transparent,var(--emas)) 0 78%/52px 1px no-repeat,linear-gradient(270deg,transparent,var(--emas)) 100% 78%/52px 1px no-repeat}
+.theme-rumah-kenari .sec.hero .fl-garis{height:1px;background:linear-gradient(90deg,transparent,var(--emas),transparent)}
+/* flowers and birds, all cut from the film's own picture */
+.rk-pojok-ki{left:-44px;top:-30px;width:190px}
+.rk-pojok-ka{right:-44px;top:-30px;width:190px}
+.theme-rumah-kenari .sec.couple{padding-top:176px;padding-bottom:290px}
+.rk-rumpun-ki{left:-40px;bottom:0;height:280px}
+.rk-rumpun-ka{right:-40px;bottom:0;height:262px}
+.rk-kenari{width:min(74%,260px);height:auto;margin:-18px 0 -16px}
+.rk-sulur{left:50%;top:0;width:min(100vw,560px);margin-left:calc(min(100vw,560px) / -2)}
+.theme-rumah-kenari .sec.schedule{padding-top:236px;padding-bottom:min(92vw,430px)}
+.rk-cemara-ki,.rk-cemara-ka{bottom:min(20vw,96px);height:min(62vw,290px)}
+.rk-cemara-ki{left:-8px}.rk-cemara-ka{right:-8px}
+.rk-kaki{left:50%;bottom:-6px;width:min(112vw,560px);margin-left:calc(min(112vw,560px) / -2);-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.theme-rumah-kenari .fl-potret>.fl-potret-bunga{bottom:-12vw}
+.theme-rumah-kenari .sec.story{padding-bottom:280px}
+.theme-rumah-kenari .sec.guide{padding-top:190px}
+.theme-rumah-kenari .sec.rsvp{padding-bottom:min(104vw,470px)}
+.theme-rumah-kenari .sec.wishes{padding-top:236px;padding-bottom:290px}
+.theme-rumah-kenari .sec.closing{padding-top:226px}
 .theme-rumah-kenari .fl-pulang{aspect-ratio:9/13}
+.rk-kupu{left:var(--x);top:var(--y);width:50px;font-style:normal}
+.rk-kupu b,.rk-kupu img{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:no-preference){
+  .rk-ayun-atas{transform-origin:50% 0;animation:fl-angin var(--t,9s) ease-in-out var(--d,0s) infinite}
+  .rk-kupu{animation:rk-kupu-x var(--t,14s) ease-in-out infinite alternate}
+  .rk-kupu b{animation:rk-kupu-y 5s ease-in-out infinite alternate}
+}
+@keyframes rk-kupu-x{0%{translate:0 0;rotate:-8deg}35%{translate:46px -34px;rotate:12deg}70%{translate:-30px -70px;rotate:-14deg}100%{translate:-66px 26px;rotate:6deg}}
+@keyframes rk-kupu-y{from{translate:0 -12px}to{translate:0 14px}}
+@media (prefers-reduced-motion:reduce){.rk-kupu{display:none}}
+.fl-gsap .sec:not(.fl-tampak) .rk-kupu b{animation-play-state:paused}
+.ad-diam .rk-kupu{visibility:hidden}
+@media (min-width:620px){.theme-rumah-kenari .fl-potret>.fl-potret-bunga{bottom:-60px}.rk-kaki{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
 @media (min-aspect-ratio:4/5) and (min-height:560px){.theme-rumah-kenari .sec.hero{padding-inline:110px}.theme-rumah-kenari .sec.countdown{background:none}}
+@media (max-height:740px) and (orientation:portrait){.theme-rumah-kenari .cover-inner{padding-top:4.5svh;padding-bottom:18px}.theme-rumah-kenari .fl-bawah{gap:8px}}
 
 /* colour choices offered in the dashboard (buat-tema-preset.py reads id, name and accent from these lines). Only the ink and the dark
    rooms change; the painting and the paper stay, so every choice suits the picture. */

@@ -3,6 +3,7 @@
 // berisi foto dan nama -> isi -> hitung mundur, foto penuh, ruang gelap, penutup; semuanya dari lukisan yang sama.
 // Dipakai dari theme.js:  window.UNDANGAN_THEME = DK_FILM({ gaya, fonts, openLabel, dalam, bingkai, hitung, pulang, ruang, sampul, potret, hias })
 //   dalam/bingkai/hitung/pulang = nama berkas di themes/<gaya>/a/ (nama.mp4 + nama.jpg); juga sampul.jpg, pembuka.mp4, latar.jpg
+//   gerak = nama film berulang untuk sampul (tanpa ini sampulnya gambar diam); antara(o) = hiasan di antara kedua mempelai
 //   sampul/potret(o) -> html; hias(o) -> { selektor: html }; o(gambar, kelas, style, dari) = satu hiasan
 window.DK_FILM = (k) => {
   const A = `../themes/${k.gaya}/a/`;
@@ -63,8 +64,11 @@ window.DK_FILM = (k) => {
       if (!document.querySelector('.fl-latar')) document.body.prepend(Object.assign(document.createElement('div'), { className: 'fl-latar' }));
       cover.classList.remove('ber-foto', 'sampul-setengah', 'sampul-atas');
       cover.insertAdjacentHTML('afterbegin', `<img class="fl-pintu" src="${A}sampul.jpg" alt="" aria-hidden="true" fetchpriority="high"><i class="fl-gelap" aria-hidden="true"></i>`);
+      // the cover moves too while the guest reads it; without it the still picture stays
+      if (k.gerak && !reduce) { const d = siapkan(k.gerak); d.poster = `${A}sampul.jpg`; d.classList.add('fl-pintu'); cover.querySelector('.fl-gelap').before(d); film[k.gerak].tampak = true; selaras(); }
       cover.insertAdjacentHTML('beforeend', k.sampul?.(o) || '');
       const inner = cover.querySelector('.cover-inner');
+      cover.classList.toggle('fl-panjang', (ev?.names || []).join('').length > 28); // full names run down over the picture: smaller, on a stronger veil
       const kicker = inner.querySelector('.cover-kicker'); kicker.hidden = false;
       // names on three lines: name, ampersand, name (built from text, never from HTML)
       const nm = inner.querySelector('.cover-names');
@@ -95,6 +99,7 @@ window.DK_FILM = (k) => {
       if (reduce) return Promise.resolve();
       return new Promise((done) => {
         stage.innerHTML = '<div class="fl-stage"><button type="button" class="fl-lewati">Lewati</button></div>';
+        if (film[k.gerak]) { film[k.gerak].tampak = false; selaras(); }
         const s = stage.firstElementChild, v = filmBuka || video('pembuka.mp4', '', 'sampul.jpg', false);
         s.prepend(v);
         const muatDalam = () => { siapkan(k.dalam).preload = 'auto'; };
@@ -161,6 +166,8 @@ window.DK_FILM = (k) => {
         const nm = Object.assign(document.createElement('span'), { textContent: (ev.names || []).join(' & ') }); t.prepend(nm);
         pt.append(im, t); pt.insertAdjacentHTML('beforeend', k.potret?.(o) || ''); sec('.sec.schedule').after(pt);
       }
+      const dua = main.querySelectorAll('#couple-row .mempelai');
+      if (dua.length === 2 && k.antara) dua[0].insertAdjacentHTML('afterend', k.antara(o));
       // dark rooms, then the theme's own ornaments per section
       (k.ruang || []).forEach((q) => sec(q)?.classList.add('fl-gelap-ruang'));
       Object.entries(k.hias?.(o) || {}).forEach(([q, html]) => hias(q, html));
