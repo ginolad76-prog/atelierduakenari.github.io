@@ -228,9 +228,9 @@
 
   // Catat uang diterima di tempat: jumlah + cara bayar wajib dipilih (dulu lewat kotak OK/Batal yang mudah salah pencet).
   function formCatat(t, sisa) {
-    const f = el('form', { className: 'catat-bayar balas-form', hidden: true });
+    const f = el('form', { className: 'catat-bayar balas-form', hidden: true, noValidate: true }); // pesan salah ditulis sendiri di bawah, bukan gelembung browser
     const galat = el('p', { className: 'catatan galat-kecil', role: 'alert' });
-    const cara = (v, teks) => el('label', { className: 'centang' }, el('input', { type: 'radio', name: 'cara', value: v, required: true }), teks);
+    const cara = (v, teks) => el('label', { className: 'centang' }, el('input', { type: 'radio', name: 'cara', value: v }), teks);
     f.append(el('label', {}, `Jumlah diterima untuk ${t.judul} (Rp)`, el('input', { name: 'jumlah', inputMode: 'numeric', required: true, autocomplete: 'off', value: sisa.toLocaleString('id-ID') })),
       el('fieldset', { className: 'pilih-cara' }, el('legend', { textContent: 'Cara bayar' }), cara('tunai', 'Tunai'), cara('transfer', 'Transfer atau QRIS (sudah dicek di mutasi)')),
       galat, el('div', { className: 'tombol-baris' }, el('button', { type: 'submit', className: 'tombol kecil utama', textContent: 'Simpan pembayaran' }),
@@ -239,6 +239,7 @@
       e.preventDefault();
       const n = angka(f.jumlah.value);
       if (!n) { galat.textContent = 'Isi jumlah uang yang diterima.'; f.jumlah.focus(); return; }
+      if (!f.cara.value) { galat.textContent = 'Pilih Tunai atau Transfer dulu.'; f.querySelector('[name=cara]').focus(); return; }
       const kirim = f.querySelector('button[type=submit]'); kirim.disabled = true; galat.textContent = '';
       try { await rpc('bayar_catat', { p_tagihan: t.id, p_jumlah: n, p_cara: f.cara.value, p_catatan: '' }); await muat(a); }
       catch (er) { galat.textContent = `Belum tersimpan: ${er.message}. Coba lagi.`; kirim.disabled = false; }

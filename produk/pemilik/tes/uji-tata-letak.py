@@ -104,8 +104,8 @@ with sync_playwright() as p:
     cek('"Batalkan pesanan" tidak sebaris dengan "Buka invoice klien"', not any('Batalkan pesanan' in x and 'Buka invoice' in x for x in baris))
     TULIS.clear(); pg.locator("#uang-acara button:text-is('Catat uang diterima')").click(); pg.wait_for_timeout(300)
     cek('form catat muncul di tempat (tanpa kotak dialog)', terlihat(pg, '#uang-acara form.catat-bayar') and not pg.dialog)
-    pg.locator('#uang-acara form.catat-bayar button[type=submit]').click(); pg.wait_for_timeout(300)
-    cek('belum pilih Tunai/Transfer: tidak terkirim', not [t for t in TULIS if t[1] == 'bayar_catat'])
+    pg.locator('#uang-acara form.catat-bayar button[type=submit]').click(); pg.wait_for_timeout(600)  # sentuh.js menahan ketukan kirim kedua < 0,4 dtk
+    cek('belum pilih Tunai/Transfer: tidak terkirim, ada pesan di tempat', not [t for t in TULIS if t[1] == 'bayar_catat'] and 'Tunai atau Transfer' in pg.locator('#uang-acara form.catat-bayar [role=alert]').inner_text())
     pg.locator('#uang-acara form.catat-bayar label:has-text("Transfer")').click()
     pg.locator('#uang-acara form.catat-bayar button[type=submit]').click(); pg.wait_for_timeout(600)
     kirim = [json.loads(t[2]) for t in TULIS if t[1] == 'bayar_catat']
