@@ -17,6 +17,17 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
     pg = b.new_page(viewport={'width': 360, 'height': 780}); pg.goto(f'{BASE}/'); pg.wait_for_url('**/website/', timeout=8000)
     cek('akar tetap mengalihkan ke website/', pg.locator('h1').first.is_visible())
-    # -- layar --
+    # -- layar: tidak melebar, tombol WA di layar pertama, kelopak tidak melewati tulisan, tanpa galat --
+    for w, h in ((320, 640), (360, 780), (768, 1024), (859, 1100), (1280, 800)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); err = []; pg.on('pageerror', lambda e: err.append(str(e)))
+        pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(700)
+        u = pg.evaluate('''() => { const k = (s) => document.querySelector(s).getBoundingClientRect(), g = document.querySelector('.hero .gugur')?.getBoundingClientRect();
+          return { lebih: document.documentElement.scrollWidth - innerWidth, wa: k('.hero .btn.gold').bottom, kena: !!g && ['.hero h1', '.hero .lead', '.hero .cta'].some((s) => { const t = k(s); return t.bottom > g.top && t.right > g.left; }), lipat: [...document.querySelectorAll('.lipat')].map((d) => d.open) }; }''')
+        cek(f'{w}: tidak melebar, tombol WA tanpa gulir, tanpa galat', u['lebih'] <= 0 and u['wa'] <= h and not err)
+        cek(f'{w}: kelopak tidak melewati tulisan', not u['kena'])
+        cek(f'{w}: isi paket {"terbuka" if w >= 860 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 860] * 2)
+        if w == 360:
+            pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
+        pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)
