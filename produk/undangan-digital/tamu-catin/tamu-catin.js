@@ -4,21 +4,26 @@
   const $ = (s) => document.querySelector(s);
   const el = (tag, attrs = {}, ...isi) => { const e = Object.assign(document.createElement(tag), attrs); e.append(...isi); return e; };
   const SITUS = 'https://kenari.dkandco.id/produk/undangan-digital/u/s/serambi-malam.html?e=contoh-serambi-malam';
-  const ACARA = { pasangan: 'Aisyah & Fahri', tanggal: 'Minggu, 19 September 2027' };
+  const ACARA = { pasangan: 'Aisyah & Fahri', akad: '2027-09-17', resepsi: '2027-09-19' };
+  const tgl = (d, gaya) => new Date(`${d}T12:00:00+08:00`).toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar', ...gaya });
+  const panjang = (d) => tgl(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), pendek = (d) => tgl(d, { weekday: 'short', day: 'numeric', month: 'short' });
+  const beda = () => ACARA.akad !== ACARA.resepsi;
+  const jadwal = (g) => g === 'akad' ? `akad nikah pada ${panjang(ACARA.akad)}` : g === 'teman' ? `resepsi pada ${panjang(ACARA.resepsi)}`
+    : beda() ? `akad nikah pada ${panjang(ACARA.akad)} dan resepsi pada ${panjang(ACARA.resepsi)}` : `akad nikah dan resepsi pada ${panjang(ACARA.resepsi)}`;
   const HP_BAWAAN = 2, HP_MAKS = 10;
   const tamu = [
     { id: 1, nama: 'Ibu Ratna & Keluarga', grup: 'keluarga', hp: '6281200000001', batas: 2, dibuka: 2, status: 'dibuka', kode: 'k7x2' },
     { id: 2, nama: 'Dimas & Pasangan', grup: 'teman', hp: '', batas: 2, dibuka: 2, status: 'hadir', kode: 'd4mz' },
     { id: 3, nama: 'Bapak Rudi sekeluarga', grup: 'keluarga', hp: '', batas: 4, dibuka: 0, status: 'terkirim' },
-    { id: 4, nama: 'Tante Lia', grup: 'keluarga', hp: '', batas: 2, dibuka: 0, status: 'baru' },
+    { id: 4, nama: 'Tante Lia', grup: 'akad', hp: '', batas: 2, dibuka: 0, status: 'baru' },
     { id: 5, nama: 'Teman kantor Fahri', grup: 'teman', hp: '', batas: 2, dibuka: 0, status: 'baru' },
   ];
   const izin = [{ id: 1, tamu: 2, siapa: 'Sari' }];
   let urut = 100, saring = 'semua', dipilih = null, batas = HP_BAWAAN, salahPin = 0, pintu = 'terkunci';
-  let pesan = `Kepada Yth. {nama},\n\nDengan penuh syukur, kami mengundang kalian ke pernikahan ${ACARA.pasangan} pada ${ACARA.tanggal}.\n\nUndangan pribadi kalian:\n{link}\n\nTerima kasih, kami tunggu kehadirannya.`;
+  let pesan = `Kepada Yth. {nama},\n\nDengan penuh syukur, kami mengundang kalian ke pernikahan ${ACARA.pasangan}: {jadwal}.\n\nUndangan pribadi kalian:\n{link}\n\nTerima kasih, kami tunggu kehadirannya.`;
 
   const STATUS = { baru: 'Belum dikirim', terkirim: 'Sudah dikirim', dibuka: 'Sudah dibuka', hadir: 'Akan hadir' };
-  const GRUP = { teman: 'Resepsi', keluarga: 'Akad + resepsi' };
+  const GRUP = { akad: 'Akad saja', teman: 'Resepsi saja', keluarga: 'Akad + resepsi' };
   const SARING = [['semua', 'Semua', () => true], ['baru', 'Belum dikirim', (t) => t.status === 'baru'], ['dibuka', 'Sudah dibuka', (t) => t.dibuka > 0], ['hadir', 'Akan hadir', (t) => t.status === 'hadir']];
   const amplop = (s) => {
     const tutup = '<path class="amplop" d="M3 11h46v30H3z"/><path class="amplop" d="M3 11l23 17 23-17"/>';
@@ -32,7 +37,7 @@
   // "Bapak Rudi 0812 3456 7890" -> nama + nomor; angka pendek ("Meja 12") tetap bagian nama
   const pisah = (baris) => { const m = rapi(baris).match(/^(.*?)[\s,;:-]*((?:\+?62|0)8[\d\s-]{7,})$/); return m && nomor(m[2]) ? { nama: rapi(m[1]), hp: nomor(m[2]) } : { nama: rapi(baris), hp: '' }; };
   const link = (t) => `${SITUS}&${t.kode ? `u=${t.kode}` : `kepada=${encodeURIComponent(t.nama)}`}`;
-  const isiPesan = (t) => pesan.replaceAll('{nama}', () => t.nama).replaceAll('{link}', () => link(t));
+  const isiPesan = (t) => pesan.replaceAll('{nama}', () => t.nama).replaceAll('{jadwal}', () => jadwal(t.grup)).replaceAll('{link}', () => link(t));
 
   let jam;
   function kabar(teks, urungkan) {
@@ -99,7 +104,7 @@
     if (nama.length < 2) { $('#r-salah').textContent = 'Nama tamu masih kosong.'; $('#r-nama').focus(); return; }
     if (tulis && !hp) { $('#r-salah').textContent = 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.'; $('#r-hp').focus(); return; }
     if (tamu.some((t) => t !== dipilih && t.nama.toLowerCase() === nama.toLowerCase())) { $('#r-salah').textContent = `${nama} sudah ada di daftar.`; return; }
-    Object.assign(dipilih, { nama, hp, batas, grup: $('#rg-keluarga').checked ? 'keluarga' : 'teman' });
+    Object.assign(dipilih, { nama, hp, batas, grup: $('[name=r-grup]:checked').value });
     dlg.close(); gambar(); kabar(`${nama} tersimpan.`);
   };
   $('#r-salin').onclick = async (e) => {
@@ -124,7 +129,7 @@
     if (panjang) { salah.textContent = `Nama ini terlalu panjang (maksimal 60 huruf): ${panjang.nama.slice(0, 40)}…`; return; }
     const ada = new Set(tamu.map((t) => t.nama.toLowerCase())), baru = semua.filter((x) => !ada.has(x.nama.toLowerCase()) && ada.add(x.nama.toLowerCase())), dobel = semua.length - baru.length;
     if (!baru.length) { salah.textContent = 'Nama itu sudah ada di daftar.'; return; }
-    const isi = baru.map((x) => ({ ...x, id: ++urut, grup: $('#g-keluarga').checked ? 'keluarga' : 'teman', batas: HP_BAWAAN, dibuka: 0, status: 'baru' }));
+    const isi = baru.map((x) => ({ ...x, id: ++urut, grup: $('[name=grup]:checked').value, batas: HP_BAWAAN, dibuka: 0, status: 'baru' }));
     tamu.unshift(...isi); $('#nama').value = ''; $('#nama').oninput(); saring = 'semua'; $('#cari').value = ''; gambar();
     kabar(`${baru.length} tamu masuk.${dobel ? ` ${dobel} nama dobel dilewati.` : ''}`, () => { isi.forEach((t) => tamu.splice(tamu.indexOf(t), 1)); $('#nama').value = semua.map((x) => `${x.nama} ${x.hp}`.trim()).join('\n'); $('#nama').oninput(); gambar(); });
     $('#daftar-judul').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -169,6 +174,12 @@
     $('#kabar').classList.remove('ada'); $('#sisi-catin').hidden = b.dataset.sisi !== 'catin'; $('#sisi-tamu').hidden = b.dataset.sisi !== 'tamu'; scrollTo(0, 0);
   }; });
 
-  $('#acara').textContent = ACARA.tanggal; $('#pasangan').textContent = ACARA.pasangan;
+  function gambarTanggal() {
+    $('#acara').textContent = beda() ? `Akad ${pendek(ACARA.akad)} · Resepsi ${pendek(ACARA.resepsi)}` : panjang(ACARA.resepsi);
+    const t = { akad: pendek(ACARA.akad), teman: pendek(ACARA.resepsi), keluarga: beda() ? 'dua hari' : pendek(ACARA.resepsi) };
+    document.querySelectorAll('[data-tgl]').forEach((x) => { x.textContent = t[x.dataset.tgl]; });
+  }
+  $('#beda').onclick = () => { ACARA.akad = beda() ? ACARA.resepsi : '2027-09-17'; $('#beda').setAttribute('aria-pressed', beda()); gambarTanggal(); gambar(); };
+  $('#pasangan').textContent = ACARA.pasangan; gambarTanggal();
   gambar(); gambarPintu();
 })();

@@ -13,7 +13,7 @@
 </head>
 <body>
 <nav class="peraga" aria-label="Pratinjau">
-  <span>Data contoh</span>
+  <button type="button" id="beda" aria-pressed="true">Beda hari</button>
   <button type="button" data-sisi="catin" aria-pressed="true">Layar catin</button>
   <button type="button" data-sisi="tamu" aria-pressed="false">HP ketiga</button>
 </nav>
@@ -31,7 +31,7 @@
       <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="pin-bantu pin-salah">
       <p id="pin-salah" class="salah" role="alert"></p>
       <button class="utama">Buka daftar tamu</button>
-      <p class="kecil">Untuk mencoba pratinjau ini, PIN-nya 2709.</p>
+      <p class="kecil">Ini pratinjau dengan data contoh. PIN-nya 2709.</p>
     </form>
   </main>
 
@@ -49,8 +49,9 @@
         <p id="nama-bantu" class="kecil">Tulis seperti di amplop. Nomor WA boleh ikut di belakang nama.</p>
         <fieldset>
           <legend>Mereka diundang ke</legend>
-          <label class="pil"><input type="radio" name="grup" value="teman" id="g-teman" checked><span>Resepsi saja</span></label>
-          <label class="pil"><input type="radio" name="grup" value="keluarga" id="g-keluarga"><span>Akad dan resepsi</span></label>
+          <label class="pil"><input type="radio" name="grup" value="akad" id="g-akad"><span>Akad saja<small data-tgl="akad"></small></span></label>
+          <label class="pil"><input type="radio" name="grup" value="teman" id="g-teman" checked><span>Resepsi saja<small data-tgl="teman"></small></span></label>
+          <label class="pil"><input type="radio" name="grup" value="keluarga" id="g-keluarga"><span>Keduanya<small data-tgl="keluarga"></small></span></label>
         </fieldset>
         <p id="nama-salah" class="salah" role="alert"></p>
         <button class="utama" id="tombol-tambah">Masukkan ke daftar</button>
@@ -71,7 +72,7 @@
         <summary id="pesan-judul">Ubah isi pesan WhatsApp</summary>
         <label for="pesan">Pesan untuk semua tamu</label>
         <textarea id="pesan" rows="11" aria-describedby="pesan-bantu pesan-salah"></textarea>
-        <p id="pesan-bantu" class="kecil">{nama} diganti nama tamu, {link} diganti link pribadinya.</p>
+        <p id="pesan-bantu" class="kecil">{nama} diganti nama tamu, {link} diganti link pribadinya, {jadwal} diganti acara dan tanggal yang boleh ia lihat.</p>
         <p id="pesan-salah" class="salah" role="alert"></p>
       </details>
     </section>
@@ -94,8 +95,9 @@
     <input id="r-hp" type="tel" inputmode="tel" autocomplete="off">
     <fieldset>
       <legend>Diundang ke</legend>
-      <label class="pil"><input type="radio" name="r-grup" value="teman" id="rg-teman"><span>Resepsi saja</span></label>
-      <label class="pil"><input type="radio" name="r-grup" value="keluarga" id="rg-keluarga"><span>Akad dan resepsi</span></label>
+      <label class="pil"><input type="radio" name="r-grup" value="akad" id="rg-akad"><span>Akad saja<small data-tgl="akad"></small></span></label>
+      <label class="pil"><input type="radio" name="r-grup" value="teman" id="rg-teman"><span>Resepsi saja<small data-tgl="teman"></small></span></label>
+      <label class="pil"><input type="radio" name="r-grup" value="keluarga" id="rg-keluarga"><span>Keduanya<small data-tgl="keluarga"></small></span></label>
     </fieldset>
     <div class="hitung">
       <span id="r-batas-label">Boleh dibuka di berapa HP</span>
