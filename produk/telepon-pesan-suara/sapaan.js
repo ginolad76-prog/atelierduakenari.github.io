@@ -6,5 +6,5 @@ window.TPS_SAPA = (jenis) => {
     milestone: ['Halo, yang Dirayakan!', 'yang dirayakan', 'the guest of honour'],
     corporate_community: ['Halo, Penyelenggara!', 'penyelenggara', 'the hosts'],
   }[jenis] || ['Halo, Pengantin!', 'pengantin', 'the couple'];
-  return { nama: s[0], ket: `personal voicemail untuk ${s[1]}`, ket_en: `a personal voicemail for ${s[2]}` };
+  return { nama: s[0], ket: `pesan suara untuk ${s[1]}`, ket_en: `a voice message for ${s[2]}` };
 };

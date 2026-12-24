@@ -96,3 +96,16 @@ Saluran dengar bersama untuk website **Koi**, bukan Kenari. Rancangannya ada di 
 1. Di TV, buka link `…/vinyl-player/dengar/?st=koi&kios=1` (pemilik menyimpannya sebagai bookmark).
 2. Ketuk **Nyalakan suara TV** sekali. Ini wajib diulang setiap kali halaman dimuat ulang, karena browser melarang bunyi otomatis.
 3. Kalau macet: muat ulang halaman, lalu ketuk lagi. Lagu tetap jalan dari daftar bawaan walaupun HP pemilik mati.
+
+## Album, Lagu Disukai, antrean (23 Des)
+- Dipakai dua halaman pemilik: `pribadi/` dan `siaran/`. Logika bersama tanpa tampilan: `bersama/album.js` (album, suka, penyimpanan) dan `bersama/antrean.js`.
+- Album pribadi disimpan di `rak.json`, album siaran di `siaran.json`; keduanya di folder R2 `pribadi/<id pemilik>/`. Tidak ada perubahan database atau r2-sign.
+- Gagal membaca file album = galat, bukan "kosong". Setiap ubahan diulang di atas data terbaru supaya perangkat tidak saling menimpa.
+- "Atur urutan" di Semua lagu (siaran) mengubah urutan daftar bawaan website lewat `channel_track_set`.
+- Belum ada: crossfade (Safari iPhone tidak mengizinkan halaman web mengatur volume), jadwal album per jam (perlu perubahan database).
+- Uji: `node produk/vinyl-player/bersama/uji-album.mjs`; `python produk/vinyl-player/uji-album-layar.py pribadi` dan `... siaran`.
+
+## Musik Koi pindah ke repo Koi (23 Des)
+- Halaman siaran dan layar TV sekarang di repo Koi: `siaran/` dan `siaran/tv/` (koi.dkandco.id), login Admin Koi. Alamat lama `siaran/` dan `dengar/` di sini hanya mengantar ke sana.
+- Yang tetap di repo ini: SQL `channel/`, r2-sign mode channel, lagu acara, dan Piringan Pribadi.
+- Piringan Pribadi dan Musik Koi memakai salinan `album.js`, `antrean.js`, `vinyl.js`, `audio.js` masing-masing. Perbaikan bug di satu tempat perlu disalin ke tempat lain.

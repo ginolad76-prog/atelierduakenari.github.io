@@ -14,7 +14,6 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--krem);color:var(--tinta);font:400 15px/1.5 Jost,system-ui,sans-serif}
   .wadah{max-width:1180px;margin:0 auto;padding:24px 16px 56px;display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:28px;align-items:start}
-  @media (max-width:900px){.wadah{grid-template-columns:minmax(0,1fr)}.pratinjau{order:-1}}
   h1{margin:0 0 4px;font:600 26px/1.2 Jost,sans-serif;color:var(--marun)}
   .sub{margin:0 0 18px;color:var(--redup)}
   fieldset{border:1px solid var(--garis);border-radius:14px;background:var(--kertas);padding:14px 14px 16px;margin:0 0 14px;min-width:0}
@@ -29,19 +28,27 @@
   .sw i{flex:1}
   select{font:inherit;min-height:44px;padding:0 10px;border:1px solid var(--garis);border-radius:10px;background:#fff;max-width:100%}
   .pratinjau{position:sticky;top:16px;display:grid;gap:12px;justify-items:center}
-  .hp{width:min(100%,390px);aspect-ratio:390/844;border-radius:44px;padding:12px;background:#151312;box-shadow:0 30px 60px -30px rgba(40,20,20,.5)}
-  iframe{width:100%;height:100%;border:0;border-radius:32px;background:#fff}
+  /* The phone always fits the window height, so it can stay beside the choices without covering them. */
+  .hp{--sisa:150px;width:min(100%,390px,max(180px,(100vh - var(--sisa))*390/844));aspect-ratio:390/844;border-radius:11.3% / 5.2%;padding:3%;overflow:hidden;position:relative;background:#151312;box-shadow:0 30px 60px -30px rgba(40,20,20,.5)}
+  /* Always laid out as a real 366 px phone, then scaled down (--skala is set by the script). */
+  iframe{position:absolute;left:3.08%;top:1.42%;width:366px;height:820px;border:0;border-radius:32px;background:#fff;transform:scale(var(--skala,1));transform-origin:0 0}
   .aksi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .aksi a,.aksi button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--marun);background:transparent;color:var(--marun);font:600 14px Jost,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
   .aksi .utama{background:var(--marun);color:#fff}
-  pre{white-space:pre-wrap;background:#fff;border:1px solid var(--garis);border-radius:10px;padding:10px 12px;font-size:13px;margin:0;max-width:390px;width:100%}
+  pre{white-space:pre-wrap;background:#fff;border:1px solid var(--garis);border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 14px;width:100%;overflow-wrap:anywhere}
+  .pindah{display:none}
+  @media (max-width:900px){.wadah{grid-template-columns:minmax(0,1fr) minmax(200px,38%);gap:18px}.hp{--sisa:230px}}
+  /* Phones: choices first, preview below, one button to jump between them. */
+  @media (max-width:559px){.wadah{grid-template-columns:minmax(0,1fr);padding-bottom:96px}.pratinjau{position:static;scroll-margin-top:12px}.hp{--sisa:110px}
+    .pindah{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--marun);color:#fff;font-weight:600;text-decoration:none}
+    main .pindah{display:flex;position:sticky;bottom:16px;width:fit-content;margin:0 auto;box-shadow:0 10px 24px -10px rgba(40,20,20,.6)}}
 </style>
 </head>
 <body>
 <div class="wadah">
-  <main>
+  <main id="pilihan">
     <h1>Racik undangan</h1>
-    <p class="sub">Pilih tema dasar, lalu ganti warna, huruf, dan bentuk elemennya. Pratinjau di samping berubah langsung.</p>
+    <p class="sub">Pilih tema dasar, lalu ganti warna, huruf, dan bentuk elemennya. Pratinjaunya langsung ikut berubah.</p>
     <fieldset><legend>Tema dasar</legend><select id="tema" aria-label="Tema dasar"></select></fieldset>
     <fieldset><legend>Warna</legend><div class="palet" id="palet"></div></fieldset>
     <fieldset><legend>Huruf (judul + isi)</legend><div class="pil" id="huruf"></div></fieldset>
@@ -51,11 +58,13 @@
     <fieldset><legend>Kartu acara dan ucapan</legend><div class="pil" data-k="kartu"></div></fieldset>
     <fieldset><legend>Hitung mundur</legend><div class="pil" data-k="hitung"></div></fieldset>
     <fieldset><legend>Menu di bawah layar</legend><div class="pil" data-k="menu"></div></fieldset>
-  </main>
-  <aside class="pratinjau">
-    <div class="hp"><iframe id="hp" title="Pratinjau undangan racikan"></iframe></div>
-    <div class="aksi"><a id="buka" class="utama" target="_blank" rel="noopener">Buka layar penuh</a><button type="button" id="salin">Salin pesanan</button><a id="wa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div>
     <pre id="ringkas" aria-live="polite"></pre>
+    <a class="pindah" href="#pratinjau">Lihat pratinjau</a>
+  </main>
+  <aside class="pratinjau" id="pratinjau">
+    <div class="hp"><iframe id="hp" title="Pratinjau undangan racikan"></iframe></div>
+    <a class="pindah" href="#pilihan">Ubah pilihan</a>
+    <div class="aksi"><a id="buka" class="utama" target="_blank" rel="noopener">Buka layar penuh</a><button type="button" id="salin">Salin pesanan</button><a id="wa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div>
   </aside>
 </div>
 <script>
@@ -107,6 +116,8 @@
     return r;
   };
   const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const bingkai = document.querySelector('.hp');
+  new ResizeObserver(() => bingkai.style.setProperty('--skala', bingkai.offsetWidth / 390)).observe(bingkai);
   let t;
   function ubah() {
     try { localStorage.setItem('racik', JSON.stringify(st)); } catch {}

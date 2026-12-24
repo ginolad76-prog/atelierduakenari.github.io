@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process'; import { mkdtempSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 const B = process.argv[2] || 'http://127.0.0.1:8790/', OUT = process.argv[3];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const port = 9650 + Math.floor(Math.random() * 90);
-const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
   `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'ub-'))}`, 'about:blank'], { stdio: 'ignore' });
 let t; for (let i = 0; i < 150 && !t; i++) { await sleep(200); t = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page')).catch(() => null); }
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((ok) => { ws.onopen = ok; });

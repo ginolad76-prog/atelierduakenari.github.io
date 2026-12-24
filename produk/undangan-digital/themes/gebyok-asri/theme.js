@@ -1,6 +1,6 @@
-// Gebyok Asri, konsep A "Gebyok Jati" (23 Des 2026). One painted world from the studio library's "bukit" family:
-// the closed teak gebyok on the cover; tapping opens it (film: janur comes down, the doors part, the camera walks to the
-// joglo under the waterfall). Inside stays calm; the countdown and the closing are the two full scenes.
+// Gebyok Asri, "Joglo di tepi telaga" (24 Des 2026). Our own composition, built by RANCANGAN/undangan/film_telaga.py:
+// the closed teak doors with jasmine strings on the cover; tapping opens them (film: the doors swing in, the camera goes
+// through to the joglo by the lake). Inside stays calm; the countdown and the closing are the two full scenes.
 // Motion: GSAP (cdnjs) for entrances only; CSS for the slow sway from the root. Without GSAP or with reduced motion
 // everything is simply shown.
 (() => {
@@ -55,12 +55,14 @@
     navBawah: false,
     adegan: { partikel: '' },
     cover(cover, ev) {
-      if (!reduce) { filmBuka = video('pembuka.mp4', '', 'pintu.jpg', false); filmBuka.load(); } // 10 MB: starts loading while the guest reads the cover
+      if (!reduce) { filmBuka = video('pembuka.mp4', '', 'pintu.jpg', false); filmBuka.load(); } // large: starts loading while the guest reads the cover
       if (!document.querySelector('.gj-latar')) document.body.prepend(Object.assign(document.createElement('div'), { className: 'gj-latar' }));
       cover.classList.remove('ber-foto', 'sampul-setengah', 'sampul-atas');
       cover.insertAdjacentHTML('afterbegin', `<img class="gj-pintu" src="${A}pintu.jpg" alt="" aria-hidden="true" fetchpriority="high"><i class="gj-gelap" aria-hidden="true"></i>`);
-      cover.insertAdjacentHTML('beforeend', o('bunga-rapat', 'gj-sampul-bunga', '', 'naik'));
+      // the jasmine strings sway while the guest reads the cover; without it the still picture stays
+      if (!reduce) { const d = siapkan('pintu', 'pintu.jpg'); d.classList.add('gj-pintu'); cover.querySelector('.gj-gelap').before(d); film.pintu.tampak = true; selaras(); }
       const inner = cover.querySelector('.cover-inner');
+      cover.classList.toggle('gj-panjang', (ev?.names || []).join('').length > 28); // full names run over the gunungan: darker doors
       const kicker = inner.querySelector('.cover-kicker'); kicker.hidden = false;
       // names on three lines: name, ampersand, name (built from text, never from HTML)
       const nm = inner.querySelector('.cover-names');
@@ -91,6 +93,7 @@
       if (reduce) return Promise.resolve();
       return new Promise((done) => {
         stage.innerHTML = '<div class="gj-stage"><button type="button" class="gj-lewati">Lewati</button></div>';
+        if (film.pintu) { film.pintu.tampak = false; selaras(); }
         const s = stage.firstElementChild, v = filmBuka || video('pembuka.mp4', '', 'pintu.jpg', false);
         s.prepend(v);
         const muatJoglo = () => { siapkan('joglo', 'akhir.jpg').preload = 'auto'; };
@@ -101,7 +104,7 @@
           const c = document.querySelector('#cover'); if (c) c.style.visibility = 'hidden';
           // reached the end: hand over at once, the first screen inside is this very frame (no cut, no fade);
           // skipped early: fade, since the picture underneath differs
-          if (v.ended || v.currentTime > 11.9) done(); else { s.classList.add('gj-habis'); setTimeout(done, 450); }
+          if (v.ended || v.currentTime > v.duration - .15) done(); else { s.classList.add('gj-habis'); setTimeout(done, 450); }
         };
         v.playbackRate = 1.15;
         v.play().catch(tutup);
@@ -116,7 +119,7 @@
       const sec = (q) => main.querySelector(q);
       const hias = (q, html, tempat = 'afterbegin') => sec(q)?.insertAdjacentHTML(tempat, html);
       // one continuous scene: the joglo where the opening stopped stays in place and keeps moving; scrolling melts it into the
-      // carved gebyok with janur and wayang, and the couple's photo and names come up in the frame's open middle
+      // teak door frame with jasmine strings, and the couple's photo and names come up in the frame's open middle
       const hero = sec('.sec.hero');
       if (hero && !main.querySelector('.gj-alam')) {
         const alam = Object.assign(document.createElement('div'), { className: 'gj-alam' });
@@ -138,11 +141,18 @@
         const minta = () => { antre ||= requestAnimationFrame(() => { antre = 0; gulir(); }); };
         addEventListener('scroll', minta, { passive: true }); addEventListener('resize', minta); gulir();
       }
-      // couple: lily stems grow at both corners of the foot
-      hias('.sec.couple', o('bunga-tangkai', 'gj-tangkai-ki gj-ayun', '--t:8s', 'tumbuh') + o('bunga-tangkai-ka', 'gj-tangkai-ka gj-ayun', '--t:9s;--d:-3s', 'tumbuh'));
+      const pojok = (q) => hias(q, o('bunga-pojok', 'gj-pojok-ki gj-ayun-atas', '--t:9s', 'kiri') + o('bunga-pojok-ka', 'gj-pojok-ka gj-ayun-atas', '--t:10s;--d:-4s', 'kanan'));
+      const rumpun = (q) => hias(q, o('rumpun', 'gj-tangkai-ki gj-ayun', '--t:8s', 'tumbuh') + o('rumpun-ka', 'gj-tangkai-ka gj-ayun', '--t:9s;--d:-3s', 'tumbuh'));
+      // a butterfly wanders over the paper; never drawn when the guest asked for less motion
+      const kupu = (q, st) => reduce || hias(q, `<i class="gj-o gj-kupu" style="${st}" aria-hidden="true"><b><img src="${A}kupu.webp" alt="" width="110" height="113" decoding="async"></b></i>`);
+      // couple: flowers hang in the upper corners and grow at the foot; the pair of swans swims between the two of them
+      pojok('.sec.couple'); rumpun('.sec.couple'); kupu('.sec.couple', '--x:8%;--y:47%');
+      const dua = main.querySelectorAll('#couple-row .mempelai');
+      if (dua.length === 2) dua[0].insertAdjacentHTML('afterend', `<img class="gj-angsa" src="${A}angsa.webp" alt="" aria-hidden="true" width="460" height="190" decoding="async">`);
       // verse: teak carving above and below the maroon band
-      hias('.sec.quote', o('list-ukir', 'gj-list gj-list-atas') + o('list-ukir', 'gj-list gj-list-bawah'));
-      // countdown: the same painting, closer to the waterfall, moving while seen
+      const ukir = (q) => hias(q, o('untaian', 'gj-untai gj-ayun-atas', '--t:10s') + o('list-ukir', 'gj-list gj-list-atas') + o('list-ukir', 'gj-list gj-list-bawah'));
+      ukir('.sec.quote');
+      // countdown: the same painting, closer to the joglo, moving while seen
       const cd = sec('.sec.countdown');
       if (cd && !reduce) {
         const v = siapkan('adegan', 'adegan.jpg'); v.classList.add('gj-o', 'gj-adegan'); cd.prepend(v);
@@ -162,16 +172,17 @@
         pt.append(im, t); pt.insertAdjacentHTML('beforeend', o('bunga-rapat', 'gj-potret-bunga')); sec('.sec.schedule').after(pt);
       }
       // the lower half keeps the painting's company: maroon rooms with carved edges, trees and flowers in between
-      ['.sec.gallery', '.sec.gift'].forEach((q) => { sec(q)?.classList.add('gj-marun'); hias(q, o('list-ukir', 'gj-list gj-list-atas') + o('list-ukir', 'gj-list gj-list-bawah')); });
-      hias('.sec.story', o('pohon-biru', 'gj-semak gj-semak-ki gj-angin', '', 'kiri') + o('pohon-biru', 'gj-semak gj-semak-ka gj-angin', '--d:-4s', 'kanan'));
-      hias('.sec.guide', o('pohon-jambon', 'gj-pohon-ki gj-angin', '', 'kiri') + o('pohon-hijau-ka', 'gj-pohon-ka gj-angin', '--d:-4s', 'kanan'));
-      hias('.sec.rsvp', o('wayang-bunga', 'gj-wayang', '', 'naik'));
-      hias('.sec.wishes', o('bunga-tangkai', 'gj-tangkai-ki gj-ayun', '--t:8s', 'tumbuh') + o('bunga-tangkai-ka', 'gj-tangkai-ka gj-ayun', '--t:9s;--d:-3s', 'tumbuh'));
+      ['.sec.gallery', '.sec.gift'].forEach((q) => { sec(q)?.classList.add('gj-marun'); ukir(q); });
+      pojok('.sec.schedule'); rumpun('.sec.schedule'); kupu('.sec.schedule', '--x:44%;--y:5%;--t:17s');
+      hias('.sec.story', o('pohon-marun', 'gj-semak gj-semak-ki gj-angin', '', 'kiri') + o('pohon-rindang', 'gj-semak gj-semak-ka gj-angin', '--d:-4s', 'kanan'));
+      hias('.sec.guide', o('pohon-marun', 'gj-pohon-ki gj-angin', '', 'kiri') + o('pohon-rindang', 'gj-pohon-ka gj-angin', '--d:-4s', 'kanan')); kupu('.sec.guide', '--x:44%;--y:7%');
+      hias('.sec.rsvp', o('wayang-taman', 'gj-wayang', '', 'naik'));
+      rumpun('.sec.wishes'); kupu('.sec.wishes', '--x:74%;--y:10%;--t:19s');
       if (!sec('.gj-potret')) hias('.sec.schedule', `<div class="gj-o gj-kaki" data-m="naik"><img src="${A}bunga-rapat.webp" alt="" decoding="async"></div>`);
-// closing: back home; the joglo comes up out of the paper, moving, as it was at the start
+      // closing: back home; the joglo comes up out of the paper, moving, as it was at the start
       const tutupan = sec('.sec.closing');
       if (tutupan) {
-        hias('.sec.closing', o('pohon-hijau', 'gj-pohon-ki gj-angin', '', 'kiri') + o('pohon-jambon-ka', 'gj-pohon-ka gj-angin', '--d:-5s', 'kanan'));
+        hias('.sec.closing', o('pohon-rindang', 'gj-pohon-ki gj-angin', '', 'kiri') + o('pohon-marun', 'gj-pohon-ka gj-angin', '--d:-5s', 'kanan'));
         const kaki = Object.assign(document.createElement('div'), { className: 'gj-pulang' }); kaki.setAttribute('aria-hidden', 'true');
         if (!reduce) { film.pulang = { v: video('joglo.mp4', 'gj-film', 'akhir.jpg', true), tampak: false }; kaki.append(film.pulang.v);
           new IntersectionObserver(([en]) => { film.pulang.tampak = en.isIntersecting; selaras(); }).observe(kaki); }

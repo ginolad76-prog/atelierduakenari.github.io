@@ -76,6 +76,9 @@
     async giftConfirm(b) { await wait(500); if (b.trap) return; store.set(`hadiah:${slug}`, [...store.get(`hadiah:${slug}`, []), { ...b, at: new Date().toISOString() }]); },
   };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Fonts are decoration: when Google Fonts does not answer, the invitation opens after 3 s with the fallback font (the real one swaps in later).
+  let batasHuruf; // one shared 3 s limit for all font steps together
+  const sabar = (p) => Promise.race([p, batasHuruf ||= wait(3000)]);
   // Drafts: names, the wish text, the gift note and unsent RSVP answers are kept on the guest's phone until sent.
   const draf = {
     get: () => store.get(`draf:${slug}`, {}),
@@ -698,7 +701,7 @@
     const FONT = /^[A-Za-z0-9 ]{2,40}$/, h = r.huruf || {};
     const fam = [h.judul, h.isi].filter((f) => FONT.test(f || ''));
     if (fam.length) {
-      await load('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?${[...new Set(fam)].map((f) => `family=${f.replace(/ /g, '+')}:wght@400;500;600`).join('&')}&display=swap` }).catch(() => {});
+      await sabar(load('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?${[...new Set(fam)].map((f) => `family=${f.replace(/ /g, '+')}:wght@400;500;600`).join('&')}&display=swap` }).catch(() => {}));
       if (FONT.test(h.judul || '')) b.style.setProperty('--font-display', `'${h.judul}',Georgia,serif`);
       if (FONT.test(h.isi || '')) b.style.setProperty('--font-body', `'${h.isi}',system-ui,sans-serif`);
     }
@@ -874,15 +877,15 @@
       await racik();
       // Layered scenes, particles, scroll reveal (engine/adegan.js); styles without pictures keep their look.
       if (window.DK_ADEGAN) await window.DK_ADEGAN.pasang(ev, theme).catch((e) => console.warn(e));
-      if (theme.fonts) await load('link', { rel: 'stylesheet', href: theme.fonts }).catch(() => {});
+      if (theme.fonts) await sabar(load('link', { rel: 'stylesheet', href: theme.fonts }).catch(() => {}));
       // ev.huruf === 'script': nama + judul bagian memakai huruf tulisan tangan milik gaya (theme.script) atau bawaan.
       if (ev.huruf === 'script') {
         const sc = theme.script || { family: 'Great Vibes', url: 'https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap' };
-        await load('link', { rel: 'stylesheet', href: sc.url }).catch(() => {});
+        await sabar(load('link', { rel: 'stylesheet', href: sc.url }).catch(() => {}));
         document.documentElement.style.setProperty('--font-script', `'${sc.family}',cursive`);
         document.body.classList.add('huruf-script');
       }
-      await document.fonts?.ready;
+      await sabar(document.fonts?.ready);
       if (ev.pintu_terkunci) { try { bind(); } catch (e) { console.warn(e); } } // locked: only the cover's names and date exist
       else { bind(); photos(); schedule(); countdown(); gift(); rsvp(); qrCheckin(); wishes(); share(); extras(); hub(); }
       if (theme.openLabel) $('#open').textContent = theme.openLabel;

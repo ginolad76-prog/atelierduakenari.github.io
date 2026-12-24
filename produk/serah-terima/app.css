@@ -22,10 +22,10 @@ p{margin:0}
 .skip{position:absolute;left:-999px;top:8px;background:var(--fg);color:var(--bg);padding:10px 14px;z-index:60;border-radius:8px}
 .skip:focus{left:12px}
 .muted{color:var(--muted)}
-.small{font-size:13px}
+.small{font-size:14px}
 .sub{color:var(--accent);font:italic 400 18px/1.4 var(--font-display);margin-top:8px}
 
-.sample{position:sticky;top:0;z-index:40;background:#2A2320;color:#fff;font-size:12px;text-align:center;padding:6px 12px}
+.sample{position:sticky;top:0;z-index:40;background:#2A2320;color:#fff;font-size:14px;text-align:center;padding:6px 12px}
 
 /* tombol */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;
@@ -39,6 +39,8 @@ p{margin:0}
 .icon-btn{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);
   background:var(--card);color:var(--fg);font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
 .icon-btn:disabled{opacity:.35;cursor:default}
+.icon-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lb-fav[aria-pressed=true] svg{fill:currentColor}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
 
 /* memuat / gagal */
@@ -57,7 +59,7 @@ p{margin:0}
   border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg)}
 .pin-form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
 .pin-msg{min-height:1.5em;font-size:14px;color:#A2312B}
-.gate-help{font-size:13px;color:var(--muted)}
+.gate-help{font-size:14px;color:var(--muted)}
 .made-by{justify-self:center;display:flex;align-items:center;gap:8px;color:var(--muted);padding-bottom:6px}
 .dk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--maroon);color:var(--cream);
   font:400 12px/1 'DM Serif Display',serif;position:relative}
@@ -105,16 +107,19 @@ p{margin:0}
 
 /* surat suara */
 .voices{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:10px;text-align:left}
-.voice{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px;padding:12px 16px 12px 12px;background:var(--card);
-  border:1px solid var(--line);border-radius:var(--radius)}
+.voices{gap:0;border-top:1px solid var(--line)}
+.voice{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px;padding:14px 12px;border-bottom:1px solid var(--line);border-radius:12px;
+  transition:background-color .3s ease}
+.voice.diputar{background:var(--soft)}
+.voice.diputar .voice-name{color:var(--accent)}
 .play{width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer;display:grid;place-items:center}
 .play svg{width:20px;height:20px;fill:currentColor}
 .voice-name{font-weight:500;line-height:1.3;overflow-wrap:anywhere}
 .voice-foto{display:inline-block;width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
-.voice-meta{font-size:13px;color:var(--muted)}
+.voice-meta{font-size:14px;color:var(--muted)}
 .voice-bar{grid-column:2/4;height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:-4px}
 .voice-bar i{display:block;height:100%;width:0;background:var(--accent)}
-.voice-dl{font-size:13px;color:var(--muted);min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+.voice-dl{font-size:14px;color:var(--muted);min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
 
 /* poster */
 .posters{display:grid;gap:28px;margin-top:24px}
@@ -166,8 +171,6 @@ dialog img{width:100%;height:calc(100svh - 84px);object-fit:contain;display:bloc
 [data-motif=jawa] .hero::before,[data-motif=jawa] .gate::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;opacity:.5;pointer-events:none;
   background-image:radial-gradient(ellipse 34% 46% at 50% 0,var(--accent) 98%,transparent 100%),radial-gradient(ellipse 34% 46% at 50% 100%,var(--accent) 98%,transparent 100%);
   background-size:20px 20px}
-[data-motif=jawa] .sec+.sec::before{width:72px;height:9px;opacity:.7;background:radial-gradient(circle,var(--accent) 3px,transparent 3.5px),
-  linear-gradient(var(--accent),var(--accent)) center/100% 1px no-repeat}
 [data-motif=pixel] .hero-photo{border-radius:0;outline-style:dashed}
 [data-motif=pixel] .btn,[data-motif=pixel] .chips a,[data-motif=pixel] .voice,[data-motif=pixel] .page,[data-motif=pixel] .sec-drive{border-radius:0}
 [data-motif=pixel] .sec+.sec::before{width:48px;height:6px;opacity:1;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 12px)}
@@ -180,17 +183,20 @@ dialog img{width:100%;height:calc(100svh - 84px);object-fit:contain;display:bloc
 .tanpa-kredit .made-by,.tanpa-kredit .brand{display:none!important} /* events.config.kredit === false (paket premium) */
 .stats{font-size:14px;color:var(--muted);margin-top:-4px}
 .grid li{position:relative}
-.grid li.fav::after{content:"♥";position:absolute;top:6px;right:8px;color:#fff;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+.grid li.fav::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ikon-hati svg{width:1.1em;height:1.1em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2}
 .fav-box{margin:22px auto 0;max-width:420px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px;font-size:14px;color:var(--muted)}
 .fav-box b{color:var(--fg)}
 .fav-box .btn{margin-top:10px}
-#lb-fav[aria-pressed=true]{color:#ff6b81;border-color:#ff6b81}
+#lb-fav[aria-pressed=true]{color:#ff8a9c;border-color:#ff8a9c}
 .review{max-width:420px;margin:24px auto 0;text-align:left}
 .review fieldset{border:0;margin:0 0 8px;padding:0}
 .review legend{font-size:14px;color:var(--muted);margin-bottom:8px}
 .star-row{display:inline-flex;flex-direction:row-reverse;gap:2px}
 .star-row input{position:absolute;opacity:0;width:1px;height:1px}
-.star-row label{font-size:36px;line-height:1;color:var(--line);cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center}
+.star-row label svg{width:34px;height:34px;fill:currentColor}
+.star-row label{font-size:36px;line-height:1;color:color-mix(in srgb,var(--fg) 22%,transparent);cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center}
 .star-row input:checked~label,.star-row label:hover,.star-row label:hover~label{color:var(--accent)}
 .star-row input:focus-visible+label{outline:3px solid var(--accent);border-radius:8px}
 .izin label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
@@ -221,12 +227,7 @@ body{min-height:100vh;min-height:100dvh}
 .gate-inner>:nth-child(3),.hero>:nth-child(4){animation-delay:.2s}
 .gate-inner>:nth-child(4),.hero>:nth-child(n+5){animation-delay:.3s}
 .hero-photo{animation:none}
-/* bagian naik saat tergulir (js-muncul dipasang app.js) */
-.js-muncul main .sec{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-.js-muncul main .sec.muncul{opacity:1;transform:none}
 /* album & suara: angkat halus */
-.voice{transition:transform .2s}
-.voice:hover{transform:translateY(-2px)}
 .chips a{transition:transform .15s,background-color .2s}
 .chips a:hover{transform:translateY(-1px)}
 /* lightbox: buka/tutup pegas dari foto kecil lewat bersama/pegas.js (data-pegas="foto") */
@@ -246,5 +247,60 @@ body{min-height:100vh;min-height:100dvh}
   dialog img{height:calc(100dvh - 84px)}
 }
 @media (min-width:1200px){.sec{max-width:760px}}
-@media (prefers-reduced-motion:reduce){.js-muncul main .sec{opacity:1;transform:none}}
 .brand-ask a{color:inherit;text-underline-offset:3px;white-space:nowrap}
+
+/* ---------- poles 22 Des: mawar antik (Redouté, domain publik; undangan-digital/hiasan/SUMBER.md) ---------- */
+/* pembatas bagian: kuntum mawar di tengah garis tipis */
+.sec+.sec::before{width:132px;height:30px;top:-15px;opacity:1;
+  background:url(../undangan-digital/hiasan/kepala-putih.webp) center/auto 30px no-repeat,
+  linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 55%,transparent) 20%,transparent 40%,transparent 60%,color-mix(in srgb,var(--accent) 55%,transparent) 80%,transparent) center/100% 1px no-repeat}
+[data-motif=pixel] .sec+.sec::before{top:0}
+/* mawar: bergoyang dari pangkal beberapa kali lalu diam (bukan putaran tanpa akhir) */
+.mawar{position:absolute;pointer-events:none;user-select:none;height:auto;transform-origin:50% 92%;
+  animation:mawar-mekar 1.1s cubic-bezier(.2,.7,.2,1) both,mawar-goyang 1.9s ease-in-out 1.1s 2 alternate}
+@keyframes mawar-mekar{from{opacity:0;scale:.55}to{opacity:1;scale:1}}
+@keyframes mawar-goyang{from{rotate:-5deg}to{rotate:5deg}}
+.gate{overflow:hidden}
+.mawar-gate-a{width:96px;left:2px;top:4px;transform:rotate(-14deg)}
+.mawar-gate-b{width:88px;right:2px;bottom:48px;transform:rotate(12deg) scaleX(-1);animation-delay:.25s,1.6s}
+.sample:not([hidden])~.gate .mawar-gate-a{top:34px}
+.hero-lengkung{position:relative;margin-bottom:22px}
+.hero-lengkung .hero-photo{margin-bottom:0}
+.hero-photo[hidden]~.mawar{display:none}
+.mawar-hero-a{width:94px;left:-38px;bottom:-22px;transform:rotate(-10deg);animation-delay:.5s,1.6s}
+.mawar-hero-b{width:84px;right:-34px;bottom:-18px;transform:rotate(14deg) scaleX(-1);animation-delay:.7s,1.8s}
+/* buka PIN: layar memudar (opacity+visibility), mawar mekar membesar */
+.gate-inner,.gate .made-by{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.gate.membuka .gate-inner,.gate.membuka .made-by{opacity:0;visibility:hidden;transform:translateY(-10px) scale(.98);transition-delay:0s,0s,.5s}
+.gate.membuka .mawar{animation:mawar-buka .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes mawar-buka{from{scale:1;opacity:1}to{scale:1.35;opacity:.85}}
+.gate::before{transition:opacity .5s ease}
+.gate.membuka::before{opacity:0}
+/* PIN salah: goyang kecil */
+.pin-form input.goyang{animation:pin-goyang .38s ease-in-out;border-color:#A2312B}
+@keyframes pin-goyang{0%,100%{translate:0}20%{translate:-8px 0}40%{translate:7px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+/* surat penutup: puncak-akhir */
+.surat{padding-bottom:80px}
+.surat-mawar{position:relative;height:96px;width:220px;margin:0 auto 18px}
+.surat-mawar .mawar{bottom:0;animation:none}
+.surat-mawar .mawar:nth-child(1){width:86px;left:0;transform:rotate(-16deg)}
+.surat-mawar .mawar:nth-child(2){width:104px;left:58px;bottom:12px;z-index:1}
+.surat-mawar .mawar:nth-child(3){width:86px;right:0;transform:rotate(16deg) scaleX(-1)}
+.js-mekar .surat-mawar .mawar{opacity:0;scale:.5}
+.js-mekar .surat-mawar.mekar .mawar{animation:mawar-mekar 1.2s cubic-bezier(.2,.7,.2,1) both,mawar-goyang 5.5s ease-in-out 1.2s 4 alternate}
+.js-mekar .surat-mawar.mekar .mawar:nth-child(2){animation-delay:.18s,1.4s}
+.js-mekar .surat-mawar.mekar .mawar:nth-child(3){animation-delay:.36s,1.6s}
+.surat-isi{max-width:34ch;margin:24px auto 0;font:italic 500 21px/1.55 'Cormorant Garamond',var(--font-display),serif;color:var(--fg);display:grid;gap:14px}
+.surat-sapa{font-style:normal;font-family:var(--font-display);font-size:22px}
+.surat-ttd{margin-top:8px;font-size:18px;color:var(--muted)}
+.surat-ttd span{font:400 24px/1.3 var(--font-display);font-style:normal;color:var(--accent)}
+.tanpa-kredit .surat-ttd{display:none}
+.brand-kredit{font-size:14px;opacity:.6;margin-top:14px;max-width:36ch}
+/* HP murah & kurangi gerak: mawar diam, tetap tampil */
+.ringan .mawar,.ringan .surat-mawar .mawar{animation:none!important;opacity:1!important;scale:1!important}
+@media (prefers-reduced-motion:reduce){.mawar{animation:none!important;opacity:1;scale:1}.gate.membuka .mawar{scale:1}}
+@media (max-width:300px){.mawar-hero-a,.mawar-hero-b{width:64px}.mawar-gate-a,.mawar-gate-b{width:64px}}
+.sec.surat::before{display:none}
+.surat-mawar .mawar{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
+html{touch-action:manipulation}
+dialog{overscroll-behavior:contain}

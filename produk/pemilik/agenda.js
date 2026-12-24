@@ -35,12 +35,14 @@
   async function beranda() {
     const w = $('#agenda'); if (!w) return;
     try {
-      const [item, acara, pesanan, voucher, calon] = await Promise.all([
+      const [item, acara, pesanan, voucher, calon, [atur] = [], kuesioner] = await Promise.all([
         rest('persiapan?selesai=is.null&select=id,event_id,h,judul&limit=2000'),
         rest('events?select=id,slug,status,config&status=neq.archived'),
-        rest('pesanan?select=event_id,klien_nama,klien_wa,status').catch(() => []),
+        rest('pesanan?select=id,event_id,klien_nama,klien_wa,status,token,tanggal_acara').catch(() => []),
         rest('ajak_hadiah?jenis=eq.voucher&dikirim=is.null&dipakai=is.null&select=id,kode,persen,berlaku_sampai,pengajak_event,calon_id').catch(() => []),
         rest('calon_klien?ajak_event=not.is.null&select=id,nama').catch(() => []),
+        rest('uang_aturan?select=kuesioner_aktif').catch(() => []),
+        rest('kuesioner?select=pesanan_id').catch(() => []),
       ]);
       const daftar = [];
       for (const v of voucher) {                                                                     // voucher baru terbit: kirim ke pengajak
@@ -54,6 +56,18 @@
           li.lastChild.append(b);
         } else li.lastChild.append(el('span', { className: 'catatan galat-kecil', textContent: ' · WA pengajak belum ada di pesanannya; kirim kode lewat chat biasa.' }));
         daftar.push({ sisa: -1000, li });
+      }
+      if (atur?.kuesioner_aktif) for (const k of pesanan) {                                        // data acara klien belum diisi (H-14 … H-3)
+        const sisa = k.status === 'batal' ? 99 : selisih(String(k.tanggal_acara).slice(0, 10));
+        if (sisa > 14 || sisa < 3 || kuesioner.some((x) => x.pesanan_id === k.id)) continue;
+        const a = acara.find((x) => x.id === k.event_id);
+        const li = el('li', { className: 'agenda-item' }, el('div', {},
+          el('b', { textContent: `Data acara ${k.klien_nama} belum diisi klien` }),
+          el('span', { className: 'catatan', textContent: ` · acara ${sisa} hari lagi; tempat, jam, dan narahubung dipakai untuk brief kru` })));
+        const link = new URL(`../pesanan/#t=${k.token}`, location.href).href;
+        if (k.klien_wa) li.lastChild.append(el('a', { className: 'tombol kecil utama', href: wa(k.klien_wa, `Halo ${k.klien_nama}, supaya kru kami datang tepat waktu dan membawa alat yang pas, mohon isi data acara (tempat, jam, narahubung) di tautan ini. Isinya cuma beberapa menit:\n${link}\n\nTerima kasih. Atelier Dua Kenari`), target: '_blank', rel: 'noopener', textContent: 'Minta isi via WA' }));
+        else if (a) li.lastChild.append(el('a', { className: 'tombol kecil', href: `#acara/${a.slug}/uang`, textContent: 'Buka pesanan' }));
+        daftar.push({ sisa: sisa - 0.5, li });
       }
       for (const p of item) {
         const a = acara.find((x) => x.id === p.event_id), t = a && tglAcara(a); if (!t) continue;

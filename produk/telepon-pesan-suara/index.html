@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="ikon-dk-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=7">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 <script src="../bersama/bunyi.js" defer></script>
@@ -26,13 +26,16 @@
       <span class="screw" aria-hidden="true"></span>
       <div>
         <p class="np-top" id="np-top">Halo, Pengantin!</p>
-        <p class="np-ket" id="np-ket">personal voicemail untuk pengantin</p>
+        <p class="np-ket" id="np-ket">pesan suara untuk pengantin</p>
         <p class="np-names" id="couple">Pengantin</p>
       </div>
       <span class="screw" aria-hidden="true"></span>
     </header>
 
     <div class="plate">
+      <!-- Kepala mawar antik Redouté (domain publik, sumber: ../undangan-digital/hiasan/SUMBER.md). Bunga saja, tanpa daun. -->
+      <img class="mawar mawar-a" src="hiasan/mawar-merah.webp" alt="" aria-hidden="true" width="180" height="151" decoding="async">
+      <img class="mawar mawar-b" src="hiasan/mawar-putih.webp" alt="" aria-hidden="true" width="162" height="131" decoding="async">
       <!-- Bantuan suara untuk tamu lansia (FITUR-200 no. 88) -->
       <button class="help" id="help" aria-label="Bantuan: dengarkan petunjuk" hidden>?</button>
       <p class="help-text" id="help-text" role="status" hidden></p>
@@ -173,7 +176,9 @@
 
       <!-- 7. Tersimpan: kartu gelombang suara + QR dengar ulang -->
       <section class="screen" data-screen="saved" hidden>
+        <div class="mekar" aria-hidden="true"><img src="hiasan/mawar-putih.webp" alt="" width="162" height="131"><img src="hiasan/mawar-merah.webp" alt="" width="180" height="151"><img src="hiasan/mawar-putih.webp" alt="" width="162" height="131"></div>
         <h1 id="thanks-title">Terima kasih!</h1>
+        <p class="lead" id="saved-untuk"></p>
         <p class="lead" id="taruh" data-t hidden>Taruh kembali gagangnya di tempatnya, ya.</p>
         <div class="share">
         <figure class="wcard" id="wcard">
@@ -266,6 +271,7 @@
     <button class="key key-ghost key-sm" id="kiosk-off">Keluar mode kios</button>
     <button class="key key-ghost key-sm" id="reset-code">Ganti kode perangkat</button>
   </div>
+  <p class="small kredit">Hiasan mawar: lukisan mawar abad ke-19 (Redouté dan sezamannya), domain publik, dari Wikimedia Commons.</p>
 </dialog>
 
 <script src="../undangan-digital/config.js"></script>
