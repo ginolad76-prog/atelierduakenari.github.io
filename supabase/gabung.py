@@ -93,7 +93,8 @@ PARTS_USAHA = (PARTS[:5] + [('iPadBooth: wawancara tamu', 'produk/ipadbooth-acar
                   ('Kuis Pengantin Live', 'produk/kuis-pengantin/supabase/kuis.sql'),
                   ('Kuesioner klien + portal acara (butuh Pesanan & Kru Acara)', 'produk/pesanan/supabase/kuesioner.sql'),
                   ('Satu dasbor: peran staf + riwayat ubahan', 'produk/pemilik/supabase/staf.sql'),
-                  ('Layar Acara: remote layar + undian', 'produk/layar-acara/supabase/layar.sql')])
+                  ('Layar Acara: remote layar + undian', 'produk/layar-acara/supabase/layar.sql'),
+                  ('Tamu catin: PIN + daftar tamu pengantin (butuh Pesanan & Staf)', 'produk/undangan-digital/supabase/catin.sql')])
 BUCKET_KENARI = {'undangan', 'kenari-cek-barang'}
 
 def ke_kenari(sql, p=''):
