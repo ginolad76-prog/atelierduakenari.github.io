@@ -35,7 +35,7 @@ with sync_playwright() as p:
             cek('360: kelima penjelasan layanan muncul setelah diketuk', all(l.locator('div p').last.is_visible() for l in pg.locator('.lay').all()))
             cek('360: gambar layanan yang dibuka selebar kartunya', pg.evaluate("[...document.querySelectorAll('.lay')].every(d=>d.clientWidth-d.querySelector('img').clientWidth<=1)"))
             pg.locator('.faq-lain > summary').click(); cek('360: 9 pertanyaan terjangkau', sum(x.is_visible() for x in pg.locator('.faq details:not(.faq-lain) summary').all()) == 9)
-            cek('360: tema lama tidak dipromosikan', not any(t in pg.locator('main').inner_text() for t in ('Modern Minimal', 'Keraton Jawa', 'Pixel Kenangan')))
+            cek('360: tema lama tidak dipromosikan', not any(t in pg.locator('main').inner_text() for t in ('Modern Minimal', 'Keraton Jawa', 'Pixel Kenangan')) and pg.locator('img[src*="p7.webp"]').count() == 0)
             pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
         pg.close()
     # -- HP contoh, rumah, dan kenari satu sumbu, diam maupun digulir; tombol WA tidak menutupi kartu undangan --
