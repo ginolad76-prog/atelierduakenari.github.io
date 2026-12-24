@@ -5,7 +5,7 @@ import json, os, sys
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]
-now = datetime.now(timezone.utc)
+now = datetime.now(timezone(timedelta(hours=8)))  # WITA, sama dengan dasbor (UTC salah hari antara 00.00-08.00 WITA)
 d = lambda n: (now + timedelta(days=n)).strftime('%Y-%m-%dT10:00:00+08:00')
 PAKET = {"undangan-digital": {"pilihan": "personal"}}
 def ev(i, slug, nm, hari, st):
