@@ -90,3 +90,10 @@ addEventListener("scroll",gulir,{passive:true});
   b.addEventListener("click",function(){var d=b.getAttribute("aria-pressed")!=="true";atur(d);try{localStorage.setItem("dk-jeda",d?"1":"0")}catch(e){}});
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("ringan"))b.hidden=true;
 })();
+
+// Isi paket: terlipat di HP, selalu terbuka di layar lebar.
+(function(){
+  var lebar=matchMedia("(min-width:860px)");
+  function atur(){document.querySelectorAll(".lipat").forEach(function(d){d.open=lebar.matches})}
+  atur();lebar.addEventListener("change",atur);
+})();

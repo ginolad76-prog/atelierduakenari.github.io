@@ -1,0 +1,33 @@
+# Uji website: halaman akar & gambar tautan. Dari akar repo: python website/tes/uji-website.py http://127.0.0.1:<port>
+import os, re, struct, sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+BASE = sys.argv[1]; hasil = []
+def cek(nama, ok): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + nama)
+def ukuran_jpg(b):
+    i = 2
+    while b[i] == 0xFF and b[i + 1] not in (0xC0, 0xC2): i += 2 + struct.unpack('>H', b[i + 2:i + 4])[0]
+    h, w = struct.unpack('>HH', b[i + 5:i + 9]); return w, h
+for f in ('index.html', 'website/index.html'):
+    t = Path(f).read_text(encoding='utf-8'); g = re.search(r'og:image" content="https://kenari\.dkandco\.id/([^"]+)"', t)
+    cek(f'{f}: judul, deskripsi, canonical, tanpa noindex', '<title>' in t and 'name="description"' in t and 'rel="canonical" href="https://kenari.dkandco.id/website/"' in t and 'noindex' not in t)
+    b = Path(g[1]).read_bytes() if g and Path(g[1]).exists() else b''
+    cek(f'{f}: gambar tautan ada, 1200x630, < 300 KB', b and ukuran_jpg(b) == (1200, 630) and len(b) < 300_000)
+with sync_playwright() as p:
+    b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
+    pg = b.new_page(viewport={'width': 360, 'height': 780}); pg.goto(f'{BASE}/'); pg.wait_for_url('**/website/', timeout=8000)
+    cek('akar tetap mengalihkan ke website/', pg.locator('h1').first.is_visible())
+    # -- layar: tidak melebar, tombol WA di layar pertama, kelopak tidak melewati tulisan, tanpa galat --
+    for w, h in ((320, 640), (360, 780), (768, 1024), (859, 1100), (1280, 800)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); err = []; pg.on('pageerror', lambda e: err.append(str(e)))
+        pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(700)
+        u = pg.evaluate('''() => { const k = (s) => document.querySelector(s).getBoundingClientRect(), g = document.querySelector('.hero .gugur')?.getBoundingClientRect();
+          return { lebih: document.documentElement.scrollWidth - innerWidth, wa: k('.hero .btn.gold').bottom, kena: !!g && ['.hero h1', '.hero .lead', '.hero .cta'].some((s) => { const t = k(s); return t.bottom > g.top && t.right > g.left; }), lipat: [...document.querySelectorAll('.lipat')].map((d) => d.open) }; }''')
+        cek(f'{w}: tidak melebar, tombol WA tanpa gulir, tanpa galat', u['lebih'] <= 0 and u['wa'] <= h and not err)
+        cek(f'{w}: kelopak tidak melewati tulisan', not u['kena'])
+        cek(f'{w}: isi paket {"terbuka" if w >= 860 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 860] * 2)
+        if w == 360:
+            pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
+        pg.close()
+    b.close()
+print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)

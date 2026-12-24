@@ -350,3 +350,39 @@ p,li,summary{text-wrap:pretty}
 .jeda[aria-pressed=true]{color:var(--g2);background:var(--c)}
 .jeda-gerak .mawar,.jeda-gerak .gugur span,.jeda-gerak .gugur img,.jeda-gerak .h-phone,.jeda-gerak .h-bird,.jeda-gerak .scroll span{animation-play-state:paused!important}
 @media (max-width:859px){.jeda{margin-left:0}}
+
+/* ---------- poles 24 Des 2026: pembuka jadi satu adegan Rumah Kenari: taman senja di belakang, HP contoh di tengah, sepasang kenari & bunga di depan ---------- */
+.hero{--adegan:440px;background:radial-gradient(120% 46% at 50% 74%,#8A3C48 0%,rgba(138,60,72,0) 70%),linear-gradient(var(--m3),var(--m) 40%,#74283A 72%)}
+.hero::before{display:none}
+.adegan-taman,.adegan-kenari{position:absolute;left:50%;transform:translateX(-50%);width:var(--adegan);max-width:none;height:auto;pointer-events:none}
+.adegan-taman{bottom:0;z-index:0;-webkit-mask:linear-gradient(transparent,#000 26%);mask:linear-gradient(transparent,#000 26%)}
+.adegan-kenari{bottom:-6px;z-index:2}
+.hero-in{position:relative;z-index:1;padding:26px 0 74px;gap:96px}
+.hero-txt{position:relative;z-index:3}
+.hero h1{font-size:clamp(38px,10.8vw,84px)}
+.hero .slogan{margin-top:8px}.hero .lead{margin-top:12px;font-size:16px;line-height:1.5}
+.hero .cta{margin-top:18px;gap:4px 12px}.hero .jam{margin-top:6px}
+.hero-art{height:250px}
+.scroll,.h-bird{display:none}
+/* kelopak hanya jatuh di atas taman, tidak pernah melewati tulisan */
+.hero .gugur{top:auto;bottom:0;height:calc(var(--adegan)*.95);z-index:0}
+@media (min-width:640px){.hero{--adegan:max(100%,760px)}.hero-in{gap:clamp(270px,calc(100vw - 420px),440px)}.hero-art{height:360px}.hero .gugur{height:640px}}
+@media (min-width:860px){
+  .hero{--adegan:min(660px,51vw);background:radial-gradient(56% 70% at 76% 62%,#8A3C48 0%,rgba(138,60,72,0) 72%),linear-gradient(100deg,var(--m3),var(--m) 46%,#74283A)}
+  .adegan-taman,.adegan-kenari{left:auto;right:0;transform:none}
+  .adegan-taman{-webkit-mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%);mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%);-webkit-mask-composite:source-in;mask-composite:intersect}
+  .adegan-kenari{-webkit-mask:linear-gradient(to right,transparent 2%,#000 20%);mask:linear-gradient(to right,transparent 2%,#000 20%)}
+  .hero .lead{max-width:28em}.hero .cta .btn{flex:0 0 auto}
+  .hero-in{padding:72px 0 96px;gap:40px}
+  .hero .slogan{margin-top:14px}.hero .lead{margin-top:20px;font-size:18px;line-height:1.6}.hero .cta{margin-top:28px;gap:12px}
+  .hero h1{font-size:clamp(52px,5.4vw,72px)}
+  .hero-art{height:470px}
+  .hero .gugur{top:0;height:auto;left:56%}
+}
+/* ringkas di HP: isi paket dilipat (site.js membukanya di layar lebar), jarak antarbagian lebih rapat */
+.lipat>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;font-weight:500;color:var(--m);list-style:none;border-top:1px solid var(--line)}
+.lipat>summary::-webkit-details-marker{display:none}
+.lipat>summary::after{content:"";width:9px;height:9px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.lipat[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+@media (max-width:859px){.sec{padding-block:56px}.kalimat{padding-block:48px}}
+@media (min-width:860px){.lipat[open]>summary{display:none}}
