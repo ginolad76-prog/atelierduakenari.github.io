@@ -106,7 +106,7 @@
   function tampil(id) {
     for (const v of VIEW) $(v).hidden = v !== id;
     $('#status').hidden = true;
-    const menu = id === '#v-detail' ? 'acara' : id.slice(3);
+    const menu = { '#v-detail': 'acara', '#v-uji': 'akun', '#v-produk': 'akun' }[id] || id.slice(3); // Uji coba & Produk dibuka dari Akun
     for (const a of $$('#nav a')) a.setAttribute('aria-current', a.dataset.v === menu ? 'page' : 'false');
   }
   async function rute() {
@@ -117,7 +117,11 @@
       const a = acara.find((x) => x.slug === slug);
       if (!a) { location.hash = '#acara'; return; }
       if (modeStaf()) return buka(a, STAF_TAB.includes(tab) ? tab : 'tamu'); // staf: hanya tab yang boleh dibaca
-      return buka(a, ['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat', 'riwayat'].includes(tab) ? tab : 'pantau');
+      if (['pantau', 'tamu', 'isi', 'atur', 'kru', 'uang', 'kuis', 'alat', 'riwayat'].includes(tab)) return buka(a, tab);
+      const t = await tabAwal(a);
+      if (decodeURIComponent(location.hash.slice(1)) !== `acara/${slug}`) return; // sudah pindah halaman saat menunggu
+      history.replaceState(null, '', `#acara/${slug}/${t}`);
+      return buka(a, t);
     }
     if (modeStaf() && ['baru', 'uji', 'produk', 'calon', 'kalender'].includes(hal)) return beranda();
     if (hal === 'baru') return buka(null, 'atur', slug && acara.find((x) => x.slug === slug));
@@ -128,6 +132,16 @@
     if (hal === 'calon') { tampil('#v-calon'); return window.DK_CALON?.muat(); }
     if (hal === 'kalender') { tampil('#v-kalender'); return window.DK_AGENDA?.kalender(); }
     return beranda();
+  }
+
+  // Tab pertama saat acara dibuka tanpa tab: hari H & sesudahnya Pantau; sebelumnya Uang bila belum lunas, kalau sudah lunas Tamu.
+  async function tabAwal(a) {
+    if (jenis(a) !== 'klien') return 'pantau';
+    if (a.config?.date && hariLagi(a.config.date) <= 0) return 'pantau';
+    try {
+      const [p] = await api(`/rest/v1/pesanan?event_id=eq.${a.id}&select=status`);
+      return !p || ['ditahan', 'terkunci'].includes(p.status) ? 'uang' : 'tamu';
+    } catch { return 'tamu'; } // fitur uang belum terpasang
   }
 
   // ---------- Produk: satu pintu ke semua layanan & alat (sumber: ../bersama/produk.js) ----------
@@ -151,8 +165,8 @@
   }
 
   // ---------- Beranda: today first, then the week, then what needs attention ----------
-  function barisAcara(a, ket, tab = 'pantau') {
-    const li = el('li', {}, el('a', { href: `#acara/${a.slug}/${tab}` }, el('b', { textContent: nama(a) }), el('span', { className: 'meta', textContent: ket })));
+  function barisAcara(a, ket, tab = '') {
+    const li = el('li', {}, el('a', { href: `#acara/${a.slug}${tab ? `/${tab}` : ''}` }, el('b', { textContent: nama(a) }), el('span', { className: 'meta', textContent: ket })));
     li.style.setProperty('--aksen', a.config?.theme?.accent || '#5E1C26');
     return li;
   }
@@ -165,6 +179,7 @@
     const waktu = (a) => a.config?.date ? new Date(a.config.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: WITA }) : '';
     $('#sapa').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: WITA });
     isiList('hari-ini', klien.filter((a) => a.config?.date && hariLagi(a.config.date) === 0).map((a) => barisAcara(a, `${waktu(a)} WITA · ${a.status === 'live' ? 'live' : 'BELUM LIVE'}`)));
+    $('#v-beranda .sorot').hidden = !$('#hari-ini').children.length; // kotak besar hanya saat ada acara hari ini
     isiList('minggu-ini', klien.filter((a) => a.config?.date && hariLagi(a.config.date) > 0 && hariLagi(a.config.date) <= 7)
       .sort((x, y) => new Date(x.config.date) - new Date(y.config.date)).map((a) => barisAcara(a, `${hLabel(a.config.date)} · ${new Date(a.config.date).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', timeZone: WITA })}`)));
     const tindak = [];
@@ -186,7 +201,7 @@
   function kartuAcara(a) {
     const c = a.config || {};
     const tgl = c.date ? new Date(c.date).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: WITA }) : 'tanggal belum diisi';
-    const k = el('a', { className: 'kartu acara', href: `#acara/${a.slug}/pantau` },
+    const k = el('a', { className: 'kartu acara', href: `#acara/${a.slug}` },
       el('span', { className: 'baris-lencana' }, el('span', { className: `lencana ${a.status}`, textContent: { draft: 'DRAF', live: 'LIVE', archived: 'ARSIP' }[a.status] || a.status }), el('span', { className: 'lencana h', textContent: hLabel(c.date) })),
       el('h2', { textContent: nama(a) }),
       el('p', { className: 'meta', textContent: `${c.label || ''} · ${tgl} · ${preset[a.style]?.nama || a.style}` }),
@@ -561,6 +576,10 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       $('#pesan-simpan').textContent = ''; $('#pesan-tindakan').textContent = '';
       pratinjau();
       if (a) muatAlat(a);
+      // Acara yang sudah ada: Paket paling atas (paling sering diubah). Acara baru: Nama & waktu dulu.
+      const pk = $('#form-acara fieldset.paket');
+      if (a) form.prepend(pk); else form.querySelector('fieldset:nth-of-type(2)').after(pk);
+      $('#form-acara .paket-info').textContent = a ? 'Perubahan paket tersimpan sendiri.' : '';
     }
     $('#tab').hidden = !a;
     $('#tindakan-acara').hidden = !a;
@@ -577,18 +596,39 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     scrollTo(0, 0);
   }
 
+  function bacaPaket(lama) {
+    const pk = {};
+    for (const id of Object.keys(paket.layanan)) {
+      const v = $(`[name="paket:${id}"]`).value;
+      if (!v) continue;
+      pk[id] = { ...(lama.paket?.[id] || {}), pilihan: v, tambahan: $$(`[name="tambahan:${id}"]:checked`).map((cb) => cb.value) };
+      const j = $(`[name="jam:${id}"]`); if (j) pk[id].jam = Math.min(12, Math.max(1, Number(j.value) || 3));
+    }
+    return pk;
+  }
+  // Paket acara yang sudah ada tersimpan begitu diganti. Hanya paket & kredit yang dikirim; isian lain menunggu tombol Simpan.
+  let antreanPaket = Promise.resolve();
+  function simpanPaket() {
+    if (!sedang) return;
+    const info = $('#form-acara .paket-info'), a = sedang;
+    info.textContent = 'Menyimpan paket…';
+    antreanPaket = antreanPaket.then(async () => {
+      try {
+        const config = { ...a.config, paket: bacaPaket(a.config || {}), kredit: f().kredit.checked };
+        const [hasil] = await api(`/rest/v1/events?id=eq.${a.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ config }) });
+        a.config = hasil.config; delete hitungan[a.id];
+        if (sedang === a) info.textContent = 'Paket tersimpan.';
+      } catch (err) { info.textContent = `Paket belum tersimpan: ${err.message}. Ganti lagi atau tekan Simpan pengaturan acara.`; }
+    });
+  }
+  $('#form-acara fieldset.paket').addEventListener('change', () => simpanPaket());
+
   async function simpan(e) {
     e.preventDefault();
     const tombol = e.submitter; tombol.disabled = true;
     try {
       const t = preset[f().gaya.value], lama = sedang?.config || {};
-      const pk = {};
-      for (const id of Object.keys(paket.layanan)) {
-        const v = $(`[name="paket:${id}"]`).value;
-        if (!v) continue;
-        pk[id] = { ...(lama.paket?.[id] || {}), pilihan: v, tambahan: $$(`[name="tambahan:${id}"]:checked`).map((cb) => cb.value) };
-        const j = $(`[name="jam:${id}"]`); if (j) pk[id].jam = Math.min(12, Math.max(1, Number(j.value) || 3));
-      }
+      const pk = bacaPaket(lama);
       // Merge into the existing config so fields edited elsewhere (schedule, gallery, gift, ...) are kept.
       const config = {
         ...lama,

@@ -169,12 +169,13 @@
     wadah.replaceChildren(el('p', { className: 'catatan', textContent: 'Memuat daftar tamu…' }));
     try { await muatData(); } catch (err) { wadah.replaceChildren(el('p', { className: 'catatan', textContent: `Gagal memuat daftar tamu: ${err.message}` })); return; }
     const status = el('p', { className: 'catatan', role: 'status' });
-    const tambah = el('form', { className: 'kartu' },
-      el('h3', { textContent: 'Tambah tamu' }),
+    const tambah = el('form', {},
       el('label', {}, 'Nama tamu (seperti di undangan)', el('input', { name: 'nama', required: true, maxLength: 80, placeholder: 'Bapak Rudi & Keluarga' })),
       el('div', { className: 'dua' }, el('label', {}, 'Grup (opsional)', el('input', { name: 'grp', placeholder: 'keluarga, kantor, vip' })), el('label', {}, 'Maks. orang', el('input', { name: 'max', type: 'number', min: 1, max: 20, placeholder: '2' }))),
       el('label', {}, 'Nomor WhatsApp (opsional)', el('input', { name: 'hp', type: 'tel', placeholder: '0812xxxxxxx' })),
-      el('button', { type: 'submit', className: 'tombol utama', textContent: 'Tambah' }));
+      el('button', { type: 'submit', className: 'tombol utama', textContent: 'Tambah tamu' }));
+    // Pekerjaan harian (tambah & daftar tamu) di atas; pengaturan yang jarang diubah dilipat di bawah.
+    const tambahBlok = el('details', { className: 'kartu blok-tambah', open: !tamu.length }, el('summary', { className: 'tambah-tamu', textContent: 'Tambah tamu' }), tambah);
     tambah.onsubmit = async (e) => {
       e.preventDefault();
       const b = { name: tambah.elements.nama.value.trim(), grp: tambah.elements.grp.value.trim() || null, max_pax: Math.min(20, Math.max(1, parseInt(tambah.elements.max.value, 10) || 0)) || null, phone: nomorWa(tambah.elements.hp.value) };
@@ -206,9 +207,10 @@
     const kolomCari = el('input', { type: 'search', placeholder: 'Cari nama, grup, kode, atau nomor', ariaLabel: 'Cari tamu', oninput: (e) => { cari = e.target.value; gambar(); } });
     wadah.replaceChildren(
       el('div', { className: 'baris-judul' }, el('h2', { textContent: 'Daftar tamu' }), el('button', { type: 'button', className: 'tombol kecil', textContent: 'Unduh CSV', onclick: eksporCsv })),
-      el('div', { id: 'tamu-ringkas', className: 'ringkas' }), status, await pintuBlok(status), tambah, imporBlok, pesanBlok,
+      el('div', { id: 'tamu-ringkas', className: 'ringkas' }), status, tambahBlok,
       el('label', { className: 'cari' }, 'Cari tamu', kolomCari),
-      el('ul', { id: 'tamu-list', className: 'daftar' }), el('p', { id: 'tamu-kosong', className: 'catatan', hidden: true, textContent: 'Belum ada tamu. Tambah satu per satu atau impor dari Excel.' }));
+      el('ul', { id: 'tamu-list', className: 'daftar' }), el('p', { id: 'tamu-kosong', className: 'catatan', hidden: true, textContent: 'Belum ada tamu. Tambah satu per satu atau impor dari Excel.' }),
+      el('h3', { className: 'sub-judul', textContent: 'Pengaturan tamu' }), await pintuBlok(status), imporBlok, pesanBlok);
     gambar();
   }
   window.DK_TAMU = { muat };

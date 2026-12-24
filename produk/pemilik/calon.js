@@ -106,7 +106,7 @@
     if (c.tahap !== 'dp' && c.tahap !== 'batal') { const b = el('button', { type: 'button', className: 'tombol kecil', textContent: 'DP sudah masuk' }); b.onclick = () => ubah(c, { tahap: 'dp' }, b); tombol.push(b); }
     if (c.tahap !== 'batal') {
       const alasan = el('select', { ariaLabel: 'Alasan batal' }, el('option', { value: '', textContent: 'Batal karena…' }), ...Object.entries(ALASAN).map(([v, t]) => el('option', { value: v, textContent: t })));
-      alasan.onchange = () => { if (alasan.value) ubah(c, { tahap: 'batal', alasan_batal: alasan.value }); };
+      alasan.onchange = () => { if (!alasan.value) return; if (confirm(`Tandai ${c.nama} batal (${ALASAN[alasan.value]})? Bisa diaktifkan lagi nanti.`)) ubah(c, { tahap: 'batal', alasan_batal: alasan.value }); else alasan.value = ''; };
       tombol.push(alasan);
     } else { const b = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Aktifkan lagi' }); b.onclick = () => ubah(c, { tahap: 'dibalas', alasan_batal: null }, b); tombol.push(b); }
     const sumber = el('select', { ariaLabel: 'Sumber klien' }, ...Object.entries(SUMBER).map(([v, t]) => el('option', { value: v, textContent: t, selected: v === c.sumber })));
@@ -196,8 +196,9 @@
     try {
       const c = await rest('calon_klien?select=tahap,dibuat,penawaran&tahap=in.(baru,penawaran)');
       const n = c.filter(perluTindak).length;
-      t.textContent = n ? `${n} perlu dibalas / ditindaklanjuti` : 'Semua sudah dibalas';
-    } catch { t.textContent = 'Formulir website & DM'; }
+      t.textContent = n ? String(n) : ''; t.hidden = !n; // angka di menu Calon
+      if (n) t.setAttribute('aria-label', `${n} perlu dibalas`);
+    } catch { t.hidden = true; }
   }
   window.DK_CALON = { muat, beranda };
 })();

@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=18">
+<link rel="stylesheet" href="app.css?v=19">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -22,8 +22,8 @@
   <nav id="nav" class="nav" aria-label="Menu utama" hidden>
     <a href="#beranda" data-v="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Beranda</a>
     <a href="#acara" data-v="acara"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Acara</a>
-    <a href="#uji" data-v="uji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Uji coba</a>
-    <a href="#produk" data-v="produk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Produk</a>
+    <a href="#calon" data-v="calon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Calon<span id="calon-hitung" class="lencana-nav" hidden></span></a>
+    <a href="#kalender" data-v="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2"/></svg>Kalender</a>
     <a href="#akun" data-v="akun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Akun</a>
   </nav>
   <button class="bunyi" type="button" data-bunyi></button>
@@ -67,14 +67,6 @@
     <h1 id="h-beranda">Beranda</h1>
     <p id="sapa" class="catatan"></p>
     <div id="riwayat-baru" class="kartu riwayat-baru" hidden></div>
-    <a class="kartu-piringan" href="../vinyl-player/pribadi/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01"/></svg>
-      <span><b>Piringan Pribadi</b><small>Putar lagu pribadi di HP, laptop, dan TV</small></span><span class="panah" aria-hidden="true">›</span></a>
-    <a class="kartu-piringan" href="#calon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
-      <span><b>Calon klien</b><small id="calon-hitung">Formulir website &amp; DM</small></span><span class="panah" aria-hidden="true">›</span></a>
-    <a class="kartu-piringan" href="../cek-barang/pemilik.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M8 13l3 3 5-6"/></svg>
-      <span><b>Cek Barang</b><small>Atur tas &amp; alat, lihat cek kru hari ini</small></span><span class="panah" aria-hidden="true">›</span></a>
-    <a class="kartu-piringan" href="#kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2"/></svg>
-      <span><b>Kalender acara</b><small>Tanggal terisi, status DP &amp; pelunasan</small></span><span class="panah" aria-hidden="true">›</span></a>
     <section class="sorot" aria-labelledby="h-hari-ini">
       <h2 id="h-hari-ini">Hari ini</h2>
       <ul id="hari-ini" class="daftar-acara"></ul>
@@ -93,6 +85,8 @@
     <h2 data-hanya="pemilik">Perlu ditindaklanjuti</h2>
     <ul data-hanya="pemilik" id="tindakan" class="daftar-acara"></ul>
     <p data-hanya="pemilik" id="tindakan-kosong" class="catatan" hidden>Semua beres.</p>
+    <a class="kartu-piringan" href="../cek-barang/pemilik.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M8 13l3 3 5-6"/></svg>
+      <span><b>Cek Barang</b><small>Atur tas &amp; alat, lihat cek kru hari ini</small></span><span class="panah" aria-hidden="true">›</span></a>
     <h2 data-hanya="pemilik">Ringkasan acara klien</h2>
     <div data-hanya="pemilik" id="ringkas" class="ringkas"></div>
   </section>
@@ -159,6 +153,15 @@
         <button id="keluar-semua" type="button" class="tombol">Keluar dari semua perangkat</button>
       </div>
     </div>
+    <section class="lainnya" data-hanya="pemilik" aria-labelledby="h-lainnya">
+      <h2 id="h-lainnya">Lainnya</h2>
+      <a class="kartu-piringan" href="../vinyl-player/pribadi/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01"/></svg>
+      <span><b>Piringan Pribadi</b><small>Putar lagu pribadi di HP, laptop, dan TV</small></span><span class="panah" aria-hidden="true">›</span></a>
+      <a class="kartu-piringan" href="#uji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>
+        <span><b>Uji coba</b><small>Buat acara uji untuk mencoba semua layanan</small></span><span class="panah" aria-hidden="true">›</span></a>
+      <a class="kartu-piringan" href="#produk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span><b>Produk</b><small>Semua layanan, alat kerja, dan pengaturannya</small></span><span class="panah" aria-hidden="true">›</span></a>
+    </section>
     <div class="kartu" data-hanya="pemilik">
       <h2>Staf</h2>
       <p class="catatan">Manajer melihat semua acara. Admin hanya melihat acara yang kamu centang. Laporan uang hanya untukmu, kecuali kamu menyalakan "Boleh lihat uang" untuk manajer.</p>
@@ -180,12 +183,12 @@
     <div id="tab" class="tab" role="tablist" hidden>
       <a role="tab" id="t-pantau" aria-controls="pantau" aria-selected="true">Pantau</a>
       <a role="tab" id="t-tamu" aria-controls="tamu-undangan" aria-selected="false">Tamu</a>
+      <a role="tab" id="t-uang" aria-controls="uang-acara" aria-selected="false">Uang</a>
+      <a role="tab" id="t-kru" aria-controls="kru-acara" aria-selected="false">Kru</a>
       <a role="tab" id="t-isi" aria-controls="isi-undangan" aria-selected="false">Isi undangan</a>
       <a role="tab" id="t-atur" aria-controls="form-acara" aria-selected="false">Atur acara</a>
-      <a role="tab" id="t-kru" aria-controls="kru-acara" aria-selected="false">Kru</a>
-      <a role="tab" id="t-uang" aria-controls="uang-acara" aria-selected="false">Uang</a>
-      <a role="tab" id="t-kuis" aria-controls="kuis-acara" aria-selected="false">Kuis</a>
       <a role="tab" id="t-alat" aria-controls="alat" aria-selected="false">Kode &amp; link</a>
+      <a role="tab" id="t-kuis" aria-controls="kuis-acara" aria-selected="false">Kuis</a>
       <a role="tab" id="t-riwayat" aria-controls="riwayat-acara" aria-selected="false">Riwayat</a>
     </div>
 
@@ -283,8 +286,9 @@
         <button type="button" id="reset-warna" class="tombol kecil">Kembalikan warna gaya</button>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="paket">
         <legend>Paket</legend>
+        <p class="catatan paket-info" role="status"></p>
         <label>Paket gabungan <select id="gabungan"><option value="">Pilih sendiri per layanan</option></select></label>
         <div id="layanan" class="layanan"></div>
         <label class="centang"><input type="checkbox" name="kredit" checked> Tampilkan "dibuat oleh dua kenari"</label>
@@ -348,12 +352,12 @@
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 <script src="isi.js?v=5"></script>
-<script src="tamu.js?v=4"></script>
-<script src="kru.js?v=2"></script>
-<script src="uang.js?v=4"></script>
-<script src="calon.js?v=3"></script>
+<script src="tamu.js?v=5"></script>
+<script src="kru.js?v=3"></script>
+<script src="uang.js?v=5"></script>
+<script src="calon.js?v=4"></script>
 <script src="kuis.js?v=1"></script>
 <script src="agenda.js?v=4"></script>
 <script src="staf.js?v=2"></script>

@@ -47,7 +47,7 @@
   function gambar() {
     const wadah = $('#kru-acara');
     if (!tanggalAcara()) { wadah.replaceChildren(el('p', { className: 'catatan', textContent: 'Isi tanggal acara dulu di tab "Atur acara", lalu kembali ke sini.' })); return; }
-    wadah.replaceChildren(kartuPersiapan(), kartuKru(), kartuBrief(), kartuUntung());
+    wadah.replaceChildren(kartuKru(), kartuPersiapan(), kartuBrief(), kartuUntung()); // kru dulu: tugas paling sering
   }
 
   // ---------- Daftar kru ----------

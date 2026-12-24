@@ -29,6 +29,8 @@ main:focus { outline: none; }
 .nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .nav a[aria-current="page"] { color: var(--marun); font-weight: 600; box-shadow: inset 0 3px 0 var(--emas); }
 .nav a:hover { color: var(--marun); }
+.lencana-nav { position: absolute; top: .3rem; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--marun); color: #fff; font-size: .72rem; font-weight: 700; line-height: 20px; text-align: center; }
+.lencana-nav[hidden] { display: none; }
 .nav a:focus-visible { outline: 3px solid var(--emas); outline-offset: -3px; }
 @media (min-width: 900px) {
   .nav { position: static; display: flex; gap: .25rem; border: 0; background: none; padding: 0; }
@@ -191,7 +193,7 @@ details.kartu > summary { min-height: 44px; display: flex; align-items: center; 
 .kartu-piringan { display: flex; align-items: center; gap: .9rem; margin: .4rem 0 1.2rem; padding: .9rem 1rem; border-radius: 14px; background: #1c1410; color: #F3E9DA; text-decoration: none; }
 .kartu-piringan svg { flex: none; width: 34px; height: 34px; fill: none; stroke: var(--emas); stroke-width: 1.6; }
 .kartu-piringan span { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.kartu-piringan small { color: rgba(243, 233, 218, .72); font-size: .85rem; }
+.kartu-piringan small { color: rgba(243, 233, 218, .78); font-size: .875rem; }
 .kartu-piringan .panah { flex: none; font-size: 1.6rem; color: var(--emas); }
 .kartu-piringan:hover, .kartu-piringan:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
 
@@ -336,9 +338,20 @@ fieldset { border: 1px solid var(--garis); border-radius: 10px; margin: 0; paddi
 
 /* ---------- tampilan staf (manajer/admin) & "lihat sebagai": sembunyikan menu pemilik; tab Tamu hanya baca ----------
    Batas sebenarnya ada di server (RLS staf_baca_*: hanya baca); ini supaya staf tidak melihat tombol yang pasti ditolak. */
-body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav a[data-v=uji], #nav a[data-v=produk], #v-beranda .kartu-piringan,
+body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav a[data-v=uji], #nav a[data-v=produk], #nav a[data-v=calon], #nav a[data-v=kalender], #v-beranda .kartu-piringan, #tamu-undangan .blok-tambah,
   #v-acara a[href="#baru"], #tindakan-acara, #t-pantau, #t-isi, #t-atur, #t-kru, #t-uang, #t-kuis, #t-alat,
   #tamu-undangan :is(button, form, input, select, textarea, .tombol-baris)) { display: none !important; }
 .pita-lihat { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem;
   padding: .5rem 1rem; background: #3b2a12; color: #fff6e3; font-size: .95rem; text-align: center; }
 .pita-lihat .tombol { background: transparent; color: #fff6e3; border-color: rgba(255, 246, 227, .6); }
+
+/* ---------- tata letak 24 Des: catat bayar di tempat, Lainnya di Akun ---------- */
+.catat-bayar { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--garis); }
+.catat-bayar[hidden] { display: none; }
+.pilih-cara { border: 0; padding: 0; margin: .4rem 0; display: grid; gap: .25rem; }
+.pilih-cara legend { font-weight: 600; margin-bottom: .2rem; }
+.pilih-cara .centang, .satu-layanan .centang, label.centang { min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+.blok-tambah > summary, .tambah-tamu { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--marun); }
+.lainnya { margin-top: 1rem; }
+.paket-info:empty { display: none; }
+.centang input { flex: none; }

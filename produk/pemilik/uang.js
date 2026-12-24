@@ -43,7 +43,7 @@
     }
     gambar();
   }
-  const gambar = () => $('#uang-acara').replaceChildren(...ada([...(pes ? [kartuPesanan(), kartuBukti(), kartuTagihan(), kartuKuesioner()] : [kartuBaru()]), kartuAturan()]));
+  const gambar = () => $('#uang-acara').replaceChildren(...ada([...(pes ? [kartuBukti(), kartuTagihan(), kartuPesanan(), kartuKuesioner(), kartuTindakan()] : [kartuBaru()]), kartuAturan()]));
 
   // ---------- pesanan baru ----------
   function kartuBaru() {
@@ -102,8 +102,8 @@
     const sisa = Math.max(0, t.jumlah - masuk(t));
     return `Halo ${pes.klien_nama}, ini tagihan ${t.judul} untuk acara tanggal ${tgl(pes.tanggal_acara)}: ${rp(sisa)}, jatuh tempo ${tgl(t.jatuh_tempo)} (${t.nomor}).\nInvoice, rekening, dan tempat kirim bukti transfer: ${linkKlien(pes)}\nTerima kasih, Atelier Dua Kenari`;
   }
-  function kartuPesanan() {
-    const totalTagih = tagihan.reduce((s, t) => s + Number(t.jumlah), 0), totalMasuk = tagihan.reduce((s, t) => s + masuk(t), 0);
+  // Batal pesanan jarang dan berbahaya: dipisah ke "Tindakan lain" paling bawah, jauh dari tombol harian.
+  function kartuTindakan() {
     const batal = el('button', { type: 'button', className: `tombol kecil${pes.status === 'batal' ? '' : ' bahaya'}`, textContent: pes.status === 'batal' ? 'Aktifkan lagi' : 'Batalkan pesanan' });
     batal.onclick = async () => {
       const jadi = pes.status !== 'batal';
@@ -111,6 +111,10 @@
       batal.disabled = true;
       try { await rpc('pesanan_batal', { p_pesanan: pes.id, p_batal: jadi }); await muat(a); } catch (e) { alert(e.message); batal.disabled = false; }
     };
+    return el('section', { className: 'kartu' }, el('h2', { textContent: 'Tindakan lain' }), el('div', { className: 'tombol-baris' }, batal));
+  }
+  function kartuPesanan() {
+    const totalTagih = tagihan.reduce((s, t) => s + Number(t.jumlah), 0), totalMasuk = tagihan.reduce((s, t) => s + masuk(t), 0);
     const salin = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Salin tautan klien' });
     salin.onclick = async () => { try { await navigator.clipboard.writeText(linkKlien(pes)); salin.textContent = 'Tersalin'; } catch { prompt('Salin tautan ini:', linkKlien(pes)); } };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Pesanan & pembayaran' }),
@@ -121,7 +125,7 @@
         el('dt', { textContent: 'Sudah masuk' }), el('dd', { textContent: rp(totalMasuk) }),
         el('dt', { textContent: 'Sisa' }), el('dd', { className: 'bersih', textContent: rp(totalTagih - totalMasuk) })),
       el('div', { className: 'tombol-baris' },
-        el('a', { className: 'tombol kecil utama', href: linkKlien(pes), target: '_blank', rel: 'noopener', textContent: 'Buka invoice klien' }), salin, batal),
+        el('a', { className: 'tombol kecil utama', href: linkKlien(pes), target: '_blank', rel: 'noopener', textContent: 'Buka invoice klien' }), salin),
       pes.klien_wa ? null : el('p', { className: 'catatan', textContent: 'Belum ada nomor WA klien: tombol WA membuka WhatsApp tanpa penerima.' }));
   }
 
@@ -201,22 +205,17 @@
       const tombol = [];
       if (sisa > 0 && pes.status !== 'batal') {
         tombol.push(el('a', { className: 'tombol kecil', href: waKe(pes.klien_wa, pesanTagih(t)), target: '_blank', rel: 'noopener', textContent: 'Tagih lewat WA' }));
-        const catat = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Catat uang diterima' });
-        catat.onclick = async () => {
-          const n = angka(prompt(`Jumlah yang diterima untuk ${t.judul} (Rp):`, sisa.toLocaleString('id-ID')));
-          if (!n) return;
-          const cara = confirm('Tekan OK bila TUNAI, Batal bila TRANSFER/QRIS yang sudah dicek di mutasi.') ? 'tunai' : 'transfer';
-          catat.disabled = true;
-          try { await rpc('bayar_catat', { p_tagihan: t.id, p_jumlah: n, p_cara: cara, p_catatan: '' }); await muat(a); } catch (e) { alert(e.message); catat.disabled = false; }
-        };
+        const catat = el('button', { type: 'button', className: 'tombol kecil utama', textContent: 'Catat uang diterima' });
+        catat.onclick = () => { catat.closest('li').querySelector('.catat-bayar').hidden = false; catat.hidden = true; };
         tombol.push(catat);
       }
       const kw = bayar.filter((b) => b.tagihan_id === t.id && b.nomor_kuitansi).map((b) => `${b.nomor_kuitansi} (${rp(b.jumlah)}, ${b.cara})`).join(', ');
       return el('li', { className: 'baris-tamu' },
-        el('div', {}, el('b', { textContent: t.judul }), el('span', { className: 'waktu', textContent: ` · ${rp(t.jumlah)} · ${t.nomor}` })),
+        el('div', {}, el('b', { textContent: t.judul }), el('span', { className: 'waktu', textContent: ` · ${rp(t.jumlah)}${t.nomor ? ` · ${t.nomor}` : ''}` })),
         el('div', { className: `catatan${sisa > 0 && h < 0 ? ' galat-kecil' : ''}`, textContent: `${teks}${m ? ` · masuk ${rp(m)}` : ''} · tempo ${tgl(t.jatuh_tempo)}` }),
         kw ? el('div', { className: 'catatan', textContent: `Kuitansi: ${kw}` }) : null,
-        tombol.length ? el('div', { className: 'tombol-baris' }, tombol) : null);
+        tombol.length ? el('div', { className: 'tombol-baris' }, tombol) : null,
+        sisa > 0 && pes.status !== 'batal' ? formCatat(t, sisa) : null);
     };
     const tambah = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Tambah tagihan (jam tambahan, cetak, dll.)' });
     tambah.onclick = async () => {
@@ -225,6 +224,26 @@
       try { await rpc('tagihan_tambah', { p_pesanan: pes.id, p_judul: judul.slice(0, 80), p_jumlah: n, p_tempo: String(pes.tanggal_acara).slice(0, 10) }); await muat(a); } catch (e) { alert(e.message); }
     };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Tagihan' }), el('ul', { className: 'daftar' }, tagihan.map(baris)), el('div', { className: 'tombol-baris' }, tambah));
+  }
+
+  // Catat uang diterima di tempat: jumlah + cara bayar wajib dipilih (dulu lewat kotak OK/Batal yang mudah salah pencet).
+  function formCatat(t, sisa) {
+    const f = el('form', { className: 'catat-bayar balas-form', hidden: true });
+    const galat = el('p', { className: 'catatan galat-kecil', role: 'alert' });
+    const cara = (v, teks) => el('label', { className: 'centang' }, el('input', { type: 'radio', name: 'cara', value: v, required: true }), teks);
+    f.append(el('label', {}, `Jumlah diterima untuk ${t.judul} (Rp)`, el('input', { name: 'jumlah', inputMode: 'numeric', required: true, autocomplete: 'off', value: sisa.toLocaleString('id-ID') })),
+      el('fieldset', { className: 'pilih-cara' }, el('legend', { textContent: 'Cara bayar' }), cara('tunai', 'Tunai'), cara('transfer', 'Transfer atau QRIS (sudah dicek di mutasi)')),
+      galat, el('div', { className: 'tombol-baris' }, el('button', { type: 'submit', className: 'tombol kecil utama', textContent: 'Simpan pembayaran' }),
+        el('button', { type: 'button', className: 'tombol kecil', textContent: 'Batal', onclick: () => { f.hidden = true; f.closest('li').querySelector('.tombol-baris button[hidden]')?.removeAttribute('hidden'); } })));
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const n = angka(f.jumlah.value);
+      if (!n) { galat.textContent = 'Isi jumlah uang yang diterima.'; f.jumlah.focus(); return; }
+      const kirim = f.querySelector('button[type=submit]'); kirim.disabled = true; galat.textContent = '';
+      try { await rpc('bayar_catat', { p_tagihan: t.id, p_jumlah: n, p_cara: f.cara.value, p_catatan: '' }); await muat(a); }
+      catch (er) { galat.textContent = `Belum tersimpan: ${er.message}. Coba lagi.`; kirim.disabled = false; }
+    };
+    return f;
   }
 
   // ---------- aturan pembayaran (berlaku untuk pesanan BARU) ----------
