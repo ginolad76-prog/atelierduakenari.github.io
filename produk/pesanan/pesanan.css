@@ -146,3 +146,4 @@ dl.ringkas dt { font-size: .9rem; color: var(--pudar); } dl.ringkas dd { margin:
 }
 body.mode-cetak .kaki { display: none; }
 @media (hover: hover) { details summary:hover { border-style: solid; } }
+a.tombol { text-decoration: none; }

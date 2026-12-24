@@ -56,7 +56,7 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap
 #izin .kecil { color: #C2CBC4; }
 #izin .utama { background: #EBCB8B; border-color: #EBCB8B; color: #14262B; } #izin .garis { color: #F4EAD2; border-color: #8FA8A8; }
 
-.saring { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6em, 1fr)); border: 1px solid var(--garis); border-radius: 12px; overflow: hidden; background: var(--putih); }
+.saring { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.7em, 1fr)); border: 1px solid var(--garis); border-radius: 12px; overflow: hidden; background: var(--putih); }
 .saring button { border: 0; border-left: 1px solid var(--garis); background: none; color: inherit; padding: 10px 4px; font-weight: 500; font-size: .92rem; min-height: 64px; }
 .saring button:first-child { border-left: 0; } .saring b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 .saring button[aria-pressed=true] { background: var(--tombol); color: var(--di-tombol); }
@@ -70,6 +70,9 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap
 #daftar li > a { min-width: 104px; padding-inline: 14px; }
 .amplop { fill: light-dark(#F1E3C4, #2C4A52); stroke: light-dark(#8A6B2C, #EBCB8B); stroke-width: 1.4; stroke-linejoin: round; }
 .surat { fill: light-dark(#fff, #F4EAD2); stroke: light-dark(#8A6B2C, #EBCB8B); stroke-width: 1.2; } .segel { fill: light-dark(#8A2433, #B5394B); } .centang { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tutup { padding: 14px 16px; border: 1px solid var(--garis); border-radius: 12px; background: var(--putih); font-weight: 500; }
+#ke-tagihan a { display: inline-flex; align-items: center; min-height: 48px; color: var(--marun); text-underline-offset: 4px; }
+:is(.utama, .garis, .hapus):disabled { opacity: .55; cursor: default; }
 #kosong { padding: 18px 0; color: var(--pudar); }
 summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; color: var(--marun); text-decoration: underline; text-underline-offset: 4px; } details[open] { display: grid; gap: 8px; }
 

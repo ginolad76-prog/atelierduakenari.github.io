@@ -14,8 +14,10 @@
   const linkTamu = (g) => new URL(`../undangan-digital/u/s/${encodeURIComponent(a.style)}.html?e=${encodeURIComponent(a.slug)}&u=${g.code}`, location.href).href;
   function pesanUntuk(g) {
     const c = a.config || {};
-    const mulai = window.DK_JADWAL(c, g.grp).date; // a guest who is not invited to the main event gets the date of the one they are invited to
-    const tgl = mulai ? new Date(mulai).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' }) : '';
+    const j = window.DK_JADWAL(c, g.grp); // a guest who is not invited to the main event gets the date of the one they are invited to
+    const hari = (v) => new Date(v).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' });
+    const acara = Map.groupBy ? Map.groupBy(j.schedule.filter((s) => s?.start), (s) => hari(s.start)) : new Map(); // akad and resepsi on different days: name both
+    const tgl = acara.size > 1 ? new Intl.ListFormat('id').format([...acara].map(([h, s]) => `${h} (${s.map((x) => x.title).filter(Boolean).join(', ')})`)) : j.date ? hari(j.date) : '';
     return (c.pesan_wa || PESAN).replaceAll('{nama}', g.name).replaceAll('{link}', linkTamu(g)).replaceAll('{acara}', (c.label || 'pernikahan').replace(/^undangan\s+/i, '').toLowerCase()) // "Undangan Pernikahan" -> "pernikahan"
       .replaceAll('{pengantin}', (c.names || []).join(' & ')).replaceAll('{tanggal}', tgl);
   }
@@ -164,6 +166,30 @@
       form, el('h3', { textContent: 'Permintaan izin' }), catatan, daftar);
   }
 
+  // Halaman pengantin (undangan-digital/tamu-catin): a new PIN, shown once, with the message that carries it to the couple.
+  function catinBlok() {
+    const hasil = el('div', { role: 'status' }), ganti = el('input', { type: 'checkbox' }), buat = el('button', { type: 'button', className: 'tombol utama', textContent: 'Buat PIN baru' });
+    buat.onclick = async () => {
+      buat.disabled = true;
+      try {
+        const [r, [p]] = [await D().api('/rest/v1/rpc/catin_pin_buat', { method: 'POST', body: JSON.stringify({ p_event: a.id, p_link_baru: ganti.checked }) }), await D().api(`/rest/v1/pesanan?event_id=eq.${a.id}&select=klien_wa`)];
+        const link = new URL(`../undangan-digital/tamu-catin/#t=${r.token}`, location.href).href;
+        const teks = `Halo ${(a.config?.names || []).join(' & ')}, ini halaman daftar tamu undangan kalian:\n${link}\n\nPIN: ${r.pin}\n\nDi sana kalian bisa menulis nama tamu, memilih akad atau resepsi, lalu mengirim undangannya lewat WhatsApp. Pesan ini jangan diteruskan ke orang lain, ya.`;
+        const salin = el('button', { type: 'button', className: 'tombol', textContent: 'Salin pesan' });
+        salin.onclick = async () => { try { await navigator.clipboard.writeText(teks); salin.textContent = 'Tersalin'; } catch { prompt('Salin pesan ini:', teks); } };
+        hasil.replaceChildren(el('p', {}, 'PIN: ', el('b', { className: 'pin-catin', textContent: r.pin })), el('p', { className: 'catatan', textContent: `PIN ini hanya tampil sekarang. PIN lama sudah tidak berlaku.${ganti.checked ? ' Link tagihan lama juga sudah mati, jadi kirim yang baru ini.' : ''}` }),
+          el('div', { className: 'tombol-baris' }, el('a', { className: 'tombol utama', target: '_blank', rel: 'noopener', textContent: 'Kirim ke pengantin lewat WA', href: `https://wa.me/${nomorWa(p?.klien_wa) || ''}?text=${encodeURIComponent(teks)}` }), salin));
+        ganti.checked = false;
+      } catch (err) { hasil.replaceChildren(el('p', { className: 'catatan', textContent: /pesanan/i.test(err.message) ? 'Acara ini belum punya pesanan. Buat dulu di tab Uang, lalu kembali ke sini.' : `PIN belum jadi: ${err.message}` })); }
+      finally { buat.disabled = false; }
+    };
+    const j = (g) => JSON.stringify(window.DK_JADWAL(a.config || {}, g).schedule);
+    return el('details', { className: 'kartu', id: 'blok-catin' }, el('summary', { textContent: 'Pengantin mengurus tamunya sendiri' }),
+      el('p', { className: 'catatan', textContent: 'Pengantin membuka link tagihannya dengan PIN, lalu menulis tamu dan mengirim undangan sendiri. Tagihan dan isi undangan tidak bisa mereka ubah dari sana.' }),
+      j('akad') === j('teman') ? el('p', { className: 'catatan', textContent: 'Jadwal acara ini belum dibagi. Kalau mau ada tamu akad saja atau resepsi saja, atur di Isi undangan: Akad untuk kelompok akad dan keluarga, Resepsi untuk kelompok teman dan keluarga.' }) : '',
+      el('label', { className: 'centang' }, ganti, ' Link tagihan bocor, buat link baru juga'), el('div', { className: 'tombol-baris' }, buat), hasil);
+  }
+
   async function muat(acara) {
     a = acara;
     const wadah = $('#tamu-undangan');
@@ -215,7 +241,7 @@
     const kolomCari = el('input', { type: 'search', placeholder: 'Cari nama, grup, kode, atau nomor', ariaLabel: 'Cari tamu', oninput: (e) => { cari = e.target.value; gambar(); } });
     wadah.replaceChildren(
       el('div', { className: 'baris-judul' }, el('h2', { textContent: 'Daftar tamu' }), el('button', { type: 'button', className: 'tombol kecil', textContent: 'Unduh CSV', onclick: eksporCsv })),
-      el('div', { id: 'tamu-ringkas', className: 'ringkas' }), status, tambahBlok,
+      el('div', { id: 'tamu-ringkas', className: 'ringkas' }), status, tambahBlok, catinBlok(),
       el('label', { className: 'cari' }, 'Cari tamu', kolomCari),
       el('ul', { id: 'tamu-list', className: 'daftar' }), el('p', { id: 'tamu-kosong', className: 'catatan', hidden: true, textContent: 'Belum ada tamu. Tambah satu per satu atau impor dari Excel.' }),
       el('h3', { className: 'sub-judul', textContent: 'Pengaturan tamu' }), await pintuBlok(status), imporBlok, pesanBlok);

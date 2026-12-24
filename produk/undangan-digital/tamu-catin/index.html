@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="tamu-catin.css">
 </head>
 <body>
-<nav class="peraga" aria-label="Pratinjau">
+<nav class="peraga" aria-label="Pratinjau" hidden>
   <button type="button" id="beda" aria-pressed="true">Beda hari</button>
   <button type="button" data-sisi="catin" aria-pressed="true">Layar catin</button>
   <button type="button" data-sisi="tamu" aria-pressed="false">HP tamu</button>
@@ -21,7 +21,7 @@
 <div id="sisi-catin">
   <header class="sampul">
     <p id="acara"></p>
-    <h1 id="pasangan"></h1>
+    <h1 id="pasangan">Tamu undangan kalian</h1>
   </header>
 
   <main id="layar-pin" class="sempit">
@@ -31,7 +31,7 @@
       <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="pin-bantu pin-salah">
       <p id="pin-salah" class="salah" role="alert"></p>
       <button class="utama">Buka daftar tamu</button>
-      <p class="kecil">Ini pratinjau dengan data contoh. PIN-nya 2709.</p>
+      <p id="pin-contoh" class="kecil" hidden>Ini pratinjau dengan data contoh. PIN-nya 2709.</p>
     </form>
   </main>
 
@@ -41,17 +41,19 @@
       <ul id="izin-daftar"></ul>
     </section>
 
-    <section aria-labelledby="tambah-judul">
+    <p id="tutup" class="tutup" hidden>Daftar tamu sudah ditutup karena acaranya hari ini. Ada nama yang perlu diubah? Kabari kami lewat WhatsApp.</p>
+
+    <section id="tambah" aria-labelledby="tambah-judul">
       <h2 id="tambah-judul">Tambah tamu</h2>
       <form id="form-tambah" novalidate>
         <label for="nama">Nama tamu, satu per baris</label>
         <textarea id="nama" rows="3" placeholder="David &amp; Istri&#10;Bapak Rudi sekeluarga 0812 3456 7890" aria-describedby="nama-bantu nama-salah"></textarea>
         <p id="nama-bantu" class="kecil">Tulis seperti di amplop. Nomor WA boleh ikut di belakang nama.</p>
-        <fieldset>
+        <fieldset class="pilih-acara">
           <legend>Mereka diundang ke</legend>
           <label class="pil"><input type="radio" name="grup" value="akad" id="g-akad"><span>Akad saja<small data-tgl="akad"></small></span></label>
-          <label class="pil"><input type="radio" name="grup" value="teman" id="g-teman" checked><span>Resepsi saja<small data-tgl="teman"></small></span></label>
-          <label class="pil"><input type="radio" name="grup" value="keluarga" id="g-keluarga"><span>Keduanya<small data-tgl="keluarga"></small></span></label>
+          <label class="pil"><input type="radio" name="grup" value="resepsi" id="g-resepsi" checked><span>Resepsi saja<small data-tgl="resepsi"></small></span></label>
+          <label class="pil"><input type="radio" name="grup" value="keduanya" id="g-keduanya"><span>Keduanya<small data-tgl="keduanya"></small></span></label>
         </fieldset>
         <p id="nama-salah" class="salah" role="alert"></p>
         <button class="utama" id="tombol-tambah">Masukkan ke daftar</button>
@@ -69,10 +71,10 @@
       <details>
         <summary>Ubah isi pesan WhatsApp</summary>
         <label for="pesan">Pesan undangan</label>
-        <textarea id="pesan" rows="11" aria-describedby="pesan-bantu pesan-salah"></textarea>
+        <textarea id="pesan" rows="11" maxlength="1500" aria-describedby="pesan-bantu pesan-salah"></textarea>
         <p id="pesan-salah" class="salah" role="alert"></p>
         <label for="pengingat">Pesan pengingat, untuk yang belum jawab</label>
-        <textarea id="pengingat" rows="8" aria-describedby="pesan-bantu pengingat-salah"></textarea>
+        <textarea id="pengingat" rows="8" maxlength="1500" aria-describedby="pesan-bantu pengingat-salah"></textarea>
         <p id="pengingat-salah" class="salah" role="alert"></p>
         <p id="pesan-bantu" class="kecil">{nama} diganti nama tamu, {link} diganti link pribadinya, {jadwal} diganti acara dan tanggal yang boleh ia lihat.</p>
       </details>
@@ -86,6 +88,7 @@
       <ul id="daftar"></ul>
       <p id="kosong" hidden></p>
     </section>
+    <p id="ke-tagihan" hidden><a href="">Lihat tagihan kalian</a></p>
   </main>
 </div>
 
@@ -103,11 +106,11 @@
     <p id="r-salah" class="salah" role="alert"></p>
     <label for="r-hp">Nomor WhatsApp (boleh kosong)</label>
     <input id="r-hp" type="tel" inputmode="tel" autocomplete="off">
-    <fieldset>
+    <fieldset class="pilih-acara">
       <legend>Diundang ke</legend>
       <label class="pil"><input type="radio" name="r-grup" value="akad" id="rg-akad"><span>Akad saja<small data-tgl="akad"></small></span></label>
-      <label class="pil"><input type="radio" name="r-grup" value="teman" id="rg-teman"><span>Resepsi saja<small data-tgl="teman"></small></span></label>
-      <label class="pil"><input type="radio" name="r-grup" value="keluarga" id="rg-keluarga"><span>Keduanya<small data-tgl="keluarga"></small></span></label>
+      <label class="pil"><input type="radio" name="r-grup" value="resepsi" id="rg-resepsi"><span>Resepsi saja<small data-tgl="resepsi"></small></span></label>
+      <label class="pil"><input type="radio" name="r-grup" value="keduanya" id="rg-keduanya"><span>Keduanya<small data-tgl="keduanya"></small></span></label>
     </fieldset>
     <div class="hitung">
       <span id="r-orang-label">Undangan untuk berapa orang</span>
@@ -123,7 +126,7 @@
     </div>
     <p id="r-dibuka" class="kecil"></p>
     <div class="baris">
-      <button class="utama">Simpan</button>
+      <button class="utama" id="r-simpan">Simpan</button>
       <a id="r-lihat" class="garis" target="_blank" rel="noopener">Lihat undangannya</a>
       <button type="button" id="r-salin" class="garis">Salin pesan</button>
     </div>
@@ -136,6 +139,8 @@
 </dialog>
 
 <div id="kabar" role="status"><span></span><button type="button" hidden>Urungkan</button></div>
+<script src="../config.js"></script>
+<script src="contoh.js"></script>
 <script src="tamu-catin.js"></script>
 </body>
 </html>

@@ -1,80 +1,127 @@
-// Halaman tamu untuk catin. PRATINJAU: semua data di bawah ini contoh dan hanya hidup di layar ini; belum ada yang tersambung ke database.
-// Nanti DATA diganti fungsi server (link rahasia + PIN -> satu acara); batas HP dan PIN wajib diperiksa di server, bukan di sini.
+// Halaman tamu untuk catin: tamu-catin/#t=<token tagihan> + PIN. Token di bagian # supaya tidak terkirim ke server mana pun.
+// Semua data lewat catin_data / catin_ubah (supabase/catin.sql); batas HP, PIN, dan hak ubah diperiksa di server. Tanpa database: contoh.js.
 (() => {
   const $ = (s) => document.querySelector(s);
   const el = (tag, attrs = {}, ...isi) => { const e = Object.assign(document.createElement(tag), attrs); e.append(...isi); return e; };
-  const SITUS = 'https://kenari.dkandco.id/produk/undangan-digital/u/s/serambi-malam.html?e=contoh-serambi-malam';
-  const ACARA = { pasangan: 'Aisyah & Fahri', akad: '2027-09-17', resepsi: '2027-09-19' };
-  const tgl = (d, gaya) => new Date(`${d}T12:00:00+08:00`).toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar', ...gaya });
-  const panjang = (d) => tgl(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), pendek = (d) => tgl(d, { weekday: 'short', day: 'numeric', month: 'short' });
-  const beda = () => ACARA.akad !== ACARA.resepsi;
-  const jadwal = (g) => g === 'akad' ? `akad nikah pada ${panjang(ACARA.akad)}` : g === 'teman' ? `resepsi pada ${panjang(ACARA.resepsi)}`
-    : beda() ? `akad nikah pada ${panjang(ACARA.akad)} dan resepsi pada ${panjang(ACARA.resepsi)}` : `akad nikah dan resepsi pada ${panjang(ACARA.resepsi)}`;
-  const HP_BAWAAN = 2, HP_MAKS = 10, ORANG_MAKS = 20, BARU = { orang: 2, linkBaru: false, diganti: false, diingatkan: false };
-  const tamu = [
-    { id: 1, nama: 'Ibu Ratna & Keluarga', grup: 'keluarga', hp: '6281200000001', batas: 2, dibuka: 2, status: 'dibuka', kode: 'k7x2' },
-    { id: 2, nama: 'Dimas & Pasangan', grup: 'teman', hp: '', batas: 2, dibuka: 5, status: 'hadir', datang: 2, kode: 'd4mz' },
-    { id: 3, nama: 'Bapak Rudi sekeluarga', grup: 'keluarga', hp: '', batas: 4, orang: 5, dibuka: 0, status: 'terkirim' },
-    { id: 4, nama: 'Tante Lia', grup: 'akad', hp: '', batas: 2, dibuka: 0, status: 'baru' },
-    { id: 5, nama: 'Teman kantor Fahri', grup: 'teman', hp: '', batas: 2, dibuka: 0, status: 'baru' },
-  ].map((t) => ({ ...BARU, ...t }));
-  const izin = [{ id: 1, tamu: 2, siapa: 'Sari' }];
-  let urut = 100, saring = 'semua', dipilih = null, batas = HP_BAWAAN, salahPin = 0, pintu = 'terkunci', mode = 'pantau', orang = 2, terhitung = false; // terhitung: HP peraga ini sudah menekan Buka
-  let pesan = `Kepada Yth. {nama},\n\nDengan penuh syukur, kami mengundang kalian ke pernikahan ${ACARA.pasangan}: {jadwal}.\n\nUndangan pribadi kalian:\n{link}\n\nTerima kasih, kami tunggu kehadirannya.`;
+  const C = window.UNDANGAN_CONFIG || {}, contoh = !C.SUPABASE_URL || new URLSearchParams(location.search).has('contoh') ? window.DK_CONTOH : null;
+  const token = new URLSearchParams(location.hash.slice(1)).get('t') || '', SIMPAN = `catin:${token.slice(0, 12)}`;
+  // keamanan: halaman asli tidak boleh tampil di dalam bingkai situs lain (clickjacking)
+  if (!contoh) try { if (top !== self && top.location.origin !== location.origin) throw 0; } catch { document.documentElement.style.display = 'none'; return; }
+  addEventListener('hashchange', () => location.reload());
+  const simpanan = (gudang, akhir) => ({ baca: () => { try { return window[gudang].getItem(SIMPAN + akhir) || ''; } catch { return ''; } }, tulis: (v) => { if (!contoh) try { v ? window[gudang].setItem(SIMPAN + akhir, v) : window[gudang].removeItem(SIMPAN + akhir); } catch {} } });
+  const ingatPin = simpanan('sessionStorage', ''), draf = simpanan('localStorage', ':draf'); // PIN hilang saat tab ditutup; nama yang belum terkirim tidak
 
-  let pengingat = `Halo {nama}, kami menunggu kabar dari kalian untuk {jadwal}.\n\nKalian bisa mengabari hadir atau tidak lewat undangan ini:\n{link}\n\nTerima kasih, ${ACARA.pasangan}.`;
-
-  const STATUS = { baru: 'Belum dikirim', terkirim: 'Sudah dikirim', dibuka: 'Sudah dibuka', hadir: 'Akan hadir' };
-  const GRUP = { akad: 'Akad saja', teman: 'Resepsi saja', keluarga: 'Akad + resepsi' };
+  const HP_MAKS = 10, ORANG_MAKS = 20;
+  const GRUP = { akad: 'Akad saja', resepsi: 'Resepsi saja', keduanya: 'Akad + resepsi' };
+  const STATUS = { baru: 'Belum dikirim', terkirim: 'Sudah dikirim', dibuka: 'Sudah dibuka', tidak: 'Tidak bisa hadir' };
   const belumJawab = (t) => t.status === 'terkirim' || t.status === 'dibuka';
-  const SARING = [['semua', 'Semua', () => true], ['baru', 'Belum dikirim', (t) => t.status === 'baru'], ['jawab', 'Belum jawab', (t) => belumJawab(t)], ['hadir', 'Akan hadir', (t) => t.status === 'hadir']];
+  const SARING = [['semua', 'Semua', () => true], ['baru', 'Belum dikirim', (t) => t.status === 'baru' || t.link_baru], ['jawab', 'Belum jawab', (t) => belumJawab(t) && !t.link_baru], ['hadir', 'Akan hadir', (t) => t.status === 'hadir'], ['tidak', 'Tidak hadir', (t) => t.status === 'tidak']];
   const amplop = (s) => {
     const tutup = '<path class="amplop" d="M3 11h46v30H3z"/><path class="amplop" d="M3 11l23 17 23-17"/>';
     const buka = '<path class="amplop" d="M3 17L26 2l23 15v24H3z"/><path class="surat" d="M9 9h34v24H9z"/><path class="amplop" d="M3 17l23 14 23-14v24H3z"/>';
     const segel = '<circle class="segel" cx="26" cy="28" r="6"/>';
-    return `<svg viewBox="0 0 52 44" aria-hidden="true">${{ baru: tutup, terkirim: tutup + segel, dibuka: buka, hadir: `${buka}<circle class="segel" cx="26" cy="31" r="8"/><path class="centang" d="M22 31l3 3 5-6"/>` }[s]}</svg>`;
+    return `<svg viewBox="0 0 52 44" aria-hidden="true">${{ baru: tutup, terkirim: tutup + segel, dibuka: buka, tidak: buka, hadir: `${buka}<circle class="segel" cx="26" cy="31" r="8"/><path class="centang" d="M22 31l3 3 5-6"/>` }[s]}</svg>`;
   };
 
   const rapi = (s) => String(s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim();
   const nomor = (s) => { let d = String(s).replace(/\D/g, ''); if (d.startsWith('0')) d = `62${d.slice(1)}`; return /^62\d{8,13}$/.test(d) ? d : ''; };
   // "Bapak Rudi 0812 3456 7890" -> nama + nomor; angka pendek ("Meja 12") tetap bagian nama
   const pisah = (baris) => { const m = rapi(baris).match(/^(.*?)[\s,;:-]*((?:\+?62|0)8[\d\s-]{7,})$/); return m && nomor(m[2]) ? { nama: rapi(m[1]), hp: nomor(m[2]) } : { nama: rapi(baris), hp: '' }; };
-  const link = (t) => `${SITUS}&${t.kode ? `u=${t.kode}` : `kepada=${encodeURIComponent(t.nama)}`}`;
-  const isiPesan = (t, teks = pesan) => teks.replaceAll('{nama}', () => t.nama).replaceAll('{jadwal}', () => jadwal(t.grup)).replaceAll('{link}', () => link(t));
 
-  const lebih = (t) => t.dibuka > t.batas;
-  function ket(t) {
-    if (t.linkBaru) return 'Link baru belum dikirim';
-    if (t.status === 'hadir') return `Akan hadir, ${t.datang} orang`;
-    const s = t.status !== 'dibuka' ? STATUS[t.status] : mode === 'kunci' ? `Dibuka ${t.dibuka} dari ${t.batas} HP` : `Dibuka di ${t.dibuka} HP`;
-    return t.diingatkan ? `${s}, sudah diingatkan` : s;
+  let pin = '', data = null, tunda = null, saring = 'semua', dipilih = null, batas = 2, orang = 2, pesan = '', pengingat = '';
+  const baruMasuk = new Set(); // tamu yang baru ditulis tampil paling atas sampai halaman ditutup
+
+  // ---------- jadwal ----------
+  const waktu = (v, gaya) => new Date(`${String(v).slice(0, 10)}T12:00:00+08:00`).toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar', ...gaya });
+  const panjang = (v) => waktu(v, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), pendek = (v) => waktu(v, { weekday: 'short', day: 'numeric', month: 'short' });
+  const acara = (g) => (data?.jadwal?.[g || 'keduanya'] || []).filter((s) => /^\d{4}-\d{2}-\d{2}/.test(s.start || ''));
+  const hari = (g) => [...new Set(acara(g).map((s) => s.start.slice(0, 10)))].sort();
+  const dan = (a) => (a.length > 2 ? `${a.slice(0, -1).join(', ')}, dan ${a.at(-1)}` : a.join(' dan '));
+  const judul = (t) => String(t || 'acara').replace(/\b(Akad|Nikah|Resepsi|Ijab|Kabul|Pemberkatan)\b/g, (k) => k.toLowerCase());
+  const jadwal = (g) => dan(hari(g).map((h) => `${dan(acara(g).filter((s) => s.start.startsWith(h)).map((s) => judul(s.title)))} pada ${panjang(h)}`)) || 'hari bahagia kami';
+  const terbagi = () => JSON.stringify(data.jadwal?.akad) !== JSON.stringify(data.jadwal?.resepsi);
+
+  // ---------- server ----------
+  async function rpc(fn, args) {
+    if (contoh) return contoh.panggil(fn, args);
+    const henti = new AbortController(), t = setTimeout(() => henti.abort(), 15000); let r;
+    try {
+      r = await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', signal: henti.signal, keepalive: JSON.stringify(args).length < 30000, // tetap terkirim saat WhatsApp terbuka
+        headers: { ...(C.SKEMA || {}), apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${C.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+    } catch { throw new Error('Sinyal putus. Periksa internet lalu coba lagi.'); } finally { clearTimeout(t); }
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw new Error(r.status < 500 && j?.message ? j.message : 'Server sedang sibuk. Coba lagi sebentar.');
+    return j;
+  }
+  // Satu per satu, berurutan. Jawaban server menggantikan isi layar hanya kalau tidak ada ubahan lain yang masih berjalan.
+  let antre = Promise.resolve(), jalan = 0;
+  function kirimServer(aksi, isi) {
+    jalan += 1;
+    const p = antre.then(() => rpc('catin_ubah', { p_token: token, p_pin: pin, p_aksi: aksi, p_isi: isi })); antre = p.catch(() => {});
+    return p.finally(() => { jalan -= 1; }).then((d) => { if (!d.ok) { keluar(d); throw Object.assign(new Error('PIN'), { pin: true }); } if (!jalan) data = d; return d; });
+  }
+  // Tampil dulu, kirim di belakang; gagal = layar kembali seperti semula dan orangnya diberi tahu.
+  async function langsung(aksi, isi, terap) {
+    const dulu = data; data = structuredClone(data); terap(data);
+    try { await kirimServer(aksi, isi); gambar(); return true; } catch (e) { if (!e.pin) { data = dulu; gambar(); kabar(`Belum tersimpan. ${e.message}`); } return false; }
+  }
+  // Yang tidak bisa dibatalkan server (hapus, keluarkan HP, izin) baru dikirim setelah jendela "Urungkan" lewat atau halaman ditinggalkan.
+  function nanti(aksi, isi, terap, teks) {
+    lunasi(); const x = tunda = { aksi, isi, terap, jam: setTimeout(() => { if (tunda === x) lunasi(); }, 10000) };
+    gambar(); kabar(teks, () => { if (tunda !== x) return; clearTimeout(x.jam); tunda = null; gambar(); });
+  }
+  async function lunasi() { if (!tunda) return; const x = tunda; tunda = null; clearTimeout(x.jam); $('#kabar button').hidden = true; await langsung(x.aksi, x.isi, x.terap); }
+  const cari = (d, id) => d.tamu.find((t) => t.id === id);
+  const tanpaIzin = (d, id) => { d.izin = d.izin.filter((x) => x.tamu !== id); };
+
+  let terakhir = 0;
+  async function segar(paksa = true) {
+    if (!data || jalan || tunda || (!paksa && (document.hidden || Date.now() - terakhir < 20000))) return;
+    terakhir = Date.now();
+    try { const d = await rpc('catin_data', { p_token: token, p_pin: pin }); if (!d.ok) return keluar(d); if (jalan || tunda || JSON.stringify(d) === JSON.stringify(data)) return; data = d; gambarTanggal(); gambar(); } catch {} // sinyal putus: layar lama tetap dipakai
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { lunasi(); simpanPesan(); } else segar(false); });
+  addEventListener('pagehide', () => { lunasi(); simpanPesan(); });
+  setInterval(() => segar(false), 60000);
+
+  // ---------- daftar ----------
+  const link = (t) => (contoh ? contoh.link(t) : new URL(`../u/s/${encodeURIComponent(data.style)}.html?e=${encodeURIComponent(data.slug)}&u=${encodeURIComponent(t.kode)}`, location.href).href);
+  const isiPesan = (t, teks = pesan) => teks.replaceAll('{nama}', () => t.nama).replaceAll('{jadwal}', () => jadwal(t.acara)).replaceAll('{link}', () => link(t));
+  function lihat() {
+    let d = data; if (tunda) { d = structuredClone(data); tunda.terap(d); }
+    const tamu = d.tamu.map((t) => ({ ...t, status: t.hadir === true ? 'hadir' : t.hadir === false ? 'tidak' : t.dibuka ? 'dibuka' : t.terkirim ? 'terkirim' : 'baru' }));
+    return { ...d, tamu: [...tamu.filter((t) => baruMasuk.has(t.id)), ...tamu.filter((t) => !baruMasuk.has(t.id))] };
+  }
+  function ket(t, mode) {
+    if (t.link_baru) return 'Link baru belum dikirim';
+    if (t.status === 'hadir') return `Akan hadir, ${t.datang || 1} orang`;
+    const s = t.status !== 'dibuka' ? STATUS[t.status] : mode === 'kunci' && t.dibuka <= t.batas ? `Dibuka ${t.dibuka} dari ${t.batas} HP` : `Dibuka di ${t.dibuka} HP`;
+    return t.diingatkan && belumJawab(t) ? `${s}, sudah diingatkan` : s;
   }
   // Satu tombol per tamu, sesuai langkah berikutnya: undang, ingatkan, atau kirim ulang
   function kirim(t) {
-    const perdana = t.status === 'baru' || t.linkBaru, ingat = !perdana && belumJawab(t);
-    return { teks: t.linkBaru ? 'Kirim link baru' : perdana ? 'Kirim WA' : ingat ? 'Ingatkan' : 'Kirim lagi', isi: isiPesan(t, ingat ? pengingat : pesan), utama: perdana,
+    const perdana = t.status === 'baru' || t.link_baru, ingat = !perdana && belumJawab(t);
+    return { teks: t.link_baru ? 'Kirim link baru' : perdana ? 'Kirim WA' : ingat ? 'Ingatkan' : 'Kirim lagi', isi: isiPesan(t, ingat ? pengingat : pesan), utama: perdana,
       sudah: () => {
         if (!perdana && !ingat) return;
-        const batal = cadang(t); if (ingat) t.diingatkan = true; else { t.linkBaru = false; if (t.status === 'baru') t.status = 'terkirim'; }
-        gambar(); kabar(ingat ? `${t.nama} ditandai sudah diingatkan.` : `${t.nama} ditandai terkirim.`, batal);
+        const aksi = ingat ? 'ingatkan' : 'terkirim', tandai = (v) => (d) => { const x = cari(d, t.id); if (ingat) x.diingatkan = v; else Object.assign(x, { terkirim: v, link_baru: false }); };
+        const hasil = langsung(aksi, { id: t.id }, tandai('1'));
+        setTimeout(gambar, 300); // tautannya baru diganti setelah WhatsApp terbuka
+        kabar(ingat ? `${t.nama} ditandai sudah diingatkan.` : `${t.nama} ditandai terkirim.`, t.link_baru ? null : async () => { if (await hasil) { const p = langsung(aksi, { id: t.id, batal: true }, tandai(null)); gambar(); await p; } });
       } };
-  }
-  // Simpan keadaan sekarang; hasilnya fungsi untuk mengembalikannya (tombol Urungkan)
-  function cadang(t) {
-    const dulu = { ...t }, minta = [...izin], p = pintu, h = terhitung;
-    return () => { Object.assign(t, dulu); izin.splice(0, izin.length, ...minta); pintu = p; terhitung = h; gambar(); gambarPintu(); };
   }
 
   let jam;
   function kabar(teks, urungkan) {
     const k = $('#kabar'), b = k.querySelector('button');
     k.querySelector('span').textContent = teks; b.hidden = !urungkan;
-    b.onclick = () => { urungkan(); k.classList.remove('ada'); };
-    k.classList.add('ada'); clearTimeout(jam); jam = setTimeout(() => k.classList.remove('ada'), urungkan ? 10000 : 4000);
+    b.onclick = () => { k.classList.remove('ada'); urungkan(); };
+    k.classList.add('ada'); clearTimeout(jam); jam = setTimeout(() => k.classList.remove('ada'), urungkan ? 10000 : 5000);
   }
 
   function gambar() {
-    const q = $('#cari').value.trim().toLowerCase(), cocok = SARING.find((s) => s[0] === saring)[2];
+    if (!data) return;
+    const { tamu, izin, mode, tutup } = lihat(), q = $('#cari').value.trim().toLowerCase(), cocok = SARING.find((s) => s[0] === saring)[2], bagi = terbagi();
     const fokus = document.activeElement?.dataset?.saring;
     $('#saring').replaceChildren(...SARING.map(([id, label, f]) => {
       const b = el('button', { type: 'button', onclick: () => { saring = id; gambar(); } }, el('b', { textContent: tamu.filter(f).length }), label);
@@ -85,14 +132,17 @@
     $('#daftar').replaceChildren(...tampil.map((t) => {
       const li = el('li'), k = kirim(t); li.innerHTML = amplop(t.status);
       li.append(
-        el('button', { type: 'button', className: 'nama', onclick: () => buka(t) }, el('b', { textContent: t.nama }), el('span', { className: 'kecil', textContent: ket(t) }), ...(mode === 'pantau' && lebih(t) ? [el('span', { className: 'lebih', textContent: `Dibuka di ${t.dibuka} HP, batasnya ${t.batas}` })] : []), el('span', { className: 'kecil' }, `${GRUP[t.grup]} · `, el('u', { textContent: 'Ubah' }))),
+        el('button', { type: 'button', className: 'nama', onclick: () => buka(t) }, el('b', { textContent: t.nama }), el('span', { className: 'kecil', textContent: ket(t, mode) }),
+          ...(mode === 'pantau' && t.dibuka > t.batas ? [el('span', { className: 'lebih', textContent: `Dibuka di ${t.dibuka} HP, batasnya ${t.batas}` })] : []),
+          el('span', { className: 'kecil' }, bagi && t.acara ? `${GRUP[t.acara]} · ` : '', el('u', { textContent: 'Ubah' }))),
         el('a', { className: k.utama ? 'utama' : 'garis', target: '_blank', rel: 'noopener', textContent: k.teks, ariaLabel: `${k.teks}: ${t.nama}, lewat WhatsApp`,
-          href: `https://wa.me/${t.hp}?text=${encodeURIComponent(k.isi)}`,
-          onclick: () => { setTimeout(k.sudah, 300); } }));
+          href: `https://wa.me/${t.hp || ''}?text=${encodeURIComponent(k.isi)}`, onclick: k.sudah }));
       return li;
     }));
     const k = $('#kosong'); k.hidden = tampil.length > 0;
     k.textContent = !tamu.length ? 'Belum ada tamu. Tulis nama pertama di atas.' : q ? 'Tidak ada nama yang cocok. Coba tulis sebagian namanya saja.' : 'Belum ada tamu di bagian ini.';
+    $('#tambah').hidden = tutup; $('#tutup').hidden = !tutup; $(`#m-${mode}`).checked = true;
+    document.querySelectorAll('.pilih-acara').forEach((f) => { f.hidden = !bagi; });
     $('#izin').hidden = mode !== 'kunci' || !izin.length;
     $('#mode-bantu').textContent = mode === 'kunci' ? 'Tiap undangan punya batas HP. Kalau lebih, orangnya minta izin dulu dan kalian yang memutuskan.' : 'Siapa pun yang menerima link bisa membukanya. Kalian diberi tahu kalau satu link dibuka di banyak HP.';
     $('#izin-daftar').replaceChildren(...izin.map((x) => {
@@ -102,26 +152,22 @@
           el('button', { type: 'button', className: 'utama', textContent: 'Izinkan', onclick: () => putuskan(x, true) }), el('button', { type: 'button', className: 'garis', textContent: 'Tolak', onclick: () => putuskan(x, false) })));
     }));
   }
-
-  function putuskan(x, boleh) {
-    const t = tamu.find((y) => y.id === x.tamu), batal = cadang(t);
-    izin.splice(izin.indexOf(x), 1);
-    if (boleh) t.batas = Math.max(t.batas, t.dibuka + 1); // HP baru terhitung saat ia menekan Buka
-    if (x.peraga) pintu = boleh ? 'boleh' : 'ditolak';
-    gambar(); gambarPintu();
-    kabar(boleh ? `${x.siapa} sekarang bisa membuka undangan.` : `${x.siapa} tidak diizinkan.`, batal);
-  }
+  const putuskan = (x, boleh) => nanti(boleh ? 'izinkan' : 'tolak', { id: x.id }, (d) => { d.izin = d.izin.filter((y) => y.id !== x.id); if (boleh) cari(d, x.tamu).dibuka += 1; },
+    boleh ? `${x.siapa} sekarang bisa membuka undangan.` : `${x.siapa} tidak diizinkan.`);
 
   // ---------- rincian satu tamu ----------
   const dlg = $('#rinci');
-  function gambarBatas() { $('#r-batas').textContent = batas; $('#r-kurang').disabled = batas <= (mode === 'kunci' ? Math.max(1, dipilih.dibuka) : 1); $('#r-lebih').disabled = batas >= HP_MAKS;
+  function gambarBatas() { $('#r-batas').textContent = batas; $('#r-kurang').disabled = batas <= (data.mode === 'kunci' ? Math.min(HP_MAKS, Math.max(1, dipilih.dibuka)) : 1); $('#r-lebih').disabled = batas >= HP_MAKS;
     $('#r-orang').textContent = orang; $('#o-kurang').disabled = orang <= Math.max(1, dipilih.datang || 0); $('#o-lebih').disabled = orang >= ORANG_MAKS; }
   function buka(t) {
-    dipilih = t; batas = t.batas; orang = t.orang;
-    $('#r-nama').value = t.nama; $('#r-hp').value = t.hp ? `0${t.hp.slice(2)}` : ''; $(`#rg-${t.grup}`).checked = true; $('#r-salah').textContent = '';
-    $('#r-batas-label').textContent = mode === 'kunci' ? 'Boleh dibuka di berapa HP' : 'Beri tanda kalau lebih dari berapa HP';
+    dipilih = t; batas = t.batas; orang = t.orang || 10; // tanpa batas orang = 10, sama dengan undangannya
+    $('#r-nama').value = t.nama; $('#r-hp').value = t.hp ? `0${t.hp.replace(/^62/, '')}` : ''; $('#r-salah').textContent = '';
+    document.querySelectorAll('[name=r-grup]').forEach((r) => { r.checked = r.value === t.acara; });
+    $('#r-batas-label').textContent = data.mode === 'kunci' ? 'Boleh dibuka di berapa HP' : 'Beri tanda kalau lebih dari berapa HP';
     $('#r-dibuka').textContent = t.dibuka ? `Sudah dibuka di ${t.dibuka} HP.` : 'Belum dibuka.'; $('#r-reset').disabled = !t.dibuka;
-    $('#r-lihat').href = link(t); gambarBatas(); dlg.showModal();
+    $('#r-lihat').href = `${link(t)}&lihat=1`; $('#r-lihat').hidden = data.mode === 'kunci'; // di mode Kunci, melihat = memakai jatah HP tamu
+    $('#r-simpan').hidden = $('#r-hapus').hidden = data.tutup; $('#r-ganti').textContent = 'Ganti link'; delete $('#r-ganti').dataset.yakin;
+    gambarBatas(); dlg.showModal();
   }
   $('#r-kurang').onclick = () => { batas -= 1; gambarBatas(); };
   $('#r-lebih').onclick = () => { batas += 1; gambarBatas(); };
@@ -129,106 +175,106 @@
   $('#o-lebih').onclick = () => { orang += 1; gambarBatas(); };
   $('#r-tutup').onclick = () => dlg.close();
   dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+  // Tombol yang menunggu jawaban server: dikunci selama berjalan, jadi ketuk dua kali tetap satu kiriman
+  async function sibuk(b, teks, kerja) {
+    if (b.disabled) return; const asal = b.textContent; b.disabled = true; b.textContent = teks;
+    try { await kerja(); } finally { b.disabled = false; if (b.textContent === teks) b.textContent = asal; }
+  }
   $('#form-rinci').onsubmit = (e) => {
-    e.preventDefault();
-    const nama = rapi($('#r-nama').value), tulis = $('#r-hp').value.trim(), hp = nomor(tulis);
-    if (nama.length < 2) { $('#r-salah').textContent = 'Nama tamu masih kosong.'; $('#r-nama').focus(); return; }
-    if (tulis && !hp) { $('#r-salah').textContent = 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.'; $('#r-hp').focus(); return; }
-    if (tamu.some((t) => t !== dipilih && t.nama.toLowerCase() === nama.toLowerCase())) { $('#r-salah').textContent = `${nama} sudah ada di daftar.`; return; }
-    Object.assign(dipilih, { nama, hp, batas, orang, grup: $('[name=r-grup]:checked').value });
-    dlg.close(); gambar(); gambarPintu(); kabar(`${nama} tersimpan.`);
+    e.preventDefault(); if (data.tutup) return;
+    const s = $('#r-salah'), t = dipilih, nama = rapi($('#r-nama').value), tulis = $('#r-hp').value.trim(), hp = nomor(tulis); s.textContent = '';
+    if (nama.length < 2) { s.textContent = 'Nama tamu masih kosong.'; $('#r-nama').focus(); return; }
+    if (tulis && !hp) { s.textContent = 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.'; $('#r-hp').focus(); return; }
+    if (data.tamu.some((x) => x.id !== t.id && x.nama.toLowerCase() === nama.toLowerCase())) { s.textContent = `${nama} sudah ada di daftar.`; return; }
+    const pilih = $('[name=r-grup]:checked')?.value;
+    sibuk($('#r-simpan'), 'Menyimpan…', async () => {
+      try { await kirimServer('ubah', { id: t.id, nama, hp, batas, orang, ...(pilih ? { acara: pilih } : {}) }); dlg.close(); gambar(); kabar(`${nama} tersimpan.`); } catch (er) { if (!er.pin) s.textContent = er.message; }
+    });
   };
   $('#r-salin').onclick = async (e) => {
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(isiPesan(dipilih)); b.textContent = 'Tersalin'; } catch { b.textContent = 'Belum bisa menyalin'; }
     setTimeout(() => { b.textContent = 'Salin pesan'; }, 1800);
   };
-  function keluarkan(t, teks, ubah = {}) {
-    const batal = cadang(t);
-    izin.splice(0, izin.length, ...izin.filter((x) => x.tamu !== t.id));
-    Object.assign(t, { dibuka: 0, status: t.status === 'dibuka' ? 'terkirim' : t.status }, ubah);
-    if (t.id === 1) { terhitung = false; pintu = 'terkunci'; }
-    dlg.close(); gambar(); gambarPintu(); kabar(teks, batal);
-  }
-  $('#r-reset').onclick = () => keluarkan(dipilih, `HP lama ${dipilih.nama} dikeluarkan.`);
-  $('#r-ganti').onclick = () => keluarkan(dipilih, `Link lama ${dipilih.nama} sudah mati. Kirim yang baru.`, { linkBaru: true, diganti: true });
-  $('#r-hapus').onclick = () => {
-    const t = dipilih, i = tamu.indexOf(t), minta = izin.filter((x) => x.tamu === t.id);
-    tamu.splice(i, 1); minta.forEach((x) => izin.splice(izin.indexOf(x), 1)); dlg.close(); gambar(); gambarPintu();
-    kabar(`${t.nama} dihapus.`, () => { tamu.splice(i, 0, t); izin.push(...minta); gambar(); gambarPintu(); });
+  $('#r-reset').onclick = () => { const { id, nama } = dipilih; dlg.close(); nanti('ganti_hp', { id }, (d) => { cari(d, id).dibuka = 0; tanpaIzin(d, id); }, `HP lama ${nama} dikeluarkan.`); };
+  $('#r-hapus').onclick = () => { const { id, nama } = dipilih; dlg.close(); nanti('hapus', { id }, (d) => { d.tamu = d.tamu.filter((t) => t.id !== id); tanpaIzin(d, id); }, `${nama} dihapus.`); };
+  // Link baru dibuat server dan langsung perlu dikirim, jadi tidak ada Urungkan: ditanya sekali lagi di tombolnya
+  $('#r-ganti').onclick = (e) => {
+    const b = e.currentTarget, { id, nama } = dipilih;
+    if (!b.dataset.yakin) { b.dataset.yakin = 1; b.textContent = 'Ya, matikan link lama'; return; }
+    sibuk(b, 'Mengganti…', async () => { try { await kirimServer('ganti_link', { id }); dlg.close(); gambar(); kabar(`Link lama ${nama} sudah mati. Kirim yang baru.`); } catch (er) { if (!er.pin) $('#r-salah').textContent = er.message; } });
   };
 
   // ---------- tambah ----------
   const baris = () => $('#nama').value.split('\n').map(pisah).filter((x) => x.nama || x.hp);
-  $('#nama').oninput = () => { const n = baris().length; $('#tombol-tambah').textContent = n > 1 ? `Masukkan ${n} tamu` : 'Masukkan ke daftar'; $('#nama-salah').textContent = ''; };
+  const tulisanTombol = () => { const n = baris().length; return n > 1 ? `Masukkan ${n} tamu` : 'Masukkan ke daftar'; };
+  $('#nama').oninput = () => { $('#tombol-tambah').textContent = tulisanTombol(); $('#nama-salah').textContent = ''; draf.tulis($('#nama').value); };
   $('#form-tambah').onsubmit = (e) => {
     e.preventDefault();
-    const semua = baris(), salah = $('#nama-salah'), panjang = semua.find((x) => x.nama.length > 60), tanpa = semua.find((x) => x.nama.length < 2);
+    const semua = baris(), salah = $('#nama-salah'), terlalu = semua.find((x) => x.nama.length > 60), tanpa = semua.find((x) => x.nama.length < 2);
     if (!semua.length) { salah.textContent = 'Tulis dulu nama tamunya.'; $('#nama').focus(); return; }
     if (tanpa) { salah.textContent = `Tulis nama untuk ${tanpa.hp || `"${tanpa.nama}"`}.`; return; }
-    if (panjang) { salah.textContent = `Nama ini terlalu panjang (maksimal 60 huruf): ${panjang.nama.slice(0, 40)}…`; return; }
-    const ada = new Set(tamu.map((t) => t.nama.toLowerCase())), baru = semua.filter((x) => !ada.has(x.nama.toLowerCase()) && ada.add(x.nama.toLowerCase())), dobel = semua.length - baru.length;
+    if (terlalu) { salah.textContent = `Nama ini terlalu panjang (maksimal 60 huruf): ${terlalu.nama.slice(0, 40)}…`; return; }
+    const ada = new Set(data.tamu.map((t) => t.nama.toLowerCase())), baru = semua.filter((x) => !ada.has(x.nama.toLowerCase()) && ada.add(x.nama.toLowerCase())), dobel = semua.length - baru.length;
     if (!baru.length) { salah.textContent = 'Nama itu sudah ada di daftar.'; return; }
-    const isi = baru.map((x) => ({ ...BARU, ...x, id: ++urut, grup: $('[name=grup]:checked').value, batas: HP_BAWAAN, dibuka: 0, status: 'baru' }));
-    tamu.unshift(...isi); $('#nama').value = ''; $('#nama').oninput(); saring = 'semua'; $('#cari').value = ''; gambar();
-    kabar(`${baru.length} tamu masuk.${dobel ? ` ${dobel} nama dobel dilewati.` : ''}`, () => { isi.forEach((t) => tamu.splice(tamu.indexOf(t), 1)); $('#nama').value = semua.map((x) => `${x.nama} ${x.hp}`.trim()).join('\n'); $('#nama').oninput(); gambar(); });
-    $('#daftar-judul').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const pilih = terbagi() ? $('[name=grup]:checked').value : 'keduanya', dulu = new Set(data.tamu.map((t) => t.id));
+    sibuk($('#tombol-tambah'), 'Memasukkan…', async () => {
+      try { for (let i = 0; i < baru.length; i += 300) { const d = await kirimServer('tambah', { acara: pilih, tamu: baru.slice(i, i + 300) }); data = d; } } // server melewati nama yang sudah masuk, jadi aman diulang
+      catch (er) { gambar(); if (!er.pin) salah.textContent = `${er.message} Tulisan kalian masih ada di sini.`; return; }
+      const isi = data.tamu.filter((t) => !dulu.has(t.id)); isi.forEach((t) => baruMasuk.add(t.id));
+      $('#nama').value = ''; $('#nama').oninput(); saring = 'semua'; $('#cari').value = ''; gambar();
+      kabar(`${isi.length} tamu masuk.${dobel ? ` ${dobel} nama dobel dilewati.` : ''}`, isi.length > 10 ? null : async () => {
+        const ids = new Set(isi.map((t) => t.id)); $('#nama').value = semua.map((x) => `${x.nama} ${x.hp}`.trim()).join('\n'); $('#nama').oninput();
+        await Promise.all([...ids].map((id) => langsung('hapus', { id }, (d) => { d.tamu = d.tamu.filter((t) => !ids.has(t.id)); }))); gambar();
+      });
+      $('#daftar-judul').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
   };
   $('#cari').oninput = gambar;
-  $('#pesan').value = pesan; $('#pengingat').value = pengingat;
-  for (const [id, pakai] of [['#pesan', (v) => { pesan = v; }], ['#pengingat', (v) => { pengingat = v; }]]) $(id).oninput = (e) => {
+
+  // ---------- pesan & mode ----------
+  let ubahan = {}, jamPesan;
+  async function simpanPesan() { clearTimeout(jamPesan); if (!Object.keys(ubahan).length) return; const x = ubahan; ubahan = {}; if (await langsung('pesan', x, (d) => Object.assign(d, x))) kabar('Pesan tersimpan.'); else ubahan = { ...x, ...ubahan }; }
+  for (const id of ['pesan', 'pengingat']) $(`#${id}`).oninput = (e) => {
     const v = e.target.value, ada = v.includes('{link}');
-    $(`${id}-salah`).textContent = ada ? '' : 'Tulis {link} di dalam pesan supaya tamu menerima undangannya. Perubahan belum dipakai.';
-    if (ada) { pakai(v); gambar(); }
+    $(`#${id}-salah`).textContent = ada ? '' : 'Tulis {link} di dalam pesan supaya tamu menerima undangannya. Perubahan belum dipakai.';
+    if (!ada) return;
+    if (id === 'pesan') pesan = v; else pengingat = v;
+    ubahan[id] = v; gambar(); clearTimeout(jamPesan); jamPesan = setTimeout(simpanPesan, 1500);
   };
-  document.querySelectorAll('[name=mode]').forEach((r) => { r.onchange = () => { mode = r.value; gambar(); gambarPintu(); }; });
+  document.querySelectorAll('[name=mode]').forEach((r) => { r.onchange = () => { const mode = r.value, p = langsung('mode', { mode }, (d) => { d.mode = mode; }); gambar(); return p; }; });
 
   // ---------- PIN ----------
-  $('#form-pin').onsubmit = (e) => {
-    e.preventDefault();
-    const s = $('#pin-salah'), v = $('#pin').value;
-    if (salahPin >= 5) { s.textContent = 'Sudah lima kali salah. Coba lagi 15 menit lagi, atau hubungi kami.'; return; }
-    if (!/^\d{4}$/.test(v)) { s.textContent = 'PIN terdiri dari empat angka.'; return; }
-    if (v !== '2709') { salahPin += 1; $('#pin').value = ''; $('#pin').focus(); s.textContent = salahPin >= 5 ? 'Sudah lima kali salah. Coba lagi 15 menit lagi, atau hubungi kami.' : `PIN belum cocok. Sisa ${5 - salahPin} kali coba.`; return; }
-    $('#layar-pin').hidden = true; $('#layar-tamu').hidden = false; scrollTo(0, 0); gambar();
-  };
-
-  // ---------- sisi tamu: satu HP lain yang menerima link milik tamu pertama ----------
-  function gambarPintu() {
-    const t = tamu.find((x) => x.id === 1), w = $('#pintu-isi');
-    if (!t || t.diganti) { w.replaceChildren(el('h1', { textContent: 'Link ini sudah tidak berlaku' }), el('p', { textContent: `Minta link baru ke ${ACARA.pasangan}.` })); return; }
-    const judul = (j, p) => [el('h1', { textContent: j }), el('p', { textContent: p })];
-    if (terhitung || mode === 'pantau' || pintu === 'boleh' || t.dibuka < t.batas) {
-      const izinkan = mode === 'kunci' && pintu === 'boleh';
-      w.replaceChildren(...judul(izinkan ? 'Silakan masuk' : `Undangan untuk ${t.nama}`, izinkan ? `${ACARA.pasangan} sudah mengizinkan HP ini.` : `Pernikahan ${ACARA.pasangan}`),
-        el('a', { className: 'utama', href: link(t), target: '_blank', rel: 'noopener', textContent: 'Buka undangan', onclick: () => {
-          if (terhitung) return; terhitung = true; t.dibuka += 1; if (t.status !== 'hadir') t.status = 'dibuka';
-          gambar(); kabar('HP ini baru dihitung sekarang. Lihat di Layar catin.');
-        } }));
-      return;
-    }
-    if (pintu === 'menunggu') { w.replaceChildren(...judul('Permintaan terkirim', `Tunggu izin dari ${ACARA.pasangan}. Setelah diizinkan, buka lagi link yang sama.`)); return; }
-    if (pintu === 'ditolak') { w.replaceChildren(...judul('Belum bisa dibuka', `Undangan ini khusus untuk ${t.nama}. Hubungi ${ACARA.pasangan} kalau kalian juga diundang.`)); return; }
-    const isian = el('input', { id: 'siapa', maxLength: 60, autocomplete: 'name' }), salah = el('p', { className: 'salah' }); salah.setAttribute('role', 'alert');
-    const form = el('form', { noValidate: true, onsubmit: (e) => {
-      e.preventDefault(); const siapa = rapi(isian.value);
-      if (siapa.length < 2) { salah.textContent = 'Tulis nama kalian dulu.'; isian.focus(); return; }
-      izin.unshift({ id: ++urut, tamu: t.id, siapa, peraga: true }); pintu = 'menunggu'; gambar(); gambarPintu();
-      kabar('Sekarang lihat permintaannya di Layar catin.');
-    } }, el('label', { htmlFor: 'siapa', textContent: 'Nama kalian' }), isian, salah, el('button', { className: 'utama', textContent: 'Minta izin membuka' }));
-    w.replaceChildren(...judul(`Undangan untuk ${t.nama}`, `Link ini sudah dibuka di ${t.dibuka} HP. Kalau ini HP kalian yang lain, minta izin dulu ke ${ACARA.pasangan}.`), form);
-  }
-  document.querySelectorAll('[data-sisi]').forEach((b) => { b.onclick = () => {
-    document.querySelectorAll('[data-sisi]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    $('#kabar').classList.remove('ada'); $('#sisi-catin').hidden = b.dataset.sisi !== 'catin'; $('#sisi-tamu').hidden = b.dataset.sisi !== 'tamu'; scrollTo(0, 0);
-  }; });
-
+  const TOLAK = { link: 'Link ini salah atau sudah diganti. Minta link baru ke Atelier Dua Kenari.', belum: 'PIN untuk halaman ini belum dibuat. Hubungi Atelier Dua Kenari.', pin: 'PIN belum cocok.' };
+  const tolak = (d) => (d.alasan === 'terkunci' ? `Terlalu banyak PIN salah. Coba lagi ${new Date(d.sampai).toLocaleString('id-ID', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}, atau hubungi kami.` : d.alasan === 'pin' && d.sisa != null ? `PIN belum cocok. Sisa ${d.sisa} kali coba.` : TOLAK[d.alasan] || TOLAK.link);
+  function keluar(d) { data = null; tunda = null; pin = ''; ingatPin.tulis(''); if (dlg.open) dlg.close(); $('#kabar').classList.remove('ada'); $('#layar-tamu').hidden = true; $('#layar-pin').hidden = false; $('#pin').value = ''; $('#pin-salah').textContent = tolak(d); scrollTo(0, 0); }
   function gambarTanggal() {
-    $('#acara').textContent = beda() ? `Akad ${pendek(ACARA.akad)} · Resepsi ${pendek(ACARA.resepsi)}` : panjang(ACARA.resepsi);
-    const t = { akad: pendek(ACARA.akad), teman: pendek(ACARA.resepsi), keluarga: beda() ? 'dua hari' : pendek(ACARA.resepsi) };
-    document.querySelectorAll('[data-tgl]').forEach((x) => { x.textContent = t[x.dataset.tgl]; });
+    const beda = JSON.stringify(hari('akad')) !== JSON.stringify(hari('resepsi')), h = hari('keduanya');
+    $('#acara').textContent = !h.length ? '' : beda && acara('akad').length && acara('resepsi').length ? `Akad ${hari('akad').map(pendek).join(', ')} · Resepsi ${hari('resepsi').map(pendek).join(', ')}` : h.map(panjang).join(' · ');
+    document.querySelectorAll('[data-tgl]').forEach((x) => { const y = hari(x.dataset.tgl); x.textContent = y.length > 1 ? `${y.length === 2 ? 'dua' : y.length} hari` : y.map(pendek).join(''); });
   }
-  $('#beda').onclick = () => { ACARA.akad = beda() ? ACARA.resepsi : '2027-09-17'; $('#beda').setAttribute('aria-pressed', beda()); gambarTanggal(); gambar(); };
-  $('#pasangan').textContent = ACARA.pasangan; gambarTanggal();
-  gambar(); gambarPintu();
+  async function masuk(v) {
+    const s = $('#pin-salah'); s.textContent = '';
+    await sibuk($('#form-pin button'), 'Membuka…', async () => {
+      let d; try { d = await rpc('catin_data', { p_token: token, p_pin: v }); } catch (er) { s.textContent = er.message; return; }
+      if (!d.ok) { keluar(d); $('#pin').focus(); return; }
+      pin = v; data = d; terakhir = Date.now(); ingatPin.tulis(v);
+      const pasangan = (d.names || []).join(' & ') || 'kami';
+      pesan = d.pesan || `Kepada Yth. {nama},\n\nDengan penuh syukur, kami mengundang kalian ke pernikahan ${pasangan}: {jadwal}.\n\nUndangan pribadi kalian:\n{link}\n\nTerima kasih, kami tunggu kehadirannya.`;
+      pengingat = d.pengingat || `Halo {nama}, kami menunggu kabar dari kalian untuk {jadwal}.\n\nKalian bisa mengabari hadir atau tidak lewat undangan ini:\n{link}\n\nTerima kasih, ${pasangan}.`;
+      $('#pesan').value = pesan; $('#pengingat').value = pengingat; $('#pasangan').textContent = pasangan;
+      if (!$('#nama').value && draf.baca()) { $('#nama').value = draf.baca(); $('#nama').oninput(); }
+      gambarTanggal(); $('#layar-pin').hidden = true; $('#layar-tamu').hidden = false; scrollTo(0, 0); gambar();
+    });
+  }
+  $('#form-pin').onsubmit = (e) => { e.preventDefault(); const v = $('#pin').value; if (!/^\d{4}$/.test(v)) { $('#pin-salah').textContent = 'PIN terdiri dari empat angka.'; return; } masuk(v); };
+
+  if (contoh) {
+    data = contoh.awal; $('#pasangan').textContent = data.names.join(' & '); gambarTanggal(); data = null;
+    contoh.mulai({ el, segar, lunasi, kabar });
+  } else if (!/^[0-9a-f]{36}$/.test(token)) $('#layar-pin').replaceChildren(el('h2', { textContent: 'Link belum lengkap' }), el('p', { textContent: 'Buka lagi link yang dikirim Atelier Dua Kenari lewat WhatsApp.' }));
+  else {
+    const p = $('#ke-tagihan'); p.hidden = false; p.firstElementChild.href = `../../pesanan/#t=${token}`;
+    if (/^\d{4}$/.test(ingatPin.baca())) masuk(ingatPin.baca()); // kembali dari WhatsApp: HP kadang memuat ulang halaman
+  }
 })();

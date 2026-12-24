@@ -26,12 +26,14 @@ const server = createServer(async (q, r) => {
   if (p.startsWith('/rest/v1/rpc/')) {
     const fn = p.split('/').pop(), a = isi.length ? JSON.parse(isi) : {};
     if (fn === 'peran_saya') return j('pemilik');
+    if (fn === 'catin_pin_buat') return j({ pin: '0412', token: 'f'.repeat(36) });
     if (fn === 'get_event') { const e = db.acara.find((x) => x.slug === a.p_slug); return j(e ? { slug: e.slug, style: e.style, ...JSON.parse(JSON.stringify(e.config).replaceAll(ASAL, 'https://foto.tiruan')), guest_group: a.p_code === 'tamu1' ? 'keluarga' : null, guest_name: a.p_code === 'tamu1' ? 'Bapak Tamu Uji' : null, guest_max: 2 } : null); }
     if (/^submit_rsvp/.test(fn)) { db.rsvp.push(a); return j({ ok: true }); }
     if (fn === 'submit_wish') { db.ucapan.push(a); return j({ ok: true }); }
     if (fn === 'get_wishes') return j(db.ucapan.map((w, i) => ({ id: i + 1, name: w.p_name || 'Bapak Tamu Uji', text: w.p_text, created_at: new Date().toISOString() })));
     return j(null);
   }
+  if (p === '/rest/v1/pesanan' && u.searchParams.get('select') === 'klien_wa') return j([{ klien_wa: '0812-3456-7890' }]);
   if (p === '/rest/v1/guests' && q.method === 'GET') return j([{ id: 'g1', grp: 'keluarga', name: 'Bapak Tamu Uji', code: 'tamu1' }, { id: 'g2', grp: 'teman', name: 'Dimas', code: 'tamu2' }]);
   if (p.startsWith('/rest/v1/')) { r.writeHead(200, { 'content-type': 'application/json', 'content-range': '*/0' }); return r.end(q.method === 'HEAD' ? '' : '[]'); }
   if (p.startsWith('/functions/v1/')) return j({ error: 'BELUM_SIAP' }, 404); // sama seperti R2 belum siap: dasbor memakai Storage
@@ -104,6 +106,10 @@ try {
   cek(JSON.stringify(db.acara[0].config.schedule.map((s) => s.groups || null)) === '[["keluarga"],null]', 'kelompok tersimpan', JSON.stringify(db.acara[0].config.schedule));
   await ev(`location.hash='#acara/ratri-galih/tamu'`); await sleep(900);
   const wa = await ev(`[...document.querySelectorAll('#tamu-undangan a[href*="wa.me"]')].map(a=>decodeURIComponent(a.href))`); cek(wa.some((w) => /Dimas/.test(w) && /15 Agustus/.test(w)) && wa.some((w) => /Bapak Tamu/.test(w) && /14 Agustus/.test(w)), 'pesan WA memakai tanggal acara yang boleh dilihat tamu', JSON.stringify(wa).slice(0, 300));
+  await ev(`{const b=document.querySelector('#blok-catin');b.open=true;b.querySelector('.tombol.utama').click()}`); await sampai(`!!document.querySelector('.pin-catin')`);
+  const pc = await ev(`document.querySelector('#blok-catin a[href*="wa.me"]')?.href || ''`), pw = decodeURIComponent(pc); cek(pc.startsWith('https://wa.me/6281234567890?') && /PIN: 0412/.test(pw) && pw.includes('/undangan-digital/tamu-catin/#t=' + 'f'.repeat(36)), 'Buat PIN: pesan WA untuk pengantin', pw);
+  cek(wa.some((w) => /Bapak Tamu/.test(w) && /14 Agustus 2027 \(Akad\) dan .*15 Agustus 2027 \(Resepsi\)/.test(w)), 'pesan WA menyebut dua tanggal kalau akad dan resepsi beda hari', JSON.stringify(wa));
+  await ev(`document.querySelector('#blok-catin').scrollIntoView()`); await sleep(400); await shot('1d-dasbor-pin');
   await ev(`location.hash='#acara/ratri-galih/atur'`); await sleep(700);
   const wpil = await ev(`(()=>{const i=[...document.querySelectorAll('#palet-isi input')];i[2]?.click();return {n:i.length,id:i[2]?.value,bebas:document.querySelector('#warna-bebas').hidden}})()`);
   await ev(`document.querySelector('#palet').scrollIntoView({block:'center'})`); await sleep(400); await shot('1c-dasbor-warna');

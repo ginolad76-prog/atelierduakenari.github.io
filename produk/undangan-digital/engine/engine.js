@@ -29,9 +29,22 @@
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`);
     return r.status === 204 ? null : r.json();
   }
+  // Pantau/Kunci (supabase/pintu.sql): a random key kept on this phone, one per invitation. The database stores only its hash.
+  const hpKey = () => { const k = `hp:${slug}`; let v = store.get(k, null); if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); store.set(k, v); } return v; };
+  const bukaHp = (siapa = null) => rpc('undangan_buka', { p_slug: slug, p_code: code, p_hp: hpKey(), p_siapa: siapa });
+  let kunci = false; // Kunci: everything the guest sends or reads goes with the phone's key
+  const kirimHp = (apa, isi) => rpc('tamu_kirim', { p_slug: slug, p_code: code, p_hp: hpKey(), p_apa: apa, p_isi: isi });
   const api = live ? {
-    async event() { const d = await rpc('get_event', { p_slug: slug, p_code: code || null }); if (!d) throw new Error('not found'); return d; },
+    async event() {
+      const d = await rpc('get_event', { p_slug: slug, p_code: code || null }); if (!d) throw new Error('not found');
+      if (!d.hp_kunci) return d;
+      const r = await bukaHp(); // Kunci: the contents only come with "masuk", so this phone registers here, not at the open button
+      if (r.status === 'masuk' && r.isi) { kunci = true; return r.isi; }
+      return { ...d, hp_status: r.status, hp_dibuka: r.dibuka || 0 };
+    },
+    hitungBuka() { if (code && ev.guest_name && !kunci && !qs.has('lihat')) bukaHp().catch(() => {}); }, // Pantau: counted once per phone; ?lihat = the couple checking the link
     async rsvp(b) {
+      if (kunci) return kirimHp('rsvp', { name: b.name, attend: b.attend, count: b.count, answers: b.answers || {} });
       const a = { p_slug: slug, p_code: code || null, p_name: b.name, p_attend: b.attend, p_count: b.count };
       // Extra answers need submit_rsvp_v2; an older database without it still keeps the RSVP itself.
       if (b.answers && Object.keys(b.answers).length) {
@@ -39,11 +52,11 @@
       }
       return rpc('submit_rsvp', a);
     },
-    wish: (b) => rpc('submit_wish', { p_slug: slug, p_code: code || null, p_name: b.name, p_text: b.text, p_anon: b.anon, p_trap: b.trap }),
+    wish: (b) => kunci ? kirimHp('ucapan', { name: b.name, text: b.text, anon: b.anon, trap: b.trap }) : rpc('submit_wish', { p_slug: slug, p_code: code || null, p_name: b.name, p_text: b.text, p_anon: b.anon, p_trap: b.trap }),
     // p_code lets an invited guest read wishes behind Pintu Tamu; a database not yet updated only knows p_slug
-    wishes: () => rpc('get_wishes', { p_slug: slug, p_code: code || null }).catch((e) => { if (/get_wishes/.test(e.message)) return rpc('get_wishes', { p_slug: slug }); throw e; }),
+    wishes: () => kunci ? rpc('tamu_ucapan', { p_slug: slug, p_code: code, p_hp: hpKey() }) : rpc('get_wishes', { p_slug: slug, p_code: code || null }).catch((e) => { if (/get_wishes/.test(e.message)) return rpc('get_wishes', { p_slug: slug }); throw e; }),
     like: (id) => rpc('like_wish', { p_slug: slug, p_wish: id }),
-    giftConfirm: (b) => rpc('submit_gift', { p_slug: slug, p_code: code || null, p_name: b.name, p_via: b.via, p_note: b.note, p_trap: b.trap }),
+    giftConfirm: (b) => kunci ? kirimHp('hadiah', { name: b.name, via: b.via, note: b.note, trap: b.trap }) : rpc('submit_gift', { p_slug: slug, p_code: code || null, p_name: b.name, p_via: b.via, p_note: b.note, p_trap: b.trap }),
     pintuMasuk: (kode, nama) => rpc('pintu_masuk', { p_slug: slug, p_kode: kode, p_nama: nama }),
     pintuMinta: (b) => rpc('pintu_minta_izin', { p_slug: slug, p_nama: b.name, p_hp: b.phone, p_pesan: b.note, p_trap: b.trap }),
   } : {
@@ -654,6 +667,7 @@
 
   async function open() {
     $('#open').disabled = true;
+    api.hitungBuka?.();
     const stage = $('#stage');
     if (!reduce && theme.open) { stage.hidden = false; try { await theme.open(stage, ev, guest); } catch {} }
     stage.hidden = true; stage.innerHTML = '';
@@ -860,6 +874,33 @@
     };
   }
 
+  // Kunci: this personal link is already open on as many phones as the couple allows. The guest writes a name; the couple decides.
+  function pintuHp() {
+    const inner = $('#cover .cover-inner'); if (!inner) return;
+    $('#open').hidden = true;
+    const pengantin = (ev.names || []).join(' & ') || 'pengantin', box = Object.assign(document.createElement('div'), { id: 'pintu', className: 'pintu' });
+    const judul = (j, t) => box.replaceChildren(Object.assign(document.createElement('p'), { className: 'pintu-judul', textContent: j }), Object.assign(document.createElement('p'), { className: 'pintu-teks', textContent: t }));
+    const lagi = () => { const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-primary', textContent: 'Cek lagi' }); b.onclick = () => location.reload(); box.append(b); };
+    const gambar = (status) => {
+      if (status === 'menunggu') { judul('Permintaan terkirim', `Tunggu izin dari ${pengantin}. Setelah diizinkan, buka lagi link yang sama.`); return lagi(); }
+      if (status === 'ditolak') return judul('Belum bisa dibuka', `Undangan ini khusus untuk ${guest}. Hubungi ${pengantin} kalau kalian juga diundang.`);
+      judul('Minta izin membuka', `${ev.hp_dibuka ? `Link ini sudah dibuka di ${ev.hp_dibuka} HP.` : 'HP ini belum terdaftar.'} Kalau ini HP kalian, tulis nama supaya ${pengantin} bisa mengizinkan.`);
+      const f = Object.assign(document.createElement('form'), { className: 'pintu-form', noValidate: true });
+      f.innerHTML = '<label class="pintu-isian">Nama kalian<input id="pintu-siapa" autocomplete="name" maxlength="60" required></label><p class="pintu-pesan" role="alert" hidden></p><button type="submit" class="btn btn-primary">Minta izin</button>';
+      const m = f.querySelector('.pintu-pesan'), b = f.querySelector('button'), salah = (t) => { m.textContent = t; m.hidden = false; };
+      f.oninput = () => { m.hidden = true; };
+      f.onsubmit = async (e) => {
+        e.preventDefault(); if (b.disabled) return;
+        const siapa = $('#pintu-siapa').value.replace(/\s+/g, ' ').trim(); if (siapa.length < 2) return salah('Tulis nama kalian dulu.');
+        b.disabled = true; m.hidden = true;
+        try { const r = await bukaHp(siapa); if (r.status === 'masuk') location.reload(); else gambar(r.status); }
+        catch (err) { salah(navigator.onLine === false || /abort|fetch|offline/i.test(err.message) ? 'Sinyal lemah. Coba lagi sebentar.' : err.message.slice(0, 140)); } finally { b.disabled = false; }
+      };
+      box.append(f);
+    };
+    box.setAttribute('aria-live', 'polite'); inner.append(box); gambar(ev.hp_status);
+  }
+
   async function boot() {
     try {
       if (!slug) throw new Error('no slug');
@@ -897,7 +938,7 @@
       if (theme.pemutar === 'piringan') piringan();
       $('#contoh').hidden = !ev.is_sample;
       $('#loading').hidden = true; $('#cover').hidden = false; pasNama();
-      if (ev.pintu_terkunci) pintu(); else $('#open').addEventListener('click', open);
+      if (ev.hp_kunci) pintuHp(); else if (ev.pintu_terkunci) pintu(); else $('#open').addEventListener('click', open);
     } catch (e) {
       console.warn(e);
       $('#loading').hidden = true; $('#failed').hidden = false;

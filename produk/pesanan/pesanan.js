@@ -20,7 +20,7 @@
   const tgl = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00+08:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' }) : '');
   const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
   const main = $('#isi');
-  let d = null, sudahMuncul = false, kq = null;   // kq: kuesioner_klien (sakelar + isian), null bila fitur belum dipasang
+  let d = null, sudahMuncul = false, adaTamu = false, kq = null;   // kq: kuesioner_klien (sakelar + isian), null bila fitur belum dipasang
   const MAWAR = '../undangan-digital/hiasan/kepala-jambon.webp';
 
   async function rpc(fn, args) {
@@ -233,6 +233,8 @@
         el('img', { class: 'mawar b', src: MAWAR, alt: '', width: 180, height: 126 }),
         el('p', { class: 'kecil' }, `${d.acara} · untuk ${d.klien}`), el('h1', {}, j), el('p', {}, ket)),
       kq?.portal && d.status !== 'batal' && kartuPortal(),
+      adaTamu && el('section', { class: 'kartu' }, el('h2', {}, 'Tamu undangan'), el('p', {}, 'Tulis nama tamu, kirim undangannya lewat WhatsApp, dan lihat siapa yang akan hadir.'),
+        el('div', { class: 'tombol-baris' }, el('a', { class: 'tombol utama', href: `../undangan-digital/tamu-catin/#t=${token}` }, 'Buka daftar tamu'))),
       el('p', { id: 'pesan-umum', class: 'pesan', role: 'status', 'aria-live': 'polite' }),
       d.rekening && d.status !== 'batal' && el('section', { class: 'polos' }, el('h2', {}, 'Cara bayar'),
         el('div', { class: 'bayar-ke' }, el('p', { class: 'rekening' }, d.rekening),
@@ -253,7 +255,7 @@
     try { d = await rpc('pesanan_klien', { p_token: token }); }
     catch (e) { if (!d) main.replaceChildren(el('section', { class: 'kartu' }, el('h1', {}, 'Tagihan belum bisa dibuka'), el('p', {}, e.message))); return; }
     if (!d) { main.replaceChildren(el('section', { class: 'kartu' }, el('h1', {}, 'Tautan tidak dikenali'), el('p', {}, 'Tautan ini salah atau sudah diganti. Minta tautan baru ke Atelier Dua Kenari.'))); return; }
-    kq = await rpc('kuesioner_klien', { p_token: token }).catch(() => kq);   // gagal/belum dipasang: halaman tagihan tetap jalan
+    [kq, adaTamu] = await Promise.all([rpc('kuesioner_klien', { p_token: token }).catch(() => kq), rpc('catin_ada', { p_token: token }).catch(() => adaTamu)]);   // gagal/belum dipasang: halaman tagihan tetap jalan
     document.title = `${kq?.portal ? 'Acara' : 'Pembayaran'} ${d.acara} · Atelier Dua Kenari`;
     tampil();
   }
