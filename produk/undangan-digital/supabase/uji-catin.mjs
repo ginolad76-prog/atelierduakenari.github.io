@@ -39,10 +39,11 @@ const tokenLama = await nilai(`select token from pesanan where event_id = $1`, [
 const data = (t, pin) => anon(`select catin_data($1,$2)`, [t, pin]), ubah = (aksi, isi, t = TA, pin = PA) => anon(`select catin_ubah($1,$2,$3,$4)`, [t, pin, aksi, JSON.stringify(isi)]);
 const undangan = (kode) => anon(`select get_event('acara-a',$1)`, [kode]), buka = (kode, hp, siapa = null) => anon(`select undangan_buka('acara-a',$1,$2,$3)`, [kode, hp, siapa]);
 const kirim = (kode, hp, apa, isi) => anon(`select tamu_kirim('acara-a',$1,$2,$3,$4)`, [kode, hp, apa, JSON.stringify(isi)]);
+const ucapan = (kode, hp) => anon(`select coalesce(jsonb_agg(u), '[]') from tamu_ucapan('acara-a',$1,$2) u`, [kode, hp]);
 const HP = (n) => `hp-uji-nomor-${String(n).padStart(12, '0')}`;
 
 await ok('sebelum ada PIN: undangan dan halaman catin seperti biasa', async () => {
-  assert.equal((await undangan(null)).gift.length, 1); assert.deepEqual(await data(tokenLama, '1234'), { ok: false, alasan: 'belum' });
+  assert.equal((await undangan(null)).gift.length, 1); assert.deepEqual(await data(tokenLama, '1234'), { ok: false, alasan: 'belum' }); assert.equal(await anon(`select catin_ada($1)`, [tokenLama]), false);
 });
 await ok('hanya pemilik yang membuat PIN', async () => {
   await assert.rejects(anon(`select catin_pin_buat($1)`, [A]), /permission denied/);
@@ -51,7 +52,7 @@ await ok('hanya pemilik yang membuat PIN', async () => {
 const a = await pem(`select catin_pin_buat($1)`, [A]), b = await pem(`select catin_pin_buat($1)`, [B]), TA = a.token, PA = a.pin;
 await ok('PIN empat angka, disimpan sebagai hash, mode bawaan Pantau', async () => {
   assert.match(PA, /^\d{4}$/); assert.equal(TA, tokenLama); assert.doesNotMatch(await nilai(`select pin_hash from catin_akses where event_id = $1`, [A]), new RegExp(`^${PA}`));
-  assert.equal((await data(TA, PA)).mode, 'pantau');
+  assert.equal((await data(TA, PA)).mode, 'pantau'); assert.equal(await anon(`select catin_ada($1)`, [TA]), true); for (const t of [null, '', 'x'.repeat(36)]) assert.equal(await anon(`select catin_ada($1)`, [t]) || false, false);
 });
 await ok('anon dan member Kolam tidak bisa membaca tabel baru atau fungsi dalam', async () => {
   for (const t of ['catin_akses', 'undangan_atur', 'tamu_atur', 'tamu_hp']) for (const r of ['anon', 'authenticated']) await assert.rejects(sebagai(r, M, `select * from ${t}`), /permission denied/, t);
@@ -148,13 +149,16 @@ await ok('Kunci: izin hanya untuk HP yang meminta, tolak tetap ditolak', async (
 await ok('Kunci: RSVP, ucapan, dan hadiah hanya dari HP yang masuk', async () => {
   const r = { attend: 'yes', count: '2' }, u = { text: 'Selamat ya!' }, g = { name: 'Dimas', via: 'transfer' };
   await kirim(dimas, HP(1), 'rsvp', r); await kirim(dimas, HP(1), 'ucapan', u); await kirim(dimas, HP(1), 'hadiah', g);
+  assert.equal((await ucapan(dimas, HP(1))).length, 1, 'HP terdaftar membaca ucapan'); assert.equal((await ucapan(dimas, HP(1)))[0].attend, 'yes');
+  for (const [k, hp] of [[dimas, HP(4)], [dimas, HP(5)], [dimas, null], [null, HP(1)], ['zzzz', HP(1)]]) assert.equal((await ucapan(k, hp)).length, 0, 'HP lain tidak membaca ucapan');
+  for (const k of [dimas, null]) assert.equal(await anon(`select count(*)::int from get_wishes('acara-a',$1)`, [k]), 0, 'jalur lama juga tertutup');
   for (const [apa, isi] of [['rsvp', r], ['ucapan', u], ['hadiah', g]]) for (const hp of [HP(4), HP(5), '', null]) await assert.rejects(kirim(dimas, hp, apa, isi), /belum diizinkan/, apa);
   for (const kode of [dimas, null]) { await assert.rejects(anon(`select submit_rsvp('acara-a',$1,'Tamu Gelap','no',0)`, [kode]), /belum diizinkan/); await assert.rejects(anon(`select submit_wish('acara-a',$1,'Tamu Gelap','halo semua',false,'')`, [kode]), /belum diizinkan/); }
   await assert.rejects(kirim(dimas, HP(1), 'hapus', {}), /tidak dikenali/);
   d = await ubah('ganti_hp', { id: tamu('Dimas').id }); assert.equal(tamu('Dimas').datang, 2);
   await assert.rejects(kirim(dimas, HP(1), 'rsvp', r), /belum diizinkan/); assert.equal((await buka(dimas, HP(1))).status, 'penuh', 'HP lama tidak masuk lagi sendiri'); assert.equal((await buka(dimas, HP(40))).status, 'masuk');
 });
-await ok('kembali ke Pantau: undangan terbuka lagi', async () => { await ubah('mode', { mode: 'pantau' }); assert.equal((await undangan(dimas)).gift.length, 1); assert.equal((await undangan(null)).gift.length, 1); await assert.rejects(ubah('mode', { mode: 'x' })); });
+await ok('kembali ke Pantau: undangan terbuka lagi', async () => { await ubah('mode', { mode: 'pantau' }); assert.equal((await undangan(dimas)).gift.length, 1); assert.equal((await undangan(null)).gift.length, 1); assert.equal(await anon(`select count(*)::int from get_wishes('acara-a')`), 1); await assert.rejects(ubah('mode', { mode: 'x' })); });
 await ok('pesan WA tersimpan dan wajib berisi {link}', async () => {
   d = await ubah('pesan', { pesan: 'Halo {nama} {link}' }); assert.equal(d.pesan, 'Halo {nama} {link}'); assert.equal(d.pengingat, null); await assert.rejects(ubah('pesan', { pesan: 'tanpa' }), /berisi/);
 });
@@ -175,7 +179,7 @@ await ok('link bocor: link lama mati, PIN lama tidak berlaku; pesanan batal dito
 await ok('BATAL-catin.sql: undangan kembali seperti semula, tamu dan RSVP tetap ada', async () => {
   await db.exec(`update undangan_atur set mode = 'kunci'`); const n = await nilai('select count(*)::int from guests'), r = await nilai('select count(*)::int from rsvps');
   await db.exec(readFileSync(new URL('BATAL-catin.sql', import.meta.url), 'utf8'));
-  assert.equal((await undangan(dimas)).gift.length, 1); await anon(`select submit_rsvp('acara-a',$1,'x','no',0)`, [dimas]);
+  assert.equal((await undangan(dimas)).gift.length, 1); assert.equal(await anon(`select count(*)::int from get_wishes('acara-a')`), 1); await anon(`select submit_rsvp('acara-a',$1,'x','no',0)`, [dimas]);
   assert.deepEqual([await nilai('select count(*)::int from guests'), await nilai('select count(*)::int from rsvps')], [n, r]);
   await db.exec(bundel); // bisa dipasang lagi
 });

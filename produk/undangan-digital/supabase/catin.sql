@@ -89,6 +89,12 @@ begin
   return coalesce(c.tolak, public.catin__isi(c.acara));
 end $$;
 
+-- Halaman tagihan: tampilkan tautan ke daftar tamu hanya kalau PIN sudah dibuat. Tidak memeriksa PIN, jadi tidak menghitung salah.
+create or replace function public.catin_ada(p_token text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from pesanan p join catin_akses a on a.event_id = p.event_id where char_length(p_token) = 36 and p.token = p_token and p.status <> 'batal');
+$$;
+
 -- Satu pintu untuk semua ubahan; hanya kunci yang disebut di sini yang dibaca. Tamu acara lain = "tidak ditemukan".
 create or replace function public.catin_ubah(p_token text, p_pin text, p_aksi text, p_isi jsonb)
 returns jsonb language plpgsql volatile security definer set search_path = public as $$
@@ -172,6 +178,6 @@ begin
 end $$;
 
 revoke all on function public.catin__cek(text, text), public.catin__tutup(uuid), public.catin__isi(uuid), public.catin_pin_buat(uuid, boolean),
-  public.catin_data(text, text), public.catin_ubah(text, text, text, jsonb) from public, anon, authenticated;
+  public.catin_ada(text), public.catin_data(text, text), public.catin_ubah(text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.catin_pin_buat(uuid, boolean) to authenticated;
-grant execute on function public.catin_data(text, text), public.catin_ubah(text, text, text, jsonb) to anon, authenticated;
+grant execute on function public.catin_ada(text), public.catin_data(text, text), public.catin_ubah(text, text, text, jsonb) to anon, authenticated;

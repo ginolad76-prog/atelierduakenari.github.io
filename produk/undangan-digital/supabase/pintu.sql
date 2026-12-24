@@ -151,6 +151,33 @@ begin
   end if;
 end $$;
 
+-- Ucapan di mode Kunci hanya untuk HP yang terdaftar (nama tamu dan hadir/tidak ikut terbaca di sana). Menimpa get_wishes dari schema.sql.
+create or replace function public.get_wishes(p_slug text, p_code text default null)
+returns table("id" uuid, "name" text, "text" text, "at" timestamptz, "attend" text, "reply" text, "reply_at" timestamptz, "likes" int)
+language sql stable security definer set search_path = public as $$
+  select w.id, case when w.anon then null else w.name end, w.body, w.created_at,
+         (select case when r.attend then 'yes' else 'no' end from rsvps r
+           where r.event_id = w.event_id and ((w.guest_id is not null and r.guest_id = w.guest_id)
+              or (w.guest_id is null and r.guest_id is null and lower(r.name) = lower(w.name))) limit 1),
+         w.reply, w.reply_at, w.likes
+  from wishes w join events e on e.id = w.event_id
+  where e.slug = p_slug and e.status = 'live' and not w.hidden
+    and (coalesce(e.config->'pintu'->>'aktif', 'false') <> 'true'
+      or exists (select 1 from guests g where g.event_id = e.id and g.code = lower(p_code)))
+    and (not public.undangan__kunci(e.id) or exists (select 1 from guests g join tamu_hp h on h.guest_id = g.id
+      where g.event_id = e.id and g.code = lower(p_code) and h.status = 'masuk' and h.hp_hash = current_setting('kenari.hp', true)))
+  order by w.created_at desc limit 200;
+$$;
+create or replace function public.tamu_ucapan(p_slug text, p_code text, p_hp text)
+returns table("id" uuid, "name" text, "text" text, "at" timestamptz, "attend" text, "reply" text, "reply_at" timestamptz, "likes" int)
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  perform set_config('kenari.hp', encode(sha256(convert_to(coalesce(p_hp, ''), 'UTF8')), 'hex'), true);
+  return query select * from public.get_wishes(p_slug, p_code);
+end $$;
+revoke all on function public.tamu_ucapan(text,text,text) from public, anon, authenticated;
+grant execute on function public.tamu_ucapan(text,text,text) to anon, authenticated;
+
 create or replace function public.hp_jaga()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
