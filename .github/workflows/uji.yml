@@ -1,0 +1,112 @@
+# Uji otomatis Atelier Dua Kenari (database tiruan PGlite + server palsu di dalam uji; TIDAK pernah menyentuh Supabase asli, tanpa secret).
+# Pola sama dengan workflow "Uji" repo Koi. Daftar uji yang masuk dan yang belum: RANCANGAN/kenari/UJI-OTOMATIS.md (vault pemilik).
+name: Uji
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uji-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  database:
+    name: Database & logika (PGlite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pasang PGlite & aws4fetch
+        run: |
+          npm install --silent --no-audit --no-fund --prefix produk/buku-tamu-digital/supabase/tes
+          npm install --silent --no-audit --no-fund --prefix produk/bersama/supabase/tes
+      - name: Gabung SQL (supabase/gabung.py) dan pastikan berkas gabungan sudah ikut di-commit
+        run: |
+          python3 supabase/gabung.py
+          git diff --stat --exit-code -- supabase/ || { echo "::error title=gabung.py::Berkas gabungan SQL beda dengan yang di-commit. Jalankan python supabase/gabung.py lalu commit."; exit 1; }
+      - name: Uji database & logika
+        run: |
+          set -o pipefail
+          node --test \
+            produk/bersama/supabase/tes/uji-r2-sign.mjs produk/bersama/uji-produk.mjs produk/bersama/uji-tema.mjs \
+            produk/buku-tamu-digital/supabase/tes/uji.mjs produk/buku-tamu-digital/uji-sw.mjs \
+            produk/calon-klien/supabase/uji.mjs produk/cek-barang/supabase/uji.mjs \
+            produk/ipadbooth-acara/supabase/tes/uji.mjs produk/ipadbooth-acara/supabase/tes/uji-podcast.mjs produk/ipadbooth-acara/supabase/tes/uji-wawancara.mjs \
+            produk/kru-acara/supabase/uji.mjs produk/kuis-pengantin/supabase/uji.mjs produk/layar-acara/supabase/uji-layar-db.mjs \
+            produk/pemilik/supabase/uji-staf.mjs produk/pesanan/supabase/uji.mjs produk/pesanan/supabase/uji-kuesioner.mjs \
+            produk/qr-digicam/supabase/tes/uji.mjs \
+            produk/telepon-pesan-suara/supabase/tes/uji.mjs produk/telepon-pesan-suara/supabase/tes/uji-zip.mjs produk/telepon-pesan-suara/tes/uji-gagang.mjs \
+            produk/vinyl-player/bersama/uji-album.mjs produk/vinyl-player/channel/uji-channel.mjs produk/vinyl-player/supabase/tes/uji.mjs \
+            supabase/uji.mjs supabase/uji-usaha.mjs supabase/pindah/uji-pindah.mjs 2>&1 | tee /tmp/db.txt
+      - name: Ringkasan gagal (anotasi)
+        if: failure()
+        run: |
+          [ -f /tmp/db.txt ] || exit 0
+          { grep -nE -A10 "^not ok" /tmp/db.txt | head -200; tail -30 /tmp/db.txt; } > /tmp/ring.txt || true
+          split -l 25 /tmp/ring.txt /tmp/pot-
+          for p in /tmp/pot-*; do echo "::error title=database::$(sed 's/%/%25/g' "$p" | awk '{printf "%s%%0A", $0}')"; done
+
+  layar:
+    name: Layar ${{ matrix.bagian }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [dasbor, alat, bukutamu]
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: "1"
+      CHROME: /opt/google/chrome/chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang Playwright (Chrome + WebKit), ffmpeg untuk Serah Terima
+        run: |
+          pip install --quiet playwright==1.65.3
+          python -m playwright install --with-deps chrome webkit
+          if [ "${{ matrix.bagian }}" = alat ]; then sudo apt-get install -y -q ffmpeg; fi
+      - name: Server lokal (menyajikan repo, config.js di-stub di dalam tiap uji)
+        run: |
+          nohup python -m http.server 8790 --bind 127.0.0.1 > /tmp/server.txt 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8790/ >/dev/null && break; sleep 1; done
+      - name: Uji layar
+        run: |
+          set -o pipefail
+          B=http://127.0.0.1:8790; O=layar; mkdir -p $O; gagal=0
+          jalan() { echo "::group::$*"; if ! timeout 420 "$@" 2>&1 | tee -a /tmp/layar.txt; then echo "::error title=$2::GAGAL: $*"; gagal=1; fi; echo "::endgroup::"; }
+          if [ "${{ matrix.bagian }}" = dasbor ]; then
+            jalan python produk/pemilik/tes/uji-staf-ui.py $B $O
+            jalan python produk/pemilik/tes/uji-uang-null.py $B
+            jalan python produk/layar-acara/tes/uji-layar.py $B $O
+            jalan python produk/layar-acara/tes/uji-remote.py $B $O
+            jalan python produk/layar-acara/tes/uji-susunan.py $B $O
+          elif [ "${{ matrix.bagian }}" = bukutamu ]; then
+            for u in bagi ekosistem foto pos; do jalan node produk/buku-tamu-digital/uji-$u.mjs $B/produk/ $O; done
+          else
+            jalan python produk/bersama/tes/uji-ketuk.py
+            jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
+            jalan python produk/vinyl-player/uji-album-layar.py pribadi
+            CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-ekosistem.mjs $B/produk $O/lagu-ajakan.jpg
+            CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-kru.mjs $B/produk
+            jalan python produk/serah-terima/skrip/uji_acara.py
+            # DILEWATI: serah-terima/skrip/uji_film.py (olah video ffmpeg >10 menit di laptop). Alasan & tiket: RANCANGAN/kenari/UJI-OTOMATIS.md
+          fi
+          exit $gagal
+      - name: Tangkapan layar uji (artefak)
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layar-${{ matrix.bagian }}
+          path: layar/
+          if-no-files-found: ignore
