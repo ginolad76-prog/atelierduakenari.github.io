@@ -25,8 +25,14 @@ with sync_playwright() as p:
           return { lebih: document.documentElement.scrollWidth - innerWidth, wa: k('.hero .btn.gold').bottom, kena: !!g && ['.hero h1', '.hero .lead', '.hero .cta'].some((s) => { const t = k(s); return t.bottom > g.top && t.right > g.left; }), lipat: [...document.querySelectorAll('.lipat')].map((d) => d.open) }; }''')
         cek(f'{w}: tidak melebar, tombol WA tanpa gulir, tanpa galat', u['lebih'] <= 0 and u['wa'] <= h and not err)
         cek(f'{w}: kelopak tidak melewati tulisan', not u['kena'])
+        L = pg.evaluate("[...document.querySelectorAll('.lay')].map(d=>[d.querySelector('h3').getBoundingClientRect().height>0,d.open])")
+        cek(f'{w}: lima nama layanan terlihat, penjelasan {"terbuka" if w >= 860 else "terlipat"}', L == [[True, w >= 860]] * 5)
         cek(f'{w}: isi paket {"terbuka" if w >= 860 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 860] * 2)
         if w == 360:
+            for l in pg.locator('.lay').all(): l.locator('summary').click()
+            cek('360: kelima penjelasan layanan muncul setelah diketuk', all(l.locator('div p').last.is_visible() for l in pg.locator('.lay').all()))
+            pg.locator('.faq-lain > summary').click(); cek('360: 9 pertanyaan terjangkau', sum(x.is_visible() for x in pg.locator('.faq details:not(.faq-lain) summary').all()) == 9)
+            cek('360: tema lama tidak dipromosikan', not any(t in pg.locator('main').inner_text() for t in ('Modern Minimal', 'Keraton Jawa', 'Pixel Kenangan')))
             pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
         pg.close()
     # -- HP contoh, rumah, dan kenari satu sumbu, diam maupun digulir; tombol WA tidak menutupi kartu undangan --

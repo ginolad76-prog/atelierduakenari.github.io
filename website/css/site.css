@@ -393,3 +393,54 @@ p,li,summary{text-wrap:pretty}
   .adegan-taman{-webkit-mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
   .adegan-kenari{-webkit-mask:linear-gradient(to right,transparent 2%,#000 20%,#000 80%,transparent 98%);mask:linear-gradient(to right,transparent 2%,#000 20%,#000 80%,transparent 98%)}
 }
+/* ---------- poles 25 Des 2026: beranda diringkas. Layanan dilipat bergambar, contoh suasana digeser, cara kerja menyatu dengan serah terima ---------- */
+.lay{display:block}
+.lay>summary{list-style:none;cursor:pointer}
+.lay>summary::-webkit-details-marker{display:none}
+.lay>summary h3{margin:0}
+.lay>summary small{display:block;color:var(--mut);font-size:15px;line-height:1.4}
+.lay>summary img{display:block;object-fit:cover;background:var(--c)}
+.serah{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.serah img{display:block;width:100%;height:auto}
+.serah .nyala{padding:22px 20px 26px;font-size:clamp(20px,5.2vw,32px);line-height:1.28}
+.faq-lain>summary{color:var(--g2)}
+.faq .faq-lain{background:none;border-color:transparent}
+.faq .faq-lain>summary{border:1px solid var(--g);border-radius:18px;color:var(--m)}
+.faq-lain>.faq{padding-top:10px}
+@media (max-width:859px){
+  .sec{padding-block:48px}
+  .sh{margin-bottom:24px}.sh p{margin-top:10px}
+  .svc{gap:12px}
+  .card.lay{border-radius:20px}
+  .lay>summary{display:grid;grid-template-columns:88px 1fr 34px;gap:14px;align-items:center;padding:10px 6px 10px 10px;min-height:108px}
+  .lay>summary img{width:88px;height:88px;border-radius:14px}
+  .lay>summary h3{font-size:22px;line-height:1.15}
+  .lay>summary small{margin-top:4px}
+  .lay>summary::after{content:"";width:9px;height:9px;border:solid var(--g2);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .25s}
+  .lay[open]>summary{grid-template-columns:1fr 34px;padding:0 6px 0 0;gap:0}
+  .lay[open]>summary img{grid-column:1/-1;width:calc(100% + 6px);height:auto;aspect-ratio:900/473;border-radius:0}
+  .lay[open]>summary span{padding:16px 0 0 18px}
+  .lay[open]>summary::after{transform:translateY(8px) rotate(225deg)}
+  .lay[open]>div{padding:10px 18px 20px;animation:dk-naik .35s cubic-bezier(.22,1,.36,1) both}
+  .steps{gap:2px}.steps li{padding-bottom:14px}.steps b{font-size:21px}
+  .faq summary{padding-block:14px}
+  .kontak .bird.big{display:none}
+  .tanya-grid{grid-template-columns:1fr 1fr}.tanya-grid label:not(.pas){grid-column:1/-1}.tanya .pas input,.tanya .pas select{padding-inline:10px;min-width:0}
+  .tanya .btn{justify-self:stretch}
+  .foot{padding:28px 0 96px}
+}
+@media (min-width:860px){
+  .svc{grid-template-columns:repeat(6,1fr)}
+  .lay{grid-column:span 2}.lay:nth-child(n+4){grid-column:span 3}
+  .lay>summary{cursor:default}
+  .lay>summary img{width:100%;height:auto;aspect-ratio:900/473}
+  .lay>summary span{display:block;padding:20px 22px 0}
+  .lay>summary small{display:none}
+  .lay>div{padding:8px 22px 24px}
+  .serah{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-top:56px}
+  .serah .nyala{padding:28px 40px}
+}
+.ic .warna{display:flex;gap:6px;margin-top:10px}.ic .warna i{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(251,246,236,.55)}
+.ikut{margin:0 0 20px;max-width:34em;color:rgba(251,246,236,.86);font-size:16px}
+#tanya .faq details:not(.faq-lain){background:#fff}
+.meta{align-items:center}

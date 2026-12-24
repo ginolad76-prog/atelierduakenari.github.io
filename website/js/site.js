@@ -91,9 +91,10 @@ addEventListener("scroll",gulir,{passive:true});
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("ringan"))b.hidden=true;
 })();
 
-// Isi paket: terlipat di HP, selalu terbuka di layar lebar.
+// Isi paket & layanan: terlipat di HP, selalu terbuka di layar lebar (di sana judulnya bukan tombol).
 (function(){
-  var lebar=matchMedia("(min-width:860px)");
-  function atur(){document.querySelectorAll(".lipat").forEach(function(d){d.open=lebar.matches})}
+  var lebar=matchMedia("(min-width:860px)"),semua=document.querySelectorAll(".lipat,.lay");
+  function atur(){semua.forEach(function(d){d.open=lebar.matches;var s=d.querySelector("summary");lebar.matches?s.setAttribute("tabindex","-1"):s.removeAttribute("tabindex")})}
+  semua.forEach(function(d){d.querySelector("summary").addEventListener("click",function(e){if(lebar.matches)e.preventDefault()})});
   atur();lebar.addEventListener("change",atur);
 })();
