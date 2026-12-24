@@ -729,10 +729,10 @@
       }
     });
   }
-  // theme.navBawah = true: a labelled bar at the bottom (Mempelai, Acara, RSVP, Ucapan, Kado) for long invitations.
+  // theme.navBawah = true: a labelled bar at the bottom (Mempelai, Acara, RSVP, Kado, Ucapan) for long invitations.
   // Only sections that are shown get a tab; the bar appears once the invitation is open (CSS: body:has(#main:not([hidden]))).
   function navBawah() {
-    const T = [['#couple', 'Mempelai'], ['.sec.schedule', 'Acara'], ['.sec.rsvp', 'RSVP'], ['.sec.wishes', 'Ucapan'], ['#gift-sec', 'Kado']]
+    const T = [['#couple', 'Mempelai'], ['.sec.schedule', 'Acara'], ['.sec.rsvp', 'RSVP'], ['#gift-sec', 'Kado'], ['.sec.wishes', 'Ucapan']]
       .map(([q, l]) => [$(q), l]).filter(([s]) => s && !s.hidden);
     if (T.length < 3) return;
     T.forEach(([s], i) => { if (!s.id) s.id = `bagian-${i}`; });

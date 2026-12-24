@@ -138,29 +138,6 @@
     </div>
   </section>
 
-  <section class="sec wishes" aria-labelledby="h-wish">
-    <h2 id="h-wish">Ucapan &amp; doa</h2>
-    <a class="btn btn-ghost pesan-suara" id="pesan-suara" hidden>Kirim pesan suara</a>
-    <div class="di-acara" id="di-acara" hidden></div>
-    <form id="wish-form" class="form" novalidate>
-      <div class="field" id="wish-name-wrap" hidden>
-        <label for="wish-name">Nama Anda</label>
-        <input id="wish-name" name="name" autocomplete="name" maxlength="60">
-      </div>
-      <div class="field">
-        <label for="wish-text">Tulis ucapan</label>
-        <textarea id="wish-text" name="text" rows="3" maxlength="280" required></textarea>
-        <small class="hint"><span id="wish-left">280</span> karakter tersisa</small>
-      </div>
-      <label class="choice"><input type="checkbox" id="wish-anon"> Sembunyikan nama saya</label>
-      <div class="hp" aria-hidden="true"><label for="wish-web">Situs</label><input id="wish-web" name="website" tabindex="-1" autocomplete="off"></div>
-      <p class="err" id="wish-err" role="alert" hidden></p>
-      <button type="submit" class="btn btn-primary" id="wish-btn">Kirim ucapan</button>
-    </form>
-    <ul class="wish-list" id="wish-list" aria-live="polite"></ul>
-    <p class="empty" id="wish-empty" hidden>Belum ada ucapan. Tulis yang pertama di atas.</p>
-  </section>
-
   <section class="sec gift" id="gift-sec" hidden aria-labelledby="h-gift">
     <h2 id="h-gift">Amplop &amp; kado</h2>
     <p class="muted">Doa restu Anda sudah sangat berarti bagi kami. Bagi yang ingin memberikan tanda kasih, dapat melalui:</p>
@@ -185,6 +162,29 @@
       <button type="submit" class="btn btn-primary" id="gift-btn">Konfirmasi sudah kirim hadiah</button>
       <p class="ok" id="gift-ok" role="status" hidden></p>
     </form>
+  </section>
+
+  <section class="sec wishes" aria-labelledby="h-wish">
+    <h2 id="h-wish">Ucapan &amp; doa</h2>
+    <a class="btn btn-ghost pesan-suara" id="pesan-suara" hidden>Kirim pesan suara</a>
+    <div class="di-acara" id="di-acara" hidden></div>
+    <form id="wish-form" class="form" novalidate>
+      <div class="field" id="wish-name-wrap" hidden>
+        <label for="wish-name">Nama Anda</label>
+        <input id="wish-name" name="name" autocomplete="name" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="wish-text">Tulis ucapan</label>
+        <textarea id="wish-text" name="text" rows="3" maxlength="280" required></textarea>
+        <small class="hint"><span id="wish-left">280</span> karakter tersisa</small>
+      </div>
+      <label class="choice"><input type="checkbox" id="wish-anon"> Sembunyikan nama saya</label>
+      <div class="hp" aria-hidden="true"><label for="wish-web">Situs</label><input id="wish-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="wish-err" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary" id="wish-btn">Kirim ucapan</button>
+    </form>
+    <ul class="wish-list" id="wish-list" aria-live="polite"></ul>
+    <p class="empty" id="wish-empty" hidden>Belum ada ucapan. Tulis yang pertama di atas.</p>
   </section>
 
   <section class="sec share closing" aria-labelledby="h-closing">
