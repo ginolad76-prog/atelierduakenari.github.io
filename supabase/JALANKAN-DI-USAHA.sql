@@ -482,6 +482,33 @@ begin
   end if;
 end $$;
 
+-- Ucapan di mode Kunci hanya untuk HP yang terdaftar (nama tamu dan hadir/tidak ikut terbaca di sana). Menimpa get_wishes dari schema.sql.
+create or replace function kenari.get_wishes(p_slug text, p_code text default null)
+returns table("id" uuid, "name" text, "text" text, "at" timestamptz, "attend" text, "reply" text, "reply_at" timestamptz, "likes" int)
+language sql stable security definer set search_path = kenari as $$
+  select w.id, case when w.anon then null else w.name end, w.body, w.created_at,
+         (select case when r.attend then 'yes' else 'no' end from rsvps r
+           where r.event_id = w.event_id and ((w.guest_id is not null and r.guest_id = w.guest_id)
+              or (w.guest_id is null and r.guest_id is null and lower(r.name) = lower(w.name))) limit 1),
+         w.reply, w.reply_at, w.likes
+  from wishes w join events e on e.id = w.event_id
+  where e.slug = p_slug and e.status = 'live' and not w.hidden
+    and (coalesce(e.config->'pintu'->>'aktif', 'false') <> 'true'
+      or exists (select 1 from guests g where g.event_id = e.id and g.code = lower(p_code)))
+    and (not kenari.undangan__kunci(e.id) or exists (select 1 from guests g join tamu_hp h on h.guest_id = g.id
+      where g.event_id = e.id and g.code = lower(p_code) and h.status = 'masuk' and h.hp_hash = current_setting('kenari.hp', true)))
+  order by w.created_at desc limit 200;
+$$;
+create or replace function kenari.tamu_ucapan(p_slug text, p_code text, p_hp text)
+returns table("id" uuid, "name" text, "text" text, "at" timestamptz, "attend" text, "reply" text, "reply_at" timestamptz, "likes" int)
+language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform set_config('kenari.hp', encode(sha256(convert_to(coalesce(p_hp, ''), 'UTF8')), 'hex'), true);
+  return query select * from kenari.get_wishes(p_slug, p_code);
+end $$;
+revoke all on function kenari.tamu_ucapan(text,text,text) from public, anon, authenticated;
+grant execute on function kenari.tamu_ucapan(text,text,text) to anon, authenticated;
+
 create or replace function kenari.hp_jaga()
 returns trigger language plpgsql security definer set search_path = kenari as $$
 begin
@@ -5103,6 +5130,12 @@ begin
   return coalesce(c.tolak, kenari.catin__isi(c.acara));
 end $$;
 
+-- Halaman tagihan: tampilkan tautan ke daftar tamu hanya kalau PIN sudah dibuat. Tidak memeriksa PIN, jadi tidak menghitung salah.
+create or replace function kenari.catin_ada(p_token text)
+returns boolean language sql stable security definer set search_path = kenari as $$
+  select exists (select 1 from pesanan p join catin_akses a on a.event_id = p.event_id where char_length(p_token) = 36 and p.token = p_token and p.status <> 'batal');
+$$;
+
 -- Satu pintu untuk semua ubahan; hanya kunci yang disebut di sini yang dibaca. Tamu acara lain = "tidak ditemukan".
 create or replace function kenari.catin_ubah(p_token text, p_pin text, p_aksi text, p_isi jsonb)
 returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
@@ -5186,9 +5219,9 @@ begin
 end $$;
 
 revoke all on function kenari.catin__cek(text, text), kenari.catin__tutup(uuid), kenari.catin__isi(uuid), kenari.catin_pin_buat(uuid, boolean),
-  kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) from public, anon, authenticated;
+  kenari.catin_ada(text), kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function kenari.catin_pin_buat(uuid, boolean) to authenticated;
-grant execute on function kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) to anon, authenticated;
+grant execute on function kenari.catin_ada(text), kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) to anon, authenticated;
 
 
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)
