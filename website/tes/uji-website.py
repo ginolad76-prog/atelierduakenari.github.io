@@ -29,6 +29,19 @@ with sync_playwright() as p:
         if w == 360:
             pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
         pg.close()
+    # -- HP contoh, rumah, dan kenari satu sumbu, diam maupun digulir; tombol WA tidak menutupi kartu undangan --
+    for w, h in ((320, 640), (393, 852), (430, 932), (768, 1024), (900, 700), (1280, 800), (1920, 1000)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/website/', wait_until='domcontentloaded'); pg.wait_for_timeout(1300)
+        U = "(()=>{const t=s=>{const r=document.querySelector(s).getBoundingClientRect();return r.left+r.width/2},a=t('.adegan-taman');return Math.max(Math.abs(t('.h-phone')-a),Math.abs(t('.adegan-kenari')-a))})()"
+        d = pg.evaluate(U); pg.evaluate('scrollTo(0,260)'); pg.wait_for_timeout(150); d2 = pg.evaluate(U)
+        cek(f'{w}: HP, rumah, dan kenari satu sumbu ({d:.1f} px, digulir {d2:.1f} px)', max(d, d2) <= 2)
+        if w in (393, 430):
+            pg.locator('#undangan .inv').scroll_into_view_if_needed(); pg.wait_for_timeout(700); cek(f'{w}: tombol WA mengambang tersembunyi di atas kartu undangan', not pg.locator('.wa-float').is_visible())
+        pg.close()
+    import datetime as T
+    HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+    for hari, tg, bl, th in re.findall(r'(SENIN|SELASA|RABU|KAMIS|JUMAT|SABTU|MINGGU) · (\d\d) · (\d\d) · (\d{4})', Path('mockups/produk.html').read_text(encoding='utf-8')):
+        cek(f'sumber gambar: {tg}-{bl}-{th} memang hari {hari.title()}', HARI[T.date(int(th), int(bl), int(tg)).weekday()] == hari.title())
     # -- huruf: dari situs sendiri, termuat, dan halaman tidak bergeser walau huruf datang terlambat --
     for hal, wajib in (('/website/', {'DM Serif Display', 'Jost', 'Alex Brush'}), ('/produk/undangan-digital/', {'DM Serif Display', 'Jost'})):
         pg = b.new_page(viewport={'width': 360, 'height': 780}); luar = []; pg.on('request', lambda r: 'fonts.g' in r.url and luar.append(r.url))

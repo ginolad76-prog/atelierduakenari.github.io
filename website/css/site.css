@@ -57,7 +57,7 @@ p{margin:0}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .cta .btn{flex:1 1 220px}
 .hero-art{position:relative;height:420px;max-width:460px;width:100%;margin:0 auto}
-.h-phone{position:absolute;left:50%;margin-left:-26%;top:0;height:100%;width:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35));animation:apung 7s ease-in-out infinite}
+.h-phone{position:absolute;inset:0 0 auto;margin-inline:auto;height:100%;width:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35));animation:apung 7s ease-in-out infinite}
 .h-bird{position:absolute;right:10%;top:6%;font-size:54px;color:var(--g);animation:kepak 5s ease-in-out infinite}
 @keyframes apung{50%{transform:translateY(-10px)}}
 @keyframes kepak{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(-10px,-12px) rotate(4deg)}}
@@ -368,8 +368,8 @@ p,li,summary{text-wrap:pretty}
 .hero .gugur{top:auto;bottom:0;height:calc(var(--adegan)*.95);z-index:0}
 @media (min-width:640px){.hero{--adegan:max(100%,760px)}.hero-in{gap:clamp(270px,calc(100vw - 420px),440px)}.hero-art{height:360px}.hero .gugur{height:640px}}
 @media (min-width:860px){
-  .hero{--adegan:min(660px,51vw);background:radial-gradient(56% 70% at 76% 62%,#8A3C48 0%,rgba(138,60,72,0) 72%),linear-gradient(100deg,var(--m3),var(--m) 46%,#74283A)}
-  .adegan-taman,.adegan-kenari{left:auto;right:0;transform:none}
+  .hero{--w:min(1120px,100% - 32px);--pusat:calc(50% + var(--w)/2 - (var(--w) - 40px)/4.2);--adegan:min(700px,2*(100% - var(--pusat)));background:radial-gradient(56% 70% at 76% 62%,#8A3C48 0%,rgba(138,60,72,0) 72%),linear-gradient(100deg,var(--m3),var(--m) 46%,#74283A)}
+  .adegan-taman,.adegan-kenari{left:var(--pusat)} /* satu sumbu dengan HP contoh di kolom kanan */
   .adegan-taman{-webkit-mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%);mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%);-webkit-mask-composite:source-in;mask-composite:intersect}
   .adegan-kenari{-webkit-mask:linear-gradient(to right,transparent 2%,#000 20%);mask:linear-gradient(to right,transparent 2%,#000 20%)}
   .hero .lead{max-width:28em}.hero .cta .btn{flex:0 0 auto}
@@ -388,3 +388,8 @@ p,li,summary{text-wrap:pretty}
 @media (min-width:860px){.lipat[open]>summary{display:none}}
 /* aksen tulisan tangan: hanya kata "selamanya." di pembuka */
 .hero h1 em{display:inline-block;padding:.12em .1em 0 0;font:400 1.36em/.72 'Alex Brush',var(--fi);letter-spacing:0}
+/* layar lebar: tepi kanan adegan ikut memudar, karena tidak lagi menyentuh tepi layar */
+@media (min-width:1320px){
+  .adegan-taman{-webkit-mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(transparent,#000 9%),linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+  .adegan-kenari{-webkit-mask:linear-gradient(to right,transparent 2%,#000 20%,#000 80%,transparent 98%);mask:linear-gradient(to right,transparent 2%,#000 20%,#000 80%,transparent 98%)}
+}

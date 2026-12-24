@@ -49,7 +49,7 @@ addEventListener("scroll",gulir,{passive:true});
 // Animasi hero dihentikan saat hero di luar layar (hemat baterai HP).
 (function(){
   if(!("IntersectionObserver" in window))return;
-  var f=document.querySelector(".wa-float"),hero=document.querySelector(".hero"),t=[hero,document.querySelector(".kontak .btn")].filter(Boolean),lihat=new Set();
+  var f=document.querySelector(".wa-float"),hero=document.querySelector(".hero"),t=[hero,document.querySelector(".kontak .btn"),document.querySelector("#undangan .inv")].filter(Boolean),lihat=new Set();
   if(f&&t.length){var io2=new IntersectionObserver(function(es){
     es.forEach(function(e){e.isIntersecting?lihat.add(e.target):lihat.delete(e.target)});
     var tutup=lihat.size>0;f.classList.toggle("sembunyi",tutup);tutup?f.setAttribute("tabindex","-1"):f.removeAttribute("tabindex");
