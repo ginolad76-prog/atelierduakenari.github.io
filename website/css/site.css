@@ -417,8 +417,8 @@ p,li,summary{text-wrap:pretty}
   .lay>summary h3{font-size:22px;line-height:1.15}
   .lay>summary small{margin-top:4px}
   .lay>summary::after{content:"";width:9px;height:9px;border:solid var(--g2);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .25s}
-  .lay[open]>summary{grid-template-columns:1fr 34px;padding:0 6px 0 0;gap:0}
-  .lay[open]>summary img{grid-column:1/-1;width:calc(100% + 6px);height:auto;aspect-ratio:900/473;border-radius:0}
+  .lay[open]>summary{grid-template-columns:1fr 40px;padding:0;gap:0}
+  .lay[open]>summary img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:900/473;border-radius:0}
   .lay[open]>summary span{padding:16px 0 0 18px}
   .lay[open]>summary::after{transform:translateY(8px) rotate(225deg)}
   .lay[open]>div{padding:10px 18px 20px;animation:dk-naik .35s cubic-bezier(.22,1,.36,1) both}
