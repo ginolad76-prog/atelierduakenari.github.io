@@ -77,6 +77,9 @@ dialog { width: min(100% - 20px, 520px); max-height: calc(100dvh - 20px); margin
 dialog::backdrop { background: #06181dc0; }
 .kepala { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .hitung { display: flex; align-items: center; gap: 10px; } .hitung span { flex: 1; } .hitung output { font-size: 1.3rem; font-weight: 600; min-width: 1.6em; text-align: center; } .hitung button { width: 48px; padding: 0; font-size: 1.3rem; }
+.masalah { display: grid; grid-template-columns: minmax(8.5em, auto) minmax(0, 1fr); gap: 8px 12px; align-items: center; border-top: 1px solid var(--garis); padding-top: 12px; margin-top: 4px; }
+@media (max-width: 22em) { .masalah { grid-template-columns: minmax(0, 1fr); } }
+.lebih { display: block; font-size: .94rem; font-weight: 600; color: var(--salah); }
 .hapus { min-height: 48px; margin-top: 8px; border: 0; background: none; color: var(--salah); text-decoration: underline; text-underline-offset: 4px; }
 
 #kabar { position: fixed; z-index: 2; left: 50%; bottom: 14px; width: min(100% - 24px, 480px); transform: translate(-50%, 20px); opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s;

@@ -15,7 +15,7 @@
 <nav class="peraga" aria-label="Pratinjau">
   <button type="button" id="beda" aria-pressed="true">Beda hari</button>
   <button type="button" data-sisi="catin" aria-pressed="true">Layar catin</button>
-  <button type="button" data-sisi="tamu" aria-pressed="false">HP ketiga</button>
+  <button type="button" data-sisi="tamu" aria-pressed="false">HP tamu</button>
 </nav>
 
 <div id="sisi-catin">
@@ -58,6 +58,26 @@
       </form>
     </section>
 
+    <section aria-labelledby="terus-judul">
+      <h2 id="terus-judul">Kalau link diteruskan</h2>
+      <fieldset>
+        <legend class="sembunyi">Cara menjaga link</legend>
+        <label class="pil"><input type="radio" name="mode" value="pantau" id="m-pantau" checked><span>Pantau<small>semua HP bisa buka</small></span></label>
+        <label class="pil"><input type="radio" name="mode" value="kunci" id="m-kunci"><span>Kunci<small>HP lebih minta izin</small></span></label>
+      </fieldset>
+      <p id="mode-bantu" class="kecil" aria-live="polite"></p>
+      <details>
+        <summary>Ubah isi pesan WhatsApp</summary>
+        <label for="pesan">Pesan undangan</label>
+        <textarea id="pesan" rows="11" aria-describedby="pesan-bantu pesan-salah"></textarea>
+        <p id="pesan-salah" class="salah" role="alert"></p>
+        <label for="pengingat">Pesan pengingat, untuk yang belum jawab</label>
+        <textarea id="pengingat" rows="8" aria-describedby="pesan-bantu pengingat-salah"></textarea>
+        <p id="pengingat-salah" class="salah" role="alert"></p>
+        <p id="pesan-bantu" class="kecil">{nama} diganti nama tamu, {link} diganti link pribadinya, {jadwal} diganti acara dan tanggal yang boleh ia lihat.</p>
+      </details>
+    </section>
+
     <section aria-labelledby="daftar-judul">
       <h2 id="daftar-judul">Daftar tamu</h2>
       <div class="saring" id="saring" role="group" aria-label="Saring daftar"></div>
@@ -65,16 +85,6 @@
       <input id="cari" type="search" placeholder="Cari nama tamu" autocomplete="off">
       <ul id="daftar"></ul>
       <p id="kosong" hidden></p>
-    </section>
-
-    <section aria-labelledby="pesan-judul">
-      <details>
-        <summary id="pesan-judul">Ubah isi pesan WhatsApp</summary>
-        <label for="pesan">Pesan untuk semua tamu</label>
-        <textarea id="pesan" rows="11" aria-describedby="pesan-bantu pesan-salah"></textarea>
-        <p id="pesan-bantu" class="kecil">{nama} diganti nama tamu, {link} diganti link pribadinya, {jadwal} diganti acara dan tanggal yang boleh ia lihat.</p>
-        <p id="pesan-salah" class="salah" role="alert"></p>
-      </details>
     </section>
   </main>
 </div>
@@ -100,16 +110,26 @@
       <label class="pil"><input type="radio" name="r-grup" value="keluarga" id="rg-keluarga"><span>Keduanya<small data-tgl="keluarga"></small></span></label>
     </fieldset>
     <div class="hitung">
-      <span id="r-batas-label">Boleh dibuka di berapa HP</span>
-      <button type="button" class="garis" id="r-kurang" aria-label="Kurangi">−</button>
+      <span id="r-orang-label">Undangan untuk berapa orang</span>
+      <button type="button" class="garis" id="o-kurang" aria-label="Kurangi orang">−</button>
+      <output id="r-orang" aria-labelledby="r-orang-label"></output>
+      <button type="button" class="garis" id="o-lebih" aria-label="Tambah orang">+</button>
+    </div>
+    <div class="hitung">
+      <span id="r-batas-label"></span>
+      <button type="button" class="garis" id="r-kurang" aria-label="Kurangi HP">−</button>
       <output id="r-batas" aria-labelledby="r-batas-label"></output>
-      <button type="button" class="garis" id="r-lebih" aria-label="Tambah">+</button>
+      <button type="button" class="garis" id="r-lebih" aria-label="Tambah HP">+</button>
     </div>
     <p id="r-dibuka" class="kecil"></p>
     <div class="baris">
       <button class="utama">Simpan</button>
       <a id="r-lihat" class="garis" target="_blank" rel="noopener">Lihat undangannya</a>
       <button type="button" id="r-salin" class="garis">Salin pesan</button>
+    </div>
+    <div class="masalah">
+      <button type="button" id="r-reset" class="garis">Tamu ganti HP</button><p class="kecil">HP lamanya dikeluarkan. Link dan jawabannya tetap.</p>
+      <button type="button" id="r-ganti" class="garis">Ganti link</button><p class="kecil">Untuk link yang tersebar. Link lama mati, lalu kirim yang baru.</p>
     </div>
     <button type="button" id="r-hapus" class="hapus">Hapus dari daftar</button>
   </form>
