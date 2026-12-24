@@ -1,0 +1,114 @@
+/* Serambi Malam: a lit mosque at the end of a garden pool, seen by night from a lantern-hung porch. Layout comes from engine/film.css; here only
+   colour, type and what makes this night itself: dark paper throughout, gold ink, eight-point stars, lanterns that swing, white lilies. */
+.theme-serambi-malam{
+  --bg:#0E2F38; --fg:#F4EAD2; --muted:#C6D0C2; --accent:#EBCB8B; --on-accent:#0B252D; --card:#143E47; --line:rgba(235,203,139,.32);
+  --emas:#C9A25C; --emas-tua:#EBCB8B; --emas-terang:#F3DDAA; --malam:#0A242C; --teduh-1:rgba(8,30,38,.74); --teduh-2:rgba(8,30,38,.94); --radius:0px;
+  --font-display:'EB Garamond',Georgia,serif; --font-body:'Alegreya Sans',system-ui,sans-serif; --font-nama:'EB Garamond',Georgia,serif;
+  --display-size:clamp(40px,12vw,58px);
+  color-scheme:dark;
+}
+.theme-serambi-malam .fl-latar::before{opacity:.1;filter:none}
+.theme-serambi-malam :is(.names,.cover-names,.closing-names,.fl-potret-kata span,.sec h2,.mempelai h3){font-style:italic!important;font-weight:500!important;letter-spacing:0!important}
+/* cover: the moon stays clear, names in the sky below it, guest and button over the lilies */
+.theme-serambi-malam .cover{background:#0E2F38}
+.theme-serambi-malam .fl-pintu{animation:none;object-position:50% 100%}
+.theme-serambi-malam .fl-gelap{background:linear-gradient(180deg,rgba(8,30,38,0) 12%,rgba(8,30,38,.42) 20%,rgba(8,30,38,.36) 34%,rgba(8,30,38,0) 44%,rgba(8,30,38,0) 100%),radial-gradient(56% 17% at 50% 87.5%,rgba(8,30,38,.88) 34%,rgba(8,30,38,.6) 64%,rgba(8,30,38,0) 100%)}
+.theme-serambi-malam .cover-inner{padding:16.4svh 24px calc(26px + env(safe-area-inset-bottom))}
+.theme-serambi-malam .cover-kicker{font:500 16px/1.3 var(--font-body);letter-spacing:.03em;color:var(--emas-terang)}
+.theme-serambi-malam .cover-names{color:#FFF4D8;margin-top:2px;font-size:min(var(--fl-fs,56px),6.6svh)!important;line-height:.98}
+.theme-serambi-malam .cover-names .amp{display:inline;font-size:.8em;margin:0 .22em 0 0;color:var(--emas-terang)}
+.theme-serambi-malam .cover-names .amp+.fl-n{display:inline}
+.theme-serambi-malam .fl-tanggal{font:500 17px/1.3 var(--font-body);letter-spacing:.01em;color:var(--fg);margin-top:8px}
+.theme-serambi-malam .cover-to{color:var(--fg);font:400 17px/1.4 var(--font-body)}
+.theme-serambi-malam .cover-to b{color:#FFF4D8;font:500 23px/1.2 var(--font-display)}
+.theme-serambi-malam .fl-bawah{gap:12px}
+.theme-serambi-malam :is(.cover-names,.cover-kicker,.fl-tanggal,.cover-to){text-shadow:0 0 12px #0A242C,0 0 4px #0A242C}
+.theme-serambi-malam .cover.fl-panjang .cover-names{font-size:min(28px,3.6svh)!important;line-height:1.1}
+.theme-serambi-malam .cover.fl-panjang .fl-gelap{background:linear-gradient(180deg,rgba(8,30,38,0) 10%,rgba(8,30,38,.8) 18%,rgba(8,30,38,.8) 40%,rgba(8,30,38,.1) 52%,rgba(8,30,38,0) 60%,rgba(8,30,38,.86) 76%,rgba(8,30,38,.9) 100%)}
+.theme-serambi-malam .cover.fl-panjang .cover-names :is(.amp,.amp+.fl-n){display:block;margin:0}
+.theme-serambi-malam #open,.theme-serambi-malam .btn{font-family:var(--font-body);font-weight:700;letter-spacing:.01em;font-size:18px}
+.theme-serambi-malam .fl-lewati,.theme-serambi-malam .fl-gulir{font-family:var(--font-body);letter-spacing:.01em;font-size:16px}
+/* headings and small print */
+.theme-serambi-malam .sec h2{font-size:clamp(36px,10.4vw,48px);line-height:1.05}
+.theme-serambi-malam .card h3{font-size:27px;font-weight:500;letter-spacing:0}
+.theme-serambi-malam .hero .names .amp,.theme-serambi-malam .closing-names .amp{display:inline;font-size:.85em;margin:0 .22em;color:var(--emas-terang)}
+.theme-serambi-malam .fl-garis{width:172px;height:40px;margin:10px auto 22px;background:url(a/bintang-garis.webp) center/contain no-repeat}
+.theme-serambi-malam .sec.hero .fl-garis{height:1px;background:linear-gradient(90deg,transparent,var(--emas),transparent)}
+.theme-serambi-malam .bingkai-inisial{background:var(--card)}
+/* forms on the dark paper */
+.theme-serambi-malam :is(input,select,textarea){background:#0A262E;color:var(--fg);border-color:rgba(235,203,139,.5)}
+.theme-serambi-malam ::placeholder{color:#A9B8AE;opacity:1}
+.theme-serambi-malam .wish-list li{background:rgba(20,62,71,.82)}
+/* hero: inside the scalloped arch, between the lanterns, above the lilies */
+.theme-serambi-malam .sec.hero{padding:16svh 14% 27svh}
+.theme-serambi-malam .hero-foto{height:33svh}
+/* dark rooms: deeper night, the porch arch above the verse, star bands on the others */
+.theme-serambi-malam .sec.quote,.theme-serambi-malam .sec.fl-gelap-ruang{background:var(--malam);color:var(--fg)}
+.theme-serambi-malam .sec.quote{padding:min(43vw,220px) 40px 96px}
+.theme-serambi-malam .sec.quote blockquote{color:var(--fg);font:400 italic clamp(21px,5.8vw,25px)/1.5 var(--font-display)}
+.theme-serambi-malam .sec.quote cite{color:var(--emas-terang);font:500 18px/1.2 var(--font-body);letter-spacing:.01em}
+.theme-serambi-malam .fl-gelap-ruang :is(p,li,label,legend,small,.muted,.hint,figcaption){color:var(--fg)}
+.theme-serambi-malam .fl-gelap-ruang :is(.btn,.btn-primary){color:var(--emas-terang)}
+.theme-serambi-malam .fl-gelap-ruang .btn-primary{background:var(--accent);color:var(--on-accent)}
+.theme-serambi-malam .sec.fl-gelap-ruang{padding-top:212px}
+.theme-serambi-malam .fl-list{height:34px;object-fit:cover}
+.sm-lengkung{left:50%;top:-1px;width:min(100vw,560px);margin-left:calc(min(100vw,560px) / -2)}
+.sm-lentera-ki,.sm-lentera-ka{top:0;height:196px;width:auto;transform-origin:50% 0}
+.sm-lentera-ki{left:max(10px,calc(50% - 230px))}.sm-lentera-ka{right:max(10px,calc(50% - 230px))}
+.sm-pendek{height:150px}
+.fl-list~.sm-lentera-ki,.fl-list~.sm-lentera-ka{top:33px;height:166px}
+/* countdown over the pool */
+.theme-serambi-malam .sec.countdown{background-color:#0E2F38;background-position:50% 100%;padding-top:15svh}
+.theme-serambi-malam .sec.countdown::before{height:54%;background:linear-gradient(rgba(10,36,44,.9),rgba(10,36,44,.72) 62%,rgba(10,36,44,0))}
+.theme-serambi-malam .sec.countdown .cd div{background:rgba(10,36,44,.88);border:1px solid var(--emas)}
+.theme-serambi-malam .sec.countdown .cd b{color:var(--emas-terang);font-weight:500}
+.theme-serambi-malam .sec.countdown .cd :is(span,small){color:var(--fg)}
+.theme-serambi-malam .fl-potret-kata{color:var(--fg)}
+.theme-serambi-malam .fl-potret{background:var(--malam)}
+.theme-serambi-malam .fl-potret>.fl-potret-bunga{bottom:-7vw}
+/* lilies, palms, the mosque behind its garden */
+.sm-pojok-ki{left:-46px;top:-26px;width:190px}
+.sm-pojok-ka{right:-46px;top:-26px;width:190px}
+.sm-rumpun-ki{left:-46px;bottom:0;height:270px;width:auto}
+.sm-rumpun-ka{right:-46px;bottom:0;height:252px;width:auto}
+.sm-rumpun-ki,.sm-rumpun-ka{-webkit-mask-image:linear-gradient(#000 74%,transparent 98%);mask-image:linear-gradient(#000 74%,transparent 98%)}
+.theme-serambi-malam .fl-wayang{-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 86%,transparent)}
+.theme-serambi-malam .sec.countdown h2{font-size:clamp(32px,9.6vw,44px)}
+.sm-antara{width:min(76%,270px);height:auto;margin:-22px 0 -20px}
+.theme-serambi-malam .sec.couple{padding-top:170px;padding-bottom:280px}
+.sm-kurma-ki,.sm-kurma-ka{bottom:min(17vw,90px);height:min(76vw,370px);width:auto}
+.sm-kurma-ki{left:-12vw}.sm-kurma-ka{right:-12vw}
+@media (min-width:560px){.sm-kurma-ki{left:-70px}.sm-kurma-ka{right:-70px}}
+.sm-kaki{left:50%;bottom:-6px;width:min(108vw,560px);margin-left:calc(min(108vw,560px) / -2);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.theme-serambi-malam .sec.schedule{padding-top:200px;padding-bottom:min(106vw,520px)}
+.theme-serambi-malam .sec.story{padding-bottom:300px}
+.sm-cemara-ki,.sm-cemara-ka{bottom:0;height:270px;width:auto}
+.sm-cemara-ki{left:-26px}.sm-cemara-ka{right:-26px;height:236px}
+.theme-serambi-malam .sec.guide{padding-top:200px}
+.theme-serambi-malam .sec.rsvp{padding-bottom:min(100vw,520px)}
+.theme-serambi-malam .sec.wishes{padding-top:176px;padding-bottom:280px}
+.theme-serambi-malam .sec.closing{padding-top:200px}
+.theme-serambi-malam .fl-pulang{aspect-ratio:9/13}
+/* fireflies: the same warm sparks as in the film */
+.sm-kunang{left:var(--x);top:var(--y);width:7px;height:7px;border-radius:50%;background:#FFE7A6;box-shadow:0 0 12px 5px rgba(255,205,110,.45);opacity:.8}
+@media (prefers-reduced-motion:no-preference){
+  .sm-ayun{transform-origin:50% 0;animation:fl-ayun var(--t,8s) ease-in-out var(--d,0s) infinite}
+  .sm-ayun-atas{transform-origin:50% 0;animation:fl-angin var(--t,9s) ease-in-out var(--d,0s) infinite}
+  .sm-kunang{animation:sm-kunang var(--t,9s) ease-in-out var(--d,0s) infinite}
+}
+@keyframes sm-kunang{0%,100%{translate:0 0;opacity:0}18%{opacity:.95}34%{translate:26px -30px;opacity:.15}52%{opacity:.9}70%{translate:-22px -54px;opacity:.2}84%{opacity:.8}}
+.ad-diam .sm-kunang{visibility:hidden}
+@media (min-width:620px){.sm-kaki,.theme-serambi-malam .sec .fl-wayang{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
+@media (min-aspect-ratio:4/5) and (min-height:560px){.theme-serambi-malam .sec.hero{padding-inline:110px}.theme-serambi-malam .sec.countdown{background:none}}
+@media (max-height:740px) and (orientation:portrait){.theme-serambi-malam .sec.countdown{padding-top:8svh}.theme-serambi-malam .cover-inner{padding-top:16svh;padding-bottom:18px}.theme-serambi-malam .fl-bawah{gap:8px}.theme-serambi-malam .cover-kicker,.theme-serambi-malam .fl-tanggal{font-size:15px;margin-top:4px}}
+
+/* colour choices offered in the dashboard (buat-tema-preset.py reads id, name and accent from these lines). The night and the picture stay;
+   the ink of names, headings and buttons changes, so every choice suits the painting. */
+.theme-serambi-malam[data-warna=perak]{/* Perak Bulan */ --accent:#DCE3DE; --emas-tua:#DCE3DE; --emas-terang:#EDF2EE; --emas:#9FB0AC; --line:rgba(220,227,222,.32)}
+.theme-serambi-malam[data-warna=mawar]{/* Emas Mawar */ --accent:#EDBFA6; --emas-tua:#EDBFA6; --emas-terang:#F6DACB; --emas:#C38E74; --line:rgba(237,191,166,.32)}
+.theme-serambi-malam[data-warna=gading]{/* Gading */ --accent:#F3E6C8; --emas-tua:#F3E6C8; --emas-terang:#FBF3DF; --emas:#BFAE88; --line:rgba(243,230,200,.32)}
+.theme-serambi-malam[data-warna=zaitun]{/* Hijau Zaitun */ --accent:#CBD8A6; --emas-tua:#CBD8A6; --emas-terang:#E0E9C6; --emas:#94A56C; --line:rgba(203,216,166,.32)}
+
+/* text enlarged to 200% (188 px wide): the guest name climbs onto the lit lattice, so the veil covers the whole lower half */
+@media (max-width:260px){.theme-serambi-malam .fl-gelap{background:linear-gradient(180deg,rgba(8,30,38,0) 8%,rgba(8,30,38,.6) 18%,rgba(8,30,38,.6) 44%,rgba(8,30,38,.86) 58%,rgba(8,30,38,.9) 100%)}}
+@media (orientation:landscape) and (max-height:520px){.theme-serambi-malam .fl-gelap{background:radial-gradient(46% 90% at 50% 50%,rgba(8,30,38,.88) 40%,rgba(8,30,38,.5) 74%,rgba(8,30,38,0))}}

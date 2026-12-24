@@ -1,0 +1,250 @@
+{
+  "is_sample": true,
+  "style": "serambi-malam",
+  "label": "Walimatul 'Ursy",
+  "names": [
+    "Aisyah",
+    "Fahri"
+  ],
+  "parents": "Putri dari Bapak Irwan Hidayat & Ibu Lestari Ningsih\nPutra dari Bapak Agus Firmansyah & Ibu Dewi Kartika",
+  "date": "2027-09-19T10:00:00+08:00",
+  "timezone": "Asia/Makassar",
+  "tz_label": "WITA",
+  "quote": {
+    "text": "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.",
+    "source": "QS. Ar-Rum: 21"
+  },
+  "schedule": [
+    {
+      "title": "Akad Nikah",
+      "groups": [
+        "keluarga"
+      ],
+      "start": "2027-09-19T08:00:00+08:00",
+      "end": "2027-09-19T09:30:00+08:00",
+      "place": "Masjid Al-Ikhlas, Samarinda",
+      "maps_query": "Samarinda",
+      "notes": "Pintu dibuka pukul 07.30."
+    },
+    {
+      "title": "Resepsi",
+      "start": "2027-09-19T10:00:00+08:00",
+      "end": "2027-09-19T13:00:00+08:00",
+      "place": "Balai Pertemuan Melati, Samarinda",
+      "maps_query": "Samarinda",
+      "notes": "Parkir di halaman depan."
+    }
+  ],
+  "theme": {
+    "bg": "#0E2F38",
+    "fg": "#F4EAD2",
+    "accent": "#EBCB8B",
+    "card": "#143E47",
+    "font_display": "EB Garamond",
+    "font_body": "Alegreya Sans",
+    "motif": "serambi-malam"
+  },
+  "photos": {
+    "cover": {
+      "src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan di tepi balkon",
+      "w": 1080,
+      "h": 1440,
+      "pos": "40% 40%"
+    },
+    "hero": {
+      "src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan saling bersandar",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 30%"
+    }
+  },
+  "couple": [
+    {
+      "full_name": "Aisyah Nabila",
+      "parents": "Putri pertama Bapak Irwan Hidayat & Ibu Lestari Ningsih",
+      "photo": {
+        "src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=900&h=1200&fit=crop&crop=focalpoint&fp-x=0.62&fp-y=0.36&fp-z=1.9&q=70&auto=format",
+        "w": 900,
+        "h": 1200,
+        "alt": "Foto contoh: potret pengantin wanita"
+      },
+      "instagram": "contoh.aisyah"
+    },
+    {
+      "full_name": "Fahri Ramadhan",
+      "parents": "Putra kedua Bapak Agus Firmansyah & Ibu Dewi Kartika",
+      "photo": {
+        "src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=900&h=1200&fit=crop&crop=focalpoint&fp-x=0.74&fp-y=0.32&fp-z=2&q=70&auto=format",
+        "w": 900,
+        "h": 1200,
+        "alt": "Foto contoh: potret pengantin pria"
+      },
+      "instagram": "contoh.fahri"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan saling bersandar",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan di lorong bertiang",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1779144962387-9670037ff44a?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan berdampingan",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan di tepi balkon",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    }
+  ],
+  "story": [
+    {
+      "date": "2022",
+      "title": "Satu meja",
+      "text": "Kami duduk semeja di pernikahan teman, lalu mengobrol sampai kursi mulai dibereskan.",
+      "photo": {
+        "src": "https://images.unsplash.com/photo-1779144962387-9670037ff44a?w=1080&q=70&auto=format&fit=crop",
+        "alt": "Foto contoh: pasangan berdampingan",
+        "w": 1080,
+        "h": 1440,
+        "pos": "50% 40%"
+      }
+    },
+    {
+      "date": "2024",
+      "title": "Pindah kota",
+      "text": "Fahri bekerja di Balikpapan. Setiap Jumat sore, ia pulang ke Samarinda.",
+      "photo": {
+        "src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=1080&q=70&auto=format&fit=crop",
+        "alt": "Foto contoh: pasangan di lorong bertiang",
+        "w": 1080,
+        "h": 1440,
+        "pos": "60% 40%"
+      }
+    },
+    {
+      "date": "2026",
+      "title": "Lamaran",
+      "text": "Dua keluarga makan malam bersama di rumah Aisyah. Cincinnya sempat tertinggal di mobil.",
+      "photo": {
+        "src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop",
+        "alt": "Foto contoh: pasangan di tepi balkon",
+        "w": 1080,
+        "h": 1440,
+        "pos": "50% 40%"
+      }
+    }
+  ],
+  "gift": [
+    {
+      "bank": "Bank Contoh",
+      "holder": "Aisyah Nabila",
+      "number": "0000 3333 4444"
+    }
+  ],
+  "gift_address": {
+    "name": "Aisyah Nabila",
+    "phone": "0812-0000-0000",
+    "address": "Jl. Contoh Kenari No. 12, Samarinda 75119"
+  },
+  "qris": {
+    "src": "../events/foto-contoh/qris-contoh.svg",
+    "alt": "Contoh kode QRIS (bukan kode pembayaran asli)"
+  },
+  "paket": {
+    "undangan-digital": {
+      "pilihan": "personal"
+    },
+    "telepon-pesan-suara": {
+      "pilihan": "satu",
+      "tambahan": [
+        "pesan-jauh"
+      ]
+    }
+  },
+  "city": "Samarinda",
+  "rundown": [
+    {
+      "time": "08.00",
+      "title": "Akad nikah",
+      "groups": [
+        "keluarga"
+      ]
+    },
+    {
+      "time": "09.30",
+      "title": "Foto keluarga",
+      "groups": [
+        "keluarga"
+      ]
+    },
+    {
+      "time": "10.00",
+      "title": "Resepsi dibuka"
+    },
+    {
+      "time": "11.30",
+      "title": "Lempar buket"
+    }
+  ],
+  "dress_code": {
+    "text": "Hijau tua, krem, atau emas pucat.",
+    "colors": [
+      "#1D4A52",
+      "#8FA89A",
+      "#E3CD9E",
+      "#F4EAD2"
+    ]
+  },
+  "rules": [
+    "Mohon hadir 15 menit sebelum acara dimulai.",
+    "Tunjukkan kode QR undangan di meja penerima tamu."
+  ],
+  "turut": [
+    "Keluarga Besar Bapak Irwan Hidayat",
+    "Keluarga Besar Bapak Agus Firmansyah"
+  ],
+  "demo_guests": {
+    "k7x2": {
+      "name": "Ibu Ratna & Keluarga",
+      "grp": "keluarga"
+    },
+    "d4mz": {
+      "name": "Dimas & Pasangan",
+      "grp": "teman",
+      "max": 2
+    }
+  },
+  "demo_wishes": [
+    {
+      "name": "Dimas & Ayu",
+      "text": "Selamat, Aisyah dan Fahri! Akhirnya tidak perlu bolak-balik Balikpapan lagi.",
+      "attend": "yes",
+      "likes": 5,
+      "reply": "Haha, betul! Sampai ketemu di sana ya."
+    },
+    {
+      "name": "Ustadzah Nur",
+      "text": "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fi khair.",
+      "attend": "yes",
+      "likes": 3
+    }
+  ]
+}

@@ -97,6 +97,44 @@
       }
     ]
   },
+  "serambi-malam": {
+    "nama": "Serambi Malam",
+    "bg": "#0E2F38",
+    "fg": "#F4EAD2",
+    "accent": "#EBCB8B",
+    "card": "#143E47",
+    "font_display": "EB Garamond",
+    "font_body": "Alegreya Sans",
+    "motif": "serambi-malam",
+    "bingkai": "bingkai",
+    "warna": [
+      {
+        "id": "",
+        "nama": "Emas",
+        "accent": "#EBCB8B"
+      },
+      {
+        "id": "perak",
+        "nama": "Perak Bulan",
+        "accent": "#DCE3DE"
+      },
+      {
+        "id": "mawar",
+        "nama": "Emas Mawar",
+        "accent": "#EDBFA6"
+      },
+      {
+        "id": "gading",
+        "nama": "Gading",
+        "accent": "#F3E6C8"
+      },
+      {
+        "id": "zaitun",
+        "nama": "Hijau Zaitun",
+        "accent": "#CBD8A6"
+      }
+    ]
+  },
   "bugis": {
     "nama": "Bugis Makassar",
     "bg": "#F3E7CF",
