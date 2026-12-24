@@ -366,26 +366,139 @@ returns jsonb language sql immutable set search_path = kenari as $$
 $$;
 revoke all on function kenari.jadwal_untuk(jsonb, text) from public, anon, authenticated;
 
+-- ---------- Link pribadi diteruskan ke HP lain: Pantau atau Kunci (25 Des 2026) ----------
+-- Tanpa baris di undangan_atur = acara lama, tidak ada yang berubah. Pantau: siapa pun yang memegang link bisa membuka, jumlah HP dihitung.
+-- Kunci: isi undangan hanya dikirim ke HP yang terdaftar; HP di atas batas minta izin ke pengantin. Diatur lewat catin.sql.
+create table if not exists kenari.undangan_atur (
+  event_id uuid primary key references kenari.events(id) on delete cascade,
+  mode text not null default 'pantau' check (mode in ('pantau', 'kunci'))
+);
+create table if not exists kenari.tamu_atur (
+  guest_id uuid primary key references kenari.guests(id) on delete cascade,
+  batas_hp smallint not null default 2 check (batas_hp between 1 and 10),
+  link_baru boolean not null default false,          -- link diganti dan yang baru belum dikirim
+  diingatkan timestamptz
+);
+create table if not exists kenari.tamu_hp (
+  id uuid primary key default gen_random_uuid(),
+  guest_id uuid not null references kenari.guests(id) on delete cascade,
+  hp_hash text not null,                              -- sha256 kunci acak di HP tamu; kunci aslinya tidak disimpan
+  status text not null check (status in ('masuk', 'menunggu', 'ditolak', 'dikeluarkan')),
+  siapa varchar(60),
+  pertama timestamptz not null default now(),
+  unique (guest_id, hp_hash)
+);
+alter table kenari.undangan_atur enable row level security;
+alter table kenari.tamu_atur enable row level security;
+alter table kenari.tamu_hp enable row level security;
+revoke all on kenari.undangan_atur, kenari.tamu_atur, kenari.tamu_hp from anon, authenticated;
+
+create or replace function kenari.undangan__kunci(p_event uuid)
+returns boolean language sql stable security definer set search_path = kenari as $$
+  select exists (select 1 from undangan_atur where event_id = p_event and mode = 'kunci');
+$$;
+revoke all on function kenari.undangan__kunci(uuid) from public, anon, authenticated;
+
 -- Tamu (undangan): sampul saja kalau terkunci; isi lengkap tanpa config.pintu kalau kode tamu cocok atau pintu mati.
 create or replace function kenari.get_event(p_slug text, p_code text default null)
 returns jsonb language sql stable security definer set search_path = kenari as $$
   -- guestbook.kunci_suara/link_suara open every voice message (Telepon): only gb_book (moderation key) may return them
   select (case
     -- locked: every key other products need (names, date, theme, paket, buku tamu, ...) stays; the private parts go
-    when coalesce(e.config->'pintu'->>'aktif', 'false') = 'true' and g.id is null then
+    -- mode Kunci: a personal link gets the cover too; undangan_buka hands out the rest to registered phones
+    when k.kunci or (coalesce(e.config->'pintu'->>'aktif', 'false') = 'true' and g.id is null) then
       (e.config - array['pintu', 'schedule', 'rundown', 'gift', 'gift_address', 'qris', 'gallery', 'videos', 'story', 'livestream', 'siaran',
                         'couple', 'parents', 'photos', 'dress_code', 'rules', 'turut', 'rsvp_tanya', 'quote', 'hero_stats', 'musik', 'music'])
       || jsonb_strip_nulls(jsonb_build_object(
         'photos', jsonb_strip_nulls(jsonb_build_object('cover', coalesce(e.config->'photos'->'cover', e.config->'photos'->'hero'))),
-        'style', e.style, 'pintu_terkunci', true,
+        'style', e.style, 'pintu_terkunci', true, 'hp_kunci', case when k.kunci and g.id is not null then true end, 'guest_name', case when k.kunci then g.name end,
         'pintu_bersama', coalesce(e.config->'pintu'->>'kode', '') <> '',
         'pintu_wa', nullif(regexp_replace(coalesce(e.config->'pintu'->>'wa', ''), '[^0-9]', '', 'g'), '')))
     else kenari.jadwal_untuk(e.config - 'pintu', g.grp) || jsonb_build_object(
            'style', e.style,
            'guest_name', g.name, 'guest_group', g.grp, 'guest_max', coalesce(g.max_pax, 10))
   end) #- '{guestbook,kunci_suara}' #- '{guestbook,link_suara}'
-  from events e left join guests g on g.event_id = e.id and g.code = lower(p_code) where e.slug = p_slug and e.status = 'live';
+  from events e left join guests g on g.event_id = e.id and g.code = lower(p_code)
+  cross join lateral (select kenari.undangan__kunci(e.id) as kunci) k where e.slug = p_slug and e.status = 'live';
 $$;
+
+-- Tamu menekan "Buka undangan". p_hp = kunci acak yang disimpan HP itu. Jawaban: masuk | penuh | menunggu | ditolak | salah.
+-- Di mode Kunci, isi lengkap hanya ikut bersama status "masuk".
+create or replace function kenari.undangan_buka(p_slug text, p_code text, p_hp text, p_siapa text default null)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare e events; g guests; h tamu_hp; v_hash text; v_mode text; v_batas int; v_ada int; v_siapa text := btrim(regexp_replace(coalesce(p_siapa, ''), '\s+', ' ', 'g'));
+begin
+  select * into e from events where slug = p_slug and status = 'live';
+  -- KEAMANAN: baris tamu dikunci, jadi dua HP yang menekan bersamaan tidak bisa sama-sama lolos dari batas.
+  select * into g from guests where event_id = e.id and code = lower(p_code) for no key update;
+  if g.id is null then return jsonb_build_object('status', 'salah'); end if;
+  select mode into v_mode from undangan_atur where event_id = e.id;
+  if v_mode is null then return jsonb_build_object('status', 'masuk'); end if;
+  if coalesce(p_hp, '') !~ '^[A-Za-z0-9-]{20,64}$' then raise exception 'HP tidak dikenali. Muat ulang undangan.' using errcode = '22023'; end if;
+  v_hash := encode(sha256(convert_to(p_hp, 'UTF8')), 'hex');
+  select * into h from tamu_hp where guest_id = g.id and hp_hash = v_hash;
+  select count(*) into v_ada from tamu_hp where guest_id = g.id and status = 'masuk';
+
+  if v_mode = 'pantau' then
+    if h.id is null and (select count(*) from tamu_hp where guest_id = g.id) < 60 then  -- KEAMANAN: satu link tidak bisa membanjiri tabel
+      insert into tamu_hp(guest_id, hp_hash, status) values (g.id, v_hash, 'masuk');
+    elsif h.status = 'menunggu' then update tamu_hp set status = 'masuk' where id = h.id;
+    end if;
+    return jsonb_build_object('status', 'masuk');
+  end if;
+
+  v_batas := coalesce((select batas_hp from tamu_atur where guest_id = g.id), 2);
+  if h.status is distinct from 'masuk' then
+    if h.status = 'ditolak' then return jsonb_build_object('status', 'ditolak'); end if;
+    if h.status is distinct from 'dikeluarkan' and v_ada < v_batas then
+      insert into tamu_hp(guest_id, hp_hash, status) values (g.id, v_hash, 'masuk') on conflict (guest_id, hp_hash) do update set status = 'masuk';
+    elsif h.status = 'menunggu' then return jsonb_build_object('status', 'menunggu');
+    elsif char_length(v_siapa) between 2 and 60 then
+      if (select count(*) from tamu_hp where guest_id = g.id and status in ('menunggu', 'ditolak')) >= 10 then
+        raise exception 'Terlalu banyak permintaan untuk undangan ini. Hubungi yang mengundang.' using errcode = 'P0001';
+      end if;
+      insert into tamu_hp(guest_id, hp_hash, status, siapa) values (g.id, v_hash, 'menunggu', v_siapa)
+        on conflict (guest_id, hp_hash) do update set status = 'menunggu', siapa = excluded.siapa;
+      return jsonb_build_object('status', 'menunggu');
+    else return jsonb_build_object('status', 'penuh', 'dibuka', v_ada);
+    end if;
+  end if;
+  return jsonb_build_object('status', 'masuk', 'isi', (kenari.jadwal_untuk(e.config - 'pintu', g.grp) || jsonb_build_object(
+    'style', e.style, 'guest_name', g.name, 'guest_group', g.grp, 'guest_max', coalesce(g.max_pax, 10))) #- '{guestbook,kunci_suara}' #- '{guestbook,link_suara}');
+end $$;
+
+-- RSVP, ucapan, dan konfirmasi hadiah dari undangan mode Kunci lewat sini, supaya HP-nya ikut diperiksa (pemicu hp_jaga).
+create or replace function kenari.tamu_kirim(p_slug text, p_code text, p_hp text, p_apa text, p_isi jsonb)
+returns void language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  perform set_config('kenari.hp', encode(sha256(convert_to(coalesce(p_hp, ''), 'UTF8')), 'hex'), true);
+  if p_apa = 'rsvp' then
+    perform kenari.submit_rsvp_v2(p_slug, p_code, p_isi->>'name', p_isi->>'attend', least(99, (substring(p_isi->>'count' from '^\d{1,4}'))::int), coalesce(p_isi->'answers', '{}'::jsonb));
+  elsif p_apa = 'ucapan' then
+    perform kenari.submit_wish(p_slug, p_code, p_isi->>'name', p_isi->>'text', coalesce(p_isi->>'anon', '') = 'true', p_isi->>'trap');
+  elsif p_apa = 'hadiah' then
+    perform kenari.submit_gift(p_slug, p_code, p_isi->>'name', p_isi->>'via', p_isi->>'note', p_isi->>'trap');
+  else raise exception 'Isian tidak dikenali' using errcode = '22023';
+  end if;
+end $$;
+
+create or replace function kenari.hp_jaga()
+returns trigger language plpgsql security definer set search_path = kenari as $$
+begin
+  if kenari.undangan__kunci(new.event_id) and not coalesce(kenari.is_pemilik(), false) and not exists (
+    select 1 from tamu_hp where guest_id = new.guest_id and status = 'masuk' and hp_hash = current_setting('kenari.hp', true)) then
+    raise exception 'HP ini belum diizinkan membuka undangan. Buka lagi link kalian.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function kenari.hp_jaga(), kenari.undangan_buka(text,text,text,text), kenari.tamu_kirim(text,text,text,text,jsonb) from public, anon, authenticated;
+grant execute on function kenari.undangan_buka(text,text,text,text), kenari.tamu_kirim(text,text,text,text,jsonb) to anon, authenticated;
+drop trigger if exists hp_jaga on kenari.rsvps;
+create trigger hp_jaga before insert or update on kenari.rsvps for each row execute function kenari.hp_jaga();
+drop trigger if exists hp_jaga on kenari.wishes;
+create trigger hp_jaga before insert on kenari.wishes for each row execute function kenari.hp_jaga();
+drop trigger if exists hp_jaga on kenari.gift_confirms;
+create trigger hp_jaga before insert on kenari.gift_confirms for each row execute function kenari.hp_jaga();
 
 -- Percobaan kode bersama yang salah (untuk batas tebakan) dan permintaan izin dari tamu.
 create table if not exists kenari.pintu_coba (
@@ -457,7 +570,7 @@ returns void language plpgsql security definer set search_path = kenari as $$
 declare v_event uuid; v_nama text := btrim(coalesce(p_nama, '')); v_hp text := kenari.pintu_hp(p_hp);
 begin
   if coalesce(p_trap, '') <> '' then return; end if;
-  select id into v_event from events where slug = p_slug and status = 'live' and coalesce(config->'pintu'->>'aktif', 'false') = 'true';
+  select id into v_event from events where slug = p_slug and status = 'live' and (coalesce(config->'pintu'->>'aktif', 'false') = 'true' or kenari.undangan__kunci(id));
   if v_event is null then raise exception 'Undangan tidak ditemukan'; end if;
   if char_length(v_nama) not between 2 and 60 then raise exception 'Tulis nama Anda (2–60 huruf)'; end if;
   if v_hp is null then raise exception 'Nomor WhatsApp tidak valid'; end if;
@@ -4896,6 +5009,186 @@ grant execute on function kenari.layar_baca(text), kenari.layar_perintah(text, t
   kenari.undian_batal(text, text, uuid) to anon, authenticated;
 grant execute on function kenari.undian_catatan(uuid) to authenticated;
 revoke execute on function kenari.undian_catatan(uuid) from anon;
+
+
+-- ===================== Tamu catin: PIN + daftar tamu pengantin (butuh Pesanan & Staf) (produk/undangan-digital/supabase/catin.sql)
+-- Tamu catin: pengantin mengelola daftar tamunya sendiri lewat link tagihan (pesanan.token) + PIN 4 angka dari pemilik.
+-- Butuh schema.sql, pintu.sql, pesanan.sql, staf.sql. Aman diulang. Batal: BATAL-catin.sql. Kolom events/guests tidak berubah.
+-- KEAMANAN: pengantin tidak punya akun. Semua lewat catin_data / catin_ubah; acaranya dicari dari token, tidak pernah dari kiriman HP.
+-- PIN salah dijawab lewat nilai balik, bukan exception: exception membatalkan catatan jumlah salahnya.
+
+create table if not exists kenari.catin_akses (
+  event_id uuid primary key references kenari.events(id) on delete cascade,
+  pin_hash text not null,
+  salah smallint not null default 0,
+  kali_terkunci smallint not null default 0,
+  terkunci_sampai timestamptz,
+  pesan text check (char_length(pesan) <= 1500),
+  pengingat text check (char_length(pengingat) <= 1500)
+);
+alter table kenari.catin_akses enable row level security;
+revoke all on kenari.catin_akses from anon, authenticated;
+
+-- Pemilik: buat PIN baru (tampil sekali, tidak bisa dibaca lagi). p_link_baru = true kalau link bocor: link tagihan lama langsung mati.
+create or replace function kenari.catin_pin_buat(p_event uuid, p_link_baru boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare v_pin text; v_token text; b bytea := extensions.gen_random_bytes(4);
+begin
+  if not coalesce(kenari.is_pemilik(), false) then raise exception 'Hanya pemilik yang membuat PIN' using errcode = '42501'; end if;
+  if p_link_baru then update pesanan set token = encode(extensions.gen_random_bytes(18), 'hex') where event_id = p_event; end if;
+  select token into v_token from pesanan where event_id = p_event and status <> 'batal';
+  if v_token is null then raise exception 'Buat pesanan untuk acara ini dulu' using errcode = 'P0002'; end if;
+  v_pin := lpad((((get_byte(b, 0) & 127)::bigint * 16777216 + get_byte(b, 1) * 65536 + get_byte(b, 2) * 256 + get_byte(b, 3)) % 10000)::text, 4, '0');
+  insert into catin_akses(event_id, pin_hash) values (p_event, extensions.crypt(v_pin, extensions.gen_salt('bf', 8)))
+    on conflict (event_id) do update set pin_hash = excluded.pin_hash, salah = 0, kali_terkunci = 0, terkunci_sampai = null;
+  insert into undangan_atur(event_id) values (p_event) on conflict do nothing;
+  return jsonb_build_object('pin', v_pin, 'token', v_token);
+end $$;
+
+-- Token + PIN -> satu acara. Lima kali salah: terkunci 15 menit, lalu dua kali lipat tiap terkunci lagi (maks. 1 hari).
+create or replace function kenari.catin__cek(p_token text, p_pin text, out acara uuid, out tolak jsonb)
+language plpgsql volatile security definer set search_path = kenari as $$
+declare a catin_akses; v_event uuid;
+begin
+  select event_id into v_event from pesanan where char_length(coalesce(p_token, '')) = 36 and token = p_token and status <> 'batal';
+  if v_event is null then tolak := '{"ok":false,"alasan":"link"}'; return; end if;
+  select * into a from catin_akses where event_id = v_event for update;  -- tebakan bersamaan diperiksa bergiliran
+  if a.event_id is null then tolak := '{"ok":false,"alasan":"belum"}'; return; end if;
+  if a.terkunci_sampai > now() then tolak := jsonb_build_object('ok', false, 'alasan', 'terkunci', 'sampai', a.terkunci_sampai); return; end if;
+  if coalesce(p_pin, '') ~ '^[0-9]{4}$' and extensions.crypt(p_pin, a.pin_hash) = a.pin_hash then
+    if a.salah > 0 or a.kali_terkunci > 0 then update catin_akses set salah = 0, kali_terkunci = 0, terkunci_sampai = null where event_id = v_event; end if;
+    acara := v_event; return;
+  end if;
+  if a.salah >= 4 then
+    update catin_akses set salah = 0, kali_terkunci = least(kali_terkunci + 1, 10), terkunci_sampai = now() + least(interval '15 minutes' * power(2, kali_terkunci), interval '1 day')
+      where event_id = v_event returning terkunci_sampai into a.terkunci_sampai;
+    tolak := jsonb_build_object('ok', false, 'alasan', 'terkunci', 'sampai', a.terkunci_sampai); return;
+  end if;
+  update catin_akses set salah = salah + 1 where event_id = v_event;
+  tolak := jsonb_build_object('ok', false, 'alasan', 'pin', 'sisa', 4 - a.salah);
+end $$;
+
+-- Daftar tamu boleh diubah sampai H-1 hari terakhir acara (akad dan resepsi bisa beda hari).
+create or replace function kenari.catin__tutup(p_event uuid)
+returns boolean language sql stable security definer set search_path = kenari as $$
+  select greatest(p.tanggal_acara::text, (select max(left(x->>'start', 10)) from jsonb_array_elements(case when jsonb_typeof(e.config->'schedule') = 'array' then e.config->'schedule' else '[]' end) x
+      where x->>'start' ~ '^\d{4}-\d{2}-\d{2}')) <= (now() at time zone 'Asia/Makassar')::date::text
+  from events e join pesanan p on p.event_id = e.id where e.id = p_event;
+$$;
+
+create or replace function kenari.catin__isi(p_event uuid)
+returns jsonb language sql stable security definer set search_path = kenari as $$
+  select jsonb_build_object('ok', true, 'slug', e.slug, 'style', e.style, 'names', e.config->'names', 'mode', u.mode, 'tutup', kenari.catin__tutup(e.id),
+    'pesan', a.pesan, 'pengingat', a.pengingat,
+    -- jadwal yang dilihat tiap pilihan; dihitung dengan aturan yang sama dengan undangan
+    'jadwal', (select jsonb_object_agg(k.acara, coalesce((select jsonb_agg(jsonb_build_object('title', s->'title', 'start', s->'start')) from jsonb_array_elements(
+        case when jsonb_typeof(e.config->'schedule') = 'array' then kenari.jadwal_untuk(e.config, k.grp)->'schedule' else '[]' end) s), '[]'))
+      from (values ('akad', 'akad'), ('resepsi', 'teman'), ('keduanya', 'keluarga')) k(acara, grp)),
+    'tamu', coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'nama', g.name, 'hp', g.phone, 'kode', g.code, 'orang', g.max_pax,
+        'acara', case lower(btrim(g.grp)) when 'akad' then 'akad' when 'teman' then 'resepsi' when 'keluarga' then 'keduanya' end,
+        'terkirim', g.sent_at, 'batas', coalesce(t.batas_hp, 2), 'link_baru', coalesce(t.link_baru, false), 'diingatkan', t.diingatkan,
+        'dibuka', (select count(*) from tamu_hp h where h.guest_id = g.id and h.status = 'masuk'),
+        'hadir', r.attend, 'datang', r.people) order by g.name)
+      from guests g left join tamu_atur t on t.guest_id = g.id left join rsvps r on r.guest_id = g.id where g.event_id = e.id), '[]'),
+    'izin', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'tamu', g.id, 'siapa', h.siapa) order by h.pertama)
+      from tamu_hp h join guests g on g.id = h.guest_id where g.event_id = e.id and h.status = 'menunggu'), '[]'))
+  from events e join undangan_atur u on u.event_id = e.id join catin_akses a on a.event_id = e.id where e.id = p_event;
+$$;
+
+create or replace function kenari.catin_data(p_token text, p_pin text)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare c record;
+begin
+  select * into c from kenari.catin__cek(p_token, p_pin);
+  return coalesce(c.tolak, kenari.catin__isi(c.acara));
+end $$;
+
+-- Satu pintu untuk semua ubahan; hanya kunci yang disebut di sini yang dibaca. Tamu acara lain = "tidak ditemukan".
+create or replace function kenari.catin_ubah(p_token text, p_pin text, p_aksi text, p_isi jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = kenari as $$
+declare c record; g guests; h tamu_hp; x jsonb; v_nama text; v_hp text; v_grp text; v_orang int; v_batas int; v_id uuid; v_code text;
+begin
+  select * into c from kenari.catin__cek(p_token, p_pin);
+  if c.tolak is not null then return c.tolak; end if;
+  if jsonb_typeof(p_isi) is distinct from 'object' or octet_length(p_isi::text) > 100000 then raise exception 'Isian tidak terbaca. Muat ulang halaman.' using errcode = '22023'; end if;
+  perform set_config('kenari.oleh', 'pengantin', true);  -- riwayat: "diubah pengantin"
+
+  if p_aksi in ('tambah', 'ubah', 'hapus') and coalesce(kenari.catin__tutup(c.acara), true) then
+    raise exception 'Daftar tamu sudah ditutup karena acaranya hari ini. Kabari kami lewat WhatsApp.' using errcode = 'P0001';
+  end if;
+  if p_aksi in ('tambah', 'ubah') then
+    v_grp := case p_isi->>'acara' when 'akad' then 'akad' when 'resepsi' then 'teman' when 'keduanya' then 'keluarga' end;
+    if p_isi ? 'acara' and v_grp is null then raise exception 'Pilih akad, resepsi, atau keduanya.' using errcode = '22023'; end if;
+    v_orang := (substring(p_isi->>'orang' from '^\d{1,3}$'))::int; v_batas := (substring(p_isi->>'batas' from '^\d{1,3}$'))::int;
+    if (p_isi ? 'orang' and coalesce(v_orang, 0) not between 1 and 20) or (p_isi ? 'batas' and coalesce(v_batas, 0) not between 1 and 10) then
+      raise exception 'Jumlah orang 1 sampai 20, jumlah HP 1 sampai 10.' using errcode = '22023';
+    end if;
+  end if;
+
+  if p_aksi = 'tambah' then
+    if jsonb_typeof(p_isi->'tamu') is distinct from 'array' or jsonb_array_length(p_isi->'tamu') not between 1 and 300 then
+      raise exception 'Masukkan 1 sampai 300 nama sekali kirim.' using errcode = '22023';
+    end if;
+    if (select count(*) from guests where event_id = c.acara) + jsonb_array_length(p_isi->'tamu') > 5000 then raise exception 'Daftar tamu sudah penuh.' using errcode = 'P0001'; end if;
+    for x in select * from jsonb_array_elements(p_isi->'tamu') loop
+      v_nama := btrim(regexp_replace(coalesce(x->>'nama', ''), '[[:cntrl:][:space:]]+', ' ', 'g')); v_hp := kenari.pintu_hp(x->>'hp');
+      if char_length(v_nama) not between 2 and 60 then raise exception 'Nama tamu 2 sampai 60 huruf: %', left(v_nama, 40) using errcode = '22023'; end if;
+      if coalesce(x->>'hp', '') <> '' and v_hp is null then raise exception 'Nomor WhatsApp belum benar: %', v_nama using errcode = '22023'; end if;
+      continue when exists (select 1 from guests where event_id = c.acara and lower(name) = lower(v_nama));  -- kirim dua kali = tetap satu
+      insert into guests(event_id, code, name, grp, max_pax, phone) values (c.acara, substr(md5(gen_random_uuid()::text), 1, 12), v_nama, v_grp, coalesce(v_orang, 2), v_hp);
+    end loop;
+
+  elsif p_aksi in ('ubah', 'hapus', 'terkirim', 'ingatkan', 'ganti_hp', 'ganti_link') then
+    begin v_id := (p_isi->>'id')::uuid; exception when others then v_id := null; end;
+    select * into g from guests where id = v_id and event_id = c.acara for no key update;
+    if g.id is null then raise exception 'Tamu tidak ditemukan. Muat ulang halaman.' using errcode = 'P0002'; end if;
+    if p_aksi <> 'hapus' then insert into tamu_atur(guest_id) values (g.id) on conflict do nothing; end if;
+    if p_aksi = 'ubah' then
+      v_nama := btrim(regexp_replace(coalesce(p_isi->>'nama', ''), '[[:cntrl:][:space:]]+', ' ', 'g')); v_hp := kenari.pintu_hp(p_isi->>'hp');
+      if char_length(v_nama) not between 2 and 60 then raise exception 'Nama tamu 2 sampai 60 huruf.' using errcode = '22023'; end if;
+      if coalesce(p_isi->>'hp', '') <> '' and v_hp is null then raise exception 'Nomor WhatsApp belum benar.' using errcode = '22023'; end if;
+      if exists (select 1 from guests where event_id = c.acara and id <> g.id and lower(name) = lower(v_nama)) then raise exception '% sudah ada di daftar.', v_nama using errcode = '23505'; end if;
+      update guests set name = v_nama, phone = v_hp, grp = coalesce(v_grp, grp), max_pax = coalesce(v_orang, max_pax) where id = g.id;
+      update tamu_atur set batas_hp = coalesce(v_batas, batas_hp) where guest_id = g.id;
+    elsif p_aksi = 'hapus' then delete from guests where id = g.id;
+    elsif p_aksi = 'terkirim' then
+      update guests set sent_at = case when p_isi->>'batal' = 'true' then null else now() end where id = g.id;
+      update tamu_atur set link_baru = false where guest_id = g.id;
+    elsif p_aksi = 'ingatkan' then update tamu_atur set diingatkan = case when p_isi->>'batal' = 'true' then null else now() end where guest_id = g.id;
+    elsif p_aksi = 'ganti_hp' then update tamu_hp set status = 'dikeluarkan' where guest_id = g.id;
+    else
+      loop
+        v_code := substr(md5(gen_random_uuid()::text), 1, 12);
+        exit when not exists (select 1 from guests where event_id = c.acara and code = v_code);
+      end loop;
+      update guests set code = v_code where id = g.id;
+      delete from tamu_hp where guest_id = g.id;
+      update tamu_atur set link_baru = true where guest_id = g.id;
+    end if;
+
+  elsif p_aksi in ('izinkan', 'tolak') then
+    begin v_id := (p_isi->>'id')::uuid; exception when others then v_id := null; end;
+    select t.* into h from tamu_hp t join guests y on y.id = t.guest_id where t.id = v_id and y.event_id = c.acara and t.status = 'menunggu';
+    if h.id is null then raise exception 'Permintaan ini sudah dijawab. Muat ulang halaman.' using errcode = 'P0002'; end if;
+    update tamu_hp set status = case p_aksi when 'izinkan' then 'masuk' else 'ditolak' end where id = h.id;  -- izin hanya untuk HP ini
+
+  elsif p_aksi = 'mode' then
+    if coalesce(p_isi->>'mode', '') not in ('pantau', 'kunci') then raise exception 'Pilih Pantau atau Kunci.' using errcode = '22023'; end if;
+    update undangan_atur set mode = p_isi->>'mode' where event_id = c.acara;
+  elsif p_aksi = 'pesan' then
+    if exists (select 1 from unnest(array[p_isi->>'pesan', p_isi->>'pengingat']) t where t is not null and (char_length(t) > 1500 or position('{link}' in t) = 0)) then
+      raise exception 'Pesan maksimal 1500 huruf dan harus berisi {link}.' using errcode = '22023';
+    end if;
+    update catin_akses set pesan = coalesce(p_isi->>'pesan', pesan), pengingat = coalesce(p_isi->>'pengingat', pengingat) where event_id = c.acara;
+  else raise exception 'Perintah tidak dikenali' using errcode = '22023';
+  end if;
+  return kenari.catin__isi(c.acara);
+end $$;
+
+revoke all on function kenari.catin__cek(text, text), kenari.catin__tutup(uuid), kenari.catin__isi(uuid), kenari.catin_pin_buat(uuid, boolean),
+  kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function kenari.catin_pin_buat(uuid, boolean) to authenticated;
+grant execute on function kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) to anon, authenticated;
 
 
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)

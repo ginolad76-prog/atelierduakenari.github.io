@@ -364,26 +364,139 @@ returns jsonb language sql immutable set search_path = public as $$
 $$;
 revoke all on function public.jadwal_untuk(jsonb, text) from public, anon, authenticated;
 
+-- ---------- Link pribadi diteruskan ke HP lain: Pantau atau Kunci (25 Des 2026) ----------
+-- Tanpa baris di undangan_atur = acara lama, tidak ada yang berubah. Pantau: siapa pun yang memegang link bisa membuka, jumlah HP dihitung.
+-- Kunci: isi undangan hanya dikirim ke HP yang terdaftar; HP di atas batas minta izin ke pengantin. Diatur lewat catin.sql.
+create table if not exists public.undangan_atur (
+  event_id uuid primary key references public.events(id) on delete cascade,
+  mode text not null default 'pantau' check (mode in ('pantau', 'kunci'))
+);
+create table if not exists public.tamu_atur (
+  guest_id uuid primary key references public.guests(id) on delete cascade,
+  batas_hp smallint not null default 2 check (batas_hp between 1 and 10),
+  link_baru boolean not null default false,          -- link diganti dan yang baru belum dikirim
+  diingatkan timestamptz
+);
+create table if not exists public.tamu_hp (
+  id uuid primary key default gen_random_uuid(),
+  guest_id uuid not null references public.guests(id) on delete cascade,
+  hp_hash text not null,                              -- sha256 kunci acak di HP tamu; kunci aslinya tidak disimpan
+  status text not null check (status in ('masuk', 'menunggu', 'ditolak', 'dikeluarkan')),
+  siapa varchar(60),
+  pertama timestamptz not null default now(),
+  unique (guest_id, hp_hash)
+);
+alter table public.undangan_atur enable row level security;
+alter table public.tamu_atur enable row level security;
+alter table public.tamu_hp enable row level security;
+revoke all on public.undangan_atur, public.tamu_atur, public.tamu_hp from anon, authenticated;
+
+create or replace function public.undangan__kunci(p_event uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from undangan_atur where event_id = p_event and mode = 'kunci');
+$$;
+revoke all on function public.undangan__kunci(uuid) from public, anon, authenticated;
+
 -- Tamu (undangan): sampul saja kalau terkunci; isi lengkap tanpa config.pintu kalau kode tamu cocok atau pintu mati.
 create or replace function public.get_event(p_slug text, p_code text default null)
 returns jsonb language sql stable security definer set search_path = public as $$
   -- guestbook.kunci_suara/link_suara open every voice message (Telepon): only gb_book (moderation key) may return them
   select (case
     -- locked: every key other products need (names, date, theme, paket, buku tamu, ...) stays; the private parts go
-    when coalesce(e.config->'pintu'->>'aktif', 'false') = 'true' and g.id is null then
+    -- mode Kunci: a personal link gets the cover too; undangan_buka hands out the rest to registered phones
+    when k.kunci or (coalesce(e.config->'pintu'->>'aktif', 'false') = 'true' and g.id is null) then
       (e.config - array['pintu', 'schedule', 'rundown', 'gift', 'gift_address', 'qris', 'gallery', 'videos', 'story', 'livestream', 'siaran',
                         'couple', 'parents', 'photos', 'dress_code', 'rules', 'turut', 'rsvp_tanya', 'quote', 'hero_stats', 'musik', 'music'])
       || jsonb_strip_nulls(jsonb_build_object(
         'photos', jsonb_strip_nulls(jsonb_build_object('cover', coalesce(e.config->'photos'->'cover', e.config->'photos'->'hero'))),
-        'style', e.style, 'pintu_terkunci', true,
+        'style', e.style, 'pintu_terkunci', true, 'hp_kunci', case when k.kunci and g.id is not null then true end, 'guest_name', case when k.kunci then g.name end,
         'pintu_bersama', coalesce(e.config->'pintu'->>'kode', '') <> '',
         'pintu_wa', nullif(regexp_replace(coalesce(e.config->'pintu'->>'wa', ''), '[^0-9]', '', 'g'), '')))
     else public.jadwal_untuk(e.config - 'pintu', g.grp) || jsonb_build_object(
            'style', e.style,
            'guest_name', g.name, 'guest_group', g.grp, 'guest_max', coalesce(g.max_pax, 10))
   end) #- '{guestbook,kunci_suara}' #- '{guestbook,link_suara}'
-  from events e left join guests g on g.event_id = e.id and g.code = lower(p_code) where e.slug = p_slug and e.status = 'live';
+  from events e left join guests g on g.event_id = e.id and g.code = lower(p_code)
+  cross join lateral (select public.undangan__kunci(e.id) as kunci) k where e.slug = p_slug and e.status = 'live';
 $$;
+
+-- Tamu menekan "Buka undangan". p_hp = kunci acak yang disimpan HP itu. Jawaban: masuk | penuh | menunggu | ditolak | salah.
+-- Di mode Kunci, isi lengkap hanya ikut bersama status "masuk".
+create or replace function public.undangan_buka(p_slug text, p_code text, p_hp text, p_siapa text default null)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare e events; g guests; h tamu_hp; v_hash text; v_mode text; v_batas int; v_ada int; v_siapa text := btrim(regexp_replace(coalesce(p_siapa, ''), '\s+', ' ', 'g'));
+begin
+  select * into e from events where slug = p_slug and status = 'live';
+  -- KEAMANAN: baris tamu dikunci, jadi dua HP yang menekan bersamaan tidak bisa sama-sama lolos dari batas.
+  select * into g from guests where event_id = e.id and code = lower(p_code) for no key update;
+  if g.id is null then return jsonb_build_object('status', 'salah'); end if;
+  select mode into v_mode from undangan_atur where event_id = e.id;
+  if v_mode is null then return jsonb_build_object('status', 'masuk'); end if;
+  if coalesce(p_hp, '') !~ '^[A-Za-z0-9-]{20,64}$' then raise exception 'HP tidak dikenali. Muat ulang undangan.' using errcode = '22023'; end if;
+  v_hash := encode(sha256(convert_to(p_hp, 'UTF8')), 'hex');
+  select * into h from tamu_hp where guest_id = g.id and hp_hash = v_hash;
+  select count(*) into v_ada from tamu_hp where guest_id = g.id and status = 'masuk';
+
+  if v_mode = 'pantau' then
+    if h.id is null and (select count(*) from tamu_hp where guest_id = g.id) < 60 then  -- KEAMANAN: satu link tidak bisa membanjiri tabel
+      insert into tamu_hp(guest_id, hp_hash, status) values (g.id, v_hash, 'masuk');
+    elsif h.status = 'menunggu' then update tamu_hp set status = 'masuk' where id = h.id;
+    end if;
+    return jsonb_build_object('status', 'masuk');
+  end if;
+
+  v_batas := coalesce((select batas_hp from tamu_atur where guest_id = g.id), 2);
+  if h.status is distinct from 'masuk' then
+    if h.status = 'ditolak' then return jsonb_build_object('status', 'ditolak'); end if;
+    if h.status is distinct from 'dikeluarkan' and v_ada < v_batas then
+      insert into tamu_hp(guest_id, hp_hash, status) values (g.id, v_hash, 'masuk') on conflict (guest_id, hp_hash) do update set status = 'masuk';
+    elsif h.status = 'menunggu' then return jsonb_build_object('status', 'menunggu');
+    elsif char_length(v_siapa) between 2 and 60 then
+      if (select count(*) from tamu_hp where guest_id = g.id and status in ('menunggu', 'ditolak')) >= 10 then
+        raise exception 'Terlalu banyak permintaan untuk undangan ini. Hubungi yang mengundang.' using errcode = 'P0001';
+      end if;
+      insert into tamu_hp(guest_id, hp_hash, status, siapa) values (g.id, v_hash, 'menunggu', v_siapa)
+        on conflict (guest_id, hp_hash) do update set status = 'menunggu', siapa = excluded.siapa;
+      return jsonb_build_object('status', 'menunggu');
+    else return jsonb_build_object('status', 'penuh', 'dibuka', v_ada);
+    end if;
+  end if;
+  return jsonb_build_object('status', 'masuk', 'isi', (public.jadwal_untuk(e.config - 'pintu', g.grp) || jsonb_build_object(
+    'style', e.style, 'guest_name', g.name, 'guest_group', g.grp, 'guest_max', coalesce(g.max_pax, 10))) #- '{guestbook,kunci_suara}' #- '{guestbook,link_suara}');
+end $$;
+
+-- RSVP, ucapan, dan konfirmasi hadiah dari undangan mode Kunci lewat sini, supaya HP-nya ikut diperiksa (pemicu hp_jaga).
+create or replace function public.tamu_kirim(p_slug text, p_code text, p_hp text, p_apa text, p_isi jsonb)
+returns void language plpgsql volatile security definer set search_path = public as $$
+begin
+  perform set_config('kenari.hp', encode(sha256(convert_to(coalesce(p_hp, ''), 'UTF8')), 'hex'), true);
+  if p_apa = 'rsvp' then
+    perform public.submit_rsvp_v2(p_slug, p_code, p_isi->>'name', p_isi->>'attend', least(99, (substring(p_isi->>'count' from '^\d{1,4}'))::int), coalesce(p_isi->'answers', '{}'::jsonb));
+  elsif p_apa = 'ucapan' then
+    perform public.submit_wish(p_slug, p_code, p_isi->>'name', p_isi->>'text', coalesce(p_isi->>'anon', '') = 'true', p_isi->>'trap');
+  elsif p_apa = 'hadiah' then
+    perform public.submit_gift(p_slug, p_code, p_isi->>'name', p_isi->>'via', p_isi->>'note', p_isi->>'trap');
+  else raise exception 'Isian tidak dikenali' using errcode = '22023';
+  end if;
+end $$;
+
+create or replace function public.hp_jaga()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if public.undangan__kunci(new.event_id) and not coalesce(public.is_pemilik(), false) and not exists (
+    select 1 from tamu_hp where guest_id = new.guest_id and status = 'masuk' and hp_hash = current_setting('kenari.hp', true)) then
+    raise exception 'HP ini belum diizinkan membuka undangan. Buka lagi link kalian.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function public.hp_jaga(), public.undangan_buka(text,text,text,text), public.tamu_kirim(text,text,text,text,jsonb) from public, anon, authenticated;
+grant execute on function public.undangan_buka(text,text,text,text), public.tamu_kirim(text,text,text,text,jsonb) to anon, authenticated;
+drop trigger if exists hp_jaga on public.rsvps;
+create trigger hp_jaga before insert or update on public.rsvps for each row execute function public.hp_jaga();
+drop trigger if exists hp_jaga on public.wishes;
+create trigger hp_jaga before insert on public.wishes for each row execute function public.hp_jaga();
+drop trigger if exists hp_jaga on public.gift_confirms;
+create trigger hp_jaga before insert on public.gift_confirms for each row execute function public.hp_jaga();
 
 -- Percobaan kode bersama yang salah (untuk batas tebakan) dan permintaan izin dari tamu.
 create table if not exists public.pintu_coba (
@@ -455,7 +568,7 @@ returns void language plpgsql security definer set search_path = public as $$
 declare v_event uuid; v_nama text := btrim(coalesce(p_nama, '')); v_hp text := public.pintu_hp(p_hp);
 begin
   if coalesce(p_trap, '') <> '' then return; end if;
-  select id into v_event from events where slug = p_slug and status = 'live' and coalesce(config->'pintu'->>'aktif', 'false') = 'true';
+  select id into v_event from events where slug = p_slug and status = 'live' and (coalesce(config->'pintu'->>'aktif', 'false') = 'true' or public.undangan__kunci(id));
   if v_event is null then raise exception 'Undangan tidak ditemukan'; end if;
   if char_length(v_nama) not between 2 and 60 then raise exception 'Tulis nama Anda (2–60 huruf)'; end if;
   if v_hp is null then raise exception 'Nomor WhatsApp tidak valid'; end if;
