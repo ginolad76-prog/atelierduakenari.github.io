@@ -90,6 +90,7 @@ jobs:
             jalan python produk/pemilik/tes/uji-uang-null.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-ikon.py
+            jalan python website/tes/uji-website.py $B
             jalan python produk/layar-acara/tes/uji-layar.py $B $O
             jalan python produk/layar-acara/tes/uji-remote.py $B $O
             jalan python produk/layar-acara/tes/uji-susunan.py $B $O
