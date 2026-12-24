@@ -345,6 +345,21 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
   padding: .5rem 1rem; background: #3b2a12; color: #fff6e3; font-size: .95rem; text-align: center; }
 .pita-lihat .tombol { background: transparent; color: #fff6e3; border-color: rgba(255, 246, 227, .6); }
 
+/* colour choices of a style, and which guest groups see a schedule item */
+.palet { border: 0; padding: 0; margin: .5rem 0; min-width: 0; }
+.palet legend { padding: 0; }
+#palet-isi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+#palet-isi label { display: flex; align-items: center; gap: .6rem; margin: 0; min-height: 48px; padding: .35rem .6rem; border: 1px solid var(--garis); border-radius: 10px; cursor: pointer; color: var(--tinta); }
+#palet-isi input { position: absolute; opacity: 0; width: 1px; min-height: 0; height: 1px; }
+#palet-isi i { flex: none; width: 28px; height: 28px; border-radius: 50%; }
+#palet-isi label:has(:checked) { outline: 2px solid var(--tinta); font-weight: 600; }
+#palet-isi label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.kelompok { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.kelompok .centang { min-height: 44px; margin: 0; color: var(--tinta); }
+.kelompok-baru { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-bottom: .75rem; }
+.kelompok-baru label { flex: 1 1 180px; margin: 0; }
+.ringkas-kelompok { border-top: 1px solid var(--garis); padding-top: .5rem; }
+.ringkas-kelompok ul { margin: 0; padding-left: 1.1rem; }
 /* ---------- tata letak 24 Des: catat bayar di tempat, Lainnya di Akun ---------- */
 .catat-bayar { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--garis); }
 .catat-bayar[hidden] { display: none; }

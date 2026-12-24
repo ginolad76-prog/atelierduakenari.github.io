@@ -14,7 +14,8 @@
   const linkTamu = (g) => new URL(`../undangan-digital/u/s/${encodeURIComponent(a.style)}.html?e=${encodeURIComponent(a.slug)}&u=${g.code}`, location.href).href;
   function pesanUntuk(g) {
     const c = a.config || {};
-    const tgl = c.date ? new Date(c.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' }) : '';
+    const mulai = window.DK_JADWAL(c, g.grp).date; // a guest who is not invited to the main event gets the date of the one they are invited to
+    const tgl = mulai ? new Date(mulai).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' }) : '';
     return (c.pesan_wa || PESAN).replaceAll('{nama}', g.name).replaceAll('{link}', linkTamu(g)).replaceAll('{acara}', (c.label || 'pernikahan').replace(/^undangan\s+/i, '').toLowerCase()) // "Undangan Pernikahan" -> "pernikahan"
       .replaceAll('{pengantin}', (c.names || []).join(' & ')).replaceAll('{tanggal}', tgl);
   }
@@ -71,7 +72,7 @@
     ubah.onclick = () => {
       const f = el('form', { className: 'balas-form' },
         el('label', {}, 'Nama', el('input', { name: 'nama', value: g.name, required: true, maxLength: 80 })),
-        el('div', { className: 'dua' }, el('label', {}, 'Grup', el('input', { name: 'grp', value: g.grp || '' })), el('label', {}, 'Maks. orang', el('input', { name: 'max', type: 'number', min: 1, max: 20, value: g.max_pax || '' }))),
+        el('div', { className: 'dua' }, el('label', {}, 'Grup', el('input', { name: 'grp', value: g.grp || '', maxLength: 40 })), el('label', {}, 'Maks. orang', el('input', { name: 'max', type: 'number', min: 1, max: 20, value: g.max_pax || '' }))),
         el('label', {}, 'Nomor WhatsApp', el('input', { name: 'hp', type: 'tel', value: g.phone || '' })),
         el('div', { className: 'tombol-baris' }, el('button', { type: 'submit', className: 'tombol kecil utama', textContent: 'Simpan data tamu' }), el('button', { type: 'button', className: 'tombol kecil', textContent: 'Batal', onclick: () => gambar() })));
       f.onsubmit = async (e) => {
@@ -167,11 +168,18 @@
     a = acara;
     const wadah = $('#tamu-undangan');
     wadah.replaceChildren(el('p', { className: 'catatan', textContent: 'Memuat daftar tamu…' }));
+    // suggest groups already used, so "keluarga" and "Kelurga" do not become two groups
+    wadah.addEventListener('focusin', (e) => {
+      if (e.target.name !== 'grp') return;
+      let d = $('#daftar-grup'); if (!d) document.body.append(d = el('datalist', { id: 'daftar-grup' }));
+      const c = a.config || {}; d.replaceChildren(...[...new Set([...tamu.map((g) => g.grp), ...[...(c.schedule || []), ...(c.rundown || [])].flatMap((x) => x?.groups || [])].filter(Boolean))].map((v) => new Option(v, v)));
+      e.target.setAttribute('list', 'daftar-grup');
+    });
     try { await muatData(); } catch (err) { wadah.replaceChildren(el('p', { className: 'catatan', textContent: `Gagal memuat daftar tamu: ${err.message}` })); return; }
     const status = el('p', { className: 'catatan', role: 'status' });
     const tambah = el('form', {},
       el('label', {}, 'Nama tamu (seperti di undangan)', el('input', { name: 'nama', required: true, maxLength: 80, placeholder: 'Bapak Rudi & Keluarga' })),
-      el('div', { className: 'dua' }, el('label', {}, 'Grup (opsional)', el('input', { name: 'grp', placeholder: 'keluarga, kantor, vip' })), el('label', {}, 'Maks. orang', el('input', { name: 'max', type: 'number', min: 1, max: 20, placeholder: '2' }))),
+      el('div', { className: 'dua' }, el('label', {}, 'Grup (opsional)', el('input', { name: 'grp', maxLength: 40, placeholder: 'keluarga, kantor, vip' })), el('label', {}, 'Maks. orang', el('input', { name: 'max', type: 'number', min: 1, max: 20, placeholder: '2' }))),
       el('label', {}, 'Nomor WhatsApp (opsional)', el('input', { name: 'hp', type: 'tel', placeholder: '0812xxxxxxx' })),
       el('button', { type: 'submit', className: 'tombol utama', textContent: 'Tambah tamu' }));
     // Pekerjaan harian (tambah & daftar tamu) di atas; pengaturan yang jarang diubah dilipat di bawah.

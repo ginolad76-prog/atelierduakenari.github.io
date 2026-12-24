@@ -118,6 +118,9 @@
     document.body.classList.add(`theme-${ev.style}`);
     document.documentElement.dataset.motif = ev.style; // same hook as bersama/tema.js, so shared ornaments match
     for (const [k, v] of Object.entries(ev.theme || {})) if (/^[a-z-]+$/.test(k)) document.documentElement.style.setProperty(`--${k}`, v);
+    // ev.theme.warna: one of the style's own colour choices (.theme-x[data-warna=…] in its theme.css); samples can be tried with ?warna=
+    const warna = (ev.is_sample && new URLSearchParams(location.search).get('warna')) || ev.theme?.warna;
+    if (/^[a-z]{1,20}$/.test(warna || '')) document.body.dataset.warna = warna;
     document.title = `${ev.names.join(' & ')} · Undangan`;
     $('meta[name="theme-color"]').content = (ev.theme && ev.theme.bg) || getComputedStyle(document.body).backgroundColor;
     // color-scheme follows the invitation's own background, never the phone's dark mode setting (forced dark would invert it)
@@ -151,9 +154,8 @@
   }
 
   function schedule() {
-    // schedule[].groups: only guests in those groups see that item; items without groups are for everyone.
-    const mine = (s) => !Array.isArray(s.groups) || !s.groups.length || s.groups.includes(ev.guest_group);
-    const items = (ev.schedule || []).filter((s) => s && s.title && s.start && !isNaN(new Date(s.start))).filter(mine);
+    // items for other guest groups are already gone (engine/jadwal.js)
+    const items = (ev.schedule || []).filter((s) => s && s.title && s.start && !isNaN(new Date(s.start)));
     if (!items.length) { $('.sec.schedule').hidden = true; return; }
     $('#sched').innerHTML = items.map((s) => `
       <article class="card">
@@ -727,10 +729,10 @@
       }
     });
   }
-  // theme.navBawah = true: a labelled bar at the bottom (Mempelai, Acara, RSVP, Ucapan, Kado) for long invitations.
+  // theme.navBawah = true: a labelled bar at the bottom (Mempelai, Acara, RSVP, Kado, Ucapan) for long invitations.
   // Only sections that are shown get a tab; the bar appears once the invitation is open (CSS: body:has(#main:not([hidden]))).
   function navBawah() {
-    const T = [['#couple', 'Mempelai'], ['.sec.schedule', 'Acara'], ['.sec.rsvp', 'RSVP'], ['.sec.wishes', 'Ucapan'], ['#gift-sec', 'Kado']]
+    const T = [['#couple', 'Mempelai'], ['.sec.schedule', 'Acara'], ['.sec.rsvp', 'RSVP'], ['#gift-sec', 'Kado'], ['.sec.wishes', 'Ucapan']]
       .map(([q, l]) => [$(q), l]).filter(([s]) => s && !s.hidden);
     if (T.length < 3) return;
     T.forEach(([s], i) => { if (!s.id) s.id = `bagian-${i}`; });
@@ -862,12 +864,14 @@
     try {
       if (!slug) throw new Error('no slug');
       ev = await api.event();
+      Object.assign(ev, window.DK_JADWAL(ev, ev.guest_group)); // the database already hides other groups' items; this covers demos and an older database
       guest = ev.guest_name || kepada || 'Tamu Undangan';
       if (code && ev.guest_name) store.set(`dk-tamu:${slug}`, code); // undangan-digital/kembali/ sends the guest back to this personal link
       if (kepada && !ev.guest_name) ['#rsvp-name', '#wish-name', '#gift-name'].forEach((q) => { const i = $(q); if (i && !i.value) i.value = kepada; });
       applyTheme();
       await load('link', { rel: 'stylesheet', href: `../themes/${ev.style}/theme.css` });
       await load('script', { src: `../themes/${ev.style}/theme.js` });
+      await window.UNDANGAN_TUNGGU; // optional: a theme may load a shared base first (engine/film.js)
       theme = window.UNDANGAN_THEME || {};
       theme.siap?.(ev); // optional: a theme may prepare heavy work (e.g. drawing the strip) while the guest reads the cover
       await racik();

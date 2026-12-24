@@ -8,11 +8,14 @@
 <meta name="theme-color" content="#5E1C26">
 <title>Dasbor Pemilik · Dua Kenari</title>
 <link rel="icon" href="../ipadbooth-acara/ikon-dk.svg">
-<link rel="apple-touch-icon" href="../ipadbooth-acara/ikon-dk-180.png">
+<link rel="apple-touch-icon" href="ikon/kenari-180.png">
+<meta name="apple-mobile-web-app-title" content="Kenari">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=19">
+<link rel="stylesheet" href="app.css?v=20">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -276,7 +279,8 @@
       <fieldset>
         <legend>Tema (satu untuk semua layanan)</legend>
         <label>Gaya <select name="gaya" id="gaya"></select></label>
-        <div class="warna">
+        <fieldset id="palet" class="palet" hidden><legend>Warna undangan</legend><div id="palet-isi"></div><p class="catatan">Semua pilihan sudah dicocokkan dengan lukisan temanya. Yang berubah: tulisan, tombol, dan ruang gelap.</p></fieldset>
+        <div class="warna" id="warna-bebas">
           <label>Latar <input type="color" name="bg"></label>
           <label>Teks <input type="color" name="fg"></label>
           <label>Aksen <input type="color" name="accent"></label>
@@ -352,9 +356,10 @@
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="app.js?v=24"></script>
-<script src="isi.js?v=5"></script>
-<script src="tamu.js?v=5"></script>
+<script src="app.js?v=25"></script>
+<script src="../undangan-digital/engine/jadwal.js"></script>
+<script src="isi.js?v=6"></script>
+<script src="tamu.js?v=6"></script>
 <script src="kru.js?v=3"></script>
 <script src="uang.js?v=6"></script>
 <script src="calon.js?v=4"></script>

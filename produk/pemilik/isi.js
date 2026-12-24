@@ -13,6 +13,37 @@
     ['Markus 10:9', 'Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.'],
   ];
   let isi = {}, slug = '';
+  // Guest groups (guests.grp) known for this event: { name, count }. Filled after the guest list loads; pickers redraw through segarKelompok.
+  let kelompok = [], segarKelompok = [], segarRingkas = () => {};
+  const samaKelompok = (x, y) => String(x).trim().toLowerCase() === String(y).trim().toLowerCase();
+  const tambahKelompok = (nama, n = 0) => { nama = String(nama || '').trim(); if (!nama) return; const k = kelompok.find((x) => samaKelompok(x.nama, nama)); if (k) k.n += n; else kelompok.push({ nama, n }); };
+  function pilihKelompok(row) {
+    const s = el('select', {}, new Option('Semua tamu', ''), new Option('Kelompok tertentu saja', 'pilih')), chip = el('div', { className: 'kelompok' });
+    const baru = el('input', { type: 'text', maxLength: 40, placeholder: 'keluarga, teman, kantor' }), tambah = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Tambah kelompok' });
+    const isiBaru = el('div', { className: 'kelompok-baru' }, el('label', {}, 'Kelompok lain', baru), tambah);
+    const gambar = () => {
+      s.value = Array.isArray(row.groups) ? 'pilih' : ''; chip.hidden = isiBaru.hidden = !s.value;
+      chip.replaceChildren(...kelompok.map((k) => el('label', { className: 'centang' }, el('input', { type: 'checkbox', checked: (row.groups || []).some((g) => samaKelompok(g, k.nama)),
+        onchange: (e) => { row.groups = (row.groups || []).filter((g) => !samaKelompok(g, k.nama)); if (e.target.checked) row.groups.push(k.nama); segarkan(); } }), `${k.nama} (${k.n ? `${k.n} tamu` : 'belum ada tamu'})`)));
+    };
+    s.onchange = () => { row.groups = s.value ? [] : undefined; segarkan(); };
+    const masukkan = () => { const n = baru.value.trim(); if (!n) return; tambahKelompok(n); row.groups = [...(row.groups || []).filter((g) => !samaKelompok(g, n)), kelompok.find((k) => samaKelompok(k.nama, n)).nama]; baru.value = ''; segarkan(); };
+    tambah.onclick = masukkan; baru.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); masukkan(); } };
+    segarKelompok.push(gambar); gambar();
+    return el('div', { className: 'pilih-kelompok' }, el('label', {}, 'Siapa yang melihat', s), chip, isiBaru);
+  }
+  const segarkan = () => { segarKelompok.forEach((f) => f()); segarRingkas(); };
+  // What each group will actually see, so a wrong tick is noticed before the invitation goes out.
+  function ringkasKelompok() {
+    const kotak = el('div', { className: 'ringkas-kelompok', role: 'status' });
+    segarRingkas = () => {
+      const dipakai = [...isi.schedule, ...isi.rundown].some((x) => Array.isArray(x.groups)); kotak.hidden = !dipakai; if (!dipakai) return;
+      const lihat = (g) => window.DK_JADWAL({ schedule: isi.schedule.filter((x) => x.title), rundown: [] }, g).schedule.map((x) => x.title).join(', ') || 'tidak melihat jadwal apa pun';
+      kotak.replaceChildren(el('p', { className: 'label', textContent: 'Yang dilihat tamu' }), el('ul', {}, ...kelompok.map((k) => el('li', {}, el('b', { textContent: k.nama }), `: ${lihat(k.nama)}`)),
+        el('li', {}, el('b', { textContent: 'Tanpa kelompok atau link umum' }), `: ${lihat(null)}`)));
+    };
+    return kotak;
+  }
   const R2_DOMAIN_SENDIRI = false;
 
   // ---------- upload ----------
@@ -80,6 +111,7 @@
       wadah.replaceChildren(...rows.map((row, i) => {
         const isian = kolom.map(([k, label, tipe = 'text', opsi]) => {
           if (tipe === 'pilih') { const s = el('select', {}, ...opsi.map(([v, t]) => new Option(t, v))); s.value = row[k] || opsi[0][0]; row[k] = s.value; s.onchange = () => { row[k] = s.value; }; return el('label', {}, label, s); }
+          if (tipe === 'kelompok') return pilihKelompok(row);
           if (tipe === 'foto') return slotFoto(label, () => row[k], (v) => { row[k] = v; }, opsi || 'Foto');
           if (tipe === 'centang') return el('label', { className: 'centang' }, el('input', { type: 'checkbox', checked: !!row[k], onchange: (e) => { row[k] = e.target.checked; } }), ` ${label}`);
           const input = tipe === 'area' ? el('textarea', { value: row[k] ?? '', rows: 3 }) : el('input', { type: tipe, value: tipe === 'datetime-local' && row[k] ? row[k].slice(0, 16) : (row[k] ?? '') });
@@ -93,7 +125,7 @@
         return el('div', { className: 'baris-isi' }, ...isian, aksi);
       }));
       if (!rows.length) wadah.append(el('p', { className: 'catatan', textContent: kosong }));
-      wadah.append(el('button', { type: 'button', className: 'tombol kecil', textContent: tambahLabel, onclick: () => { rows.push(Object.fromEntries(kolom.map(([k]) => [k, '']))); gambar(); } }));
+      wadah.append(el('button', { type: 'button', className: 'tombol kecil', textContent: tambahLabel, onclick: () => { rows.push(Object.fromEntries(kolom.filter(([, , t]) => t !== 'kelompok').map(([k]) => [k, '']))); gambar(); } }));
     };
     gambar();
     return wadah;
@@ -148,7 +180,7 @@
   }
 
   function muat(a) {
-    slug = a.slug;
+    slug = a.slug; kelompok = []; segarKelompok = [];
     const c = a.config || {};
     isi = {
       tanpa_foto: c.tanpa_foto === true,
@@ -156,8 +188,8 @@
       photos: { ...(c.photos || {}) },
       couple: [0, 1].map((i) => ({ full_name: '', parents: '', instagram: '', ...(c.couple?.[i] || {}) })),
       quote: { text: '', source: '', ...(c.quote || {}) },
-      schedule: (c.schedule || []).map((s) => ({ ...s })),
-      rundown: (c.rundown || []).map((r) => ({ ...r })),
+      schedule: (c.schedule || []).map((s) => ({ ...s, groups: s.groups?.length ? [...s.groups] : undefined })),
+      rundown: (c.rundown || []).map((r) => ({ ...r, groups: r.groups?.length ? [...r.groups] : undefined })),
       rsvp_tanya: (c.rsvp_tanya || []).map((q) => ({ ...q, pilihan: (q.pilihan || []).join(', ') })),
       amplop: c.amplop === true ? 'ya' : c.amplop === false ? 'tidak' : '',
       story: (c.story || []).map((s) => ({ ...s })),
@@ -171,6 +203,8 @@
       livestream: { url: '', label: '', note: '', ...(c.livestream || {}) },
       musik: { pertama: 0, volume: 0.7, otomatis: true, ...(c.musik || {}), lagu: (c.musik?.lagu || (c.music ? [{ src: c.music }] : [])).slice(0, 3).map((g) => ({ src: '', judul: '', penyanyi: '', mulai: '', ...g })) },
     };
+    for (const x of [...isi.schedule, ...isi.rundown]) (x.groups || []).forEach((g) => tambahKelompok(g));
+    D().api(`/rest/v1/guests?event_id=eq.${a.id}&select=grp&limit=2000`).then((r) => { if (slug !== a.slug) return; for (const g of r) tambahKelompok(g.grp, 1); segarkan(); }).catch(() => {});
     const nama = c.names || [];
     // Sampul khusus klien (skill 4A): satu gambar utuh dari Canva, hanya untuk tema yang mendukungnya.
     const tema = a.style || c.theme?.style || '';
@@ -254,6 +288,7 @@
 
     const simpanTombol = el('button', { type: 'submit', className: 'tombol utama lebar', textContent: 'Simpan isi undangan' });
     const pesan = el('p', { className: 'catatan', role: 'status' });
+    const ringkasJadwal = ringkasKelompok();
     const form = el('form', { className: 'kartu isi-form' },
       bagian('Foto',
         el('label', { className: 'centang' }, tanpaFoto, 'Undangan tanpa foto (ornamen dan monogram menggantikan foto)'),
@@ -267,9 +302,9 @@
         kolomTeks('Instagram (opsional)', () => m.instagram, (v) => { m.instagram = v; }, 'text', 'Tanpa @, misalnya sekarayu'),
         slotFoto('Foto', () => m.photo, (v) => { m.photo = v || undefined; }, m.full_name || `Mempelai ${i + 1}`)))),
       bagian('Kutipan atau ayat', kutipanPilih, el('label', {}, 'Teks', kutipanTeks), el('label', {}, 'Sumber', kutipanSumber)),
-      bagian('Jadwal acara', daftarIsi(isi.schedule, [['title', 'Nama acara (Akad, Resepsi…)'], ['start', 'Mulai (WITA)', 'datetime-local'], ['end', 'Selesai (WITA)', 'datetime-local'], ['place', 'Tempat'], ['maps_query', 'Alamat untuk Google Maps'], ['notes', 'Petunjuk parkir/arah (opsional)', 'area']], 'Belum ada jadwal.', '+ Tambah acara')),
+      bagian('Jadwal acara', daftarIsi(isi.schedule, [['title', 'Nama acara (Akad, Resepsi…)'], ['start', 'Mulai (WITA)', 'datetime-local'], ['end', 'Selesai (WITA)', 'datetime-local'], ['place', 'Tempat'], ['maps_query', 'Alamat untuk Google Maps'], ['notes', 'Petunjuk parkir/arah (opsional)', 'area'], ['groups', '', 'kelompok']], 'Belum ada jadwal.', '+ Tambah acara'), ringkasJadwal),
       bagian('Susunan acara', el('p', { className: 'catatan', textContent: 'Urutan kegiatan di hari H, tampil sebagai garis waktu di bawah jadwal. Kosongkan kalau tidak perlu.' }),
-        daftarIsi(isi.rundown, [['time', 'Jam (misalnya 09.00)'], ['title', 'Kegiatan (Akad nikah, Panggih…)'], ['note', 'Keterangan singkat (opsional)']], 'Belum ada susunan acara.', '+ Tambah kegiatan')),
+        daftarIsi(isi.rundown, [['time', 'Jam (misalnya 09.00)'], ['title', 'Kegiatan (Akad nikah, Panggih…)'], ['note', 'Keterangan singkat (opsional)'], ['groups', '', 'kelompok']], 'Belum ada susunan acara.', '+ Tambah kegiatan')),
       bagian('Pertanyaan RSVP tambahan', el('p', { className: 'catatan', textContent: 'Ditanyakan hanya kepada tamu yang hadir, misalnya pilihan menu, alergi, atau ukuran kaos. Paling banyak 12 pertanyaan.' }),
         daftarIsi(isi.rsvp_tanya, [['label', 'Pertanyaan'], ['tipe', 'Jenis jawaban', 'pilih', [['pilihan', 'Pilih salah satu'], ['angka', 'Angka'], ['teks', 'Isian bebas']]], ['pilihan', 'Pilihan jawaban, pisahkan dengan koma (untuk "Pilih salah satu")'], ['wajib', 'Wajib dijawab', 'centang']], 'Belum ada pertanyaan tambahan.', '+ Tambah pertanyaan')),
       bagian('Cerita cinta', isiTemplateCerita, ceritaWadah),
@@ -297,8 +332,13 @@
         el('label', { className: 'centang' }, otomatis, ' Putar otomatis setelah tamu membuka undangan'),
         musikStatus, musikPilih),
       simpanTombol, pesan);
+    form.addEventListener('input', segarRingkas); form.addEventListener('click', () => setTimeout(segarRingkas)); segarkan();
     form.onsubmit = async (e) => {
-      e.preventDefault(); simpanTombol.disabled = true; pesan.textContent = 'Menyimpan…';
+      e.preventDefault();
+      // "certain groups" with nothing ticked would otherwise be saved as "everyone"
+      const kosong = [...isi.schedule, ...isi.rundown].find((x) => Array.isArray(x.groups) && !x.groups.length && (x.title || x.start));
+      if (kosong) { pesan.textContent = `Belum tersimpan: centang dulu kelompok yang boleh melihat "${kosong.title || 'acara ini'}", atau pilih "Semua tamu".`; return; }
+      simpanTombol.disabled = true; pesan.textContent = 'Menyimpan…';
       try {
         const bersih = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
         const live = bersih(isi.livestream), alamat = bersih(isi.gift_address), dress = bersih(isi.dress_code);
