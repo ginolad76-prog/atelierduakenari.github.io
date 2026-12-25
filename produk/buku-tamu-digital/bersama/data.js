@@ -133,6 +133,8 @@ window.BT = (() => {
     const base = { bg: sv('--bg'), fg: sv('--fg'), accent: sv('--accent'), card: sv('--card'),
       font_display: fam(sv('--font-display')), font_body: fam(sv('--font-body')), motif: style };
     const t = window.DK_TEMA ? DK_TEMA.terapkan({ ...base, ...(ev.theme || {}) }) : null;
+    // Warna pilihan pelanggan (theme.layar): teks redup & kotak isian bawaan gaya undangan bisa tak terbaca di latar baru.
+    if (t && ev.theme?.layar) { document.documentElement.classList.add('bertema'); document.body.style.setProperty('--muted', DK_TEMA.campur(t.fg, t.bg, 0.2)); }
     if (t) document.documentElement.style.setProperty('--tema-di-aksen', lum(t.accent) > 0.6 ? '#1C1A19' : '#FFFFFF');
     await Promise.race([document.fonts?.ready, wait(2500)]);
     // 2. Kredit "dibuat oleh dua kenari" bisa dimatikan per acara (paket premium): events.config.kredit = false.

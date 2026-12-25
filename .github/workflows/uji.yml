@@ -103,6 +103,7 @@ jobs:
             jalan python produk/buku-tamu-digital/uji-gagal.py $B/produk $O/gagal
           else
             jalan python produk/bersama/tes/uji-ketuk.py
+            jalan python produk/bersama/tes/uji-tema-layar.py $B $O
             jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
             jalan python produk/vinyl-player/uji-album-layar.py pribadi
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-ekosistem.mjs $B/produk $O/lagu-ajakan.jpg
