@@ -4,8 +4,8 @@
   const $ = (s) => document.querySelector(s);
   let ev, data, urut = 'waktu';
   try { ev = await BT.event(); await BT.look(true); }
-  catch { $('#loading').hidden = true; $('#failed').hidden = false; return; }
-  if (!BT.paket().meja) return BT.blocked('Paket acara ini belum termasuk Meja Penerima Tamu.');
+  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Buka lagi link yang kami kirim lewat WhatsApp.', 'Halo Dua Kenari, link rekap tamu kami tidak bisa dibuka.'); }
+  if (!BT.paket().meja) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk Meja Penerima Tamu.', 'Halo Dua Kenari, link rekap tamu kami tidak bisa dibuka.');
   $('#loading').hidden = true;
   $('#contoh').hidden = !ev.is_sample;
   document.title = `Rekap Tamu & Hadiah · ${BT.names()}`;

@@ -16,7 +16,7 @@
 // 8. Tamu meminta ucapan/polaroid/kapsulnya dihapus (UU PDP). Permintaan masuk ke halaman moderasi pengantin & tim.
 addEventListener('DOMContentLoaded', async () => {
   const $ = (s) => document.querySelector(s);
-  try { await BT.event(); await BT.look(true); } catch { $('#loading').hidden = true; $('#failed').hidden = false; return; }
+  try { await BT.event(); await BT.look(true); } catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Buka lagi halaman ini dari buku tamu acaranya.'); }
   $('#names').textContent = BT.names();
   $('#loading').hidden = true; $('#main').hidden = false;
   $('#form').addEventListener('submit', async (e) => {
@@ -34,12 +34,15 @@ addEventListener('DOMContentLoaded', async () => {
   });
 });
 </script>
+<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="../../bersama/gagal.css">
+<script src="../../bersama/gagal.js" defer></script>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 </head>
 <body class="bt-page">
 <div id="loading" class="state" role="status"><span class="dk-kuncup besar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>Memuat…</p></div>
-<div id="failed" class="state" role="alert" hidden><p>Acara tidak ditemukan.</p></div>
+<div id="failed" class="state" hidden></div>
 <main id="main" class="sec tulis" hidden>
   <p class="kicker">Buku tamu</p>
   <h1 class="tulis-names" id="names"></h1>

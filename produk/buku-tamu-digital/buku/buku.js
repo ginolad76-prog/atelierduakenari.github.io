@@ -17,9 +17,7 @@
   }
   try { ev = await BT.book(); await BT.look(true); }
   catch (e) {
-    console.warn(e); $('#loading').hidden = true; $('#failed').hidden = false;
-    $('#failed-msg').textContent = /Kode/.test(e.message) ? 'Kode buku tamu salah. Periksa link dari tim Dua Kenari.' : 'Buku tamu belum bisa dibuka. Periksa sinyal lalu muat ulang.';
-    return;
+    return BT.gagal(e, 'Bukunya belum bisa dibuka', 'Link-nya tidak lengkap atau salah. Buka lagi dari pesan WhatsApp kami.', 'Halo Dua Kenari, buku tamu kami tidak bisa dibuka.');
   }
   document.title = `Buku Tamu · ${BT.names()}`;
   $('#contoh').hidden = !ev.is_sample;

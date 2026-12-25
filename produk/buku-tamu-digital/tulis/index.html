@@ -25,15 +25,15 @@
 <script src="../bersama/data.js" defer></script>
 <script src="../bersama/rasa.js" defer></script>
 <script src="tulis.js" defer></script>
+<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="../../bersama/gagal.css">
+<script src="../../bersama/gagal.js" defer></script>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 </head>
 <body class="bt-page">
 <div id="loading" class="state" role="status"><span class="dk-kuncup besar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>Memuat…</p></div>
-<div id="failed" class="state" role="alert" hidden>
-  <p>Acara tidak ditemukan atau sinyal sedang putus.</p>
-  <button type="button" class="btn" onclick="location.reload()">Coba lagi</button>
-</div>
+<div id="failed" class="state" hidden></div>
 
 <main id="main" class="sec tulis" hidden>
   <div class="lang-pick" id="lang" role="group" aria-label="Bahasa" hidden><button type="button" data-l="id">ID</button><button type="button" data-l="en">EN</button></div>

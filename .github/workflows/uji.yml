@@ -98,6 +98,7 @@ jobs:
             jalan python produk/layar-acara/tes/uji-susunan.py $B $O
           elif [ "${{ matrix.bagian }}" = bukutamu ]; then
             for u in bagi ekosistem foto pos; do jalan node produk/buku-tamu-digital/uji-$u.mjs $B/produk/ $O; done
+            jalan python produk/buku-tamu-digital/uji-gagal.py $B/produk $O/gagal
           else
             jalan python produk/bersama/tes/uji-ketuk.py
             jalan python produk/telepon-pesan-suara/tes/uji-angkat.py

@@ -5,13 +5,11 @@
   let ev, c;
   try {
     ev = await BT.event(); await BT.look(true);
-    if (!BT.paket().kapsul) return BT.blocked('Paket acara ini belum termasuk kapsul waktu.');
+    if (!BT.paket().kapsul) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk kapsul waktu.', 'Halo Dua Kenari, kapsul waktu kami tidak bisa dibuka.');
     c = await BT.capsule.open();
   }
   catch (e) {
-    $('#loading').hidden = true; $('#failed').hidden = false;
-    $('#failed-msg').textContent = /Kode/.test(e.message) ? 'Link kapsul tidak lengkap. Buka dari pesan WhatsApp tim Dua Kenari.' : 'Kapsul belum bisa dibuka. Periksa sinyal lalu muat ulang.';
-    return;
+    return BT.gagal(e, 'Kapsulnya belum bisa dibuka', 'Link-nya tidak lengkap atau salah. Buka lagi dari pesan WhatsApp kami.', 'Halo Dua Kenari, kapsul waktu kami tidak bisa dibuka.');
   }
   document.title = `Kapsul Waktu · ${BT.names()}`;
   $('#names').textContent = BT.names();

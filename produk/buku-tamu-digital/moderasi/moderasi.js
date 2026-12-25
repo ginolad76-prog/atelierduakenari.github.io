@@ -4,8 +4,8 @@
   let ev, data = { approval: false, items: [] }, filter = 'all';
 
   try { ev = await BT.event(); await BT.look(true); }
-  catch (e) { console.warn(e); $('#loading').hidden = true; $('#failed').hidden = false; return; }
-  if (!BT.paket().aktif) return BT.blocked('Layanan Buku Tamu Digital belum aktif untuk acara ini. Hubungi tim Dua Kenari.');
+  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Buka lagi link yang kami kirim lewat WhatsApp.', 'Halo Dua Kenari, link moderasi buku tamu kami tidak bisa dibuka.'); }
+  if (!BT.paket().aktif) return BT.blocked('Buku tamunya belum aktif', 'Layanan ini belum aktif untuk acara kalian.', 'Halo Dua Kenari, link moderasi buku tamu kami tidak bisa dibuka.');
   $('#loading').hidden = true;
   $('#contoh').hidden = !ev.is_sample;
   document.title = `Moderasi · ${BT.names()}`;

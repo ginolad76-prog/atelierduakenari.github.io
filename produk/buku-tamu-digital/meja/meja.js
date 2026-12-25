@@ -15,8 +15,8 @@
     return;
   }
   try { ev = await BT.event(); await BT.look(true); }
-  catch { $('#loading').hidden = true; $('#failed').hidden = false; return; }
-  if (!BT.paket().meja) return BT.blocked('Paket acara ini belum termasuk Meja Penerima Tamu.');
+  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
+  if (!BT.paket().meja) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk Meja Penerima Tamu.');
   document.title = `Meja Tamu · ${BT.names()}`;
   $('#names').textContent = BT.names();
   $('#contoh').hidden = !ev.is_sample;

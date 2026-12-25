@@ -53,7 +53,7 @@ window.BT = (() => {
       headers: { ...cfg.SKEMA, apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(args),
     });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`), { status: r.status });
     return r.status === 204 ? null : r.json();
   }
 
@@ -220,8 +220,14 @@ window.BT = (() => {
       const t = Array.isArray(p.tambahan) ? p.tambahan : [];
       return { aktif: true, pilihan: p.pilihan, polaroid: p.pilihan === 'polaroid', meja: p.pilihan === 'meja-tamu', kapsul: t.includes('kapsul'), cetak: t.includes('cetak-buku'), checkin: t.includes('checkin') };
     },
-    // Tampilkan pesan "tidak termasuk paket" di elemen #failed lalu berhenti.
-    blocked(msg) { const f = document.querySelector('#failed'); document.querySelector('#loading').hidden = true; if (f) { f.querySelector('p').textContent = msg; f.hidden = false; } },
+    // Layar gagal bersama (bersama/gagal.js) di #failed. wa = teks chat, hanya untuk halaman pengantin.
+    blocked(judul, ket, wa, ulang) { const f = document.querySelector('#failed'); document.querySelector('#loading').hidden = true; f.hidden = false; window.DK_GAGAL(f, { judul, ket, wa, ulang }); },
+    // Sinyal putus atau server galat (bisa dicoba lagi) dibedakan dari tautan/kode yang salah (judul & ket).
+    gagal(e, judul, ket, wa) {
+      console.warn(e);
+      if (e instanceof TypeError || e.status >= 500) api.blocked('Sinyalnya putus', 'Periksa internet, lalu coba lagi.', wa, true);
+      else api.blocked(judul, ket, wa);
+    },
 
     async submit(b) {
       if (live) return rpc('submit_wish', { p_slug: slug, p_code: tamuKode, p_name: b.name, p_text: b.text, p_anon: b.anon, p_trap: b.trap || null });
@@ -284,6 +290,7 @@ window.BT = (() => {
     async book() {
       if (live) {
         const b = await rpc('gb_book', { p_slug: slug, p_key: key });
+        if (!b) throw new Error('not found');
         ev = { ...b, names: b.names || ['', ''], guestbook: b.guestbook || {} };
         await api.media(ev.entries || []).catch(() => {});
         return ev;

@@ -16,8 +16,8 @@
     return;
   }
   try { ev = await BT.event(); L = await BT.look(true); }
-  catch { $('#loading').hidden = true; $('#failed').hidden = false; return; }
-  if (!BT.paket().polaroid) return BT.blocked('Paket acara ini belum termasuk polaroid + tanda tangan.');
+  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
+  if (!BT.paket().polaroid) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk polaroid + tanda tangan.');
   document.title = `Polaroid · ${BT.names()}`;
   $('#names').textContent = BT.names();
   if (BT.bahasa().includes('en') && !BT.bahasa().includes('id')) BT.setLang('en');

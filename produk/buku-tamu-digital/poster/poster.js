@@ -6,9 +6,7 @@
     if (!BT.key) throw new Error('Kode moderasi salah');
     ev = await BT.book(); L = await BT.look(true);
   } catch (e) {
-    $('#loading').hidden = true; $('#failed').hidden = false;
-    $('#failed-msg').textContent = /Kode/.test(e.message) ? 'Buka poster dari halaman moderasi (link berisi kode).' : 'Poster belum bisa dibuat. Periksa sinyal lalu muat ulang.';
-    return;
+    return BT.gagal(e, 'Posternya belum bisa dibuka', 'Buka poster dari halaman moderasi.', 'Halo Dua Kenari, poster buku tamu kami tidak bisa dibuka.');
   }
   $('#contoh').hidden = !ev.is_sample;
   document.title = `Poster · ${BT.names()}`;
