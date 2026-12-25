@@ -1,6 +1,6 @@
 /* iPadBooth Acara · service worker: aplikasi tetap terbuka walau sinyal gedung hilang (KONVENSI: offline dulu).
    Jaringan dulu, cadangan dari cache. Unggahan & RPC tidak pernah di-cache (ditangani antrean kirim.js). */
-const CACHE = "dk-booth-v10";
+const CACHE = "dk-booth-v11";
 const INTI = ["uji/", "uji/index.html", "uji/uji.css", "uji/layar.js", "uji/kamera.html", "config.js", "kirim.js", "inti.js", "acara.js",
   "kamera.js", "komposisi.js", "cetak.js", "vendor/qrcode-generator-1.4.4.js", "../bersama/tema.js", "../bersama/sentuh.js", "../bersama/sentuh.css", "../bersama/gerak.js", "../bersama/gerak.css", "../bersama/kuncup.css", "../bersama/tema-preset.json", "ikon-dk.svg"];
 
