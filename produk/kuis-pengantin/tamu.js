@@ -12,7 +12,8 @@
   let st = null, kunciTampil = '', kirim = null, ubahNama = false, gagalBeruntun = 0;
 
   const layar = (...anak) => { main.replaceChildren(...anak); };
-  const pesan = (judul, isi, ...lain) => layar(el('section', { class: 'kartu tengah' }, el('h1', {}, judul), isi && el('p', {}, isi), ...lain));
+  const gambar = () => el('img', { class: 'piala', src: 'piala.webp', alt: '', width: '900', height: '473' });
+  const pesan = (judul, isi, ...lain) => layar(el('section', { class: 'kartu tengah' }, gambar(), el('h1', {}, judul), isi && el('p', {}, isi), ...lain));
 
   // ---------- nama ----------
   function formNama() {
@@ -30,7 +31,7 @@
         ubahNama = false; kunciTampil = ''; await muat();
       } catch (er) { galat.textContent = er.message; b.disabled = false; b.textContent = 'Ikut kuis'; }
     } } },
-      el('h1', {}, 'Ikut kuis'),
+      gambar(), el('h1', {}, 'Ikut kuis'),
       el('label', { for: 'nama' }, 'Nama yang tampil di TV'),
       inp,
       el('p', { class: 'kecil' }, 'Satu HP boleh dipakai satu meja, misalnya "Meja 3".'),
@@ -49,7 +50,8 @@
     if (!st) return window.DK_GAGAL($('#isi'), { judul: 'Kuis tidak ditemukan', ket: 'Pindai lagi QR kuis di layar TV, atau tanyakan ke kru Dua Kenari.' });
     if (!st.saya) return formNama();
     const s = st.saya, kunci = [st.tahap, st.soal_ke, s.pilih, s.benar, st.tahap === 'kunci' || st.tahap === 'juara' || st.tahap === 'selesai' ? s.peringkat : ''].join(':');
-    $('#skor').hidden = !s.skor; $('#skor').textContent = `${s.skor.toLocaleString('id-ID')} poin`;
+    // Selama soal berjalan server sudah menghitung poin soal ini: jangan diperbarui, supaya jawaban benar tidak bocor sebelum kunci dibuka.
+    if (st.tahap !== 'soal') { $('#skor').hidden = !s.skor; $('#skor').textContent = `${s.skor.toLocaleString('id-ID')} poin`; }
     if (kunci === kunciTampil) return;
     kunciTampil = kunci;
     if (st.tahap === 'tutup') return pesan('Kamu sudah terdaftar', 'Kuis belum dimulai. Saat MC memanggil, soal muncul di layar TV dan tombol jawaban muncul di sini.', tandaSaya());
@@ -66,7 +68,7 @@
     // juara / selesai
     const juara = (st.juara || []).length && s.peringkat <= st.juara.length && s.skor > 0;
     return layar(el('section', { class: `kartu tengah hasil ${juara ? 'juara' : ''}` },
-      el('h1', {}, juara ? `Kamu juara ${s.peringkat}!` : 'Kuis selesai'),
+      gambar(), el('h1', {}, juara ? `Kamu juara ${s.peringkat}!` : 'Kuis selesai'),
       juara ? el('p', {}, 'Tunjukkan layar ini ke kru Dua Kenari untuk mengambil hadiah.') : el('p', {}, `Peringkat akhirmu: ${s.peringkat} dari ${st.peserta}. Terima kasih sudah ikut!`),
       juara && el('p', { class: 'kode', 'aria-label': `Kode juara ${s.kode.split('').join(' ')}` }, s.kode),
       el('p', { class: 'kecil' }, `${s.nama} · ${s.skor.toLocaleString('id-ID')} poin`)));

@@ -80,3 +80,10 @@ button.teks { background: none; border: 0; color: var(--marun); font: 500 1rem J
 ol.daftar { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
 ol.daftar .kode-kecil { font: 600 1.15rem ui-monospace, monospace; letter-spacing: .12em; color: var(--marun); margin-left: .4em; }
 .baris { display: flex; gap: 12px; flex-wrap: wrap; } .baris > * { flex: 1 1 140px; }
+
+/* halaman tamu: piala di kartu tunggu & juara, taman di dasar layar. Layar soal tetap bersih supaya cepat dijawab. */
+.tamu { display: flex; flex-direction: column; }
+.tamu main { width: 100%; box-sizing: border-box; }
+.piala { display: block; width: calc(100% + 32px); max-width: none; height: auto; margin: -20px -16px 2px; border-radius: 15px 15px 0 0; }
+.taman { display: block; width: min(100%, 560px); height: auto; margin: auto auto 0; }
+.tamu:has(.soal) .taman { display: none; }

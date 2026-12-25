@@ -45,5 +45,14 @@ with sync_playwright() as p:
     pg.goto(f'{BASE}/{P}tamu/?e=contoh-jawa'); pg.wait_for_selector('#taman', state='visible'); pg.locator('#taman').scroll_into_view_if_needed(); pg.wait_for_timeout(600)
     cek('Kenangan Saya: empat kartu bergambar, penutup taman, tidak melebar', pg.evaluate("[...document.querySelectorAll('.kartu .gbr, #taman')].every(i => i.naturalWidth > 0 && i.offsetWidth > 0) && document.querySelectorAll('.kartu .gbr').length == 4 && document.documentElement.scrollWidth <= innerWidth"))
     if FOTO: pg.screenshot(path=str(FOTO / 'kenangan-saya.png'), full_page=True)
+    c.close()
+    # Kuis: poin soal yang sedang berjalan tidak boleh terlihat sebelum kunci dibuka (membocorkan jawaban); piala & taman di layar tunggu
+    c = b.new_context(viewport={'width': 360, 'height': 780}, reduced_motion='reduce'); pg = c.new_page(); K = {'tahap': 'soal'}
+    c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x'};", content_type='text/javascript'))
+    c.route('https://stub.test/**', lambda r: r.fulfill(json={'names': ['Rina', 'Fajar']} if 'get_event' in r.request.url else {'tahap': K['tahap'], 'soal_ke': 1, 'total': 2, 'baca': 3, 'jawab': 15, 'peserta': 1, 'siap': True, 'benar': 1,
+        'sekarang': '2027-01-01T00:00:06Z', 'soal': {'teks': 'x', 'pilihan': ['A', 'B'], 'mulai': '2027-01-01T00:00:00Z'}, 'saya': {'nama': 'Sari', 'kode': '4821', 'pilih': 1, 'benar': K['tahap'] == 'kunci' or None, 'skor': 1000, 'peringkat': 1}}, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}))
+    pg.goto(f'{BASE}/{P}kuis-pengantin/?e=acara-uji'); pg.wait_for_selector('text=Jawaban terkirim'); cek('Kuis: poin tidak bocor sebelum kunci dibuka', not pg.locator('#skor').is_visible(), pg.locator('#skor').inner_text())
+    K['tahap'] = 'kunci'; pg.reload(); pg.wait_for_selector('text=Benar!'); cek('Kuis: poin tampil sesudah kunci dibuka', '1.000 poin' in pg.locator('#skor').inner_text())
+    K['tahap'] = 'tutup'; pg.reload(); pg.wait_for_selector('.piala'); pg.wait_for_function("[...document.querySelectorAll('.piala,.taman')].every(i => i.naturalWidth > 0)"); cek('Kuis: layar tunggu bergambar piala + taman, tidak melebar', pg.evaluate("document.querySelectorAll('.piala,.taman').length == 2 && document.documentElement.scrollWidth <= innerWidth"))
     c.close(); b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)
