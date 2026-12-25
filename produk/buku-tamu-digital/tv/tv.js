@@ -20,6 +20,7 @@
     L = await BT.look(true);
     if (!BT.paket().aktif) { $('#start-msg').textContent = 'Layanan Buku Tamu Digital belum aktif untuk acara ini. Hubungi tim Dua Kenari.'; return; }
     const name = (qs.get('mode') || ev.guestbook.mode || (/pixel|neon/.test(ev.style || '') ? 'kenari' : 'lampion')).replace(/[^a-z]/g, ''); // pixel birds only suit pixel themes; others get lanterns
+    document.body.dataset.mode = name;
     await new Promise((ok, no) => { const s = Object.assign(document.createElement('script'), { src: `mode-${name}.js`, onload: ok, onerror: no }); document.head.appendChild(s); })
       .catch(() => new Promise((ok) => { const s = Object.assign(document.createElement('script'), { src: 'mode-kenari.js', onload: ok }); document.head.appendChild(s); }));
     const make = window.TV_MODES[name] || window.TV_MODES.kenari;
@@ -102,14 +103,21 @@
     t.classList.toggle('short', w.text.length <= 60);
     $('#from').textContent = w.name || BT.T('Tamu undangan');
     $('#star').hidden = !w.star;
+    pas(t, card);
     card.classList.remove('empty');
     card.classList.remove('out');
+  }
+  // Huruf sebesar mungkin, lalu mengecil sampai kartu muat di ruangnya (tidak menabrak nama di atas atau kotak QR di bawah).
+  function pas(t, card) {
+    t.style.fontSize = '';
+    const maks = innerHeight * 0.48; let px = parseFloat(getComputedStyle(t).fontSize);
+    while (card.offsetHeight > maks && px > Math.min(innerWidth, innerHeight) * 0.026) t.style.fontSize = `${px *= 0.94}px`;
   }
   function hideCard() { current = null; $('#card').classList.add('out'); }
   function invite() {
     current = null;
     $('#text').textContent = 'Pindai kode QR dan tulis ucapan pertama untuk kedua mempelai.';
-    $('#text').className = 'tv-text';
+    $('#text').className = 'tv-text'; $('#text').style.fontSize = '';
     $('#from').textContent = '';
     $('#card').classList.add('empty'); $('#card').classList.remove('out');
   }

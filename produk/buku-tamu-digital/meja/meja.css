@@ -104,17 +104,24 @@ body.bt-page .mj-antre.gagal .btn{background:#fff;color:#8C1D18;border-color:#8C
 @keyframes mj-waktu{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.mj-stat dd.naik{animation:none}.mj-ok-waktu{display:none}}
 
+/* Tombol suara duduk di kepala halaman (meja.js), jadi ruang cadangannya di bawah tidak perlu. */
+.mj-top .bt-bisu{position:static;flex:none;box-shadow:none}
+.mj-top>div:first-child{flex:1 1 auto;min-width:0}
+@media (max-width:420px){.mj-top .mj-stat{order:1}.mj-top>div:first-child{flex-basis:0}}
+body.ada-bisu .mj .mj-simpan{padding-left:22px}
+body.ada-bisu .mj .credit{padding-bottom:0}
 /* ---------- layar lega (iPad) 26 Des 2026: isi dibesarkan dulu, tegak dan rebah disusun sendiri, taman di belakang. HP tidak berubah. ---------- */
 .mj-taman{display:none}
 @media (min-width:768px) and (min-height:600px){
   .mj-taman{display:block;position:fixed;inset:0;z-index:0;overflow:clip;pointer-events:none;
     background:radial-gradient(70% 55% at 50% 32%,color-mix(in srgb,var(--card) 85%,#fff 15%),transparent)}
-  /* untaian hanya di pojok kanan, di belakang kotak angka yang pekat: tidak menyentuh judul */
-  .mj-taman::before{background-image:url(../../undangan-digital/themes/rumah-kenari/a/rumpun.webp),url(../../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp),url(../../bersama/gambar/untaian-tv.webp);background-size:auto 34vh,auto 34vh,auto 17vh;background-position:-2vh calc(100% + 2vh),calc(100% + 2vh) calc(100% + 2vh),calc(100% + 7vh) -1vh}
+  /* untaian hanya di pojok kanan: tidak menyentuh judul maupun kotak angka */
+  .mj-taman::before{background-image:url(../../undangan-digital/themes/rumah-kenari/a/rumpun.webp),url(../../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp),url(../../bersama/gambar/untaian-tv.webp);background-size:auto 34vh,auto 34vh,auto 110px;background-position:-2vh calc(100% + 2vh),calc(100% + 2vh) calc(100% + 2vh),calc(100% + 207px) -8px}
   .mj{position:relative;z-index:1;max-width:1140px;min-height:100dvh;padding:28px 32px 32px;gap:24px;align-content:start}
   .mj-top h1{font-size:46px}
   .mj-stat{gap:12px}
-  .mj-stat div{min-width:104px;padding:12px 18px}
+  .mj .mj-top{padding-right:88px}
+  .mj-stat div{min-width:88px;padding:12px}
   .mj-stat dt{font-size:14px}
   .mj-stat dd{font-size:34px}
   .mj-cari{gap:18px}

@@ -77,3 +77,19 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
   .tv-hadir{bottom:5.8vh}
   .tv-credit{bottom:3vh}
 }
+/* 26 Des 2026: dibaca dari 3 m. Ucapan ±30% dan QR 1,4 kali lebih besar; huruf mengecil sendiri bila ucapannya panjang (tv.js pas()). */
+.tv-card{top:43.5%;width:50vw}
+[data-mode="lampion"] .tv-card{width:58vw}
+.tv-text,.tv-text.long{font-size:6.5vh}
+.tv-text.short{font-size:8vh}
+.tv-from{font-size:3.9vh}
+.tv-qr-code{width:21vh;height:21vh}
+.tv-qr p{font-size:3.2vh;max-width:9em;text-wrap:balance}
+@media (orientation:portrait){
+  .tv-card,[data-mode="lampion"] .tv-card{width:auto;top:41%}
+  .tv-from{font-size:min(3.9vh,5vw)}
+  .tv-qr-code{flex:none;width:min(21vh,40vw);height:min(21vh,40vw)}
+  .tv-qr p{font-size:min(3.2vh,5.2vw)}
+  .tv-text,.tv-text.long{font-size:min(6.5vh,7.6vw)}
+  .tv-text.short{font-size:min(8vh,9.4vw)}
+}
