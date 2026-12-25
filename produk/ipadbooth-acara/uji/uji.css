@@ -31,7 +31,7 @@ h1{font-size:clamp(40px,10vw,72px)}h2{font-size:clamp(28px,7vw,44px)}
 /* booth: HP berdiri = kamera atas, kendali bawah; miring/iPad lebar = kamera kiri, kendali kanan */
 .booth{justify-content:center;gap:12px}
 /* --rasio = bentuk foto di bingkai yang dipilih (layar.js): yang terlihat di kamera sama dengan yang tercetak */
-.cermin{position:relative;flex:none;aspect-ratio:var(--rasio,1);width:min(100%,calc(max(100dvh - 440px,300px)*var(--rasio,1)));border-radius:22px;overflow:hidden;background:#000}
+.cermin{position:relative;flex:none;aspect-ratio:var(--rasio,1);width:min(100%,calc(max(100dvh - 480px,250px)*var(--rasio,1)));border-radius:22px;overflow:hidden;background:#000}
 .cermin video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cermin.balik video{transform:scaleX(-1)}
 .hitung{position:absolute;inset:0;display:grid;place-items:center;font:400 min(40vw,260px)/1 "DM Serif Display",Georgia,serif;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.5);pointer-events:none}
@@ -44,7 +44,7 @@ h1{font-size:clamp(40px,10vw,72px)}h2{font-size:clamp(28px,7vw,44px)}
 .gaya::-webkit-scrollbar{display:none}
 .gaya button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--garis);background:var(--kartu);font-size:15px;white-space:nowrap}
 .gaya button[aria-checked="true"]{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}
-.jepret{width:96px;height:96px;border-radius:50%;border:0;background:var(--ac);box-shadow:0 0 0 6px var(--bg),0 0 0 9px var(--ac);font-weight:600;color:var(--bg);font-size:18px}
+.jepret{margin:12px 0 8px;width:96px;height:96px;border-radius:50%;border:0;background:var(--ac);box-shadow:0 0 0 6px var(--bg),0 0 0 9px var(--ac);font-weight:600;color:var(--bg);font-size:18px}
 .jepret:disabled{opacity:.5}
 .info{display:flex;gap:10px;align-items:center;font-size:14px;opacity:.85;flex-wrap:wrap;justify-content:center}
 @media (orientation:landscape) and (min-width:700px){
@@ -56,7 +56,7 @@ h1{font-size:clamp(40px,10vw,72px)}h2{font-size:clamp(28px,7vw,44px)}
 @media (orientation:landscape) and (max-height:500px){ /* HP miring */
   .booth{flex-direction:row;align-items:center;gap:16px}
   .cermin{width:min(calc(100% - 296px),calc((100dvh - 56px)*var(--rasio,1)))}
-  .kendali{width:280px;align-content:center;gap:8px}.jepret{width:72px;height:72px}
+  .kendali{width:280px;align-content:center;gap:6px}.jepret{margin:10px 0 6px;width:64px;height:64px}
   .gaya{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}
 }
 
