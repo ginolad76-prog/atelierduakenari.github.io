@@ -47,6 +47,12 @@ with sync_playwright() as p:
         if w in (393, 430):
             pg.locator('#undangan .inv').scroll_into_view_if_needed(); pg.wait_for_timeout(700); cek(f'{w}: tombol WA mengambang tersembunyi di atas kartu undangan', not pg.locator('.wa-float').is_visible())
         pg.close()
+    # -- bagian berhias tidak bisa tergulir ke samping di dalamnya (25 Des: formulir pernah tergeser 30 px sesudah Kirim) --
+    pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)
+    for s in ('.hero', '.kontak'):
+        g = pg.evaluate("s=>{const e=document.querySelector(s),i=document.createElement('i');i.style.cssText='position:absolute;left:100%;top:0;width:60px;height:9px';e.append(i);e.scrollLeft=50;const x=e.scrollLeft;i.remove();return x}", s)
+        cek(f'{s}: isi tidak bisa tergeser ke samping ({g})', g == 0)
+    pg.close()
     import datetime as T
     HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
     for hari, tg, bl, th in re.findall(r'(SENIN|SELASA|RABU|KAMIS|JUMAT|SABTU|MINGGU) · (\d\d) · (\d\d) · (\d{4})', Path('mockups/produk.html').read_text(encoding='utf-8')):
