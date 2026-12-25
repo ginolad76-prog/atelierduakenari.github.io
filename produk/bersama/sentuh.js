@@ -15,15 +15,16 @@
   // bunyi.js (sound + iPhone haptic) listens to this; nothing happens when it is not on the page
   const umpan = (j) => document.dispatchEvent(new CustomEvent('dk-umpan', { detail: j }));
 
+  // Elemen <dk-riak>, bukan <span>: aturan halaman seperti ".menu span" tidak boleh ikut mengenai efek ini.
   function riak(el, x, y) {
     if (reduce) return;
     let w = el.querySelector(':scope > .sentuh-wadah');
     if (!w) {
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      w = Object.assign(document.createElement('span'), { className: 'sentuh-wadah' }); w.setAttribute('aria-hidden', 'true'); el.append(w);
+      w = Object.assign(document.createElement('dk-riak'), { className: 'sentuh-wadah' }); w.setAttribute('aria-hidden', 'true'); el.append(w);
     }
     const r = el.getBoundingClientRect(), d = Math.hypot(Math.max(x - r.left, r.right - x), Math.max(y - r.top, r.bottom - y)) * 2;
-    const s = Object.assign(document.createElement('span'), { className: 'sentuh-riak' });
+    const s = Object.assign(document.createElement('dk-riak'), { className: 'sentuh-riak' });
     s.style.cssText = `width:${d}px;height:${d}px;left:${x - r.left - d / 2}px;top:${y - r.top - d / 2}px`;
     w.append(s);
     s.animate([{ transform: 'scale(0)', opacity: 0.45 }, { transform: 'scale(1)', opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished.then(() => s.remove(), () => s.remove());
@@ -53,7 +54,7 @@
     const r = el.getBoundingClientRect(); terakhir = el; waktu = Date.now(); riak(el, r.left + r.width / 2, r.top + r.height / 2);
   });
 
-  const kuncup = (k) => { const s = document.createElement('span'); s.className = 'dk-kuncup ' + k; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; return s; };
+  const kuncup = (k) => { const s = document.createElement('dk-riak'); s.className = 'dk-kuncup ' + k; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; return s; };
   function muat(el, on) {
     if (!el) return;
     el.classList.toggle('sentuh-muat', on);
@@ -139,7 +140,8 @@
   // 3. lost input: what a person types in a text field or text box is kept for this tab (survives a reload or a phone call)
   //    and removed once the page has sent it (the page empties the field after sending). Passwords and codes are never kept.
   function draf() {
-    const kunci = (el) => `dk-draf:${location.pathname}:${el.id || el.name}`;
+    const alamat = location.pathname + location.search; // ?e= ikut: draf satu acara tidak muncul di acara lain
+    const kunci = (el) => `dk-draf:${alamat}:${el.id || el.name}`;
     const boleh = (el) => (el.id || el.name) && el.matches('textarea, input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=number]')
       && !el.closest('[data-tanpa-draf]') && el.autocomplete !== 'off' && el.type !== 'password';
     document.querySelectorAll('input, textarea').forEach((el) => {

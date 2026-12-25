@@ -112,3 +112,5 @@
 /* text enlarged to 200% (188 px wide): the guest name climbs onto the lit lattice, so the veil covers the whole lower half */
 @media (max-width:260px){.theme-serambi-malam .fl-gelap{background:linear-gradient(180deg,rgba(8,30,38,0) 8%,rgba(8,30,38,.6) 18%,rgba(8,30,38,.6) 44%,rgba(8,30,38,.86) 58%,rgba(8,30,38,.9) 100%)}}
 @media (orientation:landscape) and (max-height:520px){.theme-serambi-malam .fl-gelap{background:radial-gradient(46% 90% at 50% 50%,rgba(8,30,38,.88) 40%,rgba(8,30,38,.5) 74%,rgba(8,30,38,0))}}
+/* pesan gagal: merah bawaan mesin tidak terbaca di latar malam */
+.theme-serambi-malam .err{color:#FFB3A6}
