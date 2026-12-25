@@ -185,7 +185,7 @@
         b.setAttribute('aria-pressed', String(saring === v)); b.onclick = () => { saring = v; gambar(); };
         return b;
       }));
-    $('#calon-isi').replaceChildren(angka(), kartuAjak(), pilih,
+    $('#calon-isi').replaceChildren(angka(), kartuAjak() || '', pilih,
       urut.length ? el('ul', { className: 'daftar' }, urut.map(kartu)) : el('p', { className: 'catatan', textContent: saring === 'aktif' ? 'Belum ada calon klien yang sedang berjalan. Yang mengisi formulir di website muncul di sini.' : 'Kosong.' }),
       formTambah());
   }

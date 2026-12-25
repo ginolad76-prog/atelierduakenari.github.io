@@ -102,6 +102,7 @@ jobs:
             for u in bagi ekosistem foto pos; do jalan node produk/buku-tamu-digital/uji-$u.mjs $B/produk/ $O; done
             jalan python produk/buku-tamu-digital/uji-gagal.py $B/produk $O/gagal
           else
+            jalan python produk/bersama/tes/uji-sentuh.py $B $O
             jalan python produk/bersama/tes/uji-ketuk.py
             jalan python produk/bersama/tes/uji-tema-layar.py $B $O
             jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
