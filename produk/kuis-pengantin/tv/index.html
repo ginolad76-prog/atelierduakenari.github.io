@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Kuis Pengantin · Layar TV</title>
 <link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="../../bersama/taman-tv.css?v=1">
 <style>
   /* Layar TV kuis: dibaca dari jauh (3–10 m). Huruf soal ≥ 5vh, kotak jawaban warna + bentuk, tema acara (tema.js). */
   :root { --bg: var(--tema-bg, #1E2246); --fg: var(--tema-fg, #F7F1E3); --accent: var(--tema-aksen, #FFC857); --card: var(--tema-kartu, #FBF6EC);
@@ -19,11 +20,11 @@
   .layar { position: fixed; inset: 0; padding: 5vh 5vw; display: grid; gap: 3vh; opacity: 0; visibility: hidden; transition: opacity .6s cubic-bezier(.22,1,.36,1), visibility 0s linear .6s; }
   .layar.on { opacity: 1; visibility: visible; transition: opacity .6s cubic-bezier(.22,1,.36,1), visibility 0s; }
   h1, h2 { font-family: var(--judul); font-weight: 400; margin: 0; text-wrap: balance; }
-  .kecil { font-size: clamp(16px, 2.2vh, 28px); opacity: .8; margin: 0; }
+  .kecil { font-size: clamp(20px, 3.4vh, 60px); opacity: .85; margin: 0; }
   /* tunggu: QR besar */
   #l-tunggu { grid-template-columns: 1fr auto; align-items: center; }
   #l-tunggu h1 { font-size: clamp(40px, 8vh, 120px); line-height: 1.05; }
-  #l-tunggu .ajak { font-size: clamp(22px, 4vh, 56px); margin: 3vh 0 0; }
+  #l-tunggu .ajak { font-size: clamp(22px, 4vh, 56px); margin: 3vh 0 0; text-wrap: balance; }
   .qr { background: #fff; padding: 2vh; border-radius: 2vh; width: min(52vh, 40vw); }
   .qr svg { display: block; width: 100%; height: auto; }
   .jumlah { font-size: clamp(22px, 3.6vh, 48px); margin: 2vh 0 0; }
@@ -37,14 +38,15 @@
   .k { position: relative; display: flex; align-items: center; gap: 2vw; min-height: 14vh; padding: 2vh 2.5vw; border-radius: 2vh; color: #fff; font: 600 clamp(22px, 4.2vh, 60px)/1.15 var(--teks);
     transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1); overflow: hidden; }
   .k .ikon { font-size: 1.4em; line-height: 1; flex: none; }
-  .k .isi { flex: 1; overflow-wrap: anywhere; }
+  .k .isi { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .k .hit { font-variant-numeric: tabular-nums; flex: none; }
   .k.p0 { background: var(--p0); } .k.p1 { background: var(--p1); } .k.p2 { background: var(--p2); color: #2A1A1C; } .k.p3 { background: var(--p3); }
   .menunggu .k { opacity: .35; }
-  .kunci .k:not(.benar) { opacity: .3; transform: scale(.97); }
+  .kunci .k:not(.benar) { background: color-mix(in srgb, var(--fg) 13%, var(--bg)); color: var(--fg); transform: scale(.97); }
+  .kunci .k { gap: 1.2vw; padding: 2vh 1.6vw; font-size: clamp(20px, 3.7vh, 54px); }
   .kunci .k.benar { outline: .6vh solid var(--accent); outline-offset: .4vh; }
-  .k.benar::after { content: '✓'; position: absolute; right: 2vw; top: 50%; transform: translateY(-50%); font-size: 1.6em; }
-  .k.benar .hit { margin-right: 3em; }
+  .k.benar::after { content: '✓'; position: absolute; right: 1.2vw; top: 50%; transform: translateY(-50%); font-size: 1.4em; }
+  .k.benar .hit { margin-right: 1.6em; }
   .cincin { width: 9vh; height: 9vh; flex: none; position: relative; }
   .cincin svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .cincin circle { fill: none; stroke-width: 10; }
@@ -58,13 +60,14 @@
   .papan { display: none; align-self: start; background: color-mix(in srgb, var(--card) 12%, transparent); border-radius: 2vh; padding: 2.5vh 2vw; }
   .kunci .papan { display: block; }
   .papan h2 { font-size: clamp(22px, 3.6vh, 48px); margin-bottom: 1.5vh; color: var(--accent); }
-  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.2vh; counter-reset: n; }
+  ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2vh; counter-reset: n; }
   ol li { display: flex; gap: 1vw; align-items: baseline; font-size: clamp(18px, 3vh, 40px); counter-increment: n; }
   ol li::before { content: counter(n); font-weight: 600; color: var(--accent); min-width: 1.2em; }
-  ol li .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ol li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   ol li .sk { font-variant-numeric: tabular-nums; opacity: .85; }
   /* juara */
   #l-juara { align-content: center; justify-items: center; text-align: center; }
+  #l-juara.tm-sudut::before { background-size: auto 44vh, auto 44vh, auto 17vh, auto 17vh; }
   #l-juara h1 { font-size: clamp(40px, 9vh, 130px); color: var(--accent); }
   .podium { display: flex; align-items: flex-end; justify-content: center; gap: 3vw; margin-top: 3vh; }
   .podium div { display: grid; justify-items: center; gap: 1vh; min-width: 18vw; }
@@ -79,7 +82,7 @@
 </style>
 </head>
 <body>
-<section class="layar" id="l-tunggu" aria-live="polite">
+<section class="layar tm-kanan" id="l-tunggu" aria-live="polite">
   <div>
     <p class="kecil">Kuis Pengantin</p>
     <h1 id="nama-acara">Kuis Pengantin</h1>
@@ -94,13 +97,13 @@
   <div class="kotak" id="kotak"></div>
   <aside class="papan"><h2>5 besar</h2><ol id="papan"></ol></aside>
 </section>
-<section class="layar" id="l-juara">
+<section class="layar tm-sudut" id="l-juara">
   <p class="kecil">Kuis selesai</p>
   <h1>Selamat para juara!</h1>
   <div class="podium" id="podium"></div>
   <p class="kecil" style="margin-top:3vh">Juara: tunjukkan layar HP-mu ke kru Dua Kenari.</p>
 </section>
-<section class="layar" id="l-pesan"><h1 id="pesan-judul">Menyambung…</h1><p class="kecil" id="pesan-isi"></p></section>
+<section class="layar tm-sudut" id="l-pesan"><img class="tm-kenari" src="../../undangan-digital/themes/rumah-kenari/a/kenari.webp" alt="" width="520" height="271"><h1 id="pesan-judul">Menyambung…</h1><p class="kecil" id="pesan-isi"></p></section>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js"></script>

@@ -1,0 +1,12 @@
+/* Taman di layar TV/proyektor (Layar Acara, TV kuis). Bunga dari keluarga Rumah Kenari, di belakang isi, berlaku di latar terang maupun gelap.
+   Pakai: class "tm-sudut" (dua sudut bawah, isi di tengah) atau "tm-kanan" (sudut kanan, isi di kiri) pada bagian layar yang position: fixed. */
+.tm-sudut::before, .tm-kanan::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-repeat: no-repeat;
+  --a: url(../undangan-digital/themes/rumah-kenari/a/rumpun.webp); --b: url(../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp); --c: url(gambar/untaian-tv.webp); }
+.tm-sudut::before { background-image: var(--a), var(--b), var(--c), var(--c); background-size: auto 44vh, auto 44vh, auto 24vh, auto 24vh;
+  background-position: -2vh calc(100% + 2vh), calc(100% + 2vh) calc(100% + 2vh), -8vh -1vh, calc(100% + 8vh) -1vh; }
+.tm-kanan::before { background-image: var(--b), var(--c); background-size: auto 62vh, auto 27vh; background-position: calc(100% + 1vh) calc(100% + 2vh), calc(100% + 5vh) -1vh; }
+.tm-kenari { display: block; width: 34vh; height: auto; margin: 0 auto; }
+/* tema yang dunianya bukan taman tetap bersih; tema islami tanpa gambar burung */
+:is([data-motif="pixel"], [data-motif="kota-neon"], [data-motif="komik"], [data-motif="bioskop"], [data-motif="vinyl"], [data-motif="strip"], [data-motif="ulang-tahun-anak"], [data-motif="minimal"]) :is(.tm-sudut, .tm-kanan)::before { display: none; }
+:is([data-motif="pixel"], [data-motif="kota-neon"], [data-motif="komik"], [data-motif="bioskop"], [data-motif="vinyl"], [data-motif="strip"], [data-motif="ulang-tahun-anak"], [data-motif="minimal"], [data-motif="islami"], [data-motif="serambi-malam"]) .tm-kenari { display: none; }
+@media (max-aspect-ratio: 4/3) { .tm-sudut::before { background-size: auto 24vh, auto 24vh, auto 12vh, auto 12vh; } .tm-kanan::before { background-size: auto 26vh, auto 13vh; } }

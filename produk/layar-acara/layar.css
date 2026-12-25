@@ -65,13 +65,14 @@ body.mouse { cursor: default; }
 /* ---------- undian doorprize: hadiah di atas, nama pemenang sangat besar ---------- */
 .undian { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 3vh; padding: var(--aman) calc(var(--aman) * 2);
   background: radial-gradient(90vh 70vh at 50% 45%, color-mix(in srgb, var(--aksen) 22%, transparent), transparent 70%), var(--bg); }
-.undian-judul { margin: 0; font: 600 3.6vh/1.2 var(--teks); color: var(--aksen); }
+.undian-judul { margin: 0; font: 600 4.4vh/1.2 var(--teks); color: var(--aksen); }
 .undian-hadiah { margin: 0; font: 500 5vh/1.2 var(--teks); text-wrap: balance; }
 .undian-nama { margin: 0; font: 400 14vh/1.05 var(--judul); text-wrap: balance; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) { .undian-nama.baru { animation: muncul 1.6s cubic-bezier(.16, 1, .3, 1) both; } }
 @keyframes muncul { 0% { opacity: 0; transform: scale(.86); filter: blur(1.2vh); } 60% { opacity: 1; filter: blur(0); } 100% { transform: none; } }
 
 /* ---------- susunan acara: kegiatan berikutnya + hitung mundur besar di kiri, 5 baris susunan di kanan ---------- */
+.susunan.tm-kanan::before { background-size: auto 38vh, auto 24vh; }
 .susunan { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 8vh; align-items: center;
   padding: calc(var(--aman) * 1.4) calc(var(--aman) * 1.8);
   background: radial-gradient(110vh 80vh at 22% 45%, color-mix(in srgb, var(--aksen) 12%, transparent), transparent 70%), var(--bg); }

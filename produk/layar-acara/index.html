@@ -8,13 +8,15 @@
 <meta name="theme-color" content="#1D2742">
 <title>Layar Acara · Dua Kenari</title>
 <link rel="icon" href="../ipadbooth-acara/ikon-dk.svg">
-<link rel="stylesheet" href="layar.css?v=3">
+<link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="layar.css?v=4">
+<link rel="stylesheet" href="../bersama/taman-tv.css?v=1">
 </head>
 <body>
 <!-- Layar Acara: satu halaman layar per acara (proyektor/TV). Alamat: layar-acara/?e=<slug>[&peran=utama][&k=<kode QR digicam>].
      Kru/MC: tombol panah atau clicker presentasi = mode berikut/sebelum, Home = layar tenang, F = layar penuh. -->
 <main id="panggung" aria-live="polite">
-  <section id="diam" class="diam" hidden aria-label="Layar sambutan">
+  <section id="diam" class="diam tm-kanan" hidden aria-label="Layar sambutan">
     <div class="diam-kiri">
       <p id="sapa" class="sapa">Selamat datang di pernikahan</p>
       <h1 id="nama" class="nama"></h1>
@@ -30,12 +32,13 @@
     </figure>
     <p class="merek" aria-label="Atelier Dua Kenari"><span class="dk" aria-hidden="true">dk</span>atelier dua kenari</p>
   </section>
-  <section id="undian" class="undian" hidden aria-label="Undian doorprize">
+  <section id="undian" class="undian tm-sudut" hidden aria-label="Undian doorprize">
+    <img class="tm-kenari" src="../undangan-digital/themes/rumah-kenari/a/kenari.webp" alt="" width="520" height="271">
     <p class="undian-judul">Doorprize</p>
     <p id="undian-hadiah" class="undian-hadiah"></p>
     <p id="undian-nama" class="undian-nama">Siap diundi</p>
   </section>
-  <section id="susunan" class="susunan" hidden aria-label="Susunan acara">
+  <section id="susunan" class="susunan tm-kanan" hidden aria-label="Susunan acara">
     <div class="su-utama">
       <p id="su-label" class="su-label"></p>
       <h2 id="su-judul" class="su-judul"></h2>
@@ -44,7 +47,7 @@
     </div>
     <ol id="su-daftar" class="su-daftar"></ol>
   </section>
-  <section id="angka" class="angka" hidden aria-label="Angka acara">
+  <section id="angka" class="angka tm-sudut" hidden aria-label="Angka acara">
     <p class="angka-judul">Sejauh ini di acara ini</p>
     <ul class="angka-daftar">
       <li data-k="hadir" hidden><b>0</b><span>tamu hadir</span></li>
@@ -53,7 +56,7 @@
     </ul>
     <p id="angka-ajak" class="angka-ajak" hidden>Pindai QR di meja untuk mengirim foto dan ucapan pertama.</p>
   </section>
-  <section id="penutup" class="diam penutup" hidden aria-label="Penutup acara">
+  <section id="penutup" class="diam penutup tm-kanan" hidden aria-label="Penutup acara">
     <div class="diam-kiri">
       <p class="sapa">Terima kasih sudah datang</p>
       <h1 id="pe-nama" class="nama"></h1>
@@ -77,6 +80,6 @@
 <script src="../undangan-digital/config.js"></script>
 <script src="../bersama/tema.js"></script>
 <script src="../undangan-digital/engine/qr.js"></script>
-<script src="layar.js?v=3"></script>
+<script src="layar.js?v=4"></script>
 </body>
 </html>

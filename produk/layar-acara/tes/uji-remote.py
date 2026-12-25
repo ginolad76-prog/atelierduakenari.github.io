@@ -96,3 +96,4 @@ with sync_playwright() as p:
     cek(f'tanpa error JS {layar.err[:1]} {hp.err[:1]}', not layar.err and not hp.err)
     b.close()
 print('SEMUA LOLOS' if all(hasil) else 'ADA YANG GAGAL')
+sys.exit(0 if all(hasil) else 1)  # tanpa ini GitHub mengira lulus walau ada yang gagal

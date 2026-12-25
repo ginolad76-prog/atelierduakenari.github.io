@@ -211,7 +211,8 @@
     if (u.id === undianId) return;
     undianId = u.id;
     $('#undian-hadiah').textContent = u.hadiah;
-    const n = $('#undian-nama'); n.textContent = u.nama; n.classList.remove('baru'); void n.offsetWidth; n.classList.add('baru');
+    const n = $('#undian-nama'); n.textContent = u.nama; n.style.fontSize = u.nama.length > 24 ? '10vh' : ''; // nama panjang tetap di atas tepi bawah
+    n.classList.remove('baru'); void n.offsetWidth; n.classList.add('baru');
   }
   // Ikuti remote: baca keadaan layar tiap 2 detik (10 detik saat tab tersembunyi). Sinyal putus = tetap di mode terakhir.
   async function ikutiRemote() {
@@ -246,7 +247,7 @@
     acara = await muat();
     $('#memuat').hidden = true;
     if (!acara) { $('#memuat').hidden = false; $('#memuat').textContent = slug ? 'Acara belum bisa dimuat. Periksa internet, lalu muat ulang.' : 'Alamat layar belum lengkap: tambahkan ?e=<kode acara>.'; return; }
-    try { window.DK_TEMA?.terapkan(acara.theme || {}); } catch {}
+    try { window.DK_TEMA?.terapkan({ motif: acara.style, ...(acara.theme || {}) }); } catch {}
     isiDiam(acara); isiPenutup(acara);
     daftar = PERAN[peran].filter(ada);
     if (!daftar.length) daftar = ['diam'];

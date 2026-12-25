@@ -93,3 +93,4 @@ with sync_playwright() as p:
     pg3.screenshot(path=f'{OUT}/diam-nama-panjang.png'); pg3.close(); ACARA = asli
     b.close()
 print('SEMUA LOLOS' if all(hasil) else 'ADA YANG GAGAL')
+sys.exit(0 if all(hasil) else 1)  # tanpa ini GitHub mengira lulus walau ada yang gagal
