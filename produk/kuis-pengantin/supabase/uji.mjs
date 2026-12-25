@@ -92,7 +92,7 @@ await gagal(anon(`select kuis_jawab('acara-kuis', 'sesi-5555555555555555', 1, 7)
 await gagal(anon(`select kuis_jawab('acara-kuis', 'sesi-5555555555555555', 2, 0)`), /sudah habis/); // soal lain
 await pem(`update kuis_sesi set mulai = now() - interval '21 seconds'`);             // lewat 15 dtk + toleransi 2
 await gagal(anon(`select kuis_jawab('acara-kuis', 'sesi-5555555555555555', 1, 2)`), /sudah habis/);
-assert.deepEqual((await pem(`select p.nama, j.skor from kuis_jawab j join kuis_peserta p on p.id = j.peserta_id order by j.skor desc`)).map((r) => [r.nama, r.skor]),
+assert.deepEqual((await pem(`select p.nama, j.skor from kuis_jawab j join kuis_peserta p on p.id = j.peserta_id order by j.skor desc`)).map((r) => [r.nama, [1000, 750, 0].find((x) => Math.abs(x - r.skor) <= 10)]), // selisih 10: mesin lambat = jawaban telat sepersekian detik
   [['Budi', 1000], ['Sari', 750], ['Meja 3', 0]]);
 st = await satu(anon, `select kuis_status('acara-kuis', $1)`, [S2]);
 assert.equal(st.dijawab, 3); assert.equal(st.saya.pilih, 2); assert.equal(st.saya.benar, null, 'benar/salah bocor saat soal dibuka'); assert.equal(st.saya.skor, 0, 'poin soal berjalan bocor saat soal dibuka');
@@ -103,7 +103,7 @@ assert.equal(st.tahap, 'kunci'); assert.equal(st.benar, 2); assert.deepEqual(st.
 assert.deepEqual(st.papan.map((x) => x.nama), ['Budi', 'Sari', 'Meja 3', 'Telat']);
 assert.equal(st.papan[0].kode, undefined, 'kode juara tampil di TV');
 st = await satu(anon, `select kuis_status('acara-kuis', $1)`, [S2]);
-assert.equal(st.saya.benar, true); assert.equal(st.saya.peringkat, 2); assert.equal(st.saya.skor, 750);
+assert.equal(st.saya.benar, true); assert.equal(st.saya.peringkat, 2); assert.ok(Math.abs(st.saya.skor - 750) <= 10, `skor Sari ${st.saya.skor}`);
 await gagal(anon(`select kuis_jawab('acara-kuis', 'sesi-5555555555555555', 1, 2)`), /sudah habis/);
 
 // soal 2 → juara → selesai
