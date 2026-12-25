@@ -46,7 +46,7 @@
 
   function tampil() {
     if (ubahNama) return;
-    if (!st) return pesan('Kuis tidak ditemukan', 'Pindai lagi QR kuis di layar TV, atau tanyakan ke kru Dua Kenari.');
+    if (!st) return window.DK_GAGAL($('#isi'), { judul: 'Kuis tidak ditemukan', ket: 'Pindai lagi QR kuis di layar TV, atau tanyakan ke kru Dua Kenari.' });
     if (!st.saya) return formNama();
     const s = st.saya, kunci = [st.tahap, st.soal_ke, s.pilih, s.benar, st.tahap === 'kunci' || st.tahap === 'juara' || st.tahap === 'selesai' ? s.peringkat : ''].join(':');
     $('#skor').hidden = !s.skor; $('#skor').textContent = `${s.skor.toLocaleString('id-ID')} poin`;
@@ -130,7 +130,7 @@
     } catch (e) {
       gagalBeruntun++;
       sinyal.textContent = e.jaringan ? 'Sinyal lemah. Kuis tetap tersambung begitu sinyal kembali.' : e.message; sinyal.hidden = false;
-      if (st === null && !e.jaringan) return pesan('Kuis belum bisa dibuka', e.message);
+      if (st === null && !e.jaringan) return window.DK_GAGAL($('#isi'), { judul: 'Kuis belum bisa dibuka', ket: 'Sebentar ya, lalu coba lagi. Kalau tetap begini, tanyakan ke kru Dua Kenari.', ulang: true });
       if (st === null) return;
     }
     tampil();

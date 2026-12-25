@@ -66,5 +66,5 @@
 
   $('#catatan').hidden = false;
   if (ev.kredit !== false) { $('#ajak').hidden = false; $('#brand').hidden = false; }
-  $('#muat').hidden = true; $('#isi').hidden = false;
+  $('#muat').hidden = true; $('#isi').hidden = $('#taman').hidden = false;
 })();

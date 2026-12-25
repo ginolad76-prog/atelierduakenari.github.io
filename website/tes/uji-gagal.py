@@ -14,11 +14,16 @@ KASUS = [('404', '404.html', None, 'Halaman ini tidak ada', False, True),
   ('digicam putus', P + 'qr-digicam/?e=acara-uji&k=abcdef', 'putus', 'Sinyalnya putus', True, False),
   ('digicam server galat', P + 'qr-digicam/?e=acara-uji&k=abcdef', '503', 'Sinyalnya putus', True, False),
   ('tamu QR salah', P + 'tamu/?e=acara-uji', 'kosong', 'Acaranya tidak ditemukan', False, False),
+  ('nota tautan salah', P + 'pesanan/#t=x', None, 'Tautannya tidak lengkap', False, True),
+  ('nota putus', P + f'pesanan/#t={T}', 'putus', 'Tagihan belum bisa dibuka', True, True),
+  ('nota tidak dikenali', P + f'pesanan/#t={T}', 'kosong', 'Tautan tidak dikenali', False, True),
+  ('kuis ditolak server', P + 'kuis-pengantin/?e=acara-uji', '400', 'Kuis belum bisa dibuka', True, False),
+  ('kuis tidak ada', P + 'kuis-pengantin/?e=acara-uji', 'kosong', 'Kuis tidak ditemukan', False, False),
   ('tamu putus', P + 'tamu/?e=acara-uji', 'putus', 'Sinyalnya putus', True, False)]
 def jawab(jenis):
     def f(r):
         if jenis == 'putus': return r.abort()
-        r.fulfill(status=503 if jenis == '503' else 200, body='x' if jenis == '503' else 'null', content_type='application/json', headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+        r.fulfill(status=int(jenis) if jenis.isdigit() else 200, body='{}' if jenis.isdigit() else 'null', content_type='application/json', headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
     return f
 with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
@@ -36,5 +41,9 @@ with sync_playwright() as p:
         cek(f'{nama}: satu layar, tombol >= 44 px, huruf Kenari, tombol yang tepat, tanpa galat', u2['lebih'] <= 0 and u2['tombol'] >= 44 and u2['teks'] >= 16 and u2['muat'] and 'DM Serif' in u2['huruf'] and (u2['ulang'], u2['wa']) == (ulang, wa) and not galat, (u2, galat))
         if FOTO: FOTO.mkdir(exist_ok=True); pg.screenshot(path=str(FOTO / f'{nama}.png'))
         c.close()
-    b.close()
+    c = b.new_context(viewport={'width': 360, 'height': 780}, reduced_motion='reduce'); pg = c.new_page(); c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body='window.UNDANGAN_CONFIG={};', content_type='text/javascript'))
+    pg.goto(f'{BASE}/{P}tamu/?e=contoh-jawa'); pg.wait_for_selector('#taman', state='visible'); pg.locator('#taman').scroll_into_view_if_needed(); pg.wait_for_timeout(600)
+    cek('Kenangan Saya: empat kartu bergambar, penutup taman, tidak melebar', pg.evaluate("[...document.querySelectorAll('.kartu .gbr, #taman')].every(i => i.naturalWidth > 0 && i.offsetWidth > 0) && document.querySelectorAll('.kartu .gbr').length == 4 && document.documentElement.scrollWidth <= innerWidth"))
+    if FOTO: pg.screenshot(path=str(FOTO / 'kenangan-saya.png'), full_page=True)
+    c.close(); b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)
