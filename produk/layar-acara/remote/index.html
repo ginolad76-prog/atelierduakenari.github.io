@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5E1C26">
 <title>Remote Layar · Dua Kenari</title>
 <link rel="icon" href="../../ipadbooth-acara/ikon-dk.svg">
-<link rel="stylesheet" href="remote.css?v=1">
+<link rel="stylesheet" href="remote.css?v=2">
 </head>
 <body>
 <!-- Remote Layar Acara untuk HP kru/MC: remote/?e=<slug>. Masuk dengan kode perangkat acara dari pemilik (kode QR digicam tidak bisa). -->
@@ -36,6 +36,7 @@
       <label for="hadiah">Hadiah</label>
       <input id="hadiah" maxlength="60" required placeholder="mis. Rice cooker">
       <button class="tombol utama">Tarik pemenang</button>
+      <p id="undi-kabar" class="undi-kabar" role="status"></p>
       <p class="kecil">Hanya tamu yang sudah check-in. Pemenang tidak bisa terpilih lagi. Layar otomatis pindah ke undian.</p>
     </form>
     <div id="pemenang" class="kartu pemenang" hidden>
@@ -49,6 +50,6 @@
   <p id="kabar" class="kabar" role="status" aria-live="polite"></p>
 </main>
 <script src="../../undangan-digital/config.js"></script>
-<script src="remote.js?v=3"></script>
+<script src="remote.js?v=4"></script>
 </body>
 </html>

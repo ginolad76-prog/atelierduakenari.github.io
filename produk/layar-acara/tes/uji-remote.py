@@ -86,7 +86,13 @@ with sync_playwright() as p:
     hp.fill('#hadiah', 'Kipas'); hp.click('#undi button')
     cek('tarik lagi: pemenang berikutnya bukan yang dibatalkan', teks(layar, '#undian-nama', 'Bu Sari'))
     hp.fill('#hadiah', 'Setrika'); hp.click('#undi button')
-    cek('undian habis: pesan jelas di remote', teks(hp, '#kabar', 'habis'))
+    dekat = '''()=>{const t=document.querySelector('#undi button').getBoundingClientRect(),k=[...document.querySelectorAll('#undi [role=status]')].find(e=>e.textContent.includes('habis'));if(!k)return null;const r=k.getBoundingClientRect();return Math.round(r.top-t.bottom)}'''
+    for _ in range(24):
+        jarak = hp.evaluate(dekat)
+        if jarak is not None: break
+        time.sleep(.25)
+    cek(f'undian habis: pesan tepat di bawah tombol Tarik pemenang ({jarak} px)', jarak is not None and 0 <= jarak <= 40)
+    cek('undian habis: pesan terlihat utuh tanpa menggulir', hp.evaluate("()=>{const r=document.querySelector('#undi-kabar').getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight}"))
     pendek = hp.evaluate("[...document.querySelectorAll('button,input')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).map(e=>e.textContent.trim().slice(0,20)||e.id)")
     cek(f'remote: tombol >= 44px {pendek}', not pendek)
     cek('remote: tanpa geser samping', hp.evaluate('document.documentElement.scrollWidth<=innerWidth'))

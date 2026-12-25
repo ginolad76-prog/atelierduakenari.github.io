@@ -499,7 +499,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       $(p).hidden = !on;
       if (on) $(`#t-${t}`).scrollIntoView({ block: 'nearest', inline: 'center' }); // small phones: the chosen tab never hides off the edge
     }
-    $('#remah-nama').textContent = sedang ? `${nama(sedang)} › ${{ pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', tema: 'Tema', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link', riwayat: 'Riwayat' }[id]}` : 'Acara baru';
+    $('#remah-nama').textContent = sedang ? { pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', tema: 'Tema', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link', riwayat: 'Riwayat' }[id] : 'Acara baru' /* nama acara sudah jadi judul di bawahnya */;
     clearInterval(ulang);
     if (id === 'isi' && sedang) window.DK_ISI?.muat(sedang);
     if (id === 'tamu' && sedang) window.DK_TAMU?.muat(sedang);

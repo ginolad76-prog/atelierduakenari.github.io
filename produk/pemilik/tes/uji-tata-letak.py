@@ -127,6 +127,12 @@ with sync_playwright() as p:
     cek('acara baru: tidak ada tulisan ke server', not TULIS)
     cek(f'tanpa error JS {pg.err[:1]}', not pg.err)
     pg.close()
+    EVS[0]['config']['names'] = ['Muhammad Rizky Ramadhan', 'Putri Ayu Lestari Ningsih']
+    pg = buka(b, 320, 640, '#acara/rina-budi/pantau')
+    n = pg.evaluate("()=>[...document.querySelectorAll('.remah,h1')].filter(e=>e.checkVisibility()&&e.textContent.includes('Muhammad Rizky')).length")
+    cek(f'320: nama acara di kepala halaman cukup sekali ({n})', n == 1)
+    cek('320: petunjuk posisi tetap menyebut tab', 'Pantau' in pg.locator('.remah >> visible=true').inner_text())
+    pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos')
 sys.exit(0 if all(hasil) else 1)

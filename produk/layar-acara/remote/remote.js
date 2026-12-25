@@ -19,6 +19,7 @@
     return j;
   }
   const kabar = (t) => { $('#kabar').textContent = t; };
+  const kabarUndi = (t, gagal) => { $('#undi-kabar').textContent = t; $('#undi-kabar').classList.toggle('gagal', !!gagal); if (t) $('#undi-kabar').scrollIntoView({ block: 'nearest' }); }; // tepat di bawah tombol Tarik pemenang
   const tersedia = (m) => m === 'diam' || m === 'undian' || m === 'penutup' || m === 'angka' || (m === 'susunan' && adaSusunan) || (m === 'digicam' && paket['qr-digicam']) || (m === 'bukutamu' && paket['buku-tamu-digital']) || (m === 'kuis' && paket['kuis-pengantin']);
   const kini = (p) => keadaan.find((k) => k.peran === p);
 
@@ -68,20 +69,20 @@
   $('#tenang').onclick = (ev) => kirim('semua', 'diam', ev.currentTarget); // kirim() menyimpan tombol sebelum await
   $('#undi').onsubmit = async (ev) => {
     ev.preventDefault();
-    const b = ev.submitter; b?.classList.add('sibuk');
+    const b = ev.submitter; b?.classList.add('sibuk'); kabarUndi('');
     try {
       const w = await rpc('undian_tarik', { p_slug: slug, p_code: kode, p_hadiah: $('#hadiah').value.trim() });
-      kabar(`Pemenang ${w.hadiah}: ${w.nama}. Sisa tamu yang bisa diundi: ${w.sisa}.`);
+      kabarUndi(`Pemenang ${w.hadiah}: ${w.nama}. Sisa tamu yang bisa diundi: ${w.sisa}.`);
       $('#hadiah').value = '';
       await kirim('semua', 'undian');
-    } catch (e) { kabar(e.message); } finally { b?.classList.remove('sibuk'); }
+    } catch (e) { kabarUndi(e.message, true); } finally { b?.classList.remove('sibuk'); }
   };
   $('#batal').onclick = async (ev) => {
     const b = ev.currentTarget; // currentTarget kosong setelah await: simpan dulu
     if (!undian || !confirm(`Batalkan pemenang ${undian.nama}? Orang ini tidak akan diundi lagi.`)) return;
     b.classList.add('sibuk');
-    try { await rpc('undian_batal', { p_slug: slug, p_code: kode, p_id: undian.id }); kabar('Pemenang dibatalkan. Tarik lagi untuk hadiah yang sama.'); terima(await rpc('layar_baca', { p_slug: slug })); }
-    catch (e) { kabar(e.message); } finally { b.classList.remove('sibuk'); }
+    try { await rpc('undian_batal', { p_slug: slug, p_code: kode, p_id: undian.id }); kabarUndi('Pemenang dibatalkan. Tarik lagi untuk hadiah yang sama.'); terima(await rpc('layar_baca', { p_slug: slug })); }
+    catch (e) { kabarUndi(e.message, true); } finally { b.classList.remove('sibuk'); }
   };
   $('#keluar').onclick = () => { try { localStorage.removeItem(KUNCI); } catch {} location.reload(); };
 

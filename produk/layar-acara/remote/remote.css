@@ -30,6 +30,9 @@ input:focus-visible, button:focus-visible { outline: 3px solid var(--emas); outl
 .pemenang { margin-top: .6rem; }
 .p-nama { margin: 0; font: 400 1.7rem/1.2 'DM Serif Display', Georgia, serif; color: var(--marun); overflow-wrap: anywhere; }
 .pemenang p { margin: 0; }
+.undi-kabar { margin: 0; font-weight: 500; scroll-margin: 1.5rem; }
+.undi-kabar:empty { display: none; }
+.undi-kabar.gagal { color: var(--merah); }
 .salah { margin: 0; color: var(--merah); font-weight: 500; }
 .kabar { min-height: 1.5em; margin: 1rem 0 0; color: var(--pudar); }
 @media (prefers-reduced-motion: reduce) { .tombol:active { transform: none; } }
