@@ -86,7 +86,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .garis { height: 3px; margin: 8px 0 2px; border-radius: 2px; background: var(--garis); overflow: hidden; }
 .garis span { display: block; height: 100%; background: var(--tema-aksen); transform: scaleX(0); transform-origin: left; }
 .daftar li { transition: background-color .2s; border-radius: 6px; }
-.daftar li.aktif { background: color-mix(in srgb, var(--tema-aksen) 10%, transparent); box-shadow: inset 3px 0 0 var(--tema-aksen); }
+.daftar li.aktif { background: var(--tema-kartu); box-shadow: inset 3px 0 0 var(--tema-aksen); }
 .daftar li.aktif button { padding-left: 12px; }
 @media (hover: hover) { .daftar li:not(.aktif):hover { background: color-mix(in srgb, var(--tema-fg) 5%, transparent); } }
 .sampul:not([aria-busy]) > :is(.kepala, .dek, .liner) { animation: tamu-masuk .52s cubic-bezier(.2, .8, .2, 1) backwards; }
