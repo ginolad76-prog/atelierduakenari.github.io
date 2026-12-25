@@ -42,7 +42,7 @@ jobs:
             produk/qr-digicam/supabase/tes/uji.mjs \
             produk/telepon-pesan-suara/supabase/tes/uji.mjs produk/telepon-pesan-suara/supabase/tes/uji-zip.mjs produk/telepon-pesan-suara/tes/uji-gagang.mjs \
             produk/vinyl-player/bersama/uji-album.mjs produk/vinyl-player/channel/uji-channel.mjs produk/vinyl-player/supabase/tes/uji.mjs \
-            supabase/uji.mjs supabase/uji-usaha.mjs supabase/pindah/uji-pindah.mjs 2>&1 | tee /tmp/db.txt
+            supabase/uji.mjs supabase/uji-usaha.mjs supabase/pindah/uji-pindah.mjs supabase/cadangan/uji-cadangan.mjs 2>&1 | tee /tmp/db.txt
       - name: Ringkasan gagal (anotasi)
         if: failure()
         run: |

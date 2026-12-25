@@ -1,0 +1,36 @@
+# Cadangan malam database Kenari: dibaca saja, dikunci (AES-256), dicoba dibuka lagi, lalu disimpan 90 hari.
+# MERAH bila kunci belum diisi, ada tabel yang tidak lengkap, atau isinya kosong (GitHub mengirim email).
+# Secret yang diisi pemilik: KENARI_SECRET dan BACKUP_SANDI. Langkah isi & pulihkan: supabase/cadangan/README.md
+name: Cadangan
+on:
+  schedule:
+    - cron: "17 17 * * *" # tiap hari 01.17 WITA
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kenari:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ambil, kunci, coba buka
+        env:
+          KENARI_URL: https://trqjrhgtvvfviwcdhccp.supabase.co
+          KENARI_SECRET: ${{ secrets.KENARI_SECRET }}
+          BACKUP_SANDI: ${{ secrets.BACKUP_SANDI }}
+        run: |
+          mkdir "$RUNNER_TEMP/keluar"
+          node supabase/cadangan/cadangan.mjs ambil "$RUNNER_TEMP/keluar"
+      - name: Simpan 90 hari
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadangan-kenari-${{ github.run_number }}
+          path: ${{ runner.temp }}/keluar/*.enc
+          retention-days: 90
+          if-no-files-found: error
