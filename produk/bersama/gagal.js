@@ -1,0 +1,15 @@
+/* Layar gagal bersama. Pakai: DK_GAGAL(wadah, { judul, ket, ulang: true, wa: 'teks chat' }). Butuh gagal.css (dan huruf/huruf.css).
+   ulang = tombol muat ulang; wa = tombol WhatsApp atelier, hanya untuk halaman pengantin/klien (tamu diarahkan ke kru). */
+(() => {
+  const AKAR = new URL('.', document.currentScript.src).href;
+  const el = (t, a, isi = '') => Object.assign(document.createElement(t), a, { textContent: isi });
+  window.DK_GAGAL = (wadah, { judul, ket, ulang, wa }) => {
+    const k = el('section', { className: 'dk-gagal' }), t = el('div', {});
+    k.setAttribute('role', 'alert');
+    k.append(el('img', { src: `${AKAR}gagal.webp`, alt: '', width: 900, height: 473 }), el('h1', {}, judul), el('p', {}, ket));
+    if (ulang) t.append(el('button', { type: 'button', onclick: () => location.reload() }, 'Coba lagi'));
+    if (wa) t.append(el('a', { href: `https://wa.me/6285609299888?text=${encodeURIComponent(wa)}`, target: '_blank', rel: 'noopener' }, 'Tanya lewat WhatsApp'));
+    if (t.children.length) k.append(t);
+    wadah.replaceChildren(k);
+  };
+})();

@@ -320,6 +320,8 @@
 
   function setFramed(on) { framed = on; $('#frame-btn').setAttribute('aria-pressed', on); }
 
+  function gagal(judul, ket, ulang) { window.DK_GAGAL($('#gagal'), { judul, ket, ulang }); show('error'); }
+
   async function init() {
     try {
       if (!/^[a-z0-9-]{3,60}$/.test(slug)) throw new Error('slug');
@@ -328,6 +330,7 @@
         const r = await fetch(`${CFG.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/get_event`, { method: 'POST',
           headers: { ...CFG.SKEMA, apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p_slug: slug, p_code: null }) });
+        if (r.status >= 500) throw new TypeError('putus');
         ev = r.ok ? await r.json() : null;
         if (!ev) throw new Error('404');
       }
@@ -339,15 +342,15 @@
         ev = await r.json();
       }
     } catch (e) {
-      if (e.message === 'kode') { $('#error p').textContent = 'QR ini tidak lengkap. Pindai lagi QR yang ada di meja.'; }
-      show('error'); return;
+      if (e instanceof TypeError) gagal('Sinyalnya putus', 'Kameranya belum bisa dibuka. Periksa internet, lalu coba lagi.', true);
+      else if (e.message === 'kode') gagal('QR-nya tidak lengkap', 'Pindai lagi QR yang ada di meja.');
+      else gagal('QR tidak dikenali', 'Minta kru memeriksa QR di meja.');
+      return;
     }
 
     await applyTheme();
     if (!['album', 'album-tv'].includes(paket())) {
-      $('#error h1').textContent = 'Kamera acara belum aktif';
-      $('#error p').textContent = 'Layanan kamera belum termasuk paket acara ini. Hubungi panitia acara.';
-      show('error'); return;
+      return gagal('Kamera acara belum aktif', 'Layanan kamera belum termasuk paket acara ini. Tanyakan ke panitia acara.');
     }
     if (TEST) { // mockup: pilih contoh acara untuk melihat kamera mengikuti tema tiap undangan
       const pick = $('#contoh-pick');
