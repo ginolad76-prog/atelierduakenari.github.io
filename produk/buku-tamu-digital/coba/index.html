@@ -22,7 +22,7 @@
 body{margin:0;background:#1F1416;color:var(--krem);font:16px/1.5 'Jost',system-ui,sans-serif;min-height:100svh}
 header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 20px;background:var(--marun)}
 header h1{margin:0;font:400 24px/1.1 'DM Serif Display',Georgia,serif;margin-right:auto}
-header h1 small{display:block;font:600 12px/1.4 'Jost',sans-serif;letter-spacing:.14em;color:var(--emas)}
+header h1 small{display:block;font:600 14px/1.4 'Jost',sans-serif;letter-spacing:.14em;color:var(--emas);margin-bottom:8px}
 label{font-size:14px;color:#E9DCC4}
 select,button,a.b{font:600 15px 'Jost',sans-serif;min-height:44px;border-radius:999px;padding:8px 16px;border:1.5px solid var(--emas);background:transparent;color:var(--krem);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 select{background:#3A1C22}
@@ -40,9 +40,9 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
 .links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 20px 32px}
 .note{max-width:900px;margin:0 auto 32px;padding:0 20px;color:#D9C9AE;font-size:14px;text-align:center}
 .seg{display:inline-flex;border:1.5px solid var(--emas);border-radius:999px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-height:40px;padding:6px 14px;font-size:14px}
+.seg button{border:0;border-radius:0;min-height:44px;padding:6px 14px;font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--emas);color:var(--marun)}
-.tag{font:600 12px 'Jost',sans-serif;letter-spacing:.14em;background:var(--emas);color:var(--marun);border-radius:99px;padding:3px 9px;vertical-align:middle}
+.tag{font:600 14px 'Jost',sans-serif;letter-spacing:.14em;background:var(--emas);color:var(--marun);border-radius:99px;padding:3px 9px;vertical-align:middle}
 @media (max-width:860px){.stage{grid-template-columns:1fr}.tv-frame{box-shadow:0 0 0 6px #0B0B0C}}
 </style>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
@@ -76,7 +76,7 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
       <button type="button" data-hp="tulis" aria-pressed="true">QR buku tamu</button>
       <button type="button" data-hp="undangan" aria-pressed="false">Undangan digital</button>
     </div>
-    <p class="cap" id="hp-cap">Tamu memindai QR di TV atau meja tamu.<br>Tulis ucapan di sini, lalu lihat ucapan itu muncul di TV.</p>
+    <p class="cap" id="hp-cap">Tamu memindai QR di TV atau meja tamu.<br>Tulis ucapan di sini, lalu lihat ucapan itu muncul di&nbsp;TV.</p>
   </section>
 </main>
 
@@ -111,8 +111,8 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
     $('#tv').src = `../tv/index.html?e=${e}&demo=1&mode=${m}&auto=1`;
     $('#hp').src = hp === 'undangan' ? `../../undangan-digital/u/index.html?e=${e}&u=k7x2` : `../tulis/index.html?e=${e}&demo=1`;
     $('#hp-cap').innerHTML = hp === 'undangan'
-      ? 'Undangan digital milik tamu. Di acara kalian nanti,<br>ucapan dari undangan juga muncul di TV.'
-      : 'Tamu memindai QR di TV atau meja tamu.<br>Tulis ucapan di sini, lalu lihat ucapan itu muncul di TV.';
+      ? 'Undangan digital milik tamu. Di acara kalian nanti,<br>ucapan dari undangan juga muncul di&nbsp;TV.'
+      : 'Tamu memindai QR di TV atau meja tamu.<br>Tulis ucapan di sini, lalu lihat ucapan itu muncul di&nbsp;TV.';
     $('#l-mod').href = `../moderasi/index.html?e=${e}&demo=1&k=demo`;
     $('#l-buku').href = `../buku/index.html?e=${e}&demo=1&k=demo`;
     $('#l-poster').href = `../poster/index.html?e=${e}&demo=1&k=demo`;
