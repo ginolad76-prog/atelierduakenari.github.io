@@ -44,6 +44,9 @@
   // DEMO: undangan-digital/events/<slug>.json. LIVE (langkah 2): RPC get_event dari tabel events yang sama.
   const U = '../undangan-digital/';
 
+  // Pesan mentah browser ("Failed to fetch") dan kode HTTP tidak pernah ditampilkan ke tamu atau kru.
+  const sebab = (e, luring) => (!navigator.onLine ? luring : e instanceof TypeError || /^HTTP \d/.test(e.message) ? 'Sambungan ke server sedang putus. Tunggu sebentar, lalu coba lagi.' : e.message);
+
   async function loadEvent() {
     show('loading');
     try {
@@ -55,7 +58,7 @@
     } catch (e) {
       try { ev = JSON.parse(store.get('acara')); } catch { ev = null; }
       if (!ev) {
-        $('#fail-msg').textContent = navigator.onLine ? e.message : 'Tablet sedang offline dan data acara belum pernah dimuat. Sambungkan internet sekali, lalu coba lagi.';
+        $('#fail-msg').textContent = sebab(e, 'Tablet sedang offline dan data acara belum pernah dimuat. Sambungkan internet sekali, lalu coba lagi.');
         return show('fail');
       }
     }
@@ -634,7 +637,7 @@
       const ok = await rpc('audio_device_ok', { p_slug: slug, p_device_code: code }).catch((x) => (/audio_device_ok/.test(x.message) ? true : Promise.reject(x)));
       if (!ok) throw new Error('Kode salah, sudah dicabut, atau acara belum live.');
       store.set('kode', code); store.set('contoh', '0'); $('#setup-msg').textContent = ''; show('idle'); refreshQueue(); kirim();
-    } catch (err) { $('#setup-msg').textContent = navigator.onLine ? err.message : 'Butuh internet untuk memeriksa kode.'; }
+    } catch (err) { $('#setup-msg').textContent = sebab(err, 'Butuh internet untuk memeriksa kode.'); }
   };
 
   // ---------- Menu kru (FITUR-200 no. 17, 74, 82, 83): dibuka dari tombol status; mode live minta kode perangkat ----------
