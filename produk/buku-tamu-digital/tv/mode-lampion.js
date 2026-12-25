@@ -70,7 +70,14 @@
       heroes.push({ id: w.id, x: W * (0.2 + Math.random() * 0.14), y: H + 60, v: 46 * H / 720, ph: Math.random() * 6 });
       if (!ids.includes(w.id)) { ids.push(w.id); if (ids.length > 1000) ids.shift(); fill(); }
     }
-    const draw = (s, x, y, a) => { ctx.globalAlpha = a; ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); };
+    // Lampion meredup di dekat nama pengantin supaya namanya selalu terbaca.
+    let nama = null;
+    const redup = (s, x, y) => {
+      if (!nama) return 1;
+      const jauh = Math.hypot(Math.max(0, x - nama.x), Math.max(0, y - nama.y)) - s.width / 4;
+      return Math.min(1, Math.max(0.12, jauh / (H * 0.1)));
+    };
+    const draw = (s, x, y, a) => { ctx.globalAlpha = a * redup(s, x, y); ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); };
 
     return {
       cardSide: 'right',
@@ -91,6 +98,8 @@
       },
       frame(dt, t) {
         ctx.globalAlpha = 1; ctx.drawImage(sky, 0, 0);
+        const b = document.querySelector('#head')?.getBoundingClientRect();
+        nama = b?.width ? { x: b.right * W / innerWidth, y: b.bottom * H / innerHeight } : null;
         const k = this.calm ? 0.25 : 1;   // kurangi gerakan: naik jauh lebih pelan
         for (const l of lamps) {
           l.y -= l.v * dt * k;
