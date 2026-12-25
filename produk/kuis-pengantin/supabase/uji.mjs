@@ -95,7 +95,7 @@ await gagal(anon(`select kuis_jawab('acara-kuis', 'sesi-5555555555555555', 1, 2)
 assert.deepEqual((await pem(`select p.nama, j.skor from kuis_jawab j join kuis_peserta p on p.id = j.peserta_id order by j.skor desc`)).map((r) => [r.nama, r.skor]),
   [['Budi', 1000], ['Sari', 750], ['Meja 3', 0]]);
 st = await satu(anon, `select kuis_status('acara-kuis', $1)`, [S2]);
-assert.equal(st.dijawab, 3); assert.equal(st.saya.pilih, 2); assert.equal(st.saya.benar, null, 'benar/salah bocor saat soal dibuka');
+assert.equal(st.dijawab, 3); assert.equal(st.saya.pilih, 2); assert.equal(st.saya.benar, null, 'benar/salah bocor saat soal dibuka'); assert.equal(st.saya.skor, 0, 'poin soal berjalan bocor saat soal dibuka');
 
 // kunci: jawaban benar, hitungan per pilihan, 5 besar, peringkat saya
 st = await satu(anon, `select kuis_maju('acara-kuis', $1, 'soal:1')`, [kode]);

@@ -140,7 +140,7 @@ begin
       r := r || jsonb_build_object('saya', jsonb_build_object('nama', me.nama, 'kode', me.kode,
         'pilih', (select pilih from kuis_jawab where peserta_id = me.id and soal_ke = s.soal_ke),
         'benar', case when s.tahap <> 'soal' then (select benar from kuis_jawab where peserta_id = me.id and soal_ke = s.soal_ke) end,
-        'skor', (select coalesce(sum(skor), 0) from kuis_jawab where peserta_id = me.id),
+        'skor', (select coalesce(sum(skor), 0) from kuis_jawab where peserta_id = me.id and not (s.tahap = 'soal' and soal_ke = s.soal_ke)),
         'peringkat', case when s.tahap <> 'soal' then (select count(*) + 1 from (
             select p.id, p.dibuat, coalesce(sum(j.skor), 0) t from kuis_peserta p left join kuis_jawab j on j.peserta_id = p.id
             where p.event_id = v group by p.id) o
