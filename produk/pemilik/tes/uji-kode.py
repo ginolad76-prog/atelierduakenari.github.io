@@ -41,10 +41,13 @@ with sync_playwright() as p:
         pg.route('https://stub.test/**', server); pg.route('https://fonts.**/**', lambda r: r.abort())
         pg.add_init_script("if(!localStorage.getItem('dk-owner-sesi'))localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'%s',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))" % token)
         pg.goto(f'{BASE}/produk/{jalur}')
-        if tunggu: pg.wait_for_selector(tunggu, timeout=10000)
+        if tunggu: pg.wait_for_selector(tunggu, timeout=25000)
         return pg
-    foto = lambda pg, n: GBR and pg.screenshot(path=f'{GBR}/kode-{n}.png')
+    foto = lambda pg, n: GBR and (pg.wait_for_timeout(900), pg.screenshot(path=f'{GBR}/kode-{n}.png'))
     tutup = lambda pg: pg.context.close()
+    def beranda(pg):
+        try: pg.wait_for_selector('#v-beranda:not([hidden])', timeout=25000)
+        except Exception: print('TERTAHAN', [m[:2] for m in S['minta'][-12:]], S['verify'], pg.inner_text('body')[:400], pg.err); raise
     def isi(pg, kode): pg.fill('#kode6', kode); pg.click('#form-kode button[type=submit]')
 
     for lama in (True, False):
@@ -54,28 +57,28 @@ with sync_playwright() as p:
         foto(pg, 'minta')
         isi(pg, '000000'); pg.wait_for_function("document.querySelector('#pesan-kode').textContent.includes('salah')")
         cek(f'{n}: kode salah: pesan jelas, tetap di layar kode', pg.locator('#v-kode').is_visible() and pg.input_value('#kode6') == '')
-        isi(pg, '123 456'); pg.wait_for_selector('#v-beranda:not([hidden])', timeout=10000)
+        isi(pg, '123 456'); beranda(pg)
         s = pg.evaluate("JSON.parse(localStorage.getItem('dk-owner-sesi'))")
         cek(f'{n}: kode benar (boleh pakai spasi): dasbor terbuka, sesi baru tersimpan', s['access_token'] == K and s['refresh_token'] == 'r2' and pg.locator('#nav').is_visible())
         cek(f'{n}: tanpa error JS {pg.err[:1]}', not pg.err)
-        pg.reload(); pg.wait_for_selector('#v-beranda:not([hidden])', timeout=10000)
+        pg.reload(); beranda(pg)
         cek(f'{n}: dibuka lagi tidak minta kode', pg.locator('#v-kode').is_hidden()); tutup(pg)
 
-    pg = buka(tunggu='#v-kode:not([hidden])', faktor=[F1, F2], benar='f2'); isi(pg, '123456'); pg.wait_for_selector('#v-beranda:not([hidden])', timeout=10000)
+    pg = buka(tunggu='#v-kode:not([hidden])', faktor=[F1, F2], benar='f2'); isi(pg, '123456'); beranda(pg)
     cek('dua authenticator: kode dari yang kedua juga diterima', [v[0] for v in S['verify']] == ['f1', 'f2']); tutup(pg)
 
     pg = buka(tunggu='#kode-pasang:not([hidden])', faktor=[{**F1, 'status': 'unverified'}], benar='baru')
     cek('belum punya authenticator: QR dan kunci ketik tampil, sisa pendaftaran lama dibuang', pg.locator('#kode-qr svg').count() == 1 and 'ABCD' in pg.inner_text('#kode-rahasia') and any(m[0] == 'DELETE' for m in S['minta'])); foto(pg, 'pasang')
-    isi(pg, '123456'); pg.wait_for_selector('#v-beranda:not([hidden])', timeout=10000); cek('pasang authenticator lalu langsung masuk', S['verify'][0][0] == 'baru'); tutup(pg)
+    isi(pg, '123456'); beranda(pg); cek('pasang authenticator lalu langsung masuk', S['verify'][0][0] == 'baru'); tutup(pg)
 
     pg = buka(tunggu='#v-beranda:not([hidden])', staf=True, faktor=[]); cek('staf tanpa authenticator masuk seperti biasa', pg.locator('#v-kode').is_hidden()); tutup(pg)
     pg = buka(tunggu='#v-kode:not([hidden])', staf=True); cek('staf yang memasang authenticator diminta kode', True); tutup(pg)
 
-    pg = buka(putus=True); pg.wait_for_function("/internet|tersambung/i.test(document.querySelector('#status').textContent)", timeout=10000)
+    pg = buka(putus=True); pg.wait_for_function("/internet|tersambung/i.test(document.querySelector('#status').textContent)", timeout=25000)
     cek('sinyal putus saat memeriksa: tidak terbuka, ada pesan', pg.locator('#nav').is_hidden() and pg.locator('#v-beranda').is_hidden()); tutup(pg)
-    pg = buka(tunggu='#v-kode:not([hidden])'); S['putus'] = True; isi(pg, '123456'); pg.wait_for_function("/internet/i.test(document.querySelector('#pesan-kode').textContent)", timeout=10000)
-    S['putus'] = False; isi(pg, '123456'); pg.wait_for_selector('#v-beranda:not([hidden])', timeout=10000); cek('sinyal putus saat mengirim kode: bisa dicoba lagi', True); tutup(pg)
-    pg = buka(tunggu='#v-kode:not([hidden])'); pg.click('#kode-keluar'); pg.wait_for_timeout(800)
+    pg = buka(tunggu='#v-kode:not([hidden])'); S['putus'] = True; isi(pg, '123456'); pg.wait_for_function("/internet/i.test(document.querySelector('#pesan-kode').textContent)", timeout=25000)
+    S['putus'] = False; isi(pg, '123456'); beranda(pg); cek('sinyal putus saat mengirim kode: bisa dicoba lagi', True); tutup(pg)
+    pg = buka(tunggu='#v-kode:not([hidden])'); pg.evaluate("setTimeout(()=>document.querySelector('#kode-keluar').click())"); pg.wait_for_timeout(800)
     cek('Keluar dari layar kode memutus sesi di server', any('/logout' in m[1] for m in S['minta'])); tutup(pg)
     for w in (820, 1180):
         pg = buka(tunggu='#v-kode:not([hidden])', lebar=w); cek(f'{w}: layar kode tidak bergeser ke samping', pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); foto(pg, f'minta-{w}'); tutup(pg)

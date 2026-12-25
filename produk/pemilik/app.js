@@ -142,7 +142,7 @@
         }
         if (!j) throw galat;
         simpanSesi(j);
-        await mulai();
+        location.reload(); // sama seperti sesudah password: dasbor dimulai bersih dengan sesi baru
       } catch (err) {
         pesan.textContent = err.status === 429 ? 'Terlalu sering mencoba. Tunggu 1 menit, lalu coba lagi.'
           : err.status === 422 || err.status === 400 ? 'Kode salah atau sudah lewat. Ketik kode terbaru di aplikasi.'
