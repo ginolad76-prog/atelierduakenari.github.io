@@ -447,9 +447,10 @@ window.BT = (() => {
       // Tamu undangan yang sudah tercatat (DEMO) supaya pencarian menandai "sudah hadir".
       demoHadir() { return store.get(K.meja, []).filter((x) => x.code).map((x) => x.code); },
       antre: {
-        simpan: (v) => idb.set(`antre-meja:${slug}:${v.id}`, v),
-        list: async () => { const ks = await idb.keys(`antre-meja:${slug}:`); return (await Promise.all(ks.map((k) => idb.get(k)))).filter(Boolean).sort((a, b) => a.t - b.t); },
-        selesai: (v) => idb.del(`antre-meja:${slug}:${v.id}`),
+        // satu kunci per Simpan: hadiah susulan untuk tamu yang sama tidak menimpa catatan yang belum terkirim
+        simpan: (v) => idb.set(v.k ||= `antre-meja:${slug}:${v.id}:${v.t}`, v),
+        list: async () => { const ks = await idb.keys(`antre-meja:${slug}:`); return (await Promise.all(ks.map(async (k) => { const v = await idb.get(k); return v && { ...v, k }; }))).filter(Boolean).sort((a, b) => a.t - b.t); },
+        selesai: (v) => idb.del(v.k),
       },
       // Rekap untuk pengantin (kode moderasi). Foto hadiah diberi link lihat sementara.
       async rekap() {
@@ -511,6 +512,13 @@ window.BT = (() => {
       const u = new URL(`../${page}/index.html`, location.href);
       u.search = new URLSearchParams({ e: slug, ...params, ...(demoParam ? { demo: '1' } : {}) }).toString();
       return u.href;
+    },
+    // Unduh tabel sebagai CSV (rekap dan catatan HP meja).
+    unduhCsv(nama, baris) {
+      const sel = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* Excel runs a name typed as =FORMULA(...) */ return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+      const csv = '﻿' + baris.map((r) => r.map(sel).join(',')).join('\r\n');   // BOM: Excel membaca huruf Indonesia dengan benar
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: nama });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     },
     fmt(iso, opt) { return new Intl.DateTimeFormat('id-ID', { timeZone: ev?.timezone || 'Asia/Makassar', ...opt }).format(new Date(iso)); },
   };

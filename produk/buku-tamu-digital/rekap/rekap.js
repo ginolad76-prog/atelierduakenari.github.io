@@ -64,13 +64,10 @@
 
   // ---------- CSV: satu baris per hadiah (tamu tanpa hadiah tetap satu baris) ----------
   $('#csv').onclick = () => {
-    const sel = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* Excel runs a name typed as =FORMULA(...) */ return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const kepala = ['Nama', 'Undangan', 'Pihak', 'Asal/Grup', 'Jumlah orang', 'Jam datang', 'Pos', 'Nomor stempel', 'Jenis hadiah', 'Catatan', ...(data.catat_nominal ? ['Nominal'] : []), 'Perangkat'];
     const baris = T.flatMap((t) => (t.hadiah.length ? t.hadiah : [null]).map((h) => [t.nama, t.undangan ? 'ya' : t.izin ? 'diizinkan tuan rumah' : 'tidak', PIHAK[t.pihak] || '', ASAL[t.asal] || t.grup || '', t.pax || 1,
       BT.fmt(t.at, { dateStyle: 'short', timeStyle: 'short' }), t.pos || '', h?.nomor || '', h ? JENIS[h.jenis] : '', h?.catatan || '', ...(data.catat_nominal ? [h?.nominal ?? ''] : []), t.perangkat || '']));
-    const csv = '﻿' + [kepala, ...baris].map((r) => r.map(sel).join(',')).join('\r\n');   // BOM: Excel membaca huruf Indonesia dengan benar
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: `tamu-hadiah-${BT.slug}.csv` });
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    BT.unduhCsv(`tamu-hadiah-${BT.slug}.csv`, [kepala, ...baris]);
   };
   $('#pdf').onclick = () => print();
 })();

@@ -42,7 +42,10 @@
       <div><dt>Hadiah</dt><dd id="n-hadiah">0</dd></div>
     </dl>
   </header>
-  <p class="mj-antre" id="antre" role="status" hidden></p>
+  <div class="mj-antre" id="antre" hidden>
+    <p id="antre-p" role="status"></p>
+    <div class="mj-antre-aksi" id="antre-aksi"><button class="btn" type="button" id="kirim-lagi">Coba kirim lagi</button><button class="btn" type="button" id="unduh-antre">Unduh catatan HP ini</button></div>
+  </div>
 
   <!-- 0. HP usher dari QR pos: daftar, tunggu persetujuan pemilik -->
   <section id="s-hp" class="mj-hp" hidden>
@@ -75,6 +78,7 @@
       <h2 id="baru-h">Baru tercatat di tablet ini</h2>
       <ul id="baru"></ul>
     </section>
+    <button class="btn" type="button" id="unduh-catatan" hidden>Unduh catatan HP ini</button>
   </section>
 
   <!-- 2. tamu + jumlah orang + hadiah -->

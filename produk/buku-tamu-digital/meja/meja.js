@@ -96,6 +96,7 @@
     $('#baru').innerHTML = baru.map((r) => `<li><button type="button" data-id="${r.id}"><span>${BT.esc(r.nama)}</span>
       <span class="tag">${r.pax} orang · ${r.n ? `${r.n} hadiah` : 'tanpa hadiah'}</span></button></li>`).join('')
       || '<li class="muted">Belum ada tamu. Cari nama tamu atau tambah tamu tanpa undangan.</li>';
+    $('#unduh-catatan').hidden = !l.length;
   }
   angka();
   $('#baru').addEventListener('click', (e) => {
@@ -231,6 +232,8 @@
     let nama = cur.nama, offline = false, r = null;
     try {
       await BT.meja.antre.simpan(v);
+      // catatan lama tamu ini yang belum terkirim ikut jumlah orang terbaru, supaya tidak menimpanya saat terkirim belakangan
+      for (const x of await BT.meja.antre.list()) if (x.id === v.id && x.k !== v.k) await BT.meja.antre.simpan({ ...x, pax: v.pax, pihak: v.pihak || x.pihak });
       r = await BT.meja.kirim(v);
       await BT.meja.antre.selesai(v); nama = r?.name || nama;
     } catch (x) {
@@ -264,24 +267,47 @@
   }
 
   // ---------- antrean offline ----------
-  let kirimJalan = false;
-  async function flush() {
-    if (kirimJalan || !navigator.onLine) return; kirimJalan = true;
+  let jalan;
+  const flush = () => (jalan ||= kirimAntre().finally(() => { jalan = null; }));
+  async function kirimAntre() {
     try {
+      if (!navigator.onLine) return;
       for (const v of await BT.meja.antre.list()) {
         if (v.gagal) continue;
         try { const r = await BT.meja.kirim(v); await BT.meja.antre.selesai(v); if (r?.name) { const l = log(); if (l[v.id]) { l[v.id].nama = r.name; BT.store.set(LOG, l); } } }
         catch (x) { if (net(x)) break; v.gagal = pesan(x); await BT.meja.antre.simpan(v); }
       }
-    } finally { kirimJalan = false; antrean(); angka(); }
+    } finally { await antrean(); angka(); }
   }
   async function antrean() {
-    const l = await BT.meja.antre.list(), gagal = l.filter((v) => v.gagal).length, tunggu = l.length - gagal;
-    const el = $('#antre');
-    el.hidden = !l.length; el.classList.toggle('gagal', !!gagal);
-    el.textContent = [tunggu && `${tunggu} tamu menunggu sinyal untuk dikirim. Data aman di tablet ini.`,
-      gagal && `${gagal} kiriman ditolak server. Hubungi kru Dua Kenari, jangan hapus data tablet.`].filter(Boolean).join(' ');
+    const l = await BT.meja.antre.list(), gagal = l.filter((v) => v.gagal), tunggu = l.length - gagal.length;
+    $('#antre').hidden = !l.length; $('#antre').classList.toggle('gagal', !!gagal.length); $('#antre-aksi').hidden = !l.length;
+    const teks = [tunggu && `${tunggu} catatan menunggu sinyal untuk dikirim. Data aman di HP ini.`,
+      gagal.length && `${gagal.length} catatan ditolak server. ${[...new Set(gagal.map((v) => v.gagal))].filter((a) => !/^Belum tersimpan/.test(a)).join(' ')} Jangan hapus data HP ini. Kalau masih ditolak, unduh catatannya dan hubungi kru Dua Kenari.`].filter(Boolean).join(' ').replace(/ {2,}/g, ' ');
+    if ($('#antre-p').textContent !== teks) $('#antre-p').textContent = teks;   // pembaca layar tidak mengulang kalimat yang sama tiap 20 detik
   }
+  $('#kirim-lagi').onclick = async () => {
+    const b = $('#kirim-lagi'); b.disabled = true; b.textContent = 'Mengirim…';
+    try {
+      await jalan;
+      for (const v of await BT.meja.antre.list()) if (v.gagal) { delete v.gagal; await BT.meja.antre.simpan(v); }
+      await flush();
+      if (!(await BT.meja.antre.list()).length) { $('#antre-p').textContent = 'Semua catatan sudah terkirim.'; $('#antre').hidden = false; }
+    } finally { b.disabled = false; b.textContent = 'Coba kirim lagi'; }
+  };
+  // Cadangan kalau server menolak atau mati: semua tamu yang dicatat HP ini. Rincian hadiah hanya ada untuk yang belum terkirim.
+  async function unduhCatatan() {
+    const antre = await BT.meja.antre.list(), l = log();
+    for (const v of antre) l[v.id] ||= { id: v.id, code: v.code, nama: v.nama || `Kode ${v.code}`, asal: v.asal, pax: v.pax, n: v.hadiah.length, at: new Date(v.t).toISOString() };
+    const kepala = ['Nama', 'Kode undangan', 'Asal', 'Pihak', 'Jumlah orang', 'Jam dicatat', 'Jumlah hadiah', 'Status', 'Alasan ditolak', 'Nomor stempel', 'Jenis hadiah', 'Catatan', 'Foto', ...(NOMINAL ? ['Nominal'] : [])];
+    const baris = Object.values(l).sort((a, b) => a.at.localeCompare(b.at)).flatMap((r) => {
+      const tamu = (v) => [r.nama, r.code || '', r.asal || '', v?.pihak || '', r.pax || 1, BT.fmt(r.at, { dateStyle: 'short', timeStyle: 'short' }), r.n, !v ? 'terkirim' : v.gagal ? 'ditolak server' : 'menunggu sinyal', v?.gagal || ''];
+      const belum = antre.filter((v) => v.id === r.id);
+      return belum.length ? belum.flatMap((v) => (v.hadiah.length ? v.hadiah : [null]).map((h) => [...tamu(v), h?.nomor || '', h ? JENIS[h.jenis] : '', h?.catatan || '', h?.blob ? 'masih di HP ini' : '', ...(NOMINAL ? [h?.nominal ?? ''] : [])])) : [tamu()];
+    });
+    BT.unduhCsv(`catatan-meja-${BT.slug}-${POS || 'tablet'}-${BT.fmt(new Date(), { hour: '2-digit', minute: '2-digit' }).replace(/\D/g, '')}.csv`, [kepala, ...baris]);
+  }
+  $('#unduh-antre').onclick = $('#unduh-catatan').onclick = unduhCatatan;
   addEventListener('online', flush); setInterval(flush, 20000); antrean(); flush();
 
   BT.kiosk();   // layar penuh, tidak mati, keluar dengan kode perangkat
