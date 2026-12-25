@@ -12,3 +12,11 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+-- Login 2 langkah: isi token (aal) dan daftar authenticator. Uji lama menggambarkan akun yang sudah memasukkan kode, jadi
+-- bawaannya aal2; uji yang memeriksa pintunya sendiri (supabase/uji-masuk.mjs) mengisi request.jwt.claim.aal.
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null, status text not null default 'verified');
+create function auth.jwt() returns jsonb language sql stable as $$
+  select case when auth.uid() is null then null
+    else jsonb_build_object('sub', auth.uid(), 'aal', coalesce(nullif(current_setting('request.jwt.claim.aal', true), ''), 'aal2')) end
+$$;
+grant execute on function auth.jwt() to anon, authenticated, service_role;

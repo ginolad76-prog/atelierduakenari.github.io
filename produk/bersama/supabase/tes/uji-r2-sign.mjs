@@ -176,3 +176,12 @@ test('Piringan Pribadi: cari & salin folder lama hanya dengan id akun yang sah',
   assert.deepEqual(validatePribadi({ op: 'salin-lama', dari: u }), { op: 'salin-lama', dari: u })
   for (const dari of ['../x', 'abc', '', undefined, `${u}/..`]) assert.throws(() => validatePribadi({ op: 'salin-lama', dari }), /BAD_FILES/)
 })
+
+test('sudahKode: hanya token yang sudah lewat kode 6 angka (aal2); token rusak atau kosong ditolak', async () => {
+  const { sudahKode } = await import('../functions/r2-sign/inti.ts')
+  const jwt = (isi) => `Bearer e30.${Buffer.from(JSON.stringify(isi)).toString('base64url')}.x`
+  assert.equal(sudahKode(jwt({ sub: 'a', aal: 'aal2' })), true)
+  for (const t of [jwt({ sub: 'a', aal: 'aal1' }), jwt({ sub: 'a' }), 'Bearer x', '', 'Bearer a.b.c']) assert.equal(sudahKode(t), false, t)
+  const sumber = readFileSync(new URL('../functions/r2-sign/index.ts', import.meta.url), 'utf8')
+  assert.equal(sumber.match(/auth\/v1\/user`/g).length, sumber.includes('async function koi') && /koi\(req[\s\S]*?auth\/v1\/user`/.test(sumber.split('async function koi')[1]) ? 2 : 1, 'akun pemilik hanya diperiksa lewat akunMasuk')
+})

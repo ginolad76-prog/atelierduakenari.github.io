@@ -4,7 +4,7 @@
 // Secrets: supabase secrets set R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET=dua-kenari-media
 //          R2_PUBLIC_BUCKET=dua-kenari-undangan R2_PUBLIC_URL=https://pub-....r2.dev   (isi undangan; tanpa ini dasbor tetap memakai Supabase Storage)
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { CHANNEL_TYPES, KUNCI_HAPUS_BT, gantiAlamat, kunciChannel, validateChannel, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
+import { CHANNEL_TYPES, KUNCI_HAPUS_BT, gantiAlamat, kunciChannel, validateChannel, kunciKoi, kunciPribadi, kunciUndangan, objectKey, presign, PRIBADI_TYPES, sudahKode, TYPES, validate, validateDaftar, validateKoi, validateOwner, validatePribadi, validateUndangan, viewerCall } from './inti.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const aws = new AwsClient({ accessKeyId: env('R2_ACCESS_KEY_ID'), secretAccessKey: env('R2_SECRET_ACCESS_KEY'), service: 's3', region: 'auto' });
@@ -44,12 +44,20 @@ async function bersihkan(req: Request) {
   return json({ dihapus: ok.length });
 }
 
+// Akun yang memanggil, dari token loginnya: diperiksa Supabase Auth dulu, lalu wajib sudah memasukkan kode 6 angka (aal2). Selain itu null.
+async function akunMasuk(req: Request) {
+  const izin = req.headers.get('authorization') || '';
+  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: izin } });
+  if (!who.ok || !sudahKode(izin)) return null;
+  const { id } = await who.json();
+  return /^[0-9a-f-]{36}$/.test(id || '') ? id as string : null;
+}
+
 // Owner dashboard: the caller's login token decides; only files of an event that user owns are signed.
 async function ownerFiles(req: Request, body: unknown) {
   const o = validateOwner(body);
-  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' } });
-  if (!who.ok) return json({ error: 'LOGIN' }, 401);
-  const { id } = await who.json();
+  const id = await akunMasuk(req);
+  if (!id) return json({ error: 'LOGIN' }, 401);
   const owned = await (await rest(`/rest/v1/events?slug=eq.${o.slug}&owner=eq.${id}&select=id`)).json();
   if (!Array.isArray(owned) || !owned.length) return json({ error: 'NOT_OWNER' }, 403);
   const urls: Record<string, string> = {};
@@ -60,10 +68,8 @@ async function ownerFiles(req: Request, body: unknown) {
 // Owner's personal music shelf: logged-in user who is in the pemilik table, folder pribadi/<their id>/ only.
 async function pribadi(req: Request, body: any) {
   const p = validatePribadi(body);
-  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' } });
-  if (!who.ok) return json({ error: 'LOGIN' }, 401);
-  const { id } = await who.json();
-  if (!/^[0-9a-f-]{36}$/.test(id || '')) return json({ error: 'LOGIN' }, 401);
+  const id = await akunMasuk(req);
+  if (!id) return json({ error: 'LOGIN' }, 401);
   const pem = await (await rest(`/rest/v1/pemilik?user_id=eq.${id}&select=user_id`)).json();
   if (!Array.isArray(pem) || !pem.length) return json({ error: 'NOT_OWNER' }, 403);
   const dasar = `https://${cfg.account}.r2.cloudflarestorage.com/${cfg.bucket}`;
@@ -124,10 +130,8 @@ async function pribadi(req: Request, body: any) {
 async function undangan(req: Request, body: any) {
   const u = validateUndangan(body);
   if (!pub.bucket || !/^https:\/\/[^/]+$/.test(pub.url)) return json({ error: 'BELUM_SIAP' }, 503);
-  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' } });
-  if (!who.ok) return json({ error: 'LOGIN' }, 401);
-  const { id } = await who.json();
-  if (!/^[0-9a-f-]{36}$/.test(id || '')) return json({ error: 'LOGIN' }, 401);
+  const id = await akunMasuk(req);
+  if (!id) return json({ error: 'LOGIN' }, 401);
   const ev = await (await rest(`/rest/v1/events?slug=eq.${u.slug}&owner=eq.${id}&select=id,config`)).json();
   if (!Array.isArray(ev) || !ev.length) return json({ error: 'NOT_OWNER' }, 403);
   if (u.op === 'put') {

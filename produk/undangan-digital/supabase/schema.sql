@@ -72,8 +72,18 @@ create table if not exists public.pemilik (
 alter table public.pemilik enable row level security;
 drop policy if exists pemilik_diri on public.pemilik;
 create policy pemilik_diri on public.pemilik for select to authenticated using (user_id = auth.uid());
+-- Login 2 langkah: akun pemilik, dan akun lain yang sudah memasang authenticator, baru dianggap masuk sesudah kode 6 angka (token aal2).
+-- uid_masuk() = auth.uid() yang sudah lolos itu, selain itu null. Fungsi security definer yang memeriksa pemilik acara WAJIB memakainya
+-- (fungsi itu melewati RLS); supabase/uji-masuk.mjs menolak yang memakai auth.uid() langsung.
+create or replace function public.uid_masuk() returns uuid language sql stable security definer set search_path = public as $$
+  select case when coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+    or not (exists (select 1 from pemilik where user_id = auth.uid())
+      or exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified')) then auth.uid() end;
+$$;
+revoke all on function public.uid_masuk() from public, anon;
+grant execute on function public.uid_masuk() to authenticated, service_role;
 create or replace function public.is_pemilik() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from pemilik where user_id = auth.uid());
+  select exists (select 1 from pemilik where user_id = public.uid_masuk());
 $$;
 create or replace function public.pemilik_pertama() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -116,6 +126,10 @@ grant execute on function public.klaim_pemilik_pertama() to authenticated;
 drop policy if exists owner_events on public.events;
 create policy owner_events on public.events for all to authenticated
   using (owner = auth.uid()) with check (owner = auth.uid() and public.is_pemilik());
+-- Semua tabel lain memeriksa pemiliknya lewat events, jadi satu syarat di sini berlaku untuk semuanya (juga untuk Storage undangan).
+drop policy if exists masuk_dua_langkah on public.events;
+create policy masuk_dua_langkah on public.events as restrictive for all to authenticated
+  using ((select public.uid_masuk()) is not null) with check ((select public.uid_masuk()) is not null);
 
 drop policy if exists owner_guests on public.guests;
 create policy owner_guests on public.guests for all to authenticated
@@ -258,7 +272,7 @@ declare v_text text := nullif(btrim(coalesce(p_text, '')), '');
 begin
   if v_text is not null and char_length(v_text) > 280 then raise exception 'Balasan maksimal 280 huruf'; end if;
   update wishes w set reply = v_text, reply_at = case when v_text is null then null else now() end
-    from events e where e.id = w.event_id and w.id = p_wish and e.owner = auth.uid();
+    from events e where e.id = w.event_id and w.id = p_wish and e.owner = public.uid_masuk();
   if not found then raise exception 'Ucapan tidak ditemukan atau bukan acara Anda'; end if;
 end $$;
 

@@ -217,3 +217,8 @@ export async function presign(aws: Signer, cfg: { account: string; bucket: strin
   const signed = await aws.sign(new Request(url, { method, headers }), { aws: { signQuery: true, allHeaders: true } });
   return signed.url;
 }
+
+// Token login pemilik yang sudah lewat kode 6 angka. Keasliannya diperiksa Supabase Auth lebih dulu; di sini hanya membaca isinya.
+export function sudahKode(authorization: string): boolean {
+  try { return JSON.parse(atob(authorization.replace(/^Bearer\s+/i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; }
+}

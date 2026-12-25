@@ -123,7 +123,7 @@ end $$;
 create or replace function public.undian_catatan(p_event uuid) returns table (nama text, hadiah text, ditarik timestamptz, batal boolean)
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if not exists (select 1 from events where id = p_event and owner = auth.uid()) then raise exception 'Hanya pemilik acara' using errcode = '42501'; end if;
+  if not exists (select 1 from events where id = p_event and owner = public.uid_masuk()) then raise exception 'Hanya pemilik acara' using errcode = '42501'; end if;
   return query select u.nama, u.hadiah, u.ditarik, u.batal from layar_undian u where u.event_id = p_event order by u.ditarik;
 end $$;
 

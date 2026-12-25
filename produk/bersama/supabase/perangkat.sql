@@ -35,7 +35,7 @@ create or replace function public.device_new(p_slug text, p_label text default '
 returns text language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_code text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_code := lower(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=01lIoO', ''), 1, 8));
   insert into event_devices(event_id, label, code_hash, produk) values (v_event, coalesce(nullif(btrim(p_label), ''), 'Perangkat acara'), crypt(v_code, gen_salt('bf')), p_produk);

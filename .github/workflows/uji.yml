@@ -42,7 +42,7 @@ jobs:
             produk/qr-digicam/supabase/tes/uji.mjs \
             produk/telepon-pesan-suara/supabase/tes/uji.mjs produk/telepon-pesan-suara/supabase/tes/uji-zip.mjs produk/telepon-pesan-suara/tes/uji-gagang.mjs \
             produk/vinyl-player/bersama/uji-album.mjs produk/vinyl-player/channel/uji-channel.mjs produk/vinyl-player/supabase/tes/uji.mjs \
-            supabase/uji.mjs supabase/uji-usaha.mjs supabase/pindah/uji-pindah.mjs supabase/cadangan/uji-cadangan.mjs 2>&1 | tee /tmp/db.txt
+            supabase/uji.mjs supabase/uji-usaha.mjs supabase/uji-masuk.mjs supabase/pindah/uji-pindah.mjs supabase/cadangan/uji-cadangan.mjs 2>&1 | tee /tmp/db.txt
       - name: Ringkasan gagal (anotasi)
         if: failure()
         run: |
@@ -87,6 +87,7 @@ jobs:
           jalan() { echo "::group::$*"; if ! timeout 420 "$@" 2>&1 | tee -a /tmp/layar.txt; then echo "::error title=$2::GAGAL: $*"; gagal=1; fi; echo "::endgroup::"; }
           if [ "${{ matrix.bagian }}" = dasbor ]; then
             jalan python produk/pemilik/tes/uji-staf-ui.py $B $O
+            jalan python produk/pemilik/tes/uji-kode.py $B $O
             jalan python produk/pemilik/tes/uji-uang-null.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-tema.py $B $O

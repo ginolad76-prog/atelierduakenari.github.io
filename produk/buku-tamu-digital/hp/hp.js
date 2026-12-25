@@ -12,6 +12,8 @@
   let sesi = null;
   try { sesi = JSON.parse(localStorage.getItem('dk-owner-sesi')); } catch {}
   if (!sesi) { try { const t = sessionStorage.getItem('dk-owner'); if (t) sesi = { access_token: t, exp: Date.now() + 3e6 }; } catch {} }
+  const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
+  if (sesi && !kuat(sesi.access_token)) sesi = null;
   async function token() {
     if (sesi?.refresh_token && sesi.exp - Date.now() < 60000) {
       const r = await fetch(`${C.SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: sesi.refresh_token }) });

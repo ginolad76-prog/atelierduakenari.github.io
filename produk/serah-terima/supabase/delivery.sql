@@ -94,7 +94,7 @@ returns void language plpgsql security definer set search_path = public, extensi
 begin
   if p_pin !~ '^[0-9]{6}$' then raise exception 'PIN harus 6 angka'; end if;
   if coalesce(auth.role(), '') <> 'service_role'
-     and not exists (select 1 from events where id = p_event and owner = auth.uid()) then
+     and not exists (select 1 from events where id = p_event and owner = public.uid_masuk()) then
     raise exception 'Bukan acara Anda';
   end if;
   update deliveries set pin_hash = crypt(p_pin, gen_salt('bf')), failed_pins = 0, locked_until = null where event_id = p_event;

@@ -295,7 +295,7 @@ create or replace function public.audio_new_listen_key(p_slug text)
 returns text language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_key text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_key := encode(gen_random_bytes(16), 'hex');   -- 32 karakter: muat di batas kode r2-sign (6–40)
   insert into audio_listen_keys(event_id, key_hash) values (v_event, audio__sha(v_key))

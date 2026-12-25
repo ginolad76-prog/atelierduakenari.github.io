@@ -63,7 +63,7 @@ try {
   await send('Page.enable'); await send('Runtime.enable'); await send('DOM.enable');
   await send('Fetch.enable', { patterns: [{ urlPattern: 'https://foto.tiruan/*' }] }); // undangan hanya menerima foto https
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if(location.pathname.includes('/pemilik/'))localStorage.setItem('dk-owner-sesi',JSON.stringify({access_token:'tiruan',refresh_token:'tiruan',exp:Date.now()+36e5}));` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if(location.pathname.includes('/pemilik/'))localStorage.setItem('dk-owner-sesi',JSON.stringify({access_token:'e30.eyJhYWwiOiJhYWwyIn0.x',refresh_token:'tiruan',exp:Date.now()+36e5}));` });
   // 1. pemilik membuat acara
   await buka(`${ASAL}/pemilik/#baru`);
   cek(await sampai(`!!document.querySelector('#gaya option[value="${gaya}"]') && !document.querySelector('#v-detail').hidden`), 'tema ada di pilihan gaya dasbor');

@@ -89,8 +89,18 @@ create table if not exists public.pemilik (
 alter table public.pemilik enable row level security;
 drop policy if exists pemilik_diri on public.pemilik;
 create policy pemilik_diri on public.pemilik for select to authenticated using (user_id = auth.uid());
+-- Login 2 langkah: akun pemilik, dan akun lain yang sudah memasang authenticator, baru dianggap masuk sesudah kode 6 angka (token aal2).
+-- uid_masuk() = auth.uid() yang sudah lolos itu, selain itu null. Fungsi security definer yang memeriksa pemilik acara WAJIB memakainya
+-- (fungsi itu melewati RLS); supabase/uji-masuk.mjs menolak yang memakai auth.uid() langsung.
+create or replace function public.uid_masuk() returns uuid language sql stable security definer set search_path = public as $$
+  select case when coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+    or not (exists (select 1 from pemilik where user_id = auth.uid())
+      or exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified')) then auth.uid() end;
+$$;
+revoke all on function public.uid_masuk() from public, anon;
+grant execute on function public.uid_masuk() to authenticated, service_role;
 create or replace function public.is_pemilik() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from pemilik where user_id = auth.uid());
+  select exists (select 1 from pemilik where user_id = public.uid_masuk());
 $$;
 create or replace function public.pemilik_pertama() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -133,6 +143,10 @@ grant execute on function public.klaim_pemilik_pertama() to authenticated;
 drop policy if exists owner_events on public.events;
 create policy owner_events on public.events for all to authenticated
   using (owner = auth.uid()) with check (owner = auth.uid() and public.is_pemilik());
+-- Semua tabel lain memeriksa pemiliknya lewat events, jadi satu syarat di sini berlaku untuk semuanya (juga untuk Storage undangan).
+drop policy if exists masuk_dua_langkah on public.events;
+create policy masuk_dua_langkah on public.events as restrictive for all to authenticated
+  using ((select public.uid_masuk()) is not null) with check ((select public.uid_masuk()) is not null);
 
 drop policy if exists owner_guests on public.guests;
 create policy owner_guests on public.guests for all to authenticated
@@ -275,7 +289,7 @@ declare v_text text := nullif(btrim(coalesce(p_text, '')), '');
 begin
   if v_text is not null and char_length(v_text) > 280 then raise exception 'Balasan maksimal 280 huruf'; end if;
   update wishes w set reply = v_text, reply_at = case when v_text is null then null else now() end
-    from events e where e.id = w.event_id and w.id = p_wish and e.owner = auth.uid();
+    from events e where e.id = w.event_id and w.id = p_wish and e.owner = public.uid_masuk();
   if not found then raise exception 'Ucapan tidak ditemukan atau bukan acara Anda'; end if;
 end $$;
 
@@ -612,7 +626,7 @@ returns text language plpgsql security definer set search_path = public as $$
 declare r record; v_code text;
 begin
   select m.*, e.owner into r from pintu_minta m join events e on e.id = m.event_id where m.id = p_id;
-  if r.id is null or r.owner is distinct from auth.uid() then raise exception 'Permintaan tidak ditemukan atau bukan acara Anda'; end if;
+  if r.id is null or r.owner is null or r.owner is distinct from public.uid_masuk() then raise exception 'Permintaan tidak ditemukan atau bukan acara Anda'; end if;
   if r.guest_id is not null then select code into v_code from guests where id = r.guest_id; end if;
   if v_code is null then
     loop
@@ -628,7 +642,7 @@ end $$;
 create or replace function public.pintu_tolak(p_id uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  update pintu_minta m set status = 'ditolak' from events e where e.id = m.event_id and m.id = p_id and e.owner = auth.uid();
+  update pintu_minta m set status = 'ditolak' from events e where e.id = m.event_id and m.id = p_id and e.owner = public.uid_masuk();
   if not found then raise exception 'Permintaan tidak ditemukan atau bukan acara Anda'; end if;
 end $$;
 
@@ -694,7 +708,7 @@ create or replace function public.device_new(p_slug text, p_label text default '
 returns text language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_code text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_code := lower(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=01lIoO', ''), 1, 8));
   insert into event_devices(event_id, label, code_hash, produk) values (v_event, coalesce(nullif(btrim(p_label), ''), 'Perangkat acara'), crypt(v_code, gen_salt('bf')), p_produk);
@@ -994,7 +1008,7 @@ create or replace function public.guestbook_new_key(p_slug text)
 returns text language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_code text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_code := lower(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=01lIoO', ''), 1, 10));
   insert into guestbook_keys(event_id, code_hash) values (v_event, crypt(v_code, gen_salt('bf')))
@@ -1167,7 +1181,7 @@ create or replace function public.gb_capsules_due(p_days int default 14)
 returns table(slug text, names jsonb, kirim_pada date, jumlah bigint) language sql stable security definer set search_path = public as $$
   select e.slug, e.config->'names', min(t.kirim_pada), count(*)
   from time_capsule t join events e on e.id = t.event_id
-  where e.owner = auth.uid() and not t.terkirim and t.kirim_pada <= current_date + greatest(0, least(p_days, 366))
+  where e.owner = public.uid_masuk() and not t.terkirim and t.kirim_pada <= current_date + greatest(0, least(p_days, 366))
   group by e.slug, e.config->'names' order by 3;
 $$;
 create or replace function public.gb_capsule_mark_sent(p_slug text)
@@ -1175,7 +1189,7 @@ returns int language plpgsql volatile security definer set search_path = public 
 declare n int;
 begin
   update time_capsule t set terkirim = true from events e
-   where e.id = t.event_id and e.slug = p_slug and e.owner = auth.uid() and not t.terkirim;
+   where e.id = t.event_id and e.slug = p_slug and e.owner = public.uid_masuk() and not t.terkirim;
   get diagnostics n = row_count; return n;
 end $$;
 
@@ -1722,7 +1736,7 @@ create or replace function public.gb_hp_list(p_slug text)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare v_event uuid;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   return jsonb_build_object(
     'hp', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'nama', h.nama, 'pos', gb__pos(d.label), 'status', h.status,
@@ -1737,7 +1751,7 @@ returns text language plpgsql volatile security definer set search_path = public
 declare v_event uuid; v_nama text;
 begin
   if p_status not in ('disetujui', 'dicabut') then raise exception 'Status tidak valid'; end if;
-  select h.event_id, h.nama into v_event, v_nama from gb_hp h join events e on e.id = h.event_id where h.id = p_id and e.owner = auth.uid();
+  select h.event_id, h.nama into v_event, v_nama from gb_hp h join events e on e.id = h.event_id where h.id = p_id and e.owner = public.uid_masuk();
   if v_event is null then raise exception 'HP tidak ditemukan'; end if;
   update gb_hp set status = p_status, diatur = now() where id = p_id;
   insert into gb_log(event_id, hp_id, nama, aksi) values (v_event, p_id, v_nama, case when p_status = 'disetujui' then 'setujui' else 'cabut' end);
@@ -1881,7 +1895,7 @@ end $$;
 create or replace function public.gb_bersihkan() returns int language plpgsql volatile security definer set search_path = public as $$
 declare v_ev record; v_n int := 0; v_k int;
 begin
-  for v_ev in select e.id from events e where e.owner = auth.uid() and e.config->>'date' ~ '^\d{4}-\d{2}-\d{2}'
+  for v_ev in select e.id from events e where e.owner = public.uid_masuk() and e.config->>'date' ~ '^\d{4}-\d{2}-\d{2}'
       and left(e.config->>'date', 10)::date + coalesce(nullif(e.config #>> '{guestbook,hapus_hari}', '')::int, 90) < (now() at time zone 'Asia/Makassar')::date loop
     insert into gb_hapus_r2(r2_key, event_id) select r2_key, event_id from guestbook_gifts where event_id = v_ev.id and r2_key is not null on conflict do nothing;
     delete from guestbook_gifts where event_id = v_ev.id;
@@ -1893,12 +1907,12 @@ begin
   return v_n;
 end $$;
 create or replace function public.gb_hapus_r2_ambil() returns text[] language sql stable security definer set search_path = public as $$
-  select coalesce(array_agg(r.r2_key order by r.at), '{}') from (select h.r2_key, h.at from gb_hapus_r2 h join events e on e.id = h.event_id where e.owner = auth.uid() limit 200) r;
+  select coalesce(array_agg(r.r2_key order by r.at), '{}') from (select h.r2_key, h.at from gb_hapus_r2 h join events e on e.id = h.event_id where e.owner = public.uid_masuk() limit 200) r;
 $$;
 create or replace function public.gb_hapus_r2_selesai(p_keys text[]) returns int language plpgsql volatile security definer set search_path = public as $$
 declare v int;
 begin
-  delete from gb_hapus_r2 h using events e where e.id = h.event_id and e.owner = auth.uid() and h.r2_key = any(p_keys);
+  delete from gb_hapus_r2 h using events e where e.id = h.event_id and e.owner = public.uid_masuk() and h.r2_key = any(p_keys);
   get diagnostics v = row_count; return v;
 end $$;
 
@@ -2012,7 +2026,7 @@ returns void language plpgsql security definer set search_path = public, extensi
 begin
   if p_pin !~ '^[0-9]{6}$' then raise exception 'PIN harus 6 angka'; end if;
   if coalesce(auth.role(), '') <> 'service_role'
-     and not exists (select 1 from events where id = p_event and owner = auth.uid()) then
+     and not exists (select 1 from events where id = p_event and owner = public.uid_masuk()) then
     raise exception 'Bukan acara Anda';
   end if;
   update deliveries set pin_hash = crypt(p_pin, gen_salt('bf')), failed_pins = 0, locked_until = null where event_id = p_event;
@@ -2376,7 +2390,7 @@ create or replace function public.audio_new_listen_key(p_slug text)
 returns text language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_key text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_key := encode(gen_random_bytes(16), 'hex');   -- 32 karakter: muat di batas kode r2-sign (6–40)
   insert into audio_listen_keys(event_id, key_hash) values (v_event, audio__sha(v_key))
@@ -2632,7 +2646,7 @@ create or replace function public.digicam_new_key(p_slug text)
 returns text language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_code text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_code := lower(substr(translate(encode(gen_random_bytes(15), 'base64'), '+/=01lIoO', ''), 1, 10));
   insert into digicam_keys(event_id, code_hash) values (v_event, crypt(v_code, gen_salt('bf')))
@@ -3027,7 +3041,7 @@ create or replace function public.vinyl_lock(p_slug text, p_locked boolean) retu
 language plpgsql volatile security definer set search_path = public as $$
 declare v_event uuid;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   perform vinyl__pastikan_ruang(v_event);
   update vinyl_room_state set locked = coalesce(p_locked, false), version = version + 1, updated_by = 'penyelenggara', updated_at = clock_timestamp() where event_id = v_event;
@@ -3037,7 +3051,7 @@ create or replace function public.vinyl_listen_key_new(p_slug text) returns text
 language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_key text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_key := lower(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=01lIoO', ''), 1, 10));
   perform vinyl__pastikan_ruang(v_event);

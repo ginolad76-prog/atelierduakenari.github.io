@@ -283,7 +283,7 @@ returns text language plpgsql security definer set search_path = public as $$
 declare r record; v_code text;
 begin
   select m.*, e.owner into r from pintu_minta m join events e on e.id = m.event_id where m.id = p_id;
-  if r.id is null or r.owner is distinct from auth.uid() then raise exception 'Permintaan tidak ditemukan atau bukan acara Anda'; end if;
+  if r.id is null or r.owner is null or r.owner is distinct from public.uid_masuk() then raise exception 'Permintaan tidak ditemukan atau bukan acara Anda'; end if;
   if r.guest_id is not null then select code into v_code from guests where id = r.guest_id; end if;
   if v_code is null then
     loop
@@ -299,7 +299,7 @@ end $$;
 create or replace function public.pintu_tolak(p_id uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  update pintu_minta m set status = 'ditolak' from events e where e.id = m.event_id and m.id = p_id and e.owner = auth.uid();
+  update pintu_minta m set status = 'ditolak' from events e where e.id = m.event_id and m.id = p_id and e.owner = public.uid_masuk();
   if not found then raise exception 'Permintaan tidak ditemukan atau bukan acara Anda'; end if;
 end $$;
 

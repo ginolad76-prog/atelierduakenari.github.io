@@ -23,8 +23,6 @@
   .badge.segera{background:#FBE8C8;color:#6B4300}
   .badge.lewat{background:#F6D5D2;color:#8A1F17}
   code{display:block;font-size:13px;background:#F4F0E2;border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
-  form{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-  input[type=email]{min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;font:inherit}
 </style>
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
@@ -35,12 +33,7 @@
 <div class="wrap">
   <header><span class="dk" aria-hidden="true">dk</span><h1>Masa simpan file acara</h1></header>
   <p class="muted" style="margin-bottom:18px">File acara di server (R2) dihapus setelah masa simpan habis. Sebelum menghapus, skrip mengecek semua file sudah ada di Google Drive.</p>
-  <form id="login" hidden>
-    <label for="email">Masuk dengan email pemilik</label>
-    <input id="email" type="email" autocomplete="email" required>
-    <button class="btn btn-primary" type="submit">Kirim link masuk</button>
-    <p id="login-msg" class="muted small" role="status"></p>
-  </form>
+  <p id="login" hidden>Masuk dulu di <a href="../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.</p>
   <p id="state" class="muted" role="status">Memuat…</p>
   <ul class="list" id="list"></ul>
 </div>
@@ -49,6 +42,7 @@
 (() => {
   const C = window.UNDANGAN_CONFIG || {}, LIVE = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY) && !/[?&]contoh=1/.test(location.search);
   const $ = (s) => document.querySelector(s);
+  const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const E = new URLSearchParams(location.search).get('e'); // dari dasbor pemilik bersama: satu acara saja
   const tgl = (d) => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -81,24 +75,17 @@
       const r = await fetch('contoh/pengingat.json', { cache: 'no-cache' }).then((x) => x.json());
       return tampil(r);
     }
-    const h = new URLSearchParams(location.hash.slice(1));
-    if (h.get('access_token')) { try { sessionStorage.setItem('dk-owner', h.get('access_token')); } catch {} history.replaceState(null, '', location.pathname + location.search); }
-    let tok = null; try { tok = sessionStorage.getItem('dk-owner'); } catch {}
-    if (!tok) { $('#state').hidden = true; $('#login').hidden = false; return; }
+    let tok = null;
+    try { const s = JSON.parse(localStorage.getItem('dk-owner-sesi')); tok = s?.exp > Date.now() ? s.access_token : null; } catch {}
+    if (!tok) { try { tok = sessionStorage.getItem('dk-owner'); } catch {} }
+    if (!tok || !kuat(tok)) { $('#state').hidden = true; $('#login').hidden = false; return; }
     const r = await fetch(`${C.SUPABASE_URL}/rest/v1/delivery_reminders?select=*&order=purge_after.asc`,
       { headers: { ...C.SKEMA, apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${tok}` } });
-    if (r.status === 401) { try { sessionStorage.removeItem('dk-owner'); } catch {} return muat(); }
+    if (r.status === 401) { $('#state').hidden = true; $('#login').hidden = false; return; }
     if (!r.ok) throw new Error();
     tampil(await r.json());
   }
 
-  $('#login').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const r = await fetch(`${C.SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(location.href.split('#')[0])}`, { method: 'POST',
-      headers: { apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: $('#email').value, create_user: false }) });
-    $('#login-msg').textContent = r.ok ? 'Cek email Anda, lalu klik link masuknya.' : 'Gagal mengirim. Pastikan email ini akun pemilik.';
-  });
 
   muat().catch(() => { $('#state').textContent = navigator.onLine ? 'Gagal memuat. Coba muat ulang.' : 'Tidak ada internet.'; });
 })();

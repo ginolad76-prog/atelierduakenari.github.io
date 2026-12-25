@@ -24,7 +24,7 @@ alter table public.staf_acara enable row level security;
 revoke all on public.staf, public.staf_acara from anon, authenticated;
 
 create or replace function public.peran_saya() returns text language sql stable security definer set search_path = public as $$
-  select case when auth.uid() is null then null
+  select case when public.uid_masuk() is null then null
               when public.is_pemilik() then 'pemilik'
               else (select s.peran from public.staf s where s.user_id = auth.uid() and s.dicabut is null) end
 $$;
@@ -38,7 +38,7 @@ create or replace function public.boleh_acara(p_event uuid) returns boolean lang
 $$;
 create or replace function public.boleh_uang() returns boolean language sql stable security definer set search_path = public as $$
   select coalesce(public.is_pemilik()
-    or exists (select 1 from public.staf s where s.user_id = auth.uid() and s.dicabut is null and s.peran = 'manajer' and s.uang_nyala), false)
+    or exists (select 1 from public.staf s where s.user_id = public.uid_masuk() and s.dicabut is null and s.peran = 'manajer' and s.uang_nyala), false)
 $$;
 
 create or replace function public.staf__hanya_pemilik() returns void language plpgsql stable security definer set search_path = public as $$

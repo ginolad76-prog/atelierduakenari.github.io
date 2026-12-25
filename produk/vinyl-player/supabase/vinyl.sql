@@ -306,7 +306,7 @@ create or replace function public.vinyl_lock(p_slug text, p_locked boolean) retu
 language plpgsql volatile security definer set search_path = public as $$
 declare v_event uuid;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   perform vinyl__pastikan_ruang(v_event);
   update vinyl_room_state set locked = coalesce(p_locked, false), version = version + 1, updated_by = 'penyelenggara', updated_at = clock_timestamp() where event_id = v_event;
@@ -316,7 +316,7 @@ create or replace function public.vinyl_listen_key_new(p_slug text) returns text
 language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_event uuid; v_key text;
 begin
-  select id into v_event from events where slug = p_slug and owner = auth.uid();
+  select id into v_event from events where slug = p_slug and owner = public.uid_masuk();
   if v_event is null then raise exception 'Acara tidak ditemukan'; end if;
   v_key := lower(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=01lIoO', ''), 1, 10));
   perform vinyl__pastikan_ruang(v_event);

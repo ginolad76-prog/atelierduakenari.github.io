@@ -408,3 +408,8 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
   .ta { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } .ta-lihat { position: sticky; top: 90px; }
   .ta-pratinjau { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; } .ta-hp { width: 78%; } 
 }
+
+/* layar kode 6 angka */
+#kode6 { font-size: 1.5rem; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+#kode-qr svg { display: block; width: 200px; height: 200px; margin: .75rem auto; }
+#kode-rahasia { overflow-wrap: anywhere; user-select: all; color: var(--tinta); }

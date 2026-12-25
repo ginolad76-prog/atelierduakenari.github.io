@@ -227,6 +227,11 @@ async function presign(aws: Signer, cfg: { account: string; bucket: string }, ke
   return signed.url;
 }
 
+// Token login pemilik yang sudah lewat kode 6 angka. Keasliannya diperiksa Supabase Auth lebih dulu; di sini hanya membaca isinya.
+function sudahKode(authorization: string): boolean {
+  try { return JSON.parse(atob(authorization.replace(/^Bearer\s+/i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; }
+}
+
 const env = (k: string) => Deno.env.get(k) ?? '';
 const aws = new AwsClient({ accessKeyId: env('R2_ACCESS_KEY_ID'), secretAccessKey: env('R2_SECRET_ACCESS_KEY'), service: 's3', region: 'auto' });
 const cfg = { account: env('R2_ACCOUNT_ID'), bucket: env('R2_BUCKET') || 'dua-kenari-media' };
@@ -265,12 +270,20 @@ async function bersihkan(req: Request) {
   return json({ dihapus: ok.length });
 }
 
+// Akun yang memanggil, dari token loginnya: diperiksa Supabase Auth dulu, lalu wajib sudah memasukkan kode 6 angka (aal2). Selain itu null.
+async function akunMasuk(req: Request) {
+  const izin = req.headers.get('authorization') || '';
+  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: izin } });
+  if (!who.ok || !sudahKode(izin)) return null;
+  const { id } = await who.json();
+  return /^[0-9a-f-]{36}$/.test(id || '') ? id as string : null;
+}
+
 // Owner dashboard: the caller's login token decides; only files of an event that user owns are signed.
 async function ownerFiles(req: Request, body: unknown) {
   const o = validateOwner(body);
-  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' } });
-  if (!who.ok) return json({ error: 'LOGIN' }, 401);
-  const { id } = await who.json();
+  const id = await akunMasuk(req);
+  if (!id) return json({ error: 'LOGIN' }, 401);
   const owned = await (await rest(`/rest/v1/events?slug=eq.${o.slug}&owner=eq.${id}&select=id`)).json();
   if (!Array.isArray(owned) || !owned.length) return json({ error: 'NOT_OWNER' }, 403);
   const urls: Record<string, string> = {};
@@ -281,10 +294,8 @@ async function ownerFiles(req: Request, body: unknown) {
 // Owner's personal music shelf: logged-in user who is in the pemilik table, folder pribadi/<their id>/ only.
 async function pribadi(req: Request, body: any) {
   const p = validatePribadi(body);
-  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' } });
-  if (!who.ok) return json({ error: 'LOGIN' }, 401);
-  const { id } = await who.json();
-  if (!/^[0-9a-f-]{36}$/.test(id || '')) return json({ error: 'LOGIN' }, 401);
+  const id = await akunMasuk(req);
+  if (!id) return json({ error: 'LOGIN' }, 401);
   const pem = await (await rest(`/rest/v1/pemilik?user_id=eq.${id}&select=user_id`)).json();
   if (!Array.isArray(pem) || !pem.length) return json({ error: 'NOT_OWNER' }, 403);
   const dasar = `https://${cfg.account}.r2.cloudflarestorage.com/${cfg.bucket}`;
@@ -345,10 +356,8 @@ async function pribadi(req: Request, body: any) {
 async function undangan(req: Request, body: any) {
   const u = validateUndangan(body);
   if (!pub.bucket || !/^https:\/\/[^/]+$/.test(pub.url)) return json({ error: 'BELUM_SIAP' }, 503);
-  const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('authorization') || '' } });
-  if (!who.ok) return json({ error: 'LOGIN' }, 401);
-  const { id } = await who.json();
-  if (!/^[0-9a-f-]{36}$/.test(id || '')) return json({ error: 'LOGIN' }, 401);
+  const id = await akunMasuk(req);
+  if (!id) return json({ error: 'LOGIN' }, 401);
   const ev = await (await rest(`/rest/v1/events?slug=eq.${u.slug}&owner=eq.${id}&select=id,config`)).json();
   if (!Array.isArray(ev) || !ev.length) return json({ error: 'NOT_OWNER' }, 403);
   if (u.op === 'put') {

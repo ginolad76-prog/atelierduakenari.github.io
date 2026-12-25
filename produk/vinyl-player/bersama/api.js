@@ -35,10 +35,11 @@ export async function urlFile(key, files) {
 
 // Login pemilik dipakai bersama dasbor pemilik (localStorage 'dk-owner-sesi'); diperpanjang otomatis.
 const SESI = 'dk-owner-sesi';
+const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
 export async function tokenPemilik() {
   if (contoh) return 'contoh';
   let s; try { s = JSON.parse(localStorage.getItem(SESI)); } catch {}
-  if (!s?.access_token) return null;
+  if (!s?.access_token || !kuat(s.access_token)) return null;
   if (s.exp > Date.now() + 60e3) return s.access_token;
   const r = await fetch(`${C.SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) }).catch(() => null);
   if (!r?.ok) return null;
