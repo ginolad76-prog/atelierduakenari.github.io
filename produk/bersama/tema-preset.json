@@ -135,6 +135,44 @@
       }
     ]
   },
+  "dermaga-senja": {
+    "nama": "Dermaga Senja",
+    "bg": "#2B1B45",
+    "fg": "#FBEBD6",
+    "accent": "#F3C67E",
+    "card": "#3A2456",
+    "font_display": "Marcellus",
+    "font_body": "Alegreya Sans",
+    "motif": "dermaga-senja",
+    "bingkai": "tengah",
+    "warna": [
+      {
+        "id": "",
+        "nama": "Emas Lampu",
+        "accent": "#F3C67E"
+      },
+      {
+        "id": "mawar",
+        "nama": "Merah Jambu",
+        "accent": "#F6BFC0"
+      },
+      {
+        "id": "gading",
+        "nama": "Gading",
+        "accent": "#F6E7CB"
+      },
+      {
+        "id": "jingga",
+        "nama": "Jingga Senja",
+        "accent": "#FFB27A"
+      },
+      {
+        "id": "lembayung",
+        "nama": "Lembayung",
+        "accent": "#D9C3F2"
+      }
+    ]
+  },
   "bugis": {
     "nama": "Bugis Makassar",
     "bg": "#F3E7CF",
