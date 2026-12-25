@@ -19,7 +19,7 @@
     ev = await BT.event();
     L = await BT.look(true);
     if (!BT.paket().aktif) { $('#start-msg').textContent = 'Layanan Buku Tamu Digital belum aktif untuk acara ini. Hubungi tim Dua Kenari.'; return; }
-    const name = (qs.get('mode') || ev.guestbook.mode || (/pixel|neon/.test(ev.style || '') ? 'kenari' : 'lampion')) // pixel birds only suit pixel themes; others get lanterns.replace(/[^a-z]/g, '');
+    const name = (qs.get('mode') || ev.guestbook.mode || (/pixel|neon/.test(ev.style || '') ? 'kenari' : 'lampion')).replace(/[^a-z]/g, ''); // pixel birds only suit pixel themes; others get lanterns
     await new Promise((ok, no) => { const s = Object.assign(document.createElement('script'), { src: `mode-${name}.js`, onload: ok, onerror: no }); document.head.appendChild(s); })
       .catch(() => new Promise((ok) => { const s = Object.assign(document.createElement('script'), { src: 'mode-kenari.js', onload: ok }); document.head.appendChild(s); }));
     const make = window.TV_MODES[name] || window.TV_MODES.kenari;

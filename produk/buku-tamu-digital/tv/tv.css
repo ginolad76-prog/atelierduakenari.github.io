@@ -12,7 +12,7 @@ body.tv.idle{cursor:none}
 .tv-names.panjang{font-size:4.2vh}
 
 .tv-card{position:fixed;z-index:3;top:46%;width:min(44vw,1100px);transform:translateY(-50%);
-  background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--fg);border-radius:max(var(--radius),.6vh);
+  background:var(--card);color:var(--fg);border-radius:max(var(--radius),.6vh);
   padding:4.2vh 4.4vh 3.6vh;box-shadow:0 2vh 6vh rgba(0,0,0,.28);
   transition:opacity .7s ease,transform .9s cubic-bezier(.34,1.4,.64,1)}
 .tv-card.left{left:5vw}
@@ -53,6 +53,8 @@ body.tv.idle{cursor:none}
 kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px monospace}
 .scene-dark .tv-names,.scene-dark .tv-count,.scene-dark .tv-credit{color:#F7F1E3;text-shadow:none}
 .scene-dark .tv-kicker{color:#F2C46A}
+/* lampion yang lewat di belakang nama tidak menurunkan keterbacaan */
+.scene-dark .tv-head :is(.tv-names,.tv-kicker){text-shadow:0 0 .5vh #17172B,0 0 1.6vh #17172B,0 0 3vh #17172B}
 .tv-sambut{position:fixed;left:0;right:0;bottom:0;height:20vh;z-index:3;pointer-events:none}
 .tv-sambut canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .tv-sambut-msg{position:absolute;left:calc(20% + 7vh);bottom:9vh;margin:0;background:var(--card);color:var(--fg);border-radius:1.2vh;padding:1.4vh 2.4vh;
@@ -67,3 +69,11 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 @media (prefers-reduced-motion:reduce){.tv-card:not(.out) .tv-from,.tv-sambut-msg:not([hidden]){animation:none}}
 /* camera QR (QR Digicam) takes the wish QR place: one QR on the TV */
 @media (orientation:portrait){.tv-qr-kamera{display:none}}
+/* TV tegak: kotak QR selebar layar, jumlah ucapan dan kredit di garis bawahnya (dulu tertutup kotak QR) */
+@media (orientation:portrait){
+  .tv-names{max-width:90vw}
+  .tv-qr{left:5vw;right:5vw;bottom:9vh;justify-content:center}
+  .tv-count,.tv-hadir{left:auto;right:5vw;bottom:3vh}
+  .tv-hadir{bottom:5.8vh}
+  .tv-credit{bottom:3vh}
+}
