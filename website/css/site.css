@@ -219,7 +219,10 @@ p{margin:0}
 @keyframes dk-naik{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes dk-muncul{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 .hero-txt>*{animation:dk-naik .8s cubic-bezier(.2,.7,.2,1) both}
-.hero-txt>:nth-child(2){animation-delay:.08s}.hero-txt>:nth-child(3){animation-delay:.18s}.hero-txt>:nth-child(4){animation-delay:.28s}
+.hero-txt>:nth-child(2){animation-delay:.08s}.hero-txt>:nth-child(3){animation-delay:.18s}
+/* tombol WhatsApp langsung terlihat: ikut naik sedikit, tanpa memudar dan tanpa menunggu */
+@keyframes dk-geser{from{transform:translateY(12px)}}
+.hero-txt>.cta{animation:dk-geser .5s cubic-bezier(.2,.7,.2,1)}
 .hero-art{animation:dk-muncul 1s cubic-bezier(.2,.7,.2,1) .25s both}
 /* kartu di daftar muncul berurutan */
 /* tanya jawab: jawaban turun lembut */
@@ -286,7 +289,7 @@ p,li,summary{text-wrap:pretty}
 .tanya .cek:has(input:checked){background:var(--g);color:var(--m3);border-color:var(--g)}
 .tanya .cek input{accent-color:var(--m);width:18px;height:18px}
 .tanya .madu{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.tanya-galat{margin:0;color:#FFD9C2;font-weight:500}.tanya-galat:empty{display:none}
+.tanya-galat,.tanya-kabar{margin:0;color:#FFD9C2;font-weight:500}.tanya-kabar{color:var(--c2)}.tanya-galat:empty,.tanya-kabar:empty{display:none}
 .tanya .btn{justify-self:start}
 .kontak .atau{margin:18px 0 8px;opacity:.8;font-size:15px}
 
