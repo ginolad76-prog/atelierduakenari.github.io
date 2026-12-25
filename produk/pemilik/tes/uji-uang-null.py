@@ -29,7 +29,7 @@ def server(route):
 hasil = []
 def cek(n, ok): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + n)
 def teks_null(pg):  # node teks yang isinya persis "null" (bukan bagian kalimat)
-    return pg.evaluate("(()=>{const w=document.createTreeWalker(document.querySelector('#uang-acara'),NodeFilter.SHOW_TEXT);let n=0,x;while(x=w.nextNode())if(x.textContent.trim()==='null')n++;return n})()")
+    return pg.evaluate("(()=>{const w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);let n=0,x;while(x=w.nextNode())if(x.textContent.trim()==='null')n++;return n})()")
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
     for ada in (False, True):
@@ -49,6 +49,9 @@ with sync_playwright() as p:
         pg.locator('#uang-acara details form button[type=submit]').last.click(); pg.wait_for_timeout(600)
         body = json.loads(S.get('patch') or '{}')
         cek(f'{nama}: simpan aturan mengirim rekening/aturan batal kosong, tanpa teks "null"', body.get('rekening') == '' and body.get('aturan_batal') == '' and '"null"' not in (S.get('patch') or ''))
+        for hal, tunggu in (('calon', '#calon-isi details'), ('acara/rina-budi/kru', '#kru-acara .kartu')):
+            pg.evaluate('h => location.hash = h', hal); pg.wait_for_selector(tunggu, timeout=10000); pg.wait_for_timeout(300)
+            cek(f'{nama}: tidak ada tulisan "null" di {hal}', teks_null(pg) == 0)
         cek(f'{nama}: tanpa error JS {err[:1]}', not err)
         pg.close()
     b.close()
