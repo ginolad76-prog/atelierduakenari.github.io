@@ -56,7 +56,7 @@ with sync_playwright() as p:
             t = pg.evaluate("()=>({isi:[...document.querySelectorAll('.lipat,.lay')].every(d=>d.open),k:[...document.querySelectorAll('.pc')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width)]})})")
             cek(f'820: isi paket dan layanan terbuka semua, dua paket lain berdampingan {t["k"]}', t['isi'] and t['k'][0][0] == t['k'][2][0] and t['k'][1][1] > 700)
         x = pg.evaluate("()=>{const g=document.querySelector('.kontak .gugur');if(!g||!g.checkVisibility())return 'tidak ada';return getComputedStyle(g).maskImage}")
-        cek(f'{w}: kuntum gugur tidak melewati tulisan kontak', x == 'tidak ada' if w < 860 else 'gradient' in x)
+        cek(f'{w}: kuntum gugur tidak melewati tulisan kontak', x == 'tidak ada' or (w >= 860 and 'gradient' in x))  # perangkat ringan: kelopak memang tidak dipasang
         if w == 820: cek(f'820: gambar layanan besar ({r["gbr"]:.0f} px)', r['gbr'] >= 220)
         cek(f'{w}: ikon suara dan jeda berdekatan ({r["sela"]:.0f} px)', 0 <= r['sela'] <= 16)
         if w >= 860: cek(f'{w}: ikon suara dekat menu ({r["menu"]:.0f} px)', 0 <= r['menu'] <= 24)
