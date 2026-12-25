@@ -263,9 +263,13 @@ function struk(o){
   return cv;
 }
 
-/* Struk acara (merek "dk"): ringkas, judul dari tema acara. */
+/* Struk acara (merek "dk"): ringkas, judul dari tema acara. Dua nama = pernikahan; satu nama = acara lain. */
+const ISI_ACARA={
+  berdua:{id:["Doa buat kalian berdua","Peluk dari keluarga","Tawa satu meja"],en:["A prayer for you both","A family hug","Laughs at our table"]},
+  umum:{id:["Peluk hangat","Tawa satu meja","Foto bareng"],en:["A warm hug","Laughs at our table","A photo together"]}};
 function strukAcara(o){
-  const L=I.tataLetak("receipt"),sk=o.skala||1,lang=o.lang==="en"?"en":"id",T=I.STRUK[(o.struk&&o.struk.jenis)]||I.STRUK.klasik,c=I.temaCfg(o.config);
+  const L=I.tataLetak("receipt"),sk=o.skala||1,lang=o.lang==="en"?"en":"id",T=I.STRUK[(o.struk&&o.struk.jenis)]||I.STRUK.klasik,c=I.temaCfg(o.config),
+    isi=T===I.STRUK.klasik?ISI_ACARA[/ & /.test(c.title||"")?"berdua":"umum"]:T.item;
   const cv=kanvas(L.w*sk,L.h*sk),x=cv.getContext("2d");x.scale(sk,sk);
   const kertas="#FBFAF6",tinta="#1F1F1C",mono=I.FONT.mono;
   x.fillStyle="#FFFFFF";x.fillRect(0,0,L.w,L.h); // di luar gerigi: putih, bukan hitam di JPEG
@@ -282,7 +286,7 @@ function strukAcara(o){
   gambarSlot(x,o,{filter:"mono"},L.slots[0],0,sk);
   garisPutus(x,758,L.w,tinta);
   x.textAlign="left";x.font=`500 22px ${mono}`;let y=800;
-  for(const it of T.item[lang]){x.fillText("1x "+it,48,y,400);x.textAlign="right";x.fillText("∞",L.w-48,y);x.textAlign="left";y+=40}
+  for(const it of isi[lang]){x.fillText("1x "+it,48,y,400);x.textAlign="right";x.fillText("∞",L.w-48,y);x.textAlign="left";y+=40}
   garisPutus(x,y-6,L.w,tinta);y+=34;
   x.font=`700 26px ${mono}`;x.fillText(lang==="en"?"TOTAL MEMORY":"TOTAL KENANGAN",48,y);x.textAlign="right";x.fillText("∞",L.w-48,y);x.textAlign="center";
   const pesan=(o.teks||"").trim();y+=60;

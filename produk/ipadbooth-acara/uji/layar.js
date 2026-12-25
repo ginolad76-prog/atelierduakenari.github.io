@@ -107,6 +107,7 @@ function isiGaya(){
   for(const g of S.tema.layouts){const b=document.createElement("button");b.type="button";b.role="radio";b.textContent=NAMA_GAYA[g]||g;
     b.setAttribute("aria-checked",String(g===S.gaya));b.onclick=()=>{S.gaya=g;isiGaya();G.pop(box.querySelector('[aria-checked="true"]'))};box.appendChild(b)}
   const vid=S.tambahan.includes("video")&&S.sumber!=="hp"&&!!K.mimeRekam();
+  const s=I.tataLetak(S.gaya).slots[0];$("cermin").style.setProperty("--rasio",(s.w/s.h).toFixed(4)); // semua kotak foto dalam satu bingkai sama bentuknya
   $("video-sakelar").hidden=!vid;if(!vid)$("pakai-video").checked=false;
 }
 async function siapFont(){
@@ -405,32 +406,33 @@ async function pasangAcara(slug,code){
   const sel=$("tema");sel.textContent="";const o=document.createElement("option");o.value=slug;o.textContent=(TEMA[slug].names||[slug]).join(" & ");sel.appendChild(o);
   $("tema-label").hidden=true;
   ACR.pasang={slug,code};try{localStorage.setItem(KUNCI_PASANG,JSON.stringify(ACR.pasang))}catch(e){}
-  $("p-lepas").hidden=false;$("f-pasang").querySelector(".tombol.emas").textContent="Pasang ulang";
+  $("p-lepas").hidden=false;$("ke-kru").textContent="Menu kru";$("f-pasang").querySelector(".tombol.emas").textContent="Pasang ulang";
   await pakaiTema(slug);
 }
 async function siapAcara(){
   if(!KR.aktif(CFG))return false;
-  KR.mulai(CFG);$("f-pasang").hidden=false;
+  KR.mulai(CFG);$("ke-kru").textContent="Menu kru: pasang ke acara";
   KR.dengar(s=>{ST.antre=s.menunggu;ST.galat=s.galat;segarStatus();
     $("antrean").textContent=s.menunggu?`${s.menunggu} foto menunggu sinyal untuk dikirim`+(s.galat?` (terakhir: ${s.galat})`:""):`Semua foto terkirim (${s.terkirim})`});
   const p=bacaPasang();
-  if(p)try{await pasangAcara(p.slug,p.code);return true}catch(e){galat("Belum bisa membuka acara "+p.slug+": "+e.message+" Foto tetap bisa diambil; coba pasang ulang saat ada sinyal.")}
+  if(p)try{await pasangAcara(p.slug,p.code);return true}catch(e){galat("Belum bisa membuka acara "+p.slug+": "+e.message+" Foto tetap bisa diambil; coba pasang ulang lewat Menu kru saat ada sinyal.")}
   return false;
 }
-$("f-pasang").onsubmit=e=>{e.preventDefault();galat("");
+$("f-pasang").onsubmit=e=>{e.preventDefault();galat("");$("p-galat").hidden=true;
   const slug=$("p-slug").value.trim().toLowerCase(),code=$("p-kode").value.trim().toLowerCase();
   if(!slug||!code){G.goyang(!slug?$("p-slug"):$("p-kode"));return}
-  G.sibuk($("f-pasang").querySelector(".tombol.emas"),()=>pasangAcara(slug,code)).then(()=>G.kabar("Booth terpasang ke acara.","sukses"),x=>{galat(x.message);G.goyang($("f-pasang"))})};
+  G.sibuk($("f-pasang").querySelector(".tombol.emas"),()=>pasangAcara(slug,code)).then(()=>{$("d-kru").close();G.kabar("Booth terpasang ke acara.","sukses")},x=>{$("p-galat").textContent=x.message;$("p-galat").hidden=false;G.goyang($("f-pasang"))})};
 $("p-lepas").onclick=()=>{try{localStorage.removeItem(KUNCI_PASANG)}catch(e){}location.reload()};
 
 /* ---------- Menu kru (FITUR 17): di mode acara dikunci dengan kode perangkat, supaya tamu tidak keluar dari booth ---------- */
 function bukaMenuKru(){
   const d=$("d-kru"),kunci=!!ACR.pasang;
-  $("pin-label").hidden=!kunci;$("pin-ok").hidden=!kunci;$("kru-aksi").hidden=kunci;$("pin-galat").hidden=true;$("pin").value="";
+  $("pin-label").hidden=!kunci;$("pin-ok").hidden=!kunci;$("kru-aksi").hidden=kunci;$("pin-galat").hidden=true;$("p-galat").hidden=true;$("pin").value="";
+  $("f-pasang").hidden=kunci||!KR.aktif(CFG);
   d.showModal();if(kunci)$("pin").focus();
 }
 $("f-pin").onsubmit=e=>{e.preventDefault();
-  if($("pin").value.trim().toLowerCase()===ACR.pasang.code){$("kru-aksi").hidden=false;$("pin-label").hidden=true;$("pin-ok").hidden=true}
+  if($("pin").value.trim().toLowerCase()===ACR.pasang.code){$("kru-aksi").hidden=false;$("f-pasang").hidden=!KR.aktif(CFG);$("pin-label").hidden=true;$("pin-ok").hidden=true}
   else{$("pin-galat").textContent="Kode salah.";$("pin-galat").hidden=false;G.goyang($("pin"));$("pin").select()}};
 $("kru-tutup").onclick=()=>$("d-kru").close();
 for(const b of document.querySelectorAll("[data-kru]"))b.onclick=async()=>{
@@ -442,6 +444,7 @@ for(const b of document.querySelectorAll("[data-kru]"))b.onclick=async()=>{
 
 /* ---------- Sambungan tombol ---------- */
 $("ke-galeri").onclick=bukaGaleri;
+$("ke-kru").onclick=bukaMenuKru;
 $("tutup-galeri").onclick=()=>{lepasUrl();layar(S.sumber?"l-booth":"l-awal")};
 $("mulai-slide").onclick=mulaiSlide;
 $("tutup-slide").onclick=tutupSlide;

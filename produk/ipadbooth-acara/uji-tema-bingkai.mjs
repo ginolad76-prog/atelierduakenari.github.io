@@ -26,4 +26,7 @@ for (const x of tulis.filter((x) => /Bahagia|TAYANG/.test(x.t))) assert.ok(DK_TE
 for (const layar of [{ bg: '#101A33', fg: '#F8E9C8', card: '#F4F0E2' }, { bg: '#FFFFFF', fg: '#D9CFC4', card: '#FFFDFA' }, { bg: '#101A33', fg: '#2A1A1C', card: '#1C2A4D' }]) {
   const c = gambar('single', ['Sekar', 'Wisnu'], layar); assert.ok(DK_TEMA.kontras(c.ink, c.paper) >= 4.5, `tinta ${c.ink} terbaca di kertas ${c.paper}`); }
 assert.equal(gambar('single', ['Sekar', 'Wisnu'], MARUN).ink, '#2A1A1C', 'warna yang sudah terbaca tidak diubah');
+gambar('receipt', ['Sekar', 'Wisnu'], MARUN); let isi = tulis.map((x) => x.t).join(' ');
+assert.match(isi, /Doa buat kalian berdua/); assert.doesNotMatch(isi, /teh tarik/i, 'struk acara bukan struk kedai teh');
+gambar('receipt', ['Alya'], MARUN); isi = tulis.map((x) => x.t).join(' '); assert.doesNotMatch(isi, /teh tarik|berdua/i, 'satu nama: bukan kata-kata pernikahan');
 console.log('uji-tema-bingkai: lulus');

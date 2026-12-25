@@ -37,14 +37,8 @@
     <select id="tema"></select>
   </label>
   <p class="galat" id="galat-awal" hidden></p>
-  <form class="pasang" id="f-pasang" hidden>
-    <b>Pasang ke acara</b>
-    <label>Alamat acara (slug)<input id="p-slug" autocomplete="off" autocapitalize="none" placeholder="laras-bima"></label>
-    <label>Kode perangkat<input id="p-kode" autocomplete="off" autocapitalize="none"></label>
-    <button class="tombol emas">Pasang</button>
-    <button class="kecil" type="button" id="p-lepas" hidden>Lepas dari acara</button>
-  </form>
   <button class="kecil" id="ke-galeri">Galeri, slideshow &amp; statistik</button>
+  <button class="kecil" id="ke-kru">Menu kru</button>
   </div>
 </section>
 
@@ -134,8 +128,17 @@
       <button type="button" class="tombol" data-kru="galeri">Galeri &amp; slideshow</button>
       <button type="button" class="tombol" data-kru="layar">Layar penuh</button>
     </div>
-    <div class="aksi"><button class="tombol emas" id="pin-ok">Buka</button><button type="button" class="tombol" id="kru-tutup">Tutup</button></div>
+    <div class="aksi"><button class="tombol emas" id="pin-ok">Buka</button></div>
   </form>
+  <form class="pasang" id="f-pasang" hidden>
+    <b>Pasang ke acara</b>
+    <label>Alamat acara (slug)<input id="p-slug" autocomplete="off" autocapitalize="none" placeholder="laras-bima"></label>
+    <label>Kode perangkat<input id="p-kode" autocomplete="off" autocapitalize="none"></label>
+    <p class="galat" id="p-galat" role="alert" hidden></p>
+    <button class="tombol emas">Pasang</button>
+    <button class="kecil" type="button" id="p-lepas" hidden>Lepas dari acara</button>
+  </form>
+  <button type="button" class="tombol" id="kru-tutup">Tutup</button>
 </dialog>
 
 <img id="cetak-img" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
