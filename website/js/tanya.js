@@ -37,7 +37,7 @@ f.addEventListener("submit",function(e){
   .then(function(){
     var u="https://wa.me/"+WA+"?text="+encodeURIComponent(teks);
     if(w){w.opener=null;w.location.href=u}else location.href=u;
-    galat.textContent="";f.querySelector(".tanya-ket").textContent="Terkirim. Lanjutkan obrolannya di WhatsApp ya.";
+    galat.textContent="";f.querySelector(".tanya-kabar").textContent="Terkirim. Lanjutkan obrolannya di WhatsApp ya.";
   },function(er){if(w)w.close();galat.textContent=er.message})
   .then(function(){b.disabled=false});
 });

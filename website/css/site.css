@@ -48,7 +48,7 @@ p{margin:0}
 .ico{width:20px;height:20px}
 
 /* hero */
-.hero{background:radial-gradient(120% 80% at 80% 10%,#74283A 0%,var(--m) 45%,var(--m3) 100%);color:var(--c2);position:relative;overflow:hidden}
+.hero{background:radial-gradient(120% 80% at 80% 10%,#74283A 0%,var(--m) 45%,var(--m3) 100%);color:var(--c2);position:relative;overflow:hidden;overflow:clip}
 .hero::before{content:"";position:absolute;inset:8px;border:1px solid rgba(210,169,85,.28);border-radius:28px;pointer-events:none}
 .hero-in{display:grid;gap:40px;padding:64px 0 88px;align-items:center}
 .hero h1{font-size:clamp(44px,11.5vw,84px);line-height:.98}
@@ -219,7 +219,10 @@ p{margin:0}
 @keyframes dk-naik{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes dk-muncul{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 .hero-txt>*{animation:dk-naik .8s cubic-bezier(.2,.7,.2,1) both}
-.hero-txt>:nth-child(2){animation-delay:.08s}.hero-txt>:nth-child(3){animation-delay:.18s}.hero-txt>:nth-child(4){animation-delay:.28s}
+.hero-txt>:nth-child(2){animation-delay:.08s}.hero-txt>:nth-child(3){animation-delay:.18s}
+/* tombol WhatsApp langsung terlihat: ikut naik sedikit, tanpa memudar dan tanpa menunggu */
+@keyframes dk-geser{from{transform:translateY(12px)}}
+.hero-txt>.cta{animation:dk-geser .5s cubic-bezier(.2,.7,.2,1)}
 .hero-art{animation:dk-muncul 1s cubic-bezier(.2,.7,.2,1) .25s both}
 /* kartu di daftar muncul berurutan */
 /* tanya jawab: jawaban turun lembut */
@@ -286,7 +289,7 @@ p,li,summary{text-wrap:pretty}
 .tanya .cek:has(input:checked){background:var(--g);color:var(--m3);border-color:var(--g)}
 .tanya .cek input{accent-color:var(--m);width:18px;height:18px}
 .tanya .madu{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.tanya-galat{margin:0;color:#FFD9C2;font-weight:500}.tanya-galat:empty{display:none}
+.tanya-galat,.tanya-kabar{margin:0;color:#FFD9C2;font-weight:500}.tanya-kabar{color:var(--c2)}.tanya-galat:empty,.tanya-kabar:empty{display:none}
 .tanya .btn{justify-self:start}
 .kontak .atau{margin:18px 0 8px;opacity:.8;font-size:15px}
 
@@ -298,7 +301,7 @@ p,li,summary{text-wrap:pretty}
 .m-kiri{left:-34px;bottom:-30px;animation:goyang 9s ease-in-out infinite}
 .m-kanan{right:-30px;top:-24px;width:clamp(110px,26vw,200px);transform-origin:70% 0;animation:goyang 11s ease-in-out -4s infinite}
 @keyframes goyang{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
-.kontak{position:relative;overflow:hidden}.kontak .wrap{position:relative;z-index:1}
+.kontak{position:relative;overflow:hidden;overflow:clip}.kontak .wrap{position:relative;z-index:1}
 @media (max-width:859px){.m-kiri{opacity:.55;width:110px;left:-40px;bottom:-26px}.m-kanan{opacity:.6;width:104px}}
 /* kalimat serah terima: kata menyala satu per satu saat digulir */
 .kalimat{background:var(--c);padding:72px 0}
