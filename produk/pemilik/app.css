@@ -339,7 +339,7 @@ fieldset { border: 1px solid var(--garis); border-radius: 10px; margin: 0; paddi
 /* ---------- tampilan staf (manajer/admin) & "lihat sebagai": sembunyikan menu pemilik; tab Tamu hanya baca ----------
    Batas sebenarnya ada di server (RLS staf_baca_*: hanya baca); ini supaya staf tidak melihat tombol yang pasti ditolak. */
 body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav a[data-v=uji], #nav a[data-v=produk], #nav a[data-v=calon], #nav a[data-v=kalender], #v-beranda .kartu-piringan, #tamu-undangan .blok-tambah,
-  #v-acara a[href="#baru"], #tindakan-acara, #t-pantau, #t-isi, #t-atur, #t-kru, #t-uang, #t-kuis, #t-alat,
+  #v-acara a[href="#baru"], #tindakan-acara, #t-pantau, #t-isi, #t-atur, #t-tema, #t-kru, #t-uang, #t-kuis, #t-alat,
   #tamu-undangan :is(button, form, input, select, textarea, .tombol-baris)) { display: none !important; }
 .pita-lihat { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem;
   padding: .5rem 1rem; background: #3b2a12; color: #fff6e3; font-size: .95rem; text-align: center; }
