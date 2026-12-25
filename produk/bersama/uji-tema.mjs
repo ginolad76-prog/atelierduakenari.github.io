@@ -17,6 +17,22 @@ assert.equal(t.font_body, 'Jost', 'nama huruf tidak valid diganti bawaan');
 assert.equal(props['--tema-huruf-judul'], "'Cormorant Garamond', Georgia, serif");
 assert.equal(document.documentElement.dataset.motif, 'jawa');
 assert.match(head[0].href, /family=Cormorant\+Garamond/);
+// Pilihan pelanggan (theme.layar) menang di semua layar; nilai berbahaya dibuang.
+{
+  const L = window.DK_TEMA.bersihkan({ bg: '#111111', accent: '#222222', motif: 'jawa', layar: { bg: '#FFE4EC', accent: '#B0003A', hiasan: 'foto', gambar: 'https://x.test/a.jpg' } });
+  assert.equal(L.bg, '#FFE4EC'); assert.equal(L.accent, '#B0003A'); assert.equal(L.motif, 'jawa'); assert.equal(L.hiasan, 'foto'); assert.equal(L.gambar, 'https://x.test/a.jpg');
+  for (const jahat of ['javascript:alert(1)', 'https://x.test/a") , url("https://y', "https://x.test/a'b", 'http://x.test/a.jpg', 5]) {
+    const B = window.DK_TEMA.bersihkan({ layar: { hiasan: 'foto', gambar: jahat } }); assert.equal(B.gambar, ''); assert.equal(B.hiasan, 'polos'); }
+  assert.equal(window.DK_TEMA.bersihkan({ bg: '#111111', layar: 'rusak' }).bg, '#111111');
+  assert.equal(window.DK_TEMA.bersihkan({}).hiasan, '', 'tanpa pilihan = ikut gaya');
+  // warna apa pun dari pelanggan tetap terbaca
+  let acak = 7; const satu = () => { acak = (acak * 1103515245 + 12345) % 2147483648; return '#' + (acak % 16777216).toString(16).padStart(6, '0'); };
+  const K = window.DK_TEMA.kontras, coba = [['#FFFFFF', '#FFFFFF'], ['#000000', '#000000'], ['#808080', '#808080'], ['#FFFF00', '#FFFF00'], ['#FF0000', '#FF0000']];
+  for (let i = 0; i < 2000; i++) coba.push([satu(), satu()]);
+  for (const [b, w] of coba) { const s = window.DK_TEMA.lengkapi(b, w);
+    for (const d of [s.bg, s.card]) { assert.ok(K(s.fg, d) >= 7, `teks ${b} ${w}`); assert.ok(K(s.accent, d) >= 4.45, `aksen ${b} ${w} ${K(s.accent, d)}`); } }
+  assert.ok(Math.abs(K('#000000', '#FFFFFF') - 21) < 0.01);
+}
 // Frame and monogram pattern shared by every service.
 const T = window.DK_TEMA, gunungan = 'M.5 0C.6 .1.93 .22 1 .44V1H0V.44C.07 .22.4 .1.5 0Z';
 assert.equal(T.bersihkan({ bingkai: gunungan }).bingkai, gunungan);

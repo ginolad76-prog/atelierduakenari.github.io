@@ -370,5 +370,5 @@
     $('#isi-undangan').replaceChildren(el('div', { className: 'baris-judul' }, el('h2', { textContent: 'Isi undangan' }),
       el('a', { className: 'tombol kecil', href: new URL(`../undangan-digital/u/?e=${encodeURIComponent(slug)}`, location.href).href, target: '_blank', rel: 'noopener', textContent: 'Lihat undangan' })), form, pindahR2(c));
   }
-  window.DK_ISI = { muat };
+  window.DK_ISI = { muat, unggahUntuk: (untuk, file) => { slug = untuk; return unggah(file); } };
 })();

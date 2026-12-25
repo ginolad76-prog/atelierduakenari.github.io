@@ -22,7 +22,7 @@ body.mouse { cursor: default; }
 .nama .dan { display: block; font-size: .5em; line-height: 1.3; color: var(--aksen); font-style: italic; }
 .garis { display: block; width: 22vh; height: .5vh; margin: 4.4vh 0 3.6vh; background: var(--aksen); border-radius: 1vh; transform-origin: left; }
 .tanggal { margin: 0; font: 500 4.4vh/1.3 var(--teks); font-variant-numeric: tabular-nums; }
-.kartu-qr { margin: 0; justify-self: end; display: grid; gap: 2.4vh; width: 42vh; padding: 3vh; border-radius: 2.4vh; background: var(--kartu); color: #23181a;
+.kartu-qr { margin: 0; justify-self: end; display: grid; gap: 2.4vh; width: 42vh; padding: 3vh; border-radius: 2.4vh; background: #FBF6EC; color: #23181a;
   box-shadow: 0 2vh 6vh rgba(0, 0, 0, .35); }
 .qr svg { display: block; width: 100%; height: auto; }
 .kartu-qr figcaption { display: grid; gap: 1.2vh; text-align: center; }

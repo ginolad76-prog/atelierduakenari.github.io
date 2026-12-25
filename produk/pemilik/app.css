@@ -370,3 +370,41 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
 .lainnya { margin-top: 1rem; }
 .paket-info:empty { display: none; }
 .centang input { flex: none; }
+
+/* ---------- tab Tema: di HP pratinjau menempel di atas supaya terlihat saat memilih; di laptop di samping ---------- */
+.ta { display: grid; gap: 1rem; margin-top: 1rem; }
+.ta > .kartu { min-width: 0; margin-top: 0; }
+.ta h2 { margin-top: 0; }
+.ta-pilihan { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.ta-pil { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .4rem .8rem; border: 1px solid var(--garis); border-radius: 10px; background: #fff; color: var(--tinta); font: 500 1rem Jost, sans-serif; cursor: pointer; }
+.ta-pil[aria-pressed="true"] { border-color: var(--marun); box-shadow: inset 0 0 0 1px var(--marun); }
+.ta-pil:focus-visible, .ta-pratinjau:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.ta-contoh { width: 34px; height: 24px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .15); background: linear-gradient(90deg, var(--b) 55%, var(--a) 55%); }
+.ta-warna input { width: 100%; height: 48px; padding: 4px; }
+.ta-lain { display: block; margin-top: 1rem; }
+.ta-simpan-baris { margin-top: 1.25rem; }
+.ta-lihat { padding: .75rem; }
+.ta-layar { margin: 0; min-width: 0; }
+.ta-layar figcaption { margin-top: .25rem; font-size: .9rem; color: var(--pudar); }
+/* isi pratinjau memakai cqw: mengecil bersama kotaknya, seperti layar aslinya dilihat dari jauh */
+.ta-kanvas { position: relative; overflow: hidden; container-type: size; border-radius: 10px; border: 1px solid var(--garis); background-color: var(--b); color: var(--f); font-family: var(--t); display: grid; align-content: center; padding: 0 7%; }
+.ta-kanvas > * { position: relative; }
+.ta-kanvas b { font-family: var(--j); font-weight: 400; line-height: 1.1; overflow-wrap: anywhere; }
+.ta-tv { aspect-ratio: 16 / 9; } .ta-tv b { font-size: 10cqw; } .ta-tv small { font-size: 4cqw; }
+.ta-tv.bunga::before { content: ''; position: absolute; inset: 0; background: url(../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp) right bottom / auto 58% no-repeat, url(../bersama/gambar/untaian-tv.webp) right top / auto 30% no-repeat; }
+.ta-tengah { justify-items: center; text-align: center; gap: 5%; } .ta-kanvas .aksen { color: var(--a); font-size: 8cqw; }
+.ta-garis { width: 22%; height: 1cqw; margin-top: 3cqw; background: var(--a); }
+.ta-podium { display: flex; align-items: flex-end; gap: 2cqw; } .ta-podium i { display: grid; place-items: center; width: 15cqw; height: 11cqw; border-radius: 1.5cqw 1.5cqw 0 0; background: var(--a); color: var(--b); font: 600 6cqw var(--t); } .ta-podium i:nth-child(2) { height: 17cqw; } .ta-podium i:nth-child(3) { height: 8cqw; }
+.ta-hp { aspect-ratio: 3 / 4; gap: 4%; } .ta-hp > b { font-size: 14cqw; }
+.ta-kartu { background: var(--k); padding: 6cqw; border-radius: 5cqw; font-size: 8cqw; line-height: 1.35; } .ta-tombol { background: var(--a); color: var(--b); padding: 5cqw; border-radius: 5cqw; text-align: center; font-weight: 600; font-size: 8cqw; }
+.ta-meja { background-color: #E9E1D2; justify-items: center; }
+.ta-cetak { width: 62cqw; padding: 5cqw 5cqw 7cqw; display: grid; gap: 3cqw; background-color: var(--k); color: var(--f); box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, .18); text-align: center; } .ta-cetak i { aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--a) 30%, var(--k)); border: 1.2cqw solid var(--a); } .ta-cetak b { font-size: 9cqw; margin-top: 1cqw; }
+@media (max-width: 899px) {
+  .ta-lihat { order: -1; position: sticky; top: 76px; z-index: 3; box-shadow: 0 6px 16px rgba(42, 26, 28, .12); }
+  .ta-pratinjau { display: flex; gap: .6rem; overflow-x: auto; scrollbar-width: none; } .ta-layar { flex: none; } .ta-kanvas { height: 132px; }
+  .ta-pil:has(.ta-contoh) { flex: 1 1 44%; padding: .4rem .5rem; gap: .4rem; font-size: .95rem; } .ta-contoh { width: 26px; height: 22px; flex: none; }
+}
+@media (min-width: 900px) {
+  .ta { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } .ta-lihat { position: sticky; top: 90px; }
+  .ta-pratinjau { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; } .ta-hp { width: 78%; } 
+}

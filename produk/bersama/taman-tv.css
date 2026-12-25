@@ -10,3 +10,8 @@
 :is([data-motif="pixel"], [data-motif="kota-neon"], [data-motif="komik"], [data-motif="bioskop"], [data-motif="vinyl"], [data-motif="strip"], [data-motif="ulang-tahun-anak"], [data-motif="minimal"]) :is(.tm-sudut, .tm-kanan)::before { display: none; }
 :is([data-motif="pixel"], [data-motif="kota-neon"], [data-motif="komik"], [data-motif="bioskop"], [data-motif="vinyl"], [data-motif="strip"], [data-motif="ulang-tahun-anak"], [data-motif="minimal"], [data-motif="islami"], [data-motif="serambi-malam"]) .tm-kenari { display: none; }
 @media (max-aspect-ratio: 4/3) { .tm-sudut::before { background-size: auto 24vh, auto 24vh, auto 12vh, auto 12vh; } .tm-kanan::before { background-size: auto 26vh, auto 13vh; } }
+/* pilihan pelanggan (tab Tema): polos, taman walau gayanya biasanya polos, atau foto sendiri sebagai latar dengan tirai warna supaya tulisan terbaca */
+[data-hiasan="polos"] :is(.tm-sudut, .tm-kanan)::before, :is([data-hiasan="polos"], [data-hiasan="foto"]) .tm-kenari { display: none; }
+[data-hiasan="taman"] :is(.tm-sudut, .tm-kanan)::before { display: block; }
+[data-hiasan="foto"] :is(.tm-sudut, .tm-kanan)::before { display: block; background-image: linear-gradient(color-mix(in srgb, var(--tema-bg) 80%, transparent), color-mix(in srgb, var(--tema-bg) 80%, transparent)), var(--tema-gambar);
+  background-size: cover; background-position: center; }

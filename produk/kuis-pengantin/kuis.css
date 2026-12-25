@@ -87,3 +87,10 @@ ol.daftar .kode-kecil { font: 600 1.15rem ui-monospace, monospace; letter-spacin
 .piala { display: block; width: calc(100% + 32px); max-width: none; height: auto; margin: -20px -16px 2px; border-radius: 15px 15px 0 0; }
 .taman { display: block; width: min(100%, 560px); height: auto; margin: auto auto 0; }
 .tamu:has(.soal) .taman { display: none; }
+
+/* tema pilihan pelanggan (theme.layar): warna acara di semua keadaan, termasuk HP mode gelap */
+html.bertema { --krem: var(--tema-bg); --putih: var(--tema-kartu); --tinta: var(--tema-fg); --pudar: var(--tema-fg); --garis: color-mix(in srgb, var(--tema-fg) 22%, var(--tema-bg)); --marun: var(--tema-aksen); --emas: var(--tema-aksen); --emas-tua: var(--tema-aksen);
+  --hijau: var(--tema-aksen); --hijau-bg: var(--tema-kartu); --kuning-bg: var(--tema-kartu); }
+html.bertema h1, html.bertema .merek { font-family: var(--tema-huruf-judul); }
+html.bertema .tombol.utama { color: var(--tema-bg) !important; }
+html.bertema:is([data-hiasan="polos"], [data-hiasan="foto"]) :is(.piala, .taman) { display: none; }

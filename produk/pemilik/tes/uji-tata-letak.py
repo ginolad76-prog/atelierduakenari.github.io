@@ -86,7 +86,7 @@ with sync_playwright() as p:
     pg = buka(b, 390, 844, '#acara/rina-budi')
     cek('acara H-3 dengan tagihan belum lunas terbuka di Uang', pg.locator('#t-uang').get_attribute('aria-selected') == 'true')
     urut = [t.strip() for t in pg.locator('#tab a').all_inner_texts()]
-    cek(f'urutan tab {urut}', urut == ['Pantau', 'Tamu', 'Uang', 'Kru', 'Isi undangan', 'Atur acara', 'Kode & link', 'Kuis', 'Riwayat'])
+    cek(f'urutan tab {urut}', urut == ['Pantau', 'Tamu', 'Uang', 'Kru', 'Isi undangan', 'Atur acara', 'Tema', 'Kode & link', 'Kuis', 'Riwayat'])
     pg.goto(f'{BASE}/produk/pemilik/#acara/sari-andi'); pg.wait_for_timeout(900)
     cek('acara lunas terbuka di Tamu', pg.locator('#t-tamu').get_attribute('aria-selected') == 'true')
     pg.goto(f'{BASE}/produk/pemilik/#acara/hari-h'); pg.wait_for_timeout(900)

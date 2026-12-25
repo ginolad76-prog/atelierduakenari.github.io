@@ -89,6 +89,7 @@ jobs:
             jalan python produk/pemilik/tes/uji-staf-ui.py $B $O
             jalan python produk/pemilik/tes/uji-uang-null.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
+            jalan python produk/pemilik/tes/uji-tema.py $B $O
             jalan python produk/pemilik/tes/uji-ikon.py
             jalan python website/tes/uji-website.py $B
             jalan python website/tes/uji-gagal.py $B

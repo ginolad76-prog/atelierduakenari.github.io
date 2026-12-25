@@ -11,8 +11,15 @@
   const HURUF = /^[A-Za-z0-9 ]{2,40}$/;
   const JALUR = /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]{4,400}$/; // SVG path letters and numbers only
 
-  function bersihkan(t) {
+  // theme.layar = pilihan pelanggan dari tab "Tema" di dasbor (warna, huruf, hiasan). Menang atas warna gaya undangan di SEMUA layar
+  // yang memakai file ini; undangan sendiri tetap memakai warna lukisannya. Kosong = ikut gaya undangan.
+  const GAMBAR = /^https:\/\/[^\s"'()<>\\]{4,400}$/;
+  function bersihkan(asal) {
+    const p = asal?.layar && typeof asal.layar === 'object' ? asal.layar : {}, t = { ...(asal || {}), ...p };
     const out = { ...BAWAAN };
+    out.hiasan = ['taman', 'polos', 'foto'].includes(p.hiasan) ? p.hiasan : '';
+    out.gambar = GAMBAR.test(p.gambar || '') ? p.gambar : '';
+    if (out.hiasan === 'foto' && !out.gambar) out.hiasan = 'polos';
     for (const k of ['bg', 'fg', 'accent', 'card']) if (WARNA.test(t?.[k] || '')) out[k] = t[k];
     for (const k of ['font_display', 'font_body']) if (HURUF.test(t?.[k] || '')) out[k] = t[k];
     if (/^[a-z0-9-]{2,30}$/.test(t?.motif || '')) out.motif = t.motif;
@@ -75,6 +82,8 @@
     s.setProperty('--tema-huruf-judul', `'${t.font_display}', Georgia, serif`);
     s.setProperty('--tema-huruf-teks', `'${t.font_body}', system-ui, sans-serif`);
     root.dataset.motif = t.motif;
+    if (t.hiasan) root.dataset.hiasan = t.hiasan; else delete root.dataset.hiasan;
+    s.setProperty('--tema-gambar', t.gambar ? `url("${t.gambar}")` : 'none');
     const fam = [...new Set([t.font_display, t.font_body])].map((f) => `family=${f.replace(/ /g, '+')}:wght@400;500;600`).join('&');
     if (!document.querySelector('link[data-tema-huruf]')) {
       const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?${fam}&display=swap` });
@@ -83,5 +92,25 @@
     return t;
   }
 
-  window.DK_TEMA = { BAWAAN, BINGKAI, bersihkan, terapkan, inisial, pola, lencana };
+  // ---------- warna: keterbacaan dijamin angka (WCAG), bukan mata ----------
+  const rgb = (h) => { const s = h.length === 4 ? [...h.slice(1)].map((x) => x + x).join('') : h.slice(1, 7); return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)); };
+  const hex = (a) => '#' + a.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const campur = (a, b, n) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * n)); };
+  const terang = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const kontras = (a, b) => { const [x, y] = [terang(a), terang(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  // Dua warna dari pelanggan (latar + warna utama) menjadi set lengkap yang pasti terbaca: teks >= 7:1, warna utama >= 4,5:1.
+  function lengkapi(bg, utama) {
+    const gelap = kontras(bg, '#FFFFFF') >= kontras(bg, '#1A1214'), ujung = gelap ? '#FFFFFF' : '#000000';
+    const kartu = (w) => campur(w, '#FFFFFF', gelap ? 0.1 : 0.55);
+    let latar = campur(bg, bg, 0);
+    for (let i = 0; i < 60 && Math.min(kontras(latar, ujung), kontras(kartu(latar), ujung)) < 8; i++) latar = campur(latar, gelap ? '#000000' : '#FFFFFF', 0.08);
+    let aksen = campur(utama, utama, 0), fg = campur(ujung, utama, 0.18);
+    const card = kartu(latar);
+    const cukup = (w, n) => Math.min(kontras(w, latar), kontras(w, card)) >= n;
+    for (let i = 0; i < 60 && !cukup(aksen, 4.5); i++) aksen = campur(aksen, ujung, 0.06);
+    for (let i = 0; i < 60 && !cukup(fg, 7); i++) fg = campur(fg, ujung, 0.15);
+    return { bg: latar, fg, accent: aksen, card };
+  }
+
+  window.DK_TEMA = { kontras, campur, lengkapi, BAWAAN, BINGKAI, bersihkan, terapkan, inisial, pola, lencana };
 })();

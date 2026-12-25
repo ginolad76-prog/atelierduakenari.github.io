@@ -1,7 +1,7 @@
 // Layar Acara: simpan kerangka halaman supaya layar tetap menyala ulang tanpa internet.
 // Pola: tampilkan yang tersimpan, perbarui diam-diam dari jaringan (stale-while-revalidate). Data acara disimpan layar.js di localStorage.
-const CACHE = 'layar-acara-v2';
-const KERANGKA = ['./', 'layar.css?v=4', 'layar.js?v=4', '../bersama/taman-tv.css?v=1', '../bersama/gambar/untaian-tv.webp', '../bersama/huruf/huruf.css?v=1',
+const CACHE = 'layar-acara-v3';
+const KERANGKA = ['./', 'layar.css?v=5', 'layar.js?v=4', '../bersama/taman-tv.css?v=2', '../bersama/gambar/untaian-tv.webp', '../bersama/huruf/huruf.css?v=1',
   ...['rumpun', 'rumpun-ka', 'kenari'].map((n) => `../undangan-digital/themes/rumah-kenari/a/${n}.webp`),
   '../undangan-digital/config.js', '../bersama/tema.js', '../undangan-digital/engine/qr.js', '../ipadbooth-acara/ikon-dk.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(KERANGKA)).then(() => self.skipWaiting())); });

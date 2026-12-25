@@ -139,6 +139,7 @@
   }
   (async () => {
     const ev = await K.acara();
+    if (ev?.theme?.layar && window.DK_TEMA) { window.DK_TEMA.terapkan({ motif: ev.style, ...ev.theme }); document.documentElement.classList.add('bertema'); } // tanpa pilihan pelanggan: warna Dua Kenari
     if (ev) { $('#judul').textContent = `Kuis ${K.nama(ev)}`; document.title = `Kuis · ${K.nama(ev)}`; }
     await muat();
     // Tanya server tiap 2 dtk (tiap 5 dtk saat sinyal putus), lebih jarang saat kuis tutup atau halaman di latar.

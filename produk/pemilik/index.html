@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -189,6 +189,7 @@
       <a role="tab" id="t-kru" aria-controls="kru-acara" aria-selected="false">Kru</a>
       <a role="tab" id="t-isi" aria-controls="isi-undangan" aria-selected="false">Isi undangan</a>
       <a role="tab" id="t-atur" aria-controls="form-acara" aria-selected="false">Atur acara</a>
+      <a role="tab" id="t-tema" aria-controls="tema-acara" aria-selected="false">Tema</a>
       <a role="tab" id="t-alat" aria-controls="alat" aria-selected="false">Kode &amp; link</a>
       <a role="tab" id="t-kuis" aria-controls="kuis-acara" aria-selected="false">Kuis</a>
       <a role="tab" id="t-riwayat" aria-controls="riwayat-acara" aria-selected="false">Riwayat</a>
@@ -247,6 +248,7 @@
     <section id="isi-undangan" role="tabpanel" aria-labelledby="t-isi" hidden></section>
     <section id="kru-acara" role="tabpanel" aria-labelledby="t-kru" hidden></section>
     <section id="uang-acara" role="tabpanel" aria-labelledby="t-uang" hidden></section>
+    <section id="tema-acara" role="tabpanel" aria-labelledby="t-tema" hidden></section>
     <section id="kuis-acara" role="tabpanel" aria-labelledby="t-kuis" hidden></section>
     <section id="riwayat-acara" role="tabpanel" aria-labelledby="t-riwayat" hidden></section>
 
@@ -355,14 +357,16 @@
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
-<script src="isi.js?v=6"></script>
+<script src="isi.js?v=7"></script>
 <script src="tamu.js?v=8"></script>
 <script src="kru.js?v=3"></script>
 <script src="uang.js?v=6"></script>
 <script src="calon.js?v=4"></script>
 <script src="kuis.js?v=1"></script>
+<script src="../bersama/tema.js"></script>
+<script src="tema-acara.js?v=1"></script>
 <script src="agenda.js?v=4"></script>
 <script src="staf.js?v=2"></script>
 </body>
