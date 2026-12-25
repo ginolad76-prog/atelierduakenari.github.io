@@ -141,5 +141,11 @@ with sync_playwright() as pw:
     p, j = server(True); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-setuju"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved")
     p.wait_for_timeout(600); p.keyboard.down("F9"); tunggu(p, "izin", 20000); p.click("#izin-suara"); tunggu(p, "record", 20000); p.wait_for_timeout(2000); p.keyboard.up("F9"); tunggu(p, "saved"); p.wait_for_timeout(1500)
     cek("server belum menerima video: pesan suara tetap terkirim, video aman di tablet", len(j["reg"]) == 1 and [x["status"] for x in p.evaluate(PESAN)] == ["local", "done"] and "video" in p.inner_text("#queue-label"), p.inner_text("#queue-label")); p.context.close()
+    # Server putus: kru dan tamu tidak boleh melihat pesan mentah browser ("Failed to fetch") atau kode HTTP.
+    for nama, balas in (("putus", lambda r: r.abort()), ("galat 503", lambda r: r.fulfill(status=503, body="x"))):
+        c = br.new_context(viewport={"width": 360, "height": 780}, service_workers="block")
+        c.route("**/undangan-digital/config.js", lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x'};", content_type="text/javascript"))
+        c.route("https://stub.test/**", balas); p = c.new_page(); p.goto(B + "?e=contoh-minimal"); tunggu(p, "fail"); t = p.inner_text("#fail-msg")
+        cek(f"server {nama}: pesan bahasa Indonesia", "Sambungan ke server" in t and "fetch" not in t and "HTTP" not in t, t); c.close()
     br.close()
 srv.shutdown(); print(f"\n{len(gagal)} gagal" + (": " + "; ".join(gagal) if gagal else "")); sys.exit(bool(gagal))
