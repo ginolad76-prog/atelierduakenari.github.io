@@ -447,3 +447,24 @@ p,li,summary{text-wrap:pretty}
 .ikut{margin:0 0 20px;max-width:34em;color:rgba(251,246,236,.86);font-size:16px}
 #tanya .faq details:not(.faq-lain){background:#fff}
 .meta{align-items:center}
+/* ---------- layar lebar (pelajaran iPadBooth 26 Des 2026) ---------- */
+/* ikon suara dan jeda menempel ke menu, tidak terpencar */
+@media (min-width:860px){.top{gap:4px}.top .nav{margin-left:auto;margin-right:8px}}
+/* tablet tegak: tepi lega dan susunan sendiri, bukan susunan HP yang diregangkan. Isi paket & layanan terbuka semua (site.js) */
+@media (min-width:700px) and (max-width:859px){
+  .top{padding-inline:max(32px,env(safe-area-inset-left,0px)) max(32px,env(safe-area-inset-right,0px))}
+  .wrap{width:calc(100% - 64px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+  .hero .cta .btn{flex:0 0 auto}
+  .svc{grid-template-columns:repeat(6,1fr);gap:16px}
+  .lay{grid-column:span 2}.lay:nth-child(n+4){grid-column:span 3}
+  .lay>summary,.lay[open]>summary{display:block;min-height:0;padding:0;cursor:default}
+  .lay>summary::after,.lay>summary small{display:none}
+  .lay>summary img,.lay[open]>summary img{width:100%;height:auto;aspect-ratio:900/473;border-radius:0}
+  .lay>summary span,.lay[open]>summary span{display:block;padding:16px 16px 0}
+  .lay>div,.lay[open]>div{padding:8px 16px 20px}
+  .pk{grid-template-columns:1fr 1fr;align-items:start}.pc.hi{grid-column:1/-1;order:-1}
+  .lipat[open]>summary{display:none}
+}
+/* kuntum gugur di bagian kontak hanya lewat di tepi, tidak pernah di atas tulisan; di HP cukup mawar sudut */
+@media (max-width:859px){.kontak .gugur{display:none}}
+@media (min-width:860px){.kontak .gugur{--t:linear-gradient(to right,#000 calc(50% - 410px),transparent calc(50% - 364px),transparent calc(50% + 364px),#000 calc(50% + 410px));-webkit-mask:var(--t);mask:var(--t)}}

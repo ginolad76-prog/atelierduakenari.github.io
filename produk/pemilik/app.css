@@ -282,6 +282,7 @@ fieldset { border: 1px solid var(--garis); border-radius: 10px; margin: 0; paddi
 .agenda-item > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .4rem; min-width: 0; }
 .agenda-item a:not(.tombol) { color: var(--tinta); font-weight: 600; overflow-wrap: anywhere; }
 .agenda-item .tombol { margin-top: .35rem; }
+.agenda-item .catatan { flex-basis: 100%; } /* tanggal selalu di baris kedua, seperti kartu lain */
 .agenda-item.beres { opacity: .55; } .agenda-item.beres a:not(.tombol) { text-decoration: line-through; }
 .kal-kepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; }
 .kal-kepala h2 { flex: 1 1 100%; order: -1; }
@@ -408,3 +409,12 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
   .ta { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } .ta-lihat { position: sticky; top: 90px; }
   .ta-pratinjau { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; } .ta-hp { width: 78%; } 
 }
+/* beranda di layar lebar: empat daftar jadi dua kolom, supaya semuanya terlihat tanpa menggulir. HP & tablet tegak tetap satu kolom.
+   auto-fit: staf hanya melihat satu daftar, dan daftar itu otomatis selebar halaman. */
+@media (min-width: 900px) {
+  .papan { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0 1.5rem; align-items: start; }
+  .papan > div { min-width: 0; }
+  .papan + .kartu-piringan { margin-top: 1.25rem; }
+  #h-beranda, #sapa { display: inline-block; } #h-beranda { margin-right: .9rem; }
+}
+.daftar-acara .meta.galat-kecil { color: var(--merah); font-weight: 500; }

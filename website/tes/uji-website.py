@@ -28,8 +28,8 @@ with sync_playwright() as p:
         cek(f'{w}: tidak melebar, tombol WA tanpa gulir, tanpa galat', u['lebih'] <= 0 and u['wa'] <= h and not err)
         cek(f'{w}: kelopak tidak melewati tulisan', not u['kena'])
         L = pg.evaluate("[...document.querySelectorAll('.lay')].map(d=>[d.querySelector('h3').getBoundingClientRect().height>0,d.open])")
-        cek(f'{w}: lima nama layanan terlihat, penjelasan {"terbuka" if w >= 860 else "terlipat"}', L == [[True, w >= 860]] * 5)
-        cek(f'{w}: isi paket {"terbuka" if w >= 860 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 860] * 2)
+        cek(f'{w}: lima nama layanan terlihat, penjelasan {"terbuka" if w >= 700 else "terlipat"}', L == [[True, w >= 700]] * 5)
+        cek(f'{w}: isi paket {"terbuka" if w >= 700 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 700] * 2)
         if w == 360:
             for l in pg.locator('.lay').all(): l.locator('summary').click()
             cek('360: kelima penjelasan layanan muncul setelah diketuk', all(l.locator('div p').last.is_visible() for l in pg.locator('.lay').all()))
@@ -46,6 +46,20 @@ with sync_playwright() as p:
         cek(f'{w}: HP, rumah, dan kenari satu sumbu ({d:.1f} px, digulir {d2:.1f} px)', max(d, d2) <= 2)
         if w in (393, 430):
             pg.locator('#undangan .inv').scroll_into_view_if_needed(); pg.wait_for_timeout(700); cek(f'{w}: tombol WA mengambang tersembunyi di atas kartu undangan', not pg.locator('.wa-float').is_visible())
+        pg.close()
+    # -- layar lebar (pelajaran iPadBooth 26 Des): tablet tegak punya tepi lega dan gambar layanan besar; ikon kepala halaman berdekatan --
+    for w, h in ((390, 844), (820, 1180), (1180, 820), (1440, 900)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)
+        r = pg.evaluate("()=>{const k=s=>document.querySelector(s).getBoundingClientRect(),a=k('.top [data-bunyi]'),j=k('#jeda'),n=k('#nav');return{tepi:k('#layanan .wrap').left,gbr:k('.lay img').width,sela:j.left-a.right,menu:a.left-n.right}}")
+        if w >= 820: cek(f'{w}: tepi isi lega ({r["tepi"]:.0f} px)', r['tepi'] >= 28)
+        if w == 820:
+            t = pg.evaluate("()=>({isi:[...document.querySelectorAll('.lipat,.lay')].every(d=>d.open),k:[...document.querySelectorAll('.pc')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width)]})})")
+            cek(f'820: isi paket dan layanan terbuka semua, dua paket lain berdampingan {t["k"]}', t['isi'] and t['k'][0][0] == t['k'][2][0] and t['k'][1][1] > 700)
+        x = pg.evaluate("()=>{const g=document.querySelector('.kontak .gugur');if(!g||!g.checkVisibility())return 'tidak ada';return getComputedStyle(g).maskImage}")
+        cek(f'{w}: kuntum gugur tidak melewati tulisan kontak', x == 'tidak ada' if w < 860 else 'gradient' in x)
+        if w == 820: cek(f'820: gambar layanan besar ({r["gbr"]:.0f} px)', r['gbr'] >= 220)
+        cek(f'{w}: ikon suara dan jeda berdekatan ({r["sela"]:.0f} px)', 0 <= r['sela'] <= 16)
+        if w >= 860: cek(f'{w}: ikon suara dekat menu ({r["menu"]:.0f} px)', 0 <= r['menu'] <= 24)
         pg.close()
     # -- bagian berhias tidak bisa tergulir ke samping di dalamnya (25 Des: formulir pernah tergeser 30 px sesudah Kirim) --
     pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)
