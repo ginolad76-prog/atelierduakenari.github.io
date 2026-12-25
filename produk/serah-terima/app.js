@@ -18,7 +18,7 @@
   const kurangiGerak = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // HP murah / Hemat Data: hiasan tetap tampil, tanpa goyang & mekar
   if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || navigator.connection?.saveData) document.documentElement.classList.add('ringan');
-  function fail(msg) { $('#state').innerHTML = `<p>${msg}</p>`; show($('#state')); }
+  function fail(judul, ket, ulang) { window.DK_GAGAL($('#state'), { judul, ket, ulang, wa: 'Halo Dua Kenari, tautan kenangan kami tidak bisa dibuka.' }); show($('#state')); }
 
   // ---------- data ----------
   async function rpc(name, args) {
@@ -436,12 +436,12 @@
 
   // ---------- mulai ----------
   (async () => {
-    if (!/^[a-z0-9-]{6,64}$/.test(token)) return fail('Link ini tidak lengkap. Buka lagi link dari pesan WhatsApp kami.');
+    if (!/^[a-z0-9-]{6,64}$/.test(token)) return fail('Tautannya tidak lengkap', 'Buka lagi tautan yang kami kirim lewat WhatsApp.');
     show($('#sample'), DEMO);
     if (DEMO) $('.gate-help').textContent = 'Mode contoh: PIN-nya 123456.';
     try {
       const cover = await getCover();
-      if (!cover) return fail('Halaman kenangan ini tidak ditemukan atau belum siap.');
+      if (!cover) return fail('Kenangannya belum bisa dibuka', 'Tautannya mungkin salah, atau halamannya belum selesai kami siapkan.');
       await applyTheme(cover.theme, cover.style);
       document.documentElement.classList.toggle('tanpa-kredit', cover.kredit === false);
       try { pinNow = sessionStorage.getItem(`stp:${token}`); } catch {}
@@ -451,7 +451,7 @@
       if (DEMO && params.get('pin') === demo.pin) { pinNow = demo.pin; return render(demo.data); }
       renderGate(cover);
     } catch {
-      fail(navigator.onLine ? 'Gagal memuat. Coba muat ulang halaman.' : 'Tidak ada internet. Sambungkan dulu, lalu muat ulang.');
+      fail('Sambungannya putus', 'Kenangan kalian tetap aman. Periksa internet, lalu coba lagi.', true);
     }
   })();
 })();

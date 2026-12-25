@@ -3,8 +3,8 @@
 :root {
   --bg: var(--tema-bg, #FBF6EC); --fg: var(--tema-fg, #2A1A1C); --accent: var(--tema-aksen, #5E1C26); --card: var(--tema-kartu, #F4F0E2);
   --on-accent: #fff;
-  --font-display: var(--tema-huruf-judul, Georgia, serif);
-  --font-body: var(--tema-huruf-teks, system-ui, sans-serif);
+  --font-display: var(--tema-huruf-judul, 'DM Serif Display', 'DM Cadangan', Georgia, serif);
+  --font-body: var(--tema-huruf-teks, 'Jost', 'Jost Cadangan', system-ui, sans-serif);
   --dark: #141211; --dark-2: #1f1c1a; --on-dark: #f3ede2; --film: #ff9a2a;
 }
 * { box-sizing: border-box; }

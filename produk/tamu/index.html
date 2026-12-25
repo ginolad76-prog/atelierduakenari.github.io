@@ -14,16 +14,20 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="../bersama/gagal.css">
+<script src="../bersama/gagal.js"></script>
 <style>
   /* Halaman tamu "Kenangan saya": satu tempat untuk semua yang tamu lakukan di acara, dari pintu mana pun ia masuk. */
   :root { --bg: var(--tema-bg, #FBF6EC); --fg: var(--tema-fg, #2A1A1C); --accent: var(--tema-aksen, #5E1C26); --card: var(--tema-kartu, #F4F0E2);
-    --judul: var(--tema-huruf-judul, Georgia, serif); --teks: var(--tema-huruf-teks, system-ui, sans-serif); --ease: cubic-bezier(.22,1,.36,1); }
+    --judul: var(--tema-huruf-judul, 'DM Serif Display', 'DM Cadangan', Georgia, serif); --teks: var(--tema-huruf-teks, 'Jost', 'Jost Cadangan', system-ui, sans-serif); --ease: cubic-bezier(.22,1,.36,1); }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--teks); }
   main { max-width: 520px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); display: grid; gap: 16px; }
   [hidden] { display: none !important; }
-  .kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+  #gagal { display: grid; align-content: center; min-height: 80vh; min-height: 80dvh; }
+  .kicker { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
   h1 { margin: 4px 0 0; font: 400 clamp(30px, 9vw, 40px)/1.1 var(--judul); text-wrap: balance; overflow-wrap: anywhere; }
   .sub { margin: 4px 0 0; opacity: .75; }
   .halo { margin: 0; font-weight: 600; }
@@ -40,10 +44,10 @@
   .tombol:active { transform: scale(.98); }
   .tombol:focus-visible, .ajak:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .daftar { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .catatan { font-size: 13px; opacity: .7; text-align: center; margin: 8px 0 0; text-wrap: pretty; }
+  .catatan { font-size: 14px; opacity: .7; text-align: center; margin: 8px 0 0; text-wrap: pretty; }
   .ajak { display: block; text-align: center; font-size: 14px; color: inherit; padding: 12px 8px; text-wrap: balance; }
   .ajak b { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  .brand { text-align: center; font-size: 12px; opacity: .7; margin: 0; }
+  .brand { text-align: center; font-size: 14px; opacity: .7; margin: 0; }
   .contoh { justify-self: start; background: #c0392b; color: #fff; font: 700 12px/1 system-ui; letter-spacing: .1em; padding: 6px 8px; border-radius: 4px; }
   .muat { display: grid; place-items: center; gap: 12px; padding: 64px 0; text-align: center; }
   .muat .burung { display: flex; gap: 10px; } /* pemuat bertema: dua kenari melompat bergantian */
@@ -55,8 +59,8 @@
 </head>
 <body>
 <main>
-  <section class="muat" id="muat" aria-live="polite"><div class="burung" aria-hidden="true"><span></span><span></span></div><p>Membuka kenangan Anda…</p></section>
-  <section id="gagal" hidden><h1>Halaman tidak ditemukan</h1><p class="sub">Pindai lagi QR di meja, di layar TV, atau di hasil foto booth.</p></section>
+  <section class="muat" id="muat" aria-live="polite"><div class="burung" aria-hidden="true"><span></span><span></span></div><p>Membuka kenangan kalian…</p></section>
+  <div id="gagal" hidden></div>
 
   <div id="isi" hidden>
     <p class="contoh" id="contoh" hidden>CONTOH</p>
@@ -89,8 +93,8 @@
     <a class="tombol dua" id="ucapan-buka">Tulis ucapan</a>
   </section>
 
-  <p class="catatan" id="catatan" hidden>Daftar ini hanya dari HP ini. Foto booth dan pesan suara Anda tetap masuk album pengantin, walau Anda tidak membuka halaman ini.</p>
-  <a class="ajak brand-link" id="ajak" href="../../website/?dari=kenangan" target="_blank" rel="noopener" hidden>Mau kenangan seperti ini di acara Anda? <b>Lihat Dua Kenari</b></a>
+  <p class="catatan" id="catatan" hidden>Daftar ini hanya dari HP ini. Foto booth dan pesan suara kalian tetap masuk album pengantin, walau kalian tidak membuka halaman ini.</p>
+  <a class="ajak brand-link" id="ajak" href="../../website/?dari=kenangan" target="_blank" rel="noopener" hidden>Mau kenangan seperti ini di acara kalian? <b>Lihat Dua Kenari</b></a>
   <p class="brand brand-link" id="brand" hidden>dibuat oleh dua kenari</p>
 </main>
 <script src="../undangan-digital/config.js"></script>

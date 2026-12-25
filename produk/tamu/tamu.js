@@ -6,14 +6,17 @@
   const slug = (q.get('e') || '').toLowerCase();
   const CFG = window.UNDANGAN_CONFIG || {};
   const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY) && q.get('uji') !== '1';
-  const gagal = () => { $('#muat').hidden = true; $('#gagal').hidden = false; };
+  let putus = false;
+  const gagal = () => { $('#muat').hidden = true; $('#gagal').hidden = false; window.DK_GAGAL($('#gagal'), putus
+    ? { judul: 'Sinyalnya putus', ket: 'Kenangan kalian tetap aman. Periksa internet, lalu coba lagi.', ulang: true }
+    : { judul: 'Acaranya tidak ditemukan', ket: 'Pindai lagi QR di meja, di layar TV, atau di hasil foto booth.' }); };
   if (!/^[a-z0-9-]{3,60}$/.test(slug)) return gagal();
 
   let ev = null;
   if (LIVE) {
     ev = await fetch(`${CFG.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/get_event`, { method: 'POST',
       headers: { ...CFG.SKEMA, apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CFG.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_slug: slug, p_code: null }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      body: JSON.stringify({ p_slug: slug, p_code: null }) }).then((r) => { putus = r.status >= 500; return r.ok ? r.json() : null; }).catch(() => { putus = true; return null; });
   }
   if (!ev) ev = await fetch(`../undangan-digital/events/${slug}.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!ev) return gagal();
@@ -33,15 +36,15 @@
   if (ada('qr-digicam')) {
     $('#k-kamera').hidden = false;
     if (T.dc) {
-      $('#kamera-ket').textContent = T.foto ? `${T.foto} foto di rol film Anda. Foto juga tampil di layar TV acara.` : 'Kamera acara sudah siap di HP ini.';
+      $('#kamera-ket').textContent = T.foto ? `${T.foto} foto di rol film kalian. Foto juga tampil di layar TV acara.` : 'Kamera acara sudah siap di HP ini.';
       $('#kamera-buka').href = url('qr-digicam/', { k: T.dc }); $('#kamera-buka').hidden = false;
-    } else $('#kamera-ket').textContent = 'Pindai QR di meja atau di layar TV untuk memotret. Foto Anda bisa muncul di TV.';
+    } else $('#kamera-ket').textContent = 'Pindai QR di meja atau di layar TV untuk memotret. Foto kalian bisa muncul di TV.';
   }
   // Pesan suara (Telepon): token dengar ulang tercatat saat tamu memindai QR setelah merekam.
   if (ada('telepon-pesan-suara')) {
     $('#k-suara').hidden = false;
     const s = T.suara || [];
-    $('#suara-ket').textContent = s.length ? 'Dengarkan lagi pesan yang Anda rekam.' : 'Rekam pesan di telepon acara, lalu pindai QR dengar ulang yang muncul.';
+    $('#suara-ket').textContent = s.length ? 'Dengarkan lagi pesan yang kalian rekam.' : 'Rekam pesan di telepon acara, lalu pindai QR dengar ulang yang muncul.';
     s.forEach((t, i) => {
       const li = document.createElement('li'), a = document.createElement('a');
       a.className = 'tombol dua'; a.href = url('telepon-pesan-suara/dengar/', { t }); a.textContent = s.length > 1 ? `Dengar pesan ${i + 1}` : 'Dengar pesan saya';
@@ -51,12 +54,12 @@
   // Photobooth: hasil booth tercatat oleh halaman hasil booth (tahap berikut, chat iPadBooth).
   if (ada('ipadbooth-acara')) {
     $('#k-booth').hidden = false;
-    $('#booth-ket').textContent = 'Foto booth Anda tetap masuk album pengantin dan tampil di TV. QR kecil di hasil cetak bisa dipakai untuk unduh di rumah.';
+    $('#booth-ket').textContent = 'Foto booth kalian tetap masuk album pengantin dan tampil di TV. QR kecil di hasil cetak bisa dipakai untuk unduh di rumah.';
   }
   // Ucapan (Buku Tamu).
   if (ada('buku-tamu-digital')) {
     $('#k-ucapan').hidden = false;
-    $('#ucapan-ket').textContent = T.ucapan ? 'Terima kasih, ucapan Anda sudah terkirim.' : 'Tuliskan doa dan pesan singkat untuk pengantin.';
+    $('#ucapan-ket').textContent = T.ucapan ? 'Terima kasih, ucapan kalian sudah terkirim.' : 'Tuliskan doa dan pesan singkat untuk pengantin.';
     $('#ucapan-buka').href = url('buku-tamu-digital/tulis/', T.u ? { u: T.u } : {});
     $('#ucapan-buka').hidden = !!T.ucapan;
   }
