@@ -66,7 +66,15 @@ function merekKecil(x,L,warna){
   x.restore()}
 
 /* ---------- Footer merek ---------- */
-/* ---------- Footer merek ---------- */
+// Nama panjang: huruf dikecilkan, lalu dipecah dua baris di "&". Tidak digepengkan dan tidak dipotong. Mengembalikan y baris terakhir.
+function judulMuat(x,teks,X,y,lebar,ukuran,font){
+  const pas=(t,s)=>{x.font=`600 ${s}px ${font}`;return Math.min(s,Math.floor(s*lebar/Math.max(1,x.measureText(t).width)))},satu=pas(teks,ukuran),i=teks.indexOf(" & ");
+  if(satu>=ukuran*0.7||i<0){x.font=`600 ${satu}px ${font}`;x.fillText(teks,X,y,lebar);return y}
+  const b=[teks.slice(0,i+2),teks.slice(i+3)],s=Math.min(Math.round(ukuran*0.8),pas(b[0],ukuran),pas(b[1],ukuran));x.font=`600 ${s}px ${font}`;
+  x.fillText(b[0],X,y-Math.round(s*0.2),lebar);y+=Math.round(s*0.9);x.fillText(b[1],X,y,lebar);return y}
+// Poster berlatar hitam: aksen gelap (marun, hijau tua) diterangkan sampai terbaca.
+function aksenTerang(h){const T=(typeof window!=="undefined"?window:globalThis).DK_TEMA;if(!T||!T.kontras)return h;let w=h;for(let i=0;i<40&&T.kontras(w,"#0b0f0d")<5.5;i++)w=T.campur(w,"#FFFFFF",0.08);return w}
+
 function footer(x,c,L,o){
   const F=L.footer,strip=L.w===600,font=fJudul(c),turun=I.MEREK==="koi"||c.merek===false?0:22; // acara: tanggal naik memberi ruang merek kecil
   if(c.pattern==="seigaiha")polaSeigaiha(x,c,F,strip?34:46);
@@ -80,7 +88,7 @@ function footer(x,c,L,o){
     let y=F.y+(c.pattern==="fret"?48:30);
     if(logo){const s=96;x.drawImage(o.logo,(L.w-s)/2,y,s,s);y+=s+14}
     x.textAlign="center";
-    x.font=`600 40px ${font}`;y+=36;x.fillText(c.title||"",L.w/2,y,L.w-60);
+    y=judulMuat(x,c.title||"",L.w/2,y+36,L.w-60,40,font);
     if(c.subtitle){x.font=`400 20px ${font}`;x.fillStyle=rgba(c.ink,0.8);y+=28;x.fillText(c.subtitle,L.w/2,y,L.w-60)}
     x.fillStyle=c.ink;
     if(pesan){x.font=`italic 400 22px ${font}`;y+=30;x.fillText(pesan,L.w/2,Math.min(y,F.y+F.h-34),L.w-60)}
@@ -89,8 +97,7 @@ function footer(x,c,L,o){
     const top=F.y+(c.pattern==="fret"?54:34),s=logo?190:0,kiri=L.margin+(logo?s+36:0);
     if(logo)x.drawImage(o.logo,L.margin,top,s,s);
     x.textAlign="left";
-    x.font=`600 64px ${font}`;x.fillText(c.title||"",kiri,top+70,L.w-kiri-L.margin);
-    let y=top+70;
+    let y=judulMuat(x,c.title||"",kiri,top+70,L.w-kiri-L.margin,64,font);
     if(c.subtitle){x.font=`400 30px ${font}`;x.fillStyle=rgba(c.ink,0.8);y+=46;x.fillText(c.subtitle,kiri,y,L.w-kiri-L.margin)}
     x.fillStyle=c.ink;
     if(pesan){x.font=`italic 400 34px ${font}`;y+=50;x.fillText(pesan,kiri,y,L.w-kiri-L.margin)}
@@ -332,7 +339,7 @@ function bungkus(x,teks,w,n){const out=[];let b="";
 
 /* Koi Scene Memory: poster film original (tanpa logo studio/film asli). */
 function poster(o){
-  const L=I.tataLetak("poster"),sk=o.skala||1,lang=o.lang==="en"?"en":"id",c=I.temaCfg(o.config),a=o.adegan||{};
+  const L=I.tataLetak("poster"),sk=o.skala||1,lang=o.lang==="en"?"en":"id",c=I.temaCfg(o.config),a=o.adegan||{};c.accent=aksenTerang(c.accent);
   const cv=kanvas(L.w*sk,L.h*sk),x=cv.getContext("2d");x.scale(sk,sk);
   x.fillStyle="#0b0f0d";x.fillRect(0,0,L.w,L.h);
   gambarSlot(x,o,c,L.slots[0],0,sk);
@@ -370,8 +377,9 @@ function tiket(o){
   const w=o.waktu||new Date(),kiri=650,lebar=potong-kiri-50;
   x.fillStyle=c.ink;x.textAlign="left";
   x.font=`500 24px ${I.FONT.mono}`;x.fillText(I.MEREK==="koi"?"KOI MUSIC MEMORY · LIVE":"MUSIC MEMORY · LIVE",kiri,110);
-  x.font=`600 96px ${fJudul(c)}`;const art=bungkus(x,(m.artis||(I.MEREK==="koi"?"Tjap Dua Koi":c.title||"")).trim(),lebar,2);
-  let y=220;for(const b of art){x.fillText(b,kiri,y,lebar);y+=100}
+  const artis=(m.artis||(I.MEREK==="koi"?"Tjap Dua Koi":c.title||"")).trim();let uk=96,art;
+  for(;;uk-=8){x.font=`600 ${uk}px ${fJudul(c)}`;art=bungkus(x,artis,lebar,Math.max(2,Math.floor(300/uk)));if(uk<=40||art.join(" ")===artis&&art.every(b=>x.measureText(b).width<=lebar))break} // nama kedua pengantin tidak boleh hilang
+  let y=124+uk;for(const b of art){x.fillText(b,kiri,y,lebar);y+=Math.round(uk*1.04)}
   if(I.MEREK==="koi"){x.font=`italic 400 44px ${I.FONT.serif}`;x.fillStyle=c.accent;x.fillText("“"+((m.lagu||"Teh Tarik Sore").trim())+"”",kiri,y+10,lebar);}
   else{const lagu=(m.lagu||"").trim();  if(lagu){x.font=`italic 400 44px ${fJudul(c)}`;x.fillStyle=c.accent;x.fillText("“"+lagu+"”",kiri,y+10,lebar)}}
   x.fillStyle=c.ink;x.font=`500 26px ${I.FONT.mono}`;

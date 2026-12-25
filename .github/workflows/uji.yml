@@ -36,7 +36,7 @@ jobs:
             produk/bersama/supabase/tes/uji-r2-sign.mjs produk/bersama/uji-produk.mjs produk/bersama/uji-tema.mjs \
             produk/buku-tamu-digital/supabase/tes/uji.mjs produk/buku-tamu-digital/uji-sw.mjs \
             produk/calon-klien/supabase/uji.mjs produk/cek-barang/supabase/uji.mjs \
-            produk/ipadbooth-acara/supabase/tes/uji.mjs produk/ipadbooth-acara/supabase/tes/uji-podcast.mjs produk/ipadbooth-acara/supabase/tes/uji-wawancara.mjs \
+            produk/ipadbooth-acara/uji-tema-bingkai.mjs produk/ipadbooth-acara/supabase/tes/uji.mjs produk/ipadbooth-acara/supabase/tes/uji-podcast.mjs produk/ipadbooth-acara/supabase/tes/uji-wawancara.mjs \
             produk/kru-acara/supabase/uji.mjs produk/kuis-pengantin/supabase/uji.mjs produk/layar-acara/supabase/uji-layar-db.mjs \
             produk/pemilik/supabase/uji-staf.mjs produk/pesanan/supabase/uji.mjs produk/pesanan/supabase/uji-kuesioner.mjs \
             produk/qr-digicam/supabase/tes/uji.mjs \

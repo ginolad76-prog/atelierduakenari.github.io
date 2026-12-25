@@ -29,7 +29,9 @@ function temaDariAcara(cfg){
   const pasangan=Array.isArray(cfg.names)?cfg.names.map(s=>String(s||"").trim()).filter(Boolean).join(" & "):"";
   const templat=TEMPLAT[b.template]?b.template:(MOTIF_POLA[th.motif]||"polos");
   const fJudul=namaFont(b.font)||namaFont(th.font_display),fIsi=namaFont(th.font_body);
-  const paper=hex(w.paper)||hex(th.card)||hex(th.bg)||"#FBF6EC",ink=hex(w.ink)||hex(th.fg)||"#2E2A26",accent=hex(w.accent)||hex(th.accent)||"#D2A955";
+  const paper=hex(w.paper)||hex(th.card)||hex(th.bg)||"#FBF6EC",tinta=hex(w.ink)||hex(th.fg)||"#2E2A26",K=g.DK_TEMA&&g.DK_TEMA.kontras,
+    ink=K&&K(tinta,paper)<4.5?(K("#1F1F1C",paper)>K("#FBFAF6",paper)?"#1F1F1C":"#FBFAF6"):tinta, // warna yang mirip kertas: tulisan tetap terbaca
+    accent=hex(w.accent)||hex(th.accent)||"#D2A955";
   const layouts=(Array.isArray(b.layouts)?b.layouts:[]).filter(l=>GAYA_ACARA.includes(l));
   // Pola monogram inisial pengantin, sama persis dengan undangan (bersama/tema.js). booth.monogram === false = tanpa.
   const T=g.DK_TEMA,mono=b.monogram!==false&&T&&T.pola&&T.inisial(cfg.names).length
@@ -39,7 +41,7 @@ function temaDariAcara(cfg){
     templat,
     config:{paper,ink,accent,pattern:POLA[templat],font:"serif",
       fontDisplay:fJudul?`"${fJudul}",Georgia,serif`:null,fontBody:fIsi?`"${fIsi}",system-ui,sans-serif`:null,
-      title:String(b.title!=null?b.title:pasangan).slice(0,60),
+      title:String(b.title!=null?b.title:pasangan).slice(0,120),
       subtitle:String(b.subtitle!=null?b.subtitle:(cfg.date?tglAcara(cfg.date,cfg.timezone):"")).slice(0,60),
       showLogo:false,filter:b.filter||"galeri",merek:b.hide_brand!==true,monogram:mono},
     layouts:layouts.length?layouts:GAYA_ACARA.slice(),
