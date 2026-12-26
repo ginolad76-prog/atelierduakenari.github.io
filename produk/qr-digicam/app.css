@@ -210,7 +210,7 @@ button, a.btn-primary { font: inherit; }
 
 /* audit 8 Des: layar error rata tengah seperti layar error produk lain, dengan tanda dua kenari */
 #error .intro { text-align: center; align-items: center; }
-#error .brand { margin-top: 28px; }
+#error .brand { margin-top: 28px; } .dk-taman #error .brand { display: none; }
 
 /* ---------- poles 22 Des: mawar antik, cahaya bocor, pemuat, mode ringan ----------
    Kepala mawar dari lukisan botani antik (domain publik) dari undangan-digital/hiasan, sumber di SUMBER.md. Bunga saja, tanpa daun/sulur.
