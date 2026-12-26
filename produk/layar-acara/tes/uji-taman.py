@@ -15,8 +15,9 @@ def api(r):
     f = r.request.url.rsplit('/', 1)[-1].split('?')[0]
     r.fulfill(json={'get_event': EV, 'kuis_status': S['kuis'], 'layar_baca': {'undian': {'id': 1, 'hadiah': 'Blender', 'nama': PANJANG}, 'keadaan': [{'peran': 'utama', 'mode': S['mode'], 'versi': 5}]}}.get(f, {}),
               headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+# (huruf dan nomor di dalam gambar QR adalah hiasan, bukan tulisan untuk dibaca)
 # teks lebih kecil dari 2,8% tinggi layar tidak terbaca dari kursi belakang; teks juga tidak boleh keluar layar
-KECIL = """() => [...document.querySelectorAll('body *')].filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && [...e.childNodes].some(t => t.nodeType == 3 && t.data.trim()))
+KECIL = """() => [...document.querySelectorAll('body *')].filter(e => !e.closest('svg[role=img][aria-label^="Kode QR"]') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && [...e.childNodes].some(t => t.nodeType == 3 && t.data.trim()))
   .filter(e => { const r = e.getBoundingClientRect(); return parseFloat(getComputedStyle(e).fontSize) < innerHeight * .0275 || r.bottom > innerHeight || r.right > innerWidth || r.left < 0 || r.top < 0; }).map(e => e.textContent.trim().slice(0, 30))"""
 # kata yang patah di tengah: satu kata menempati dua baris
 PATAH = """() => [...document.querySelectorAll('.k .isi, .podium .nama')].flatMap(e => { const t = e.firstChild, r = document.createRange(); return [...t.data.matchAll(/\\S+/g)].filter(m => { r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); return r.getClientRects().length > 1; }).map(m => m[0]); })"""
