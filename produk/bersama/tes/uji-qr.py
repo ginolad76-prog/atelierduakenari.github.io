@@ -31,7 +31,7 @@ ACARA = {'names': ['Sekar', 'Wisnu'], 'date': '2027-06-06T09:00:00+08:00', 'time
 TEMA = {'kenari': None, 'emas-terang': ('#1E2246', '#FFC857'), 'hijau': ('#16352B', '#D2A955'), 'krem': ('#FBF6EC', '#8A3B2E'), 'semua-terang': ('#FFFFFF', '#FFE9A8')}
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome'); g = b.new_page(viewport={'width': 700, 'height': 700}); g.goto(B + '/produk/bersama/tes/')
-    for f in ('undangan-digital/engine/qr.js', 'telepon-pesan-suara/vendor/qrcode-generator-1.4.4.js', 'bersama/qr-hias.js'): g.add_script_tag(url=f'{B}/produk/{f}')
+    for f in ('undangan-digital/engine/qr.js', 'telepon-pesan-suara/vendor/qrcode-generator-1.4.4.js', 'bersama/qr-hias.js', 'bersama/qr-benda.js'): g.add_script_tag(url=f'{B}/produk/{f}')
     for nt, t in TEMA.items():
         for i, teks in enumerate(TEKS):
             for alat in ('DK_QR', 'pustaka', 'polos (pembanding)'):
@@ -45,6 +45,19 @@ with sync_playwright() as p:
                 j = {r.text for r in zxingcpp.read_barcodes(m.resize((round(700 * k),) * 2, Image.LANCZOS).filter(ImageFilter.GaussianBlur(.6)))}
                 cek(f'{nt} teks {i + 1} {alat}', teks in z and teks in y and teks in j, f'zxing {teks in z} pyzbar {teks in y} jauh {teks in j}')
     mata = g.evaluate("/<g fill=.(#[0-9A-F]+)/i.exec(QR_HIAS.dari('x', 'x'))[1]"); cek('tema serba terang tetap memakai mata gelap', mata == '#5E1C26', mata)
+    # QR yang menjadi benda: satu kotak QR 6, 3, lalu 2,5 titik (paling jauh, sedikit kabur). Data acara jahat ikut dicoba.
+    g.set_viewport_size({'width': 1000, 'height': 1000}); JAHAT = {'names': ['<img src=x onerror=window.kena=1>', 'Sekar'], 'city': '"><img src=x onerror=window.kena=1>', 'date': '2027-06-06T09:00:00+08:00'}
+    for benda in ('labirin', 'silang', 'kamera', 'telepon', 'sulam'):
+        for i, teks in enumerate(TEKS):
+            for a in (ACARA, JAHAT) if benda == 'silang' else (ACARA,):
+                v = g.evaluate("""([benda,teks,acara]) => { document.body.style.background = '#1D2742'; document.body.innerHTML = '<div id=x style="margin:0">' + QR_BENDA.dari(benda, teks, { acara }) + '</div>'; const s = document.querySelector('svg'), l = +s.getAttribute('viewBox').split(' ')[2]; s.style.cssText = `display:block;width:${l * 9}px`; return l }""", [benda, teks, a])
+                g.wait_for_function("[...document.querySelectorAll('image')].length < 1 || performance.getEntriesByType('resource').some(r => r.name.includes('gambar/qr/'))"); g.wait_for_timeout(250)
+                m = Image.open(io.BytesIO(g.locator('#x svg').screenshot())).convert('RGB'); h = {}
+                for t in (6, 3, 2.5):
+                    k = m.resize((round(v * t), round(v * t * m.height / m.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.6))
+                    h[t] = teks in {r.text for r in zxingcpp.read_barcodes(k)} and (not pyzbar or teks in {r.data.decode() for r in pyzbar.decode(k)})
+                cek(f'benda {benda} teks {i + 1}' + (' nama jahat' if a is JAHAT else ''), all(h.values()) and not g.evaluate('window.kena'), h)
+    id_ = g.evaluate("(t) => { document.body.innerHTML = QR_BENDA.dari('telepon', t) + QR_BENDA.dari('telepon', t); const s = [...document.querySelectorAll('[id]')].map((x) => x.id); return [s.length, new Set(s).size] }", TEKS[0]); cek('dua benda di satu halaman tidak berbagi id', id_[0] == id_[1] > 0, id_)
     if FOTO:
         g.set_viewport_size({'width': 1500, 'height': 420}); g.evaluate("""([T,teks]) => { const h = document.documentElement.style; document.body.style.cssText='display:flex;margin:0'; document.body.innerHTML = '';
           for (const t of Object.values(T)) { ['--tema-bg','--tema-aksen'].forEach((v,i) => t ? h.setProperty(v,t[i]) : h.removeProperty(v)); const d = document.createElement('div'); d.style.cssText = 'flex:1;padding:24px;background:' + (t ? t[0] : '#5E1C26'); d.innerHTML = QR_HIAS.dari(teks, 'Kode QR'); document.body.append(d); } }""", [TEMA, TEKS[0]]); g.screenshot(path=FOTO / 'qr-papan.png')

@@ -62,7 +62,7 @@
     $('#sapa').textContent = n.length === 2 ? 'Selamat datang di pernikahan' : 'Selamat datang';
     $('#tanggal').textContent = tglAcara(a);
     const tujuan = new URL(`../tamu/?e=${e}`, location.href).href;
-    $('#qr').innerHTML = window.DK_QR ? window.QR_HIAS.dari(tujuan, 'Kode QR kenangan acara') : '';
+    $('#qr').innerHTML = window.DK_QR ? window.QR_BENDA.dari('labirin', tujuan, { label: 'Kode QR kenangan acara' }) : '';
     $('#alamat').textContent = tujuan.replace(/^https?:\/\//, '').replace(/([/?&])/g, '$1\u200B'); // boleh patah hanya setelah / ? &
   }
 

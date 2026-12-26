@@ -77,8 +77,8 @@
     }
     // QR ke HP tamu. Tanpa pustaka QR (CDN gagal) alamat pendek ditulis sebagai teks.
     const ikut = new URL('../', location.href); ikut.search = new URLSearchParams({ e: K.slug }).toString();
-    if (window.qrcode) { const qr = window.qrcode(0, 'M'); qr.addData(ikut.href); qr.make(); $('#qr').innerHTML = window.QR_HIAS(qr.isDark, qr.getModuleCount(), { label: 'Kode QR' }); }
-    else $('#qr').replaceChildren(el('p', { style: 'color:#2A1A1C;font-size:3vh;margin:0;overflow-wrap:anywhere' }, ikut.href));
+    if (window.qrcode) { const qr = window.qrcode(0, 'M'); qr.addData(ikut.href); qr.make(); $('#qr').innerHTML = window.QR_BENDA.silang((r, k) => qr.isDark(r, k), qr.getModuleCount(), { label: 'Kode QR', acara: ev || {} }); }
+    else $('#qr').replaceChildren(el('p', { style: 'font-size:3vh;margin:0;overflow-wrap:anywhere' }, ikut.href));
     await muat();
     const ulang = () => setTimeout(async () => { await muat(); ulang(); }, gagal ? Math.min(10000, 1000 * 2 ** gagal) : 1000);
     ulang();

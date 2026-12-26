@@ -7,6 +7,7 @@
 <title>Slideshow Kamera Acara</title>
 <script>/* mode ringan: TV box / stick murah tanpa efek berat; ?ringan=1 untuk uji */(function(n,q){if(q.indexOf('ringan=1')>-1||(n.deviceMemory&&n.deviceMemory<4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))document.documentElement.classList.add('ringan')})(navigator,location.search)</script>
 <link rel="stylesheet" href="../../bersama/kuncup.css">
+<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
 <style>
   /* Layar TV acara: tema acara (tema.js), foto tamu bergantian dalam bingkai cetak. */
   :root { --bg: var(--tema-bg, #1E2246); --fg: var(--tema-fg, #F7F1E3); --accent: var(--tema-aksen, #FFC857); --card: var(--tema-kartu, #FBF6EC);
@@ -38,9 +39,9 @@
   .wall img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #111; }
   @keyframes tiba { from { opacity: 0; transform: translateY(-2vh) rotate(var(--r, 0deg)) scale(1.08); } }
   /* QR di pojok: tamu yang melihat TV bisa langsung ikut memotret */
-  .qr { display: flex; align-items: center; gap: 1.4vw; box-shadow: 0 1vh 2.4vh rgba(0,0,0,.18); background: var(--card); color: #2a241f; border-radius: 1.2vh; padding: 1.4vh; width: fit-content; }
-  .qr-code { width: clamp(120px, 22vh, 260px); aspect-ratio: 1; flex: none; }
-  .qr-code svg { width: 100%; height: 100%; display: block; }
+  .qr { display: flex; align-items: center; gap: 1.4vw; width: fit-content; }
+  .qr-code { width: clamp(180px, 33vh, 420px); flex: none; } /* kamera jadul (bersama/qr-benda.js) */
+  .qr-code svg { width: 100%; height: auto; display: block; }
   .qr p { margin: 0; font: 600 clamp(14px, 1.5vw, 24px)/1.25 var(--teks); max-width: 14ch; }
   .qr small { display: block; font-weight: 400; font-size: .7em; opacity: .7; margin-top: .4em; }
   .brand { position: fixed; right: 2vw; bottom: 1.6vh; font-size: clamp(14px, 1.1vw, 18px); opacity: .8; margin: 0; z-index: 2; }
@@ -101,6 +102,7 @@
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js"></script>
 <script src="../../bersama/qr-hias.js?v=1"></script>
+<script src="../../bersama/qr-benda.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
 <script src="../layanan.js"></script>
 <script src="tv.js?v=4"></script>

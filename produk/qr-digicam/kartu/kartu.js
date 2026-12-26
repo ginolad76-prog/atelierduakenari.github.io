@@ -25,11 +25,11 @@
   const kredit = ev.kredit !== false;
 
   const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
-  function qrSvg(meja) {
+  function qrSvg(meja, kecil) { // kecil = A7 dan stiker: gambar sulaman membuat kotaknya terlalu kecil, jadi memakai QR berhias biasa
     const u = new URL('../', location.href);
     u.search = new URLSearchParams({ e: slug, ...(contoh ? { uji: '1' } : { k: kode }), ...(meja ? { meja: String(meja) } : {}) }).toString();
     const g = window.qrcode(0, 'M'); g.addData(u.href); g.make(); // koreksi M: tahan lipatan & sedikit noda
-    const d = el('div', 'qr'); d.innerHTML = window.QR_HIAS(g.isDark, g.getModuleCount(), { label: 'Kode QR' }); d.dataset.url = u.href; // ruang kosong 4 kotak sudah di dalam gambarnya: aman di cahaya redup
+    const d = el('div', kecil ? 'qr' : 'qr benda'); d.innerHTML = (kecil ? window.QR_HIAS : window.QR_BENDA.sulam)((r, k) => g.isDark(r, k), g.getModuleCount(), { label: 'Kode QR' }); d.dataset.url = u.href; // ruang kosong 4 kotak sudah di dalam gambarnya: aman di cahaya redup
     return d;
   }
   function mono() { // inisial dalam bingkai tema acara
@@ -53,14 +53,14 @@
     const a = el('div'); a.append(el('p', 'ajak', AJAK), el('p', 'langkah', LANGKAH)); m.append(a, bawah(meja));
     return m;
   }
-  function mukaTenda(meja) {
+  function mukaTenda(meja, kecil) {
     const m = el('section', 'muka'), k = el('div', 'kanan');
     k.append(mono(), el('p', 'nama', nama), el('p', 'ajak', AJAK), el('p', 'langkah', LANGKAH));
-    m.append(qrSvg(meja), k, bawah(meja)); return m;
+    m.append(qrSvg(meja, kecil), k, bawah(meja)); return m;
   }
 
   function stiker(lok) {
-    const m = el('section', 'stiker-isi'); m.append(qrSvg(lok), el('p', '', `Kamera acara · ${nama}`)); return m;
+    const m = el('section', 'stiker-isi'); m.append(qrSvg(lok, true), el('p', '', `Kamera acara · ${nama}`)); return m;
   }
   // bentuk → kertas, jumlah per lembar, pembuat muka, label lokasi
   const BENTUK = {
@@ -69,7 +69,7 @@
     tenda: { page: 'A4 landscape', per: 2, buat: (l) => { const t = el('div', 'tenda-kartu'); t.append(mukaTenda(l), mukaTenda(l)); return t; }, lok: (i) => i },
     'papan-a3': { page: 'A3 portrait', per: 1, buat: muka, lok: () => 'Papan', kelas: 'papan a3' },
     'papan-a2': { page: 'A2 portrait', per: 1, buat: muka, lok: () => 'Papan', kelas: 'papan a2' },
-    'kecil-a7': { page: 'A4 portrait', per: 8, buat: (l) => { const m = mukaTenda(l); m.classList.add('a7'); return m; }, lok: (i) => (i ? `Sudut ${i}` : 'Sudut') },
+    'kecil-a7': { page: 'A4 portrait', per: 8, buat: (l) => { const m = mukaTenda(l, true); m.classList.add('a7'); return m; }, lok: (i) => (i ? `Sudut ${i}` : 'Sudut') },
     stiker: { page: 'A4 portrait', per: 12, buat: stiker, lok: (i) => (i ? `Sudut ${i}` : 'Sudut') },
   };
   function gambar() {

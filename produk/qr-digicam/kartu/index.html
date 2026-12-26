@@ -31,13 +31,14 @@
   .a4.tenda { width: 297mm; height: 210mm; grid-auto-flow: column; }
 
   /* Satu muka kartu = A6 tegak 105 x 148 mm. Garis potong tipis abu-abu. */
-  .muka { width: 105mm; height: 148mm; background: var(--card); color: var(--fg); padding: 9mm 8mm 7mm; display: grid; grid-template-rows: auto auto 1fr auto auto;
+  .muka { width: 105mm; height: 148mm; background: var(--card); color: var(--fg); padding: 9mm 8mm 7mm; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     justify-items: center; text-align: center; outline: .2mm dashed #c8c8c8; outline-offset: -.1mm; position: relative; }
   .muka::before { content: ''; position: absolute; inset: 4mm; border: .5mm solid var(--accent); border-radius: 3mm; pointer-events: none; }
   .mono { width: 12mm; height: 14mm; color: var(--accent); }
   .nama { margin: 1.5mm 0 0; font: 400 7.5mm/1.1 var(--judul); max-width: 82mm; text-wrap: balance; overflow-wrap: anywhere; }
   .qr { align-self: center; width: 64mm; height: 64mm; } /* margin putih = quiet zone dari svg */
   .qr svg { display: block; width: 100%; height: 100%; }
+  .muka .qr.benda { width: 88mm; height: 100%; min-height: 0; } /* sulaman bulat: mengisi sisa tinggi kartu */
   .ajak { margin: 0; font: 600 5mm/1.25 var(--teks); max-width: 80mm; text-wrap: balance; }
   .langkah { margin: 1.5mm 0 0; font: 400 3.4mm/1.3 var(--teks); opacity: .85; text-wrap: pretty; }
   .bawah { display: flex; justify-content: space-between; width: 100%; margin-top: 2mm; font: 400 2.6mm/1 var(--teks); opacity: .7; }
@@ -48,6 +49,8 @@
   .tenda-kartu .muka { width: 148mm; height: 105mm; padding: 7mm 9mm; grid-template-columns: 52mm 1fr; grid-template-rows: 1fr auto; column-gap: 7mm; text-align: left; justify-items: start; outline: 0; }
   .tenda-kartu .muka:first-child { transform: rotate(180deg); }
   .tenda-kartu .qr { grid-row: 1 / 3; width: 52mm; height: 52mm; align-self: center; }
+  .tenda-kartu .muka:not(.a7) { grid-template-columns: 78mm 1fr; column-gap: 4mm; }
+  .tenda-kartu .qr.benda { width: 78mm; height: 84mm; }
   .tenda-kartu .kanan { align-self: center; display: grid; gap: 2mm; }
   .tenda-kartu .nama { margin: 0; font-size: 6.5mm; }
   .tenda-kartu .bawah { grid-column: 2; }
@@ -109,6 +112,7 @@
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js"></script>
 <script src="../../bersama/qr-hias.js?v=1"></script>
+<script src="../../bersama/qr-benda.js?v=1"></script>
 <script src="../../telepon-pesan-suara/vendor/qrcode-generator-1.4.4.js"></script>
 <script src="kartu.js"></script>
 </body>
