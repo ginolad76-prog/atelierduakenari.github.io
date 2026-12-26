@@ -5,6 +5,7 @@
 //   dalam/bingkai/hitung/pulang = nama berkas di themes/<gaya>/a/ (nama.mp4 + nama.jpg); juga sampul.jpg, pembuka.mp4, latar.jpg
 //   bayang = { nama gambar: data URI buram mungil } (RANCANGAN/undangan/bayang.py), tampil sebelum gambarnya selesai dimuat
 //   gerak = nama film berulang untuk sampul (tanpa ini sampulnya gambar diam); antara(o) = hiasan di antara kedua mempelai
+//   papan = [[tengah dari bawah layar, tinggi], ...] per bingkai film pembuka: nama di sampul ikut papan di film (kelas .fl-papan)
 //   sampul/potret(o) -> html; hias(o) -> { selektor: html }; o(gambar, kelas, style, dari) = satu hiasan
 window.DK_FILM = (k) => {
   const A = `../themes/${k.gaya}/a/`;
@@ -98,6 +99,7 @@ window.DK_FILM = (k) => {
       // top group: label, names, date; bottom group: guest and button (the picture's middle stays clear)
       const atas = document.createElement('div'); const bawah = document.createElement('div'); bawah.className = 'fl-bawah';
       inner.prepend(atas); atas.append(kicker, inner.querySelector('.cover-names'));
+      if (k.papan) { atas.className = 'fl-papan'; nm?.style.setProperty('--fl-huruf', [...(ev?.names || []).join(' & ')].length); }
       if (ev?.date && !inner.querySelector('.ad-tanggal')) atas.insertAdjacentHTML('beforeend', `<p class="fl-tanggal">${tanggal(ev)}</p>`);
       inner.append(bawah); bawah.append(inner.querySelector('.cover-to'), inner.querySelector('#open'));
       const t0 = performance.now();
@@ -132,6 +134,18 @@ window.DK_FILM = (k) => {
         if (!src) return tutup();
         v = video(src, '', false);
         s.prepend(v);
+        // names painted on a sign in the film: a copy lies over the film and follows the sign, frame by frame
+        const papan = k.papan && document.querySelector('#cover .fl-papan')?.cloneNode(true);
+        if (papan) {
+          v.after(papan);
+          const ikut = () => {
+            const [y0, t0] = k.papan[0], f = Math.min(v.currentTime * 30, k.papan.length - 1), i = Math.floor(f), a = k.papan[i], b = k.papan[Math.min(i + 1, k.papan.length - 1)], y = a[0] + (b[0] - a[0]) * (f - i), t = a[1] + (b[1] - a[1]) * (f - i);
+            const p = Math.max(s.clientWidth / 1080, s.clientHeight / 1920) * 1920; // height of the film as shown
+            papan.style.transform = `translateY(${(y0 - y) * p}px) scale(${t / t0})`;
+            if (!selesai && i < k.papan.length - 1) requestAnimationFrame(ikut); else papan.remove();
+          };
+          ikut();
+        }
         siapkan(k.dalam).preload = 'auto';
         // a browser that cannot play from memory gets the plain address once
         const gagal = () => { if (!v.src.startsWith('blob:')) return tutup(); v.src = `${A}pembuka.mp4`; putar(); };

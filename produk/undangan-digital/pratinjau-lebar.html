@@ -7,6 +7,7 @@ main>*{position:absolute}.l{left:0;width:100%}.b{bottom:-14px}.ka{right:0}.ki{le
 </style><main id="m"></main><script>
 const t=new URLSearchParams(location.search).get('t'),a=`themes/${t}/a/`,g=(f,s,k='')=>`<img class="${k}" src="${a}${f}" style="${s}">`;
 const T={
+'rumah-peranakan':g('rumah.jpg','width:1200px;top:-860px','l')+g('atap.webp','width:1240px;left:-20px;top:-30px')+g('lampion.webp','left:120px;top:20px;width:110px')+g('lampion.webp','right:120px;top:20px;width:110px')+g('rumpun.webp','width:330px;bottom:-70px','ki')+g('rumpun-ka.webp','width:330px;bottom:-70px','ka'),
 'kampung-pesta':g('dekat-pelaminan.webp','width:1200px;top:-235px','l')+g('pilih-2.webp','height:330px;bottom:-34px;left:34px;filter:drop-shadow(0 8px 12px #0009)')+g('pilih-3.webp','height:330px;bottom:-34px;right:34px;filter:drop-shadow(0 8px 12px #0009)'),
 'dermaga-senja':g('rumah-dermaga.webp','width:1200px;top:-150px','l')+g('renda.webp','width:1240px;left:-20px;top:-8px')+g('lampion.webp','left:110px;top:-20px;width:104px')+g('lampion.webp','right:110px;top:-20px;width:104px')+g('rumpun.webp','width:330px;bottom:-70px','ki')+g('rumpun-ka.webp','width:330px;bottom:-70px','ka'),
 'serambi-malam':g('kolam.jpg','width:1200px;top:-590px','l')+`<div class="l" style="top:0;height:200px;background:linear-gradient(#0d2a33 10%,#0d2a3300)"></div>`+g('lentera.webp','left:96px;top:-60px;width:112px')+g('lentera.webp','right:96px;top:-60px;width:112px')+g('rumpun.webp','width:300px;bottom:-60px','ki')+g('rumpun-ka.webp','width:300px;bottom:-60px','ka'),

@@ -1,0 +1,142 @@
+/* Rumah Peranakan: a tosca shophouse with a red double-happiness door. Layout comes from engine/film.css; here only colour, type and what belongs
+   to this house: cream paper, lacquer red, jade walls with Peranakan tiles, green roof edge, lanterns, peonies. */
+.theme-rumah-peranakan{
+  --bg:#FBF1DC; --fg:#4A1420; --muted:#74434A; --accent:#8E1224; --on-accent:#FFF6E2; --card:#FFF9EC; --line:rgba(142,18,36,.3);
+  --emas:#C0893A; --emas-tua:#8A5A14; --emas-terang:#F6D58A; --lak:#4E0813; --giok:#175850; --teduh-1:rgba(48,8,16,.66); --teduh-2:rgba(48,8,16,.92); --radius:0px;
+  --font-display:'Marcellus',Georgia,serif; --font-body:'Alegreya Sans',system-ui,sans-serif; --font-nama:'Federo','Marcellus',Georgia,serif;
+  --display-size:clamp(38px,11vw,54px);
+  color-scheme:light;
+}
+.theme-rumah-peranakan .fl-latar::before{opacity:.12;filter:none}
+.theme-rumah-peranakan :is(.names,.cover-names,.closing-names,.fl-potret-kata span,.sec h2,.mempelai h3,.card h3,.story-list h3){font-weight:400!important;letter-spacing:0!important}
+.theme-rumah-peranakan .amp{font-family:var(--font-nama)!important}
+/* cover: the names are painted on the lacquer sign. --p is one pixel of the 1080x1920 film as shown on this screen, so the words sit on the
+   sign on every phone and engine/film.js can carry them along while the camera walks in */
+.theme-rumah-peranakan .cover{--p:max(calc(100vw / 1080),calc(100svh / 1920));background:#1F6F64}
+.theme-rumah-peranakan .fl-pintu{animation:none;object-position:50% 50%}
+.theme-rumah-peranakan .fl-gelap{background:none}
+.theme-rumah-peranakan .cover-inner{position:absolute;inset:0;max-width:none;padding:0 0 calc(18px + env(safe-area-inset-bottom));justify-content:flex-end}
+.theme-rumah-peranakan .cover .cover-kicker{display:none!important}
+.theme-rumah-peranakan .fl-papan{position:absolute;left:50%;top:calc(50% + var(--p)*7);width:calc(var(--p)*548);height:calc(var(--p)*262);translate:-50% -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;will-change:transform}
+.theme-rumah-peranakan .cover-names{margin:0;color:var(--emas-terang);font-size:min(calc(var(--p)*104),calc(var(--p)*1010 / var(--fl-huruf,13)))!important;line-height:1.06;text-shadow:0 1px 0 #7A4A10,0 2px 5px #2A0308;white-space:nowrap}
+.theme-rumah-peranakan .cover-names :is(.fl-n,.amp){display:inline;font-size:1em;margin:0;color:inherit}
+.theme-rumah-peranakan .cover-names .amp{margin:0 .22em}
+.theme-rumah-peranakan .fl-tanggal{margin:calc(var(--p)*10) 0 0;color:#FBE9C4;font:400 max(14px,calc(var(--p)*34))/1.25 var(--font-display);letter-spacing:0}
+.theme-rumah-peranakan .cover.fl-panjang .cover-names{white-space:normal;font-size:max(15px,calc(var(--p)*44))!important;line-height:1.1}
+.theme-rumah-peranakan .cover.fl-panjang .cover-names :is(.fl-n,.amp){display:block}
+.theme-rumah-peranakan .cover.fl-panjang .cover-names .amp{line-height:.8}
+.theme-rumah-peranakan .cover.fl-panjang .fl-tanggal{margin-top:2px;font-size:max(13px,calc(var(--p)*28))}
+.theme-rumah-peranakan .fl-bawah{gap:9px;width:min(76vw,300px)}
+.theme-rumah-peranakan .cover-to{box-sizing:border-box;width:100%;margin:0;padding:9px 14px 11px;background:var(--bg);border:1px solid var(--emas);border-radius:3px;color:var(--fg);font:400 16px/1.3 var(--font-display);text-shadow:none}
+.theme-rumah-peranakan .cover-to b{margin-top:1px;color:var(--fg);font:400 21px/1.2 var(--font-display);overflow-wrap:anywhere}
+.theme-rumah-peranakan #open,.theme-rumah-peranakan .btn{font-family:var(--font-body);font-weight:700;letter-spacing:.01em;font-size:18px;border-radius:4px}
+.theme-rumah-peranakan #open{width:100%;min-height:52px;background:var(--accent);border:1px solid var(--emas-terang);box-shadow:0 0 0 3px var(--accent)}
+.theme-rumah-peranakan .fl-lewati,.theme-rumah-peranakan .fl-gulir{font-family:var(--font-body);letter-spacing:.01em;font-size:16px;border-radius:4px}
+.theme-rumah-peranakan .fl-stage .fl-papan{z-index:1;pointer-events:none}
+/* headings and small print */
+.theme-rumah-peranakan .sec h2{font-size:clamp(33px,9.4vw,44px);line-height:1.08}
+.theme-rumah-peranakan .card h3{font-size:25px}
+.theme-rumah-peranakan .hero .names .amp,.theme-rumah-peranakan .closing-names .amp{display:inline;font-size:1em;margin:0 .2em;color:inherit}
+.theme-rumah-peranakan .fl-garis{width:196px;height:33px;margin:10px auto 22px;background:url(a/garis.webp) center/contain no-repeat}
+.theme-rumah-peranakan .bingkai-inisial{background:var(--card)}
+.theme-rumah-peranakan :is(input,select,textarea){background:#FFFDF6;color:var(--fg);border-color:rgba(142,18,36,.55)}
+.theme-rumah-peranakan ::placeholder{color:#8B646A;opacity:1}
+.theme-rumah-peranakan .wish-list li{background:rgba(255,249,236,.92);transform:none!important;rotate:none!important;box-shadow:none!important;border:1px solid var(--emas)}
+/* hero: on the cream silk of the carved screen, above the tea table */
+.theme-rumah-peranakan .sec.hero{padding:15.5svh 19% 36svh}
+.theme-rumah-peranakan .hero-foto{height:25svh;margin-bottom:0}
+.theme-rumah-peranakan .sec.hero .fl-garis{height:22px;width:130px;margin:6px auto}
+/* jade rooms: the wall of the house with its flower tiles; the green roof edge hangs over them */
+.theme-rumah-peranakan .sec:is(.quote,.fl-gelap-ruang){background:linear-gradient(rgba(23,88,80,.72),rgba(23,88,80,.72)),url(a/ubin.webp) 50% 0/72px,#175850;color:var(--on-accent)}
+.theme-rumah-peranakan .sec.quote{padding:300px 36px 104px}
+.theme-rumah-peranakan .sec.quote blockquote{color:var(--on-accent);font:400 italic clamp(20px,5.6vw,24px)/1.5 var(--font-body)}
+.theme-rumah-peranakan .sec.quote cite{color:var(--emas-terang);font:400 18px/1.2 var(--font-display);letter-spacing:.01em}
+.theme-rumah-peranakan .fl-gelap-ruang .btn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--emas-terang)}
+.theme-rumah-peranakan .sec.fl-gelap-ruang{padding-top:280px}
+.theme-rumah-peranakan .sec.gift{padding-top:calc(min(98vw,560px)*.35 + 44px)}
+.theme-rumah-peranakan .sec.gift{padding-bottom:calc(min(48vw,240px) + 60px)}
+.rp-atap{left:50%;top:-6px;width:max(100vw,620px);margin-left:calc(max(100vw,620px) / -2)}
+.theme-rumah-peranakan .sec :is(.rp-atap,.rp-lampion-ki,.rp-lampion-ka){z-index:1}
+.rp-lampion-ki,.rp-lampion-ka{top:146px;height:142px;width:auto;transform-origin:50% 0}
+.rp-lampion-ki{left:max(8px,calc(50% - 250px))}.rp-lampion-ka{right:max(8px,calc(50% - 250px))}
+/* each room hangs something of its own: antique wedding embroidery, a flower basket, porcelain vases (SUMBER.md) */
+.rp-kain{left:50%;top:14px;width:min(94vw,520px);margin-left:calc(min(94vw,520px) / -2)}
+.rp-singa{left:50%;top:0;width:min(98vw,560px);margin-left:calc(min(98vw,560px) / -2)}
+.rp-keranjang{left:50%;top:46px;width:min(74vw,350px);margin-left:calc(min(74vw,350px) / -2)}
+.rp-guci-ki,.rp-guci-ka{bottom:10px;height:300px;width:auto}
+.rp-guci-ki{left:max(12px,calc(50% - 250px))}.rp-guci-ka{right:max(12px,calc(50% - 250px))}
+.rp-kenari{left:50%;bottom:64px;width:min(80vw,400px);margin-left:calc(min(80vw,400px) / -2)}
+/* countdown in the dining room: words on the wall above the windows, the table stays in full light */
+.theme-rumah-peranakan .sec.countdown{background-color:#4F9C8B;background-position:50% 100%;display:flex;flex-direction:column;padding:max(60px,8svh) 14px max(66px,9.5svh)}
+.theme-rumah-peranakan .sec.countdown::before{z-index:1;height:32%;background:linear-gradient(var(--bg),rgba(251,241,220,.86) 62%,rgba(251,241,220,0))}
+.theme-rumah-peranakan .sec.countdown h2{margin-bottom:10px}
+.theme-rumah-peranakan .sec.countdown .cd div{padding-block:7px 6px;background:var(--lak);border:1px solid var(--emas);border-radius:4px}
+.theme-rumah-peranakan .sec.countdown .cd b{color:var(--emas-terang);font-weight:400}
+.theme-rumah-peranakan .sec.countdown .cd :is(span,small){color:var(--on-accent)}
+.theme-rumah-peranakan .fl-kalender{margin:auto auto 0}
+.theme-rumah-peranakan .fl-potret{background:var(--lak)}
+.theme-rumah-peranakan .fl-potret>.fl-potret-bunga{bottom:-4vw}
+/* flowers */
+.rp-pojok-ki,.rp-pojok-ka{top:-34px;width:210px}
+.rp-pojok-ki{left:-58px}.rp-pojok-ka{right:-58px}
+.rp-rumpun-ki,.rp-rumpun-ka{bottom:0;height:230px;width:auto;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.rp-rumpun-ki{left:-26px}.rp-rumpun-ka{right:-26px}
+.rp-antara{width:min(250px,64vw);height:auto;margin:-10px 0 -6px}
+.theme-rumah-peranakan .sec.couple{padding-top:200px;padding-bottom:270px}
+.rp-kaki{left:50%;bottom:-6px;width:min(108vw,560px);margin-left:calc(min(108vw,560px) / -2);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.theme-rumah-peranakan .sec.schedule{padding-top:calc(min(94vw,520px)*.712 + 46px);padding-bottom:min(62vw,330px)}
+/* each event is a lacquer sign from the same workshop as the one over the door */
+.theme-rumah-peranakan #sched{gap:22px;margin-inline:-10px}
+.theme-rumah-peranakan #sched .card{--u:64px;position:relative;width:min(100%,410px);box-sizing:border-box;margin:0 auto;padding:6px 0 8px;gap:5px;color:var(--on-accent);
+  border:solid transparent;border-width:var(--u);border-image:url(a/papan.webp) 150 fill stretch;background:linear-gradient(#55292E,#55292E) 50% 50%/calc(100% - 14px) calc(100% - 14px) no-repeat border-box}
+.theme-rumah-peranakan #sched h3{text-wrap:balance;font-size:clamp(25px,6.9vw,30px);color:var(--emas-terang)}
+.theme-rumah-peranakan #sched .card :is(p,small,.muted){color:var(--on-accent)}
+.theme-rumah-peranakan #sched .card>p:nth-of-type(2){margin-block:2px;font:400 clamp(20px,5.4vw,24px)/1.25 var(--font-display);white-space:nowrap;margin-inline:-14px}
+.theme-rumah-peranakan #sched .card>p:nth-of-type(3){font-weight:700}
+.theme-rumah-peranakan #sched .card .btn{color:var(--emas-terang);border-color:var(--emas-terang)}
+/* dress code as folded cloths */
+.theme-rumah-peranakan .swatches{gap:10px;margin-top:14px!important}
+.theme-rumah-peranakan .swatch{width:54px;height:72px;border:1px solid var(--emas);border-radius:2px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 3px,rgba(0,0,0,.2) 9px 11px,rgba(255,255,255,.2) 18px)!important}
+.theme-rumah-peranakan .rules{list-style:none;margin:6px auto 0;padding:0;max-width:300px;text-align:center}
+.theme-rumah-peranakan .rules li+li{margin-top:12px;padding-top:14px;background:linear-gradient(var(--emas),var(--emas)) 50% 0/44px 1px no-repeat}
+.theme-rumah-peranakan .sec.story{padding-top:calc(min(74vw,350px)*.78 + 74px);padding-bottom:290px}
+.theme-rumah-peranakan .sec.guide{padding-top:210px;padding-bottom:min(50vw,280px)}
+.theme-rumah-peranakan .fl-wayang{width:min(112%,560px);-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 88%,transparent)}
+.theme-rumah-peranakan .sec.rsvp{padding-top:64px;padding-bottom:min(122vw,610px)}
+.theme-rumah-peranakan .sec.wishes{padding-top:84px;padding-bottom:350px}
+.theme-rumah-peranakan .sec.closing{padding-top:276px}
+.theme-rumah-peranakan .fl-pulang{aspect-ratio:9/14}
+/* the walk ends in the back garden: the maker's mark lies on its tiles, no empty strip below */
+.theme-rumah-peranakan main{position:relative;padding-bottom:0}
+body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.theme-rumah-peranakan .credit{position:absolute;inset:auto 0 calc(12px + env(safe-area-inset-bottom));z-index:2;width:fit-content;margin-inline:auto;padding:0!important;background:none}
+@media (prefers-reduced-motion:no-preference){
+  .rp-ayun{transform-origin:50% 0;animation:fl-ayun var(--t,8s) ease-in-out var(--d,0s) infinite}
+  .rp-ayun-atas{transform-origin:50% 0;animation:fl-angin var(--t,9s) ease-in-out var(--d,0s) infinite}
+}
+@media (min-width:620px){.rp-kaki,.theme-rumah-peranakan .sec .fl-wayang{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
+@media (min-aspect-ratio:4/5) and (min-height:560px){.theme-rumah-peranakan .cover{--p:calc(62svh / 1080)}.theme-rumah-peranakan .sec.hero{padding-inline:110px}.theme-rumah-peranakan .sec.countdown{background:none}}
+/* very large text (a 188 px wide view) and a phone on its side: the sign is too small to hold the words, so they get a plate of their own */
+@media (max-width:260px),(orientation:landscape) and (max-height:520px){
+  .theme-rumah-peranakan .cover-inner{position:relative;min-height:100svh;padding:14px 12px;justify-content:center;gap:10px}
+  .theme-rumah-peranakan .fl-papan{position:static;translate:none;box-sizing:border-box;width:min(100%,360px);height:auto;padding:12px;background:var(--lak);border:2px solid var(--emas)}
+  .theme-rumah-peranakan .cover .cover-names{font-size:26px!important;white-space:normal}
+  .theme-rumah-peranakan .cover .fl-bawah{width:min(100%,360px)}
+  .theme-rumah-peranakan .fl-stage .fl-papan{display:none}
+}
+
+/* colour choices offered in the dashboard (buat-tema-preset.py reads id, name and accent from these lines). The house stays; the ink of names,
+   headings, buttons and the dark rooms change. */
+.theme-rumah-peranakan[data-warna=giok]{/* Hijau Giok */ --accent:#14625A; --fg:#12332F; --muted:#3F625D; --line:rgba(20,98,90,.32); --lak:#0E3F3A}
+.theme-rumah-peranakan[data-warna=peony]{/* Merah Peony */ --accent:#A82450; --fg:#4A1428; --muted:#7A4558; --line:rgba(168,36,80,.3); --lak:#5A1030}
+.theme-rumah-peranakan[data-warna=biru]{/* Biru Porselen */ --accent:#23508C; --fg:#17294A; --muted:#47597B; --line:rgba(35,80,140,.32); --lak:#152F57}
+.theme-rumah-peranakan[data-warna=kayu]{/* Kayu Tua */ --accent:#6B3A1C; --fg:#3A2012; --muted:#6E5140; --line:rgba(107,58,28,.32); --lak:#40200E}
+
+/* answers as two big buttons; the native inputs stay in place for keyboard and screen readers */
+.theme-rumah-peranakan .choice{position:relative}
+.theme-rumah-peranakan .choice input{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:26px;height:26px;padding:0;border:2px solid var(--accent);border-radius:4px;background:transparent}
+.theme-rumah-peranakan .choice input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.4 3.4L14 6' fill='none' stroke='%23FFF6E2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.theme-rumah-peranakan .choice:has(input[type=radio]){min-height:56px;margin-top:10px;padding:8px 16px;border:1.5px solid var(--line);border-radius:4px;background:var(--card);font-weight:700!important;font-size:18px;transition:background-color .2s,color .2s}
+.theme-rumah-peranakan .choice input[type=radio]{border-radius:50%}
+.theme-rumah-peranakan .choice:has(input[type=radio]:checked){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.theme-rumah-peranakan .choice input[type=radio]:checked{border-color:var(--on-accent);background-color:transparent}
+.theme-rumah-peranakan .choice:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}
