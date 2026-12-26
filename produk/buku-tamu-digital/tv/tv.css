@@ -133,6 +133,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
   .tv-text.short{font-size:min(8vh,9.4vw)}
   [data-mode] .tv-head{left:16vw;width:68vw;top:3.5vh}
   [data-mode="pohon"] .tv-head{top:7vh}
+  [data-mode="pohon"] .tv-card::before{height:calc(var(--tali,40vh) - 3.6vw)}
   [data-mode] .tv-names{font-size:min(6.4vh,11vw);max-height:14vh}
   .tv-kicker{font-size:min(2vh,2.9vw)}
 }

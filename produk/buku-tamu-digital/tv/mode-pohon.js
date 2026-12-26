@@ -84,15 +84,15 @@
     }
     // Dahan berbunga di tepi atas: tempat kertas ucapan diikat pita (tv.css memasang pitanya di 8% dan 92% lebar kartu).
     function dahanAtas(g) {
-      const tegak = W < H, a = tegak ? 0 : W * 0.43, y = H * 0.03, R = rng(5), px = W * (tegak ? 0.9 : 0.5), kiri = tegak ? W * 0.05 : W * 0.45;
+      const tegak = W < H, U = tegak ? W * 0.8 : H, a = tegak ? 0 : W * 0.43, y = U * 0.03, R = rng(5), px = W * (tegak ? 0.9 : 0.5), kiri = tegak ? W * 0.05 : W * 0.45;
       g.strokeStyle = trunkColor(L); g.lineCap = 'round';
       for (const [w0, x1, y1, x2, y2] of [[0.014, W + 20, y * 0.7, a, y * 1.25]]) {
-        g.lineWidth = H * w0; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + H * 0.008, x2, y2); g.stroke();
+        g.lineWidth = U * w0; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + U * 0.008, x2, y2); g.stroke();
       }
-      for (let i = 0; i < 110; i++) kuncup(g, { x: a + R() * (W - a), y: y + (R() - 0.35) * H * 0.05, rot: R() * 3 }, i, H * 0.008);
-      for (let i = 0; i < 24; i++) bunga(g, { x: a + (i + 0.2 + R() * 0.6) / 24 * (W - a), y: y + (R() - 0.3) * H * 0.045, rot: R() * 6 }, i, H * (0.02 + R() * 0.014));
+      for (let i = 0; i < 110; i++) kuncup(g, { x: a + R() * (W - a), y: y + (R() - 0.35) * U * 0.05, rot: R() * 3 }, i, U * 0.008);
+      for (let i = 0; i < 24; i++) bunga(g, { x: a + (i + 0.2 + R() * 0.6) / 24 * (W - a), y: y + (R() - 0.3) * U * 0.045, rot: R() * 6 }, i, U * (0.02 + R() * 0.014));
       for (const f of [0.08, 0.92]) {   // simpul pita marun
-        const x = kiri + px * f, r = H * 0.021, yy = H * 0.045;
+        const x = kiri + px * f, r = U * 0.021, yy = U * 0.045;
         g.fillStyle = '#6E1F2B';
         for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x, yy); g.quadraticCurveTo(x + s * r * 0.9, yy - r * 1.3, x + s * r * 1.7, yy - r * 0.5); g.quadraticCurveTo(x + s * r * 1.7, yy + r * 0.8, x, yy); g.fill(); }
         g.fillStyle = '#8A2B39'; g.beginPath(); g.arc(x, yy, r * 0.42, 0, 6.283); g.fill();

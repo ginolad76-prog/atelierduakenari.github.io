@@ -49,7 +49,7 @@
         for (let x = 0; x <= W; x += 8) g.lineTo(x, H * k - 26 * Math.sin(x / 170 + a * 9) - 14 * Math.sin(x / 61));
         g.lineTo(W, H); g.fill();
       }
-      sprites = [26, 40, 60, 225].map((s) => sprite(Math.round(s * H / 720)));
+      sprites = [26, 40, 60, 225].map((s) => sprite(Math.round(s * H / 720 * (s > 200 && W < H ? 0.45 : 1))));
     }
     function reset(l, anywhere) {
       l.depth = Math.random();
