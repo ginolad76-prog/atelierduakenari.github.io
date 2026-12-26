@@ -5,7 +5,7 @@
   --emas:#C0893A; --emas-tua:#8A5A14; --emas-terang:#F6D58A; --lak:#4E0813; --giok:#175850; --teduh-1:rgba(48,8,16,.66); --teduh-2:rgba(48,8,16,.92); --radius:0px;
   --font-display:'Marcellus',Georgia,serif; --font-body:'Alegreya Sans',system-ui,sans-serif; --font-nama:'Federo','Marcellus',Georgia,serif;
   --display-size:clamp(38px,11vw,54px);
-  color-scheme:light;
+  color-scheme:light;font-variant-numeric:lining-nums;
 }
 .theme-rumah-peranakan .fl-latar::before{opacity:.12;filter:none}
 .theme-rumah-peranakan :is(.names,.cover-names,.closing-names,.fl-potret-kata span,.sec h2,.mempelai h3,.card h3,.story-list h3){font-weight:400!important;letter-spacing:0!important}
@@ -134,8 +134,25 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
 .theme-rumah-peranakan .wish-list .balasan{background:var(--card);border:0;border-radius:3px}
 .theme-rumah-peranakan .wish-list li:not(.muted) .balasan :is(b,p){color:var(--fg)}
 /* dress code cloths hang from one gold rail */
-.theme-rumah-peranakan .swatches{width:fit-content;margin-inline:auto;padding:0 12px;border-top:5px solid var(--emas);border-radius:3px}
+.theme-rumah-peranakan .swatches{width:fit-content;margin-inline:auto;padding:0 12px;border-top:5px solid var(--emas)}
 .theme-rumah-peranakan .swatch{height:96px;border-top:0;border-radius:0 0 3px 3px}
+/* each of the couple looks out of a small moon gate, like the one in the airwell (bulan.webp: 3D ring, garland and the pair of canaries) */
+.theme-rumah-peranakan .mempelai .bingkai{width:min(80vw,320px);aspect-ratio:1/1.09;padding:0;border:0;border-radius:0;background:none}
+.theme-rumah-peranakan .mempelai .bingkai>img{position:absolute;left:8%;top:7.4%;width:84%;height:auto;aspect-ratio:1;border-radius:50%;object-position:50% 0}
+.theme-rumah-peranakan .mempelai .bingkai::after{content:"";position:absolute;inset:0;background:url(a/bulan.webp) 50% 0/100% auto no-repeat;pointer-events:none}
+.theme-rumah-peranakan .mempelai h3{margin-top:4px}
+/* gifts lie on the wall as the same red envelopes; the number is what a guest came for, so it is the largest line */
+.theme-rumah-peranakan #gift{gap:20px}
+.theme-rumah-peranakan #gift .card{box-sizing:border-box;width:min(100%,360px);margin-inline:auto;padding:78px 20px 22px;border:1px solid var(--emas);border-radius:5px;color:var(--on-accent);
+  background:radial-gradient(circle at 50% 46px,var(--lak) 0 4px,var(--emas-terang) 4.5px 14px,var(--emas) 14.5px 16px,transparent 16.5px) no-repeat,radial-gradient(ellipse 62% 46px at 50% 0,var(--lak) 0 97%,var(--emas) 98% 100%,transparent 100%) no-repeat,var(--accent)}
+.theme-rumah-peranakan #gift .card :is(p,.muted){color:var(--on-accent)}
+.theme-rumah-peranakan #gift .rek .acct{color:var(--emas-terang);font:400 clamp(24px,7vw,30px)/1.25 var(--font-body);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.03em}
+.theme-rumah-peranakan #gift .btn{color:var(--on-accent);border-color:var(--emas-terang)}
+.theme-rumah-peranakan #gift-form{border:0}
+/* the blessing is read from the wall, so it is as large as a heading */
+.theme-rumah-peranakan .sec.quote{padding-block:292px 112px}
+.theme-rumah-peranakan .sec.quote blockquote{font:400 clamp(24px,6.9vw,30px)/1.42 var(--font-display);text-wrap:balance}
+.theme-rumah-peranakan .sec.quote cite{margin-top:22px}
 /* very large text (a 188 px wide view) and a phone on its side: the sign is too small to hold the words, so they get a plate of their own */
 @media (max-width:260px),(orientation:landscape) and (max-height:520px){
   .theme-rumah-peranakan .cover-inner{position:relative;min-height:100svh;padding:14px 12px;justify-content:center;gap:10px}
