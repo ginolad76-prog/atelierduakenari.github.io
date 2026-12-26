@@ -42,8 +42,8 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
         w.querySelector('h3').textContent = 'Karcis masuk';
         w.querySelector('.muted').textContent = 'Tunjukkan karcis ini ke petugas di pintu masuk. Karcis ini khusus untuk Anda.';
         const k = Object.assign(document.createElement('div'), { className: 'km-karcis' });
-        k.innerHTML = `<div class="km-karcis-atas" aria-hidden="true"><img src="../themes/kereta-malam/a/kereta.webp" width="1500" height="379" alt="" decoding="async"></div>
-          <dl><div><dt>Penumpang</dt><dd class="km-nama">${nama}</dd></div><div><dt>Tujuan</dt><dd>${acara}</dd></div><div><dt>Berangkat</dt><dd>${tanggal}</dd></div></dl>`;
+        k.innerHTML = `<div class="km-karcis-atas" aria-hidden="true"><i></i></div>
+          <dl><div><dt>Penumpang</dt><dd class="km-nama${nama.length > 32 ? ' km-panjang' : ''}">${nama}</dd></div><div><dt>Tujuan</dt><dd>${acara}</dd></div><div><dt>Berangkat</dt><dd>${tanggal}</dd></div></dl>`;
         k.append(w.querySelector('#qr'));
         k.insertAdjacentHTML('beforeend', `<p class="km-kode">Kode <b>${kode}</b></p><svg class="km-lubang" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1 12 1 7a5.500 5.500 0 0 1 11-1.600A5.500 5.500 0 0 1 23 7c0 5-4 8.500-11 14z"/></svg>`);
         const celah = Object.assign(document.createElement('div'), { className: 'km-celah' }); celah.append(k);
