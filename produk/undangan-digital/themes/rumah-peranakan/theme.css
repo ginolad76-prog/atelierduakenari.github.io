@@ -12,20 +12,21 @@
 .theme-rumah-peranakan .amp{font-family:var(--font-nama)!important}
 /* cover: the names are painted on the lacquer sign. --p is one pixel of the 1080x1920 film as shown on this screen, so the words sit on the
    sign on every phone and engine/film.js can carry them along while the camera walks in */
-.theme-rumah-peranakan .cover{--p:max(calc(100vw / 1080),calc(100svh / 1920));background:#1F6F64}
+.theme-rumah-peranakan :is(.cover,.fl-stage){--p:max(calc(100vw / 1080),calc(100svh / 1920))}
+.theme-rumah-peranakan .cover{background:#1F6F64}
 .theme-rumah-peranakan .fl-pintu{animation:none;object-position:50% 50%}
 .theme-rumah-peranakan .fl-gelap{background:none}
 .theme-rumah-peranakan .cover-inner{position:absolute;inset:0;max-width:none;padding:0 0 calc(18px + env(safe-area-inset-bottom));justify-content:flex-end}
-.theme-rumah-peranakan .cover .cover-kicker{display:none!important}
+.theme-rumah-peranakan :is(.cover,.fl-papan) .cover-kicker{display:none!important}
 .theme-rumah-peranakan .fl-papan{position:absolute;left:50%;top:calc(50% + var(--p)*7);width:calc(var(--p)*548);height:calc(var(--p)*262);translate:-50% -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;will-change:transform}
 .theme-rumah-peranakan .cover-names{margin:0;color:var(--emas-terang);font-size:min(calc(var(--p)*104),calc(var(--p)*1010 / var(--fl-huruf,13)))!important;line-height:1.06;text-shadow:0 1px 0 #7A4A10,0 2px 5px #2A0308;white-space:nowrap}
 .theme-rumah-peranakan .cover-names :is(.fl-n,.amp){display:inline;font-size:1em;margin:0;color:inherit}
 .theme-rumah-peranakan .cover-names .amp{margin:0 .22em}
 .theme-rumah-peranakan .fl-tanggal{margin:calc(var(--p)*10) 0 0;color:#FBE9C4;font:400 max(14px,calc(var(--p)*34))/1.25 var(--font-display);letter-spacing:0}
-.theme-rumah-peranakan .cover.fl-panjang .cover-names{white-space:normal;font-size:max(15px,calc(var(--p)*44))!important;line-height:1.1}
-.theme-rumah-peranakan .cover.fl-panjang .cover-names :is(.fl-n,.amp){display:block}
-.theme-rumah-peranakan .cover.fl-panjang .cover-names .amp{line-height:.8}
-.theme-rumah-peranakan .cover.fl-panjang .fl-tanggal{margin-top:2px;font-size:max(13px,calc(var(--p)*28))}
+.theme-rumah-peranakan .fl-panjang .cover-names{white-space:normal;font-size:max(15px,calc(var(--p)*44))!important;line-height:1.1}
+.theme-rumah-peranakan .fl-panjang .cover-names :is(.fl-n,.amp){display:block}
+.theme-rumah-peranakan .fl-panjang .cover-names .amp{line-height:.8}
+.theme-rumah-peranakan .fl-panjang .fl-tanggal{margin-top:2px;font-size:max(13px,calc(var(--p)*28))}
 .theme-rumah-peranakan .fl-bawah{gap:9px;width:min(76vw,300px)}
 .theme-rumah-peranakan .cover-to{box-sizing:border-box;width:100%;margin:0;padding:9px 14px 11px;background:var(--bg);border:1px solid var(--emas);border-radius:3px;color:var(--fg);font:400 16px/1.3 var(--font-display);text-shadow:none}
 .theme-rumah-peranakan .cover-to b{margin-top:1px;color:var(--fg);font:400 21px/1.2 var(--font-display);overflow-wrap:anywhere}
@@ -45,6 +46,9 @@
 /* hero: on the cream silk of the carved screen, above the tea table */
 .theme-rumah-peranakan .sec.hero{padding:15.5svh 19% 36svh}
 .theme-rumah-peranakan .hero-foto{height:25svh;margin-bottom:0}
+.theme-rumah-peranakan .sec.hero.fl-panjang{padding:17svh 21% 35svh}
+.theme-rumah-peranakan .sec.hero.fl-panjang .hero-foto{height:18.5svh}
+.theme-rumah-peranakan .sec.hero.fl-panjang .names{font-size:clamp(17px,2.6svh,22px);line-height:1.08}
 .theme-rumah-peranakan .sec.hero .fl-garis{height:22px;width:130px;margin:6px auto}
 /* jade rooms: the wall of the house with its flower tiles; the green roof edge hangs over them */
 .theme-rumah-peranakan .sec:is(.quote,.fl-gelap-ruang){background:linear-gradient(rgba(23,88,80,.72),rgba(23,88,80,.72)),url(a/ubin.webp) 50% 0/72px,#175850;color:var(--on-accent)}
@@ -114,7 +118,7 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
   .rp-ayun-atas{transform-origin:50% 0;animation:fl-angin var(--t,9s) ease-in-out var(--d,0s) infinite}
 }
 @media (min-width:620px){.rp-kaki,.theme-rumah-peranakan .sec .fl-wayang{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
-@media (min-aspect-ratio:4/5) and (min-height:560px){.theme-rumah-peranakan .cover{--p:calc(62svh / 1080)}.theme-rumah-peranakan .sec.hero{padding-inline:110px}.theme-rumah-peranakan .sec.countdown{background:none}}
+@media (min-aspect-ratio:4/5) and (min-height:560px){.theme-rumah-peranakan :is(.cover,.fl-stage){--p:calc(62svh / 1080)}.theme-rumah-peranakan .sec.hero{padding-inline:110px}.theme-rumah-peranakan .sec.countdown{background:none}}
 /* very large text (a 188 px wide view) and a phone on its side: the sign is too small to hold the words, so they get a plate of their own */
 @media (max-width:260px),(orientation:landscape) and (max-height:520px){
   .theme-rumah-peranakan .cover-inner{position:relative;min-height:100svh;padding:14px 12px;justify-content:center;gap:10px}
@@ -140,3 +144,5 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
 .theme-rumah-peranakan .choice:has(input[type=radio]:checked){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .theme-rumah-peranakan .choice input[type=radio]:checked{border-color:var(--on-accent);background-color:transparent}
 .theme-rumah-peranakan .choice:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}
+/* text at 200%: a thin gold line instead of the wide sign frame, so the words keep the room */
+@media (max-width:260px){.theme-rumah-peranakan #sched .card{border:2px solid var(--emas);border-image:none;background:#55292E;padding:14px 8px}.theme-rumah-peranakan #sched .card>p:nth-of-type(n){margin-inline:0;white-space:normal}}

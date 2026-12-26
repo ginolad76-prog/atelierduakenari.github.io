@@ -137,6 +137,8 @@ window.DK_FILM = (k) => {
         // names painted on a sign in the film: a copy lies over the film and follows the sign, frame by frame
         const papan = k.papan && document.querySelector('#cover .fl-papan')?.cloneNode(true);
         if (papan) {
+          papan.ariaHidden = 'true'; papan.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+          s.classList.toggle('fl-panjang', document.querySelector('#cover').classList.contains('fl-panjang')); // long names keep their smaller size
           v.after(papan);
           const ikut = () => {
             const [y0, t0] = k.papan[0], f = Math.min(v.currentTime * 30, k.papan.length - 1), i = Math.floor(f), a = k.papan[i], b = k.papan[Math.min(i + 1, k.papan.length - 1)], y = a[0] + (b[0] - a[0]) * (f - i), t = a[1] + (b[1] - a[1]) * (f - i);
