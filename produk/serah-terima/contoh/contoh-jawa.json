@@ -35,161 +35,84 @@
    "folder_url": "https://drive.google.com/ (CONTOH)",
    "photos": [
     {
-     "src": "contoh/media/foto/foto-01.jpg",
-     "thumb": "contoh/media/foto/kecil-01.jpg",
-     "name": "foto-01.jpg"
+     "src": "https://images.unsplash.com/photo-1673073220743-ee78b02eb029?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1673073220743-ee78b02eb029?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-01.jpg",
+     "waktu": "2027-06-06T08:41:00+08:00"
     },
     {
-     "src": "contoh/media/foto/foto-02.jpg",
-     "thumb": "contoh/media/foto/kecil-02.jpg",
-     "name": "foto-02.jpg"
+     "src": "https://images.unsplash.com/photo-1673073206031-5294044a9433?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1673073206031-5294044a9433?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-02.jpg",
+     "waktu": "2027-06-06T08:52:00+08:00"
     },
     {
-     "src": "contoh/media/foto/foto-03.jpg",
-     "thumb": "contoh/media/foto/kecil-03.jpg",
-     "name": "foto-03.jpg"
+     "src": "https://images.unsplash.com/photo-1650472185090-a8cfdd9a38d3?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1650472185090-a8cfdd9a38d3?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-03.jpg",
+     "waktu": "2027-06-06T09:18:00+08:00"
     },
     {
-     "src": "contoh/media/foto/foto-04.jpg",
-     "thumb": "contoh/media/foto/kecil-04.jpg",
-     "name": "foto-04.jpg"
+     "src": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-04.jpg",
+     "waktu": "2027-06-06T09:34:00+08:00"
     },
     {
-     "src": "contoh/media/foto/foto-05.jpg",
-     "thumb": "contoh/media/foto/kecil-05.jpg",
-     "name": "foto-05.jpg"
+     "src": "https://images.unsplash.com/photo-1551843326-629cf58c42a5?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1551843326-629cf58c42a5?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-05.jpg",
+     "waktu": "2027-06-06T11:12:00+08:00"
     },
     {
-     "src": "contoh/media/foto/foto-06.jpg",
-     "thumb": "contoh/media/foto/kecil-06.jpg",
-     "name": "foto-06.jpg"
+     "src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-06.jpg",
+     "waktu": "2027-06-06T11:46:00+08:00"
     },
     {
-     "src": "contoh/media/foto/foto-07.jpg",
-     "thumb": "contoh/media/foto/kecil-07.jpg",
-     "name": "foto-07.jpg"
+     "src": "https://images.unsplash.com/photo-1541700513212-79f419c0221d?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1541700513212-79f419c0221d?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-07.jpg",
+     "waktu": "2027-06-06T12:05:00+08:00"
     },
     {
-     "src": "contoh/media/foto/foto-08.jpg",
-     "thumb": "contoh/media/foto/kecil-08.jpg",
-     "name": "foto-08.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-09.jpg",
-     "thumb": "contoh/media/foto/kecil-09.jpg",
-     "name": "foto-09.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-10.jpg",
-     "thumb": "contoh/media/foto/kecil-10.jpg",
-     "name": "foto-10.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-11.jpg",
-     "thumb": "contoh/media/foto/kecil-11.jpg",
-     "name": "foto-11.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-12.jpg",
-     "thumb": "contoh/media/foto/kecil-12.jpg",
-     "name": "foto-12.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-13.jpg",
-     "thumb": "contoh/media/foto/kecil-13.jpg",
-     "name": "foto-13.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-14.jpg",
-     "thumb": "contoh/media/foto/kecil-14.jpg",
-     "name": "foto-14.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-15.jpg",
-     "thumb": "contoh/media/foto/kecil-15.jpg",
-     "name": "foto-15.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-16.jpg",
-     "thumb": "contoh/media/foto/kecil-16.jpg",
-     "name": "foto-16.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-17.jpg",
-     "thumb": "contoh/media/foto/kecil-17.jpg",
-     "name": "foto-17.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-18.jpg",
-     "thumb": "contoh/media/foto/kecil-18.jpg",
-     "name": "foto-18.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-19.jpg",
-     "thumb": "contoh/media/foto/kecil-19.jpg",
-     "name": "foto-19.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-20.jpg",
-     "thumb": "contoh/media/foto/kecil-20.jpg",
-     "name": "foto-20.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-21.jpg",
-     "thumb": "contoh/media/foto/kecil-21.jpg",
-     "name": "foto-21.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-22.jpg",
-     "thumb": "contoh/media/foto/kecil-22.jpg",
-     "name": "foto-22.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-23.jpg",
-     "thumb": "contoh/media/foto/kecil-23.jpg",
-     "name": "foto-23.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-24.jpg",
-     "thumb": "contoh/media/foto/kecil-24.jpg",
-     "name": "foto-24.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-25.jpg",
-     "thumb": "contoh/media/foto/kecil-25.jpg",
-     "name": "foto-25.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-26.jpg",
-     "thumb": "contoh/media/foto/kecil-26.jpg",
-     "name": "foto-26.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-27.jpg",
-     "thumb": "contoh/media/foto/kecil-27.jpg",
-     "name": "foto-27.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-28.jpg",
-     "thumb": "contoh/media/foto/kecil-28.jpg",
-     "name": "foto-28.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-29.jpg",
-     "thumb": "contoh/media/foto/kecil-29.jpg",
-     "name": "foto-29.jpg"
-    },
-    {
-     "src": "contoh/media/foto/foto-30.jpg",
-     "thumb": "contoh/media/foto/kecil-30.jpg",
-     "name": "foto-30.jpg"
+     "src": "https://images.unsplash.com/photo-1610425303802-f09737e52e28?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1610425303802-f09737e52e28?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-08.jpg",
+     "waktu": "2027-06-06T12:31:00+08:00"
     }
    ],
-   "count": 30,
+   "count": 8,
    "zip": {
     "src": "contoh/media/album-foto.zip",
     "size": 1652469
-   }
+   },
+   "cover": {
+    "src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop"
+   },
+   "momen": [
+    {
+     "judul": "Tamu akad tiba",
+     "mulai": "2027-06-06T08:30:00+08:00"
+    },
+    {
+     "judul": "Akad nikah",
+     "mulai": "2027-06-06T09:00:00+08:00"
+    },
+    {
+     "judul": "Upacara panggih",
+     "mulai": "2027-06-06T11:00:00+08:00"
+    },
+    {
+     "judul": "Resepsi dan ramah tamah",
+     "mulai": "2027-06-06T11:30:00+08:00"
+    },
+    {
+     "judul": "Foto bersama keluarga",
+     "mulai": "2027-06-06T13:30:00+08:00"
+    }
+   ]
   },
   "guestbook": {
    "web": "../buku-tamu-digital/buku/?e=contoh-jawa&k=demo",
@@ -291,7 +214,7 @@
    "size": 756382
   },
   "stats": {
-   "foto": 30,
+   "foto": 8,
    "pesan_suara": 6,
    "video": 6,
    "ucapan": 6,

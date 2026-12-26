@@ -35,7 +35,7 @@ export async function urlFile(key, files) {
 
 // Login pemilik dipakai bersama dasbor pemilik (localStorage 'dk-owner-sesi'); diperpanjang otomatis.
 const SESI = 'dk-owner-sesi';
-const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
+const kuat = (t) => { try { const k = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return k.aal === 'aal2' || (k.amr || []).some((a) => a.method === 'oauth'); } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
 export async function tokenPemilik() {
   if (contoh) return 'contoh';
   let s; try { s = JSON.parse(localStorage.getItem(SESI)); } catch {}

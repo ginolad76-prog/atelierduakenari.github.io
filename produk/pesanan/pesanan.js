@@ -251,10 +251,10 @@
   }
 
   async function muat() {
-    if (!/^[0-9a-f]{36}$/.test(token)) { window.DK_GAGAL(main, { judul: 'Tautannya tidak lengkap', ket: 'Buka lagi tautan yang kami kirim lewat WhatsApp.', wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
+    if (!/^[0-9a-f]{36}$/.test(token)) { window.DK_GAGAL(main, { taman: true, judul: 'Tautannya tidak lengkap', ket: 'Buka lagi tautan yang kami kirim lewat WhatsApp.', wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
     try { d = await rpc('pesanan_klien', { p_token: token }); }
-    catch { if (!d) window.DK_GAGAL(main, { judul: 'Tagihan belum bisa dibuka', ket: 'Data kalian tetap aman. Periksa internet, lalu coba lagi.', ulang: true, wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
-    if (!d) { window.DK_GAGAL(main, { judul: 'Tautan tidak dikenali', ket: 'Tautan ini salah atau sudah diganti. Minta tautan baru ke kami, ya.', wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
+    catch { if (!d) window.DK_GAGAL(main, { taman: true, judul: 'Tagihan belum bisa dibuka', ket: 'Data kalian tetap aman. Periksa internet, lalu coba lagi.', ulang: true, wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
+    if (!d) { window.DK_GAGAL(main, { taman: true, judul: 'Tautan tidak dikenali', ket: 'Tautan ini salah atau sudah diganti. Minta tautan baru ke kami, ya.', wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
     [kq, adaTamu] = await Promise.all([rpc('kuesioner_klien', { p_token: token }).catch(() => kq), rpc('catin_ada', { p_token: token }).catch(() => adaTamu)]);   // gagal/belum dipasang: halaman tagihan tetap jalan
     document.title = `${kq?.portal ? 'Acara' : 'Pembayaran'} ${d.acara} · Atelier Dua Kenari`;
     tampil();

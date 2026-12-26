@@ -90,6 +90,7 @@ input[type=file]::file-selector-button { font: 600 .95rem Jost, sans-serif; min-
 .kemajuan i { animation: isi .9s .3s cubic-bezier(.22,1,.36,1) both; }
 @keyframes isi { from { transform: scaleX(0); } }
 .kaki { max-width: 560px; margin: 0 auto; padding: 4px 18px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 4px; font-size: .9rem; color: var(--pudar); text-align: center; }
+.dk-taman .kaki { display: none; } /* layar gagal: tamannya di sini */
 @media (prefers-color-scheme: dark) { .sekarang details summary { color: #171112; } .mawar { opacity: .75; } ::selection { background: #6b5320; color: #fff; } }
 @media (prefers-reduced-motion: reduce) {
   .mekar, .muncul > *, .kemajuan i, details[open] > form { animation: none; }
