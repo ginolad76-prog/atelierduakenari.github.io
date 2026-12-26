@@ -127,7 +127,8 @@
         canvas.width = W; canvas.height = H;
         // Pohon berdiri di tengah kolom kiri, pucuknya berhenti di bawah nama pengantin.
         const b = document.querySelector('#head')?.getBoundingClientRect(), atas = b?.height ? b.bottom * W / innerWidth : H * 0.2;
-        x0 = W > H ? W * 0.235 : W * 0.5; y0 = H * 0.95; size = Math.min(y0 - atas - H * 0.03, W > H ? W * 0.42 : W);
+        x0 = W * 0.235; y0 = H * 0.95; size = Math.min(y0 - atas - H * 0.03, W * 0.42);
+        if (W < H) { x0 = W * 0.762; y0 = H * 0.905; size = W * 0.425; }   // TV tegak: pohon utuh di kanan kotak QR
         rebuild();
       },
       restore(list) { leaves = list.map((w) => w.id).slice(-1000); rebuild(); },
