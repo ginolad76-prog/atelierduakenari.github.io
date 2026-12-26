@@ -21,6 +21,17 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
     ruang: ['.sec.gallery', '.sec.gift'],
     potret: (o) => o('bunga-rapat', 'fl-potret-bunga'),
     antara: () => '<img class="rk-kenari" src="../themes/rumah-kenari/a/kenari.webp" alt="" aria-hidden="true" decoding="async">',
+    // check-in QR = a flower bed seen from above: every dark module is a blossom, the eyes are clipped hedges
+    qr: window.DK_QR && {
+      svg: { light: '#FCF7EC', gambar: DK_QR.hias({
+        tinta: ['#7A1D35', '#5B1A3C', '#8A2A2A'],
+        titik: (x, y) => `M${x + .1} ${y + .1}a.55 .55 0 0 1 .8 0a.55 .55 0 0 1 0 .8a.55 .55 0 0 1-.8 0a.55 .55 0 0 1 0-.8z`,
+        mata: '<rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="none" stroke="#2C4433"/><g fill="#7A1D35"><circle cx="-.68" cy="-.68" r=".88"/><circle cx=".68" cy="-.68" r=".88"/><circle cx="-.68" cy=".68" r=".88"/><circle cx=".68" cy=".68" r=".88"/><rect x="-1" y="-1" width="2" height="2"/></g>',
+      }) },
+      pasang: DK_QR.pasang({ kelas: 'qb-taman', judul: 'Taman Bunga Anda', teks: 'Tunjukkan QR di taman ini ke petugas di pintu masuk. QR ini khusus untuk Anda.',
+        atas: '<img class="qb-burung" src="../themes/rumah-kenari/a/kenari-garis.webp" width="220" height="81" alt="" decoding="async">',
+        bawah: '<img class="qb-pojok" src="../themes/rumah-kenari/a/bunga-pojok.webp" width="520" height="564" alt="" decoding="async">' }),
+    },
     hias: (o) => ({
       '.sec.quote': lis(o),
       '.sec.couple': pojok(o) + rumpun(o) + kupu('--x:8%;--y:47%'),

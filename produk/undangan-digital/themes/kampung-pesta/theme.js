@@ -250,6 +250,16 @@ window.KP = { rute, titik, aku, JALUR, T, terdekat, keLantai, keLayar, get kam()
 
 return {
   openLabel: 'Masuk ke kampung',
+  // QR check-in = kartu tamu bergantung; kotak gelapnya jadi papan dermaga dilihat dari atas, matanya satu warna gelap supaya selalu terbaca iPad
+  qr: window.DK_QR && {
+    svg: { light: '#FFFDF8', gambar: DK_QR.hias({
+      tinta: ['#5A1A34', '#6E2430'],
+      titik: (x, y, ada) => `M${x + .02} ${y + (ada(0, -1) ? 0 : .04)}h.96v${ada(0, 1) ? (ada(0, -1) ? 1 : .96) : (ada(0, -1) ? .96 : .92)}h-.96z`,
+      mata: `<path d="M-3-3h6v6h-6z" fill="none" stroke="#5A1A34"/><path d="M-1.5-1.5h3v3h-3z" fill="#5A1A34"/>`,
+    }) },
+    pasang: DK_QR.pasang({ kelas: 'qb-kartu', judul: 'Kartu Tamu Anda', teks: 'Tunjukkan QR di kartu ini ke petugas di pintu masuk. QR ini khusus untuk Anda.',
+      atas: `<i class="qb-pita"></i><img class="qb-foto" src="${A}foto-0.webp" width="1080" height="1350" alt="" loading="lazy" decoding="async">` }),
+  },
   adegan: { partikel: '' }, // airnya sudah bergerak, tanpa kelopak melayang
   cover(c, ev) {
     $('meta[name="theme-color"]').content = '#0B1C3F';
@@ -269,6 +279,7 @@ return {
     main.querySelector('.names').insertAdjacentHTML('afterend', '<p class="kp-sapa">Akhirnya kalian sampai di depan pelaminan. Terima kasih sudah menyempatkan datang.</p>');
     main.querySelector('.sec.share').insertAdjacentHTML('beforebegin', `<section class="sec kp-foto" aria-labelledby="h-kp-foto"><h2 id="h-kp-foto">Cekrek!</h2><p>${PANGGIL[pilihan]} sudah berfoto bersama pengantin.</p>
       <figure class="cetak"><img src="${A}foto-${pilihan}.webp" alt="Tokoh kalian berfoto bersama kedua mempelai di pelaminan" width="1080" height="1350" loading="lazy"><figcaption>${ev.names.map(esc).join(' &amp; ')}<br><span>${esc($('.date-line').textContent)}</span></figcaption></figure></section>`);
+    const fotoKartu = main.querySelector('.qb-foto'); if (fotoKartu) fotoKartu.src = `${A}foto-${pilihan}.webp`; // tokoh yang dipilih tamu
     main.querySelector('.sec.rsvp').after(main.querySelector('.sec.guide')); // jawaban hadir lebih dekat ke jadwalnya
     for (const [k, t] of Object.entries(T)) t.bagian.split(' ').forEach(b => { main.querySelector('.sec.' + b).dataset.di = k; });
     siapkanTempat(); $('.badan').prepend(main); masuk();

@@ -147,6 +147,27 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" role="img" aria-label="${label}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;
   }
 
-  const api = { matrix, svg, encode };
+  // Theme helpers. hias({ titik(x, y, ada), mata, tinta }) => `gambar` for svg(): titik returns the path of one dark module (ada(dx, dy) = is that
+  // neighbour dark too), mata = one eye drawn around 0,0 in a 7x7 box, tinta = one or more dark inks spread over the modules (groups .qb-t0, .qb-t1 …).
+  const hias = ({ titik, mata, tinta }) => (gelap, n) => {
+    const pojok = [[0, 0], [n - 7, 0], [0, n - 7]], diMata = (x, y) => pojok.some(([a, b]) => x >= a && x < a + 7 && y >= b && y < b + 7);
+    const ada = (x, y) => gelap(x, y) && !diMata(x, y), d = tinta.map(() => '');
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (ada(x, y)) d[(x * 7 + y * 13 + (x * y) % 5) % d.length] += titik(x, y, (dx, dy) => ada(x + dx, y + dy));
+    return d.map((p, i) => `<path class="qb-t${i}" d="${p}" fill="${tinta[i]}"/>`).join('') + pojok.map(([a, b]) => `<g class="qb-mata" transform="translate(${a + 3.5} ${b + 3.5})">${mata}</g>`).join('');
+  };
+  // pasang({ kelas, judul, teks, atas, bawah }) => theme.qr.pasang: builds the object around the QR and lets it appear (.qb-tunggu, then .qb-muncul) when first seen
+  const pasang = ({ kelas, judul, teks, atas = '', bawah = '' }) => (w, { nama, kode }) => {
+    w.classList.add('qb-wadah'); w.querySelector('h3').textContent = judul; w.querySelector('.muted').textContent = teks;
+    const b = document.createElement('div'); b.className = `qb ${kelas}`;
+    b.innerHTML = `${atas}<div class="qb-isi"><p class="qb-nama${nama.length > 32 ? ' qb-panjang' : ''}">${nama}</p></div>${bawah}`;
+    const isi = b.querySelector('.qb-isi'); isi.append(w.querySelector('#qr')); isi.insertAdjacentHTML('beforeend', `<p class="qb-kode">Kode <b>${kode}</b></p>`);
+    w.querySelector('h3').after(b);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    b.classList.add('qb-tunggu');
+    const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { b.classList.replace('qb-tunggu', 'qb-muncul'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+    io.observe(w);
+  };
+
+  const api = { matrix, svg, encode, hias, pasang };
   if (typeof module !== 'undefined') module.exports = api; else window.DK_QR = api;
 })();

@@ -21,6 +21,16 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
     ruang: ['.sec.gallery', '.sec.gift'],
     potret: (o) => o('rumpun-rapat', 'fl-potret-bunga'),
     antara: () => '<img class="sm-antara" src="../themes/serambi-malam/a/rumpun-rapat.webp" alt="" aria-hidden="true" decoding="async">',
+    // check-in QR = the lattice of a lit window: every dark module is an eight-pointed star
+    qr: window.DK_QR && {
+      svg: { light: 'transparent', gambar: DK_QR.hias({
+        tinta: ['#0B3440'],
+        titik: (x, y) => { let p = ''; for (let i = 0; i < 16; i++) { const r = i % 2 ? .46 : .6, a = i * Math.PI / 8; p += `${i ? 'L' : 'M'}${(x + .5 + r * Math.cos(a)).toFixed(2)} ${(y + .5 + r * Math.sin(a)).toFixed(2)}`; } return `${p}z`; },
+        mata: '<path d="M-3-3h6v6h-6z" fill="none" stroke="#0B3440"/><path d="M-1.500-1.500h3v3h-3z" fill="#0B3440"/><path d="M-.8-.8h1.600v1.600h-1.600zM0-1.130L1.130 0 0 1.130-1.130 0z" fill="#1C4A58"/>',
+      }) },
+      pasang: DK_QR.pasang({ kelas: 'qb-jendela', judul: 'Jendela Serambi Anda', teks: 'Tunjukkan QR di jendela ini ke petugas di pintu masuk. QR ini khusus untuk Anda.',
+        atas: ['ki', 'ka'].map((s) => `<img class="qb-lentera qb-${s}" src="../themes/serambi-malam/a/lentera.webp" width="150" height="518" alt="" decoding="async">`).join('') }),
+    },
     hias: (o) => ({
       '.sec.quote': o('lengkung', 'sm-lengkung') + o('lis', 'fl-list fl-list-bawah') + kunang([12, 62, 1], [86, 78, 4]),
       '.sec.couple': pojok(o) + rumpun(o) + kunang([10, 30, 2], [88, 46, 5], [14, 68, 3]),

@@ -114,3 +114,15 @@
 @media (orientation:landscape) and (max-height:520px){.theme-serambi-malam .fl-gelap{background:radial-gradient(46% 90% at 50% 50%,rgba(8,30,38,.88) 40%,rgba(8,30,38,.5) 74%,rgba(8,30,38,0))}}
 /* pesan gagal: merah bawaan mesin tidak terbaca di latar malam */
 .theme-serambi-malam .err{color:#FFB3A6}
+
+/* check-in: a latticed window; the lamp behind it comes on */
+.qb-jendela .qb-isi{padding:118px 16px 18px;border:7px solid #C9A25C;border-radius:6px;overflow:hidden;background:url(a/lengkung.webp) 50% -1px/calc(100% + 2px) auto no-repeat,radial-gradient(circle at 50% 56%,#FFFBEE 30%,#FBE9BE 78%,#F3D796);
+  box-shadow:inset 0 0 0 3px #0E2F38,0 0 0 3px #0A242C,0 0 0 4px #C9A25C,0 0 54px 6px rgba(243,214,150,.42)}
+.qb-jendela .qb-isi::after{content:"";position:absolute;inset:0;background:#0A242C;opacity:0;pointer-events:none}
+.qb-jendela .qb-nama,.qb-jendela .qb-kode{position:relative;color:#0B3440}
+.qb-jendela .qb-nama{padding:0 34px}
+.qb-lentera{position:absolute;z-index:2;top:-84px;width:46px;height:auto;transform-origin:50% 0}
+.qb-lentera.qb-ki{left:-6px}.qb-lentera.qb-ka{right:-6px}
+.qb-tunggu.qb-jendela .qb-isi::after{opacity:.93}
+.qb-muncul.qb-jendela .qb-isi::after{animation:qb-nyala 1.5s linear both}
+@keyframes qb-nyala{0%{opacity:.93}18%{opacity:.5}26%{opacity:.8}44%{opacity:.36}52%{opacity:.5}100%{opacity:0}}

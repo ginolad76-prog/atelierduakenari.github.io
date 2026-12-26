@@ -90,3 +90,22 @@
 .theme-rumah-kenari[data-warna=bata]{/* Merah Bata */ --accent:#74361F; --line:rgba(116,54,31,.26); --teduh-1:rgba(72,33,19,.76); --teduh-2:rgba(72,33,19,.9)}
 .theme-rumah-kenari[data-warna=anggur]{/* Merah Anggur */ --accent:#5C2236; --line:rgba(92,34,54,.26); --teduh-1:rgba(57,21,33,.76); --teduh-2:rgba(57,21,33,.9)}
 .theme-rumah-kenari[data-warna=kayu]{/* Cokelat Kayu */ --accent:#54391F; --line:rgba(84,57,31,.26); --teduh-1:rgba(52,35,19,.76); --teduh-2:rgba(52,35,19,.9)}
+
+/* check-in: a parterre inside a clipped hedge; the flowers open one colour after another */
+.qb-taman{padding-top:62px}
+.qb-burung{position:absolute;z-index:2;left:50%;top:0;width:200px;height:auto;margin-left:-100px}
+.qb-pojok{position:absolute;z-index:2;right:0;bottom:0;width:96px;height:auto;rotate:180deg;border-radius:14px 0 0}
+.qb-taman .qb-isi{padding:20px 18px;border:20px solid #2C4433;border-radius:14px;background:radial-gradient(circle,rgba(122,94,42,.10) 0 1px,transparent 1.500px) 0 0/9px 9px,#FCF7EC;background-clip:padding-box;
+  box-shadow:inset 0 0 0 2px #A98A55,inset 0 4px 9px rgba(34,46,30,.38),0 10px 16px -6px rgba(34,46,30,.5)}
+.qb-taman .qb-isi::before{content:"";position:absolute;inset:-20px;border-radius:14px;pointer-events:none;
+  background:radial-gradient(circle at 30% 30%,#7F9C6C 0 1.500px,transparent 2.500px) 0 0/8px 8px,radial-gradient(circle at 70% 65%,#17291D 0 2px,transparent 3px) 0 0/9px 9px,radial-gradient(circle,#F3DDE0 0 2.200px,#B8485F 2.500px 4px,transparent 4.500px) -12.2px -12.8px/calc(14.286% - 2.857px) calc(12.5% - 2.5px);
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask:linear-gradient(#000,#000) content-box exclude,linear-gradient(#000,#000);padding:20px}
+.qb-taman .qb-nama{color:#2C4433}
+.qb-taman .qb-kode{color:#2F3128}
+.qb-tunggu.qb-taman svg>*{opacity:0}
+.qb-muncul.qb-taman svg>*{animation:qb-mekar .9s ease-out both}
+.qb-muncul.qb-taman .qb-t1{animation-delay:.35s!important}.qb-muncul.qb-taman .qb-t2{animation-delay:.7s!important}
+.qb-muncul.qb-taman svg>rect{animation:none}
+.qb-muncul.qb-taman .qb-burung{animation:qb-hinggap .9s cubic-bezier(.2,.8,.3,1) .9s both}
+@keyframes qb-mekar{from{opacity:0}}
+@keyframes qb-hinggap{from{opacity:0;transform:translate(26px,-34px)}}

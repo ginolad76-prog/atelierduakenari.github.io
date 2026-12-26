@@ -17,7 +17,7 @@ with sync_playwright() as p:
     def periksa(nama, png, harap):
         global gagal
         im = Image.open(io.BytesIO(png)).convert('RGB'); k = lambda s: im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS); r = []
-        for n, t in (('1x', im), ('0.6x', k(.6)), ('0.33x', k(.33)), ('buram', k(.5).filter(ImageFilter.GaussianBlur(1))),
+        for n, t in (('1x', im), ('0.8x', k(.8)), ('0.6x', k(.6)), ('0.33x', k(.33)), ('buram', k(.5).filter(ImageFilter.GaussianBlur(1))),
                      ('miring', k(.6).rotate(12, expand=True, fillcolor=(40, 40, 40))), ('pudar', k(.6).point(lambda v: int(70 + v * .55)))):
             o = io.BytesIO(); t.save(o, 'PNG')
             z = harap in [x.text for x in zxingcpp.read_barcodes(t)]; y = harap in [x.data.decode() for x in pyzbar.decode(t)]
@@ -28,6 +28,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, reduced_motion='reduce'); pg = c.new_page()
         pg.route('**/undangan-digital/config.js*', lambda r: r.fulfill(content_type='text/javascript', body='window.UNDANGAN_CONFIG={};'))
         pg.goto(f'http://127.0.0.1:8790/undangan-digital/u/?e={slug}&u=k7x2&warna={w}'); pg.wait_for_selector('#open'); pg.wait_for_timeout(1200); pg.click('#open'); pg.wait_for_timeout(1500)
+        if pg.locator('#menu [data-ke=acara]').count(): pg.evaluate("document.querySelector('#menu [data-ke=acara]').click()"); pg.wait_for_timeout(1500)  # Kampung Pesta: isinya di dalam lembar
         pg.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager');document.querySelector('#qr').scrollIntoView({block:'center'})"); pg.wait_for_timeout(1500)
         periksa(w or 'bawaan', pg.screenshot(), pg.evaluate("location.origin+location.pathname") + f'?e={slug}&u=k7x2')
         pg.evaluate("u=>{document.querySelector('#qr').innerHTML=DK_QR.svg(u,{...window.UNDANGAN_THEME?.qr?.svg})}", PANJANG)
