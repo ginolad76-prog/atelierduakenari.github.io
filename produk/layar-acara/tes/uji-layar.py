@@ -84,6 +84,11 @@ with sync_playwright() as p:
     pg2 = b.new_page(viewport={'width': 1280, 'height': 720}); pg2.route('**/undangan-digital/config.js', lambda r: r.fulfill(content_type='application/javascript', body=STUB))
     pg2.route('https://stub.test/**', lambda r: r.abort()); pg2.goto(BASE + '/produk/layar-acara/?e=acara-lain'); time.sleep(1.2)
     cek('gagal muat: pesan jelas untuk kru', 'Periksa internet' in pg2.locator('#memuat').inner_text())
+    pg2.screenshot(path=f'{OUT}/layar-belum.png'); pg2.unroute('https://stub.test/**')
+    pg2.route('https://stub.test/**', lambda r: r.fulfill(json=ACARA if 'get_event' in r.request.url else [])); pg2.wait_for_selector('#diam:not([hidden])', timeout=20000)
+    cek('internet kembali: layar menyala sendiri tanpa muat ulang', 'Wisnu' in pg2.locator('#nama').inner_text() and pg2.evaluate("!document.documentElement.classList.contains('belum')"))
+    pg2.goto(BASE + '/produk/layar-acara/'); pg2.wait_for_selector('.bl-judul'); t = pg2.locator('#memuat').inner_text()
+    cek('tanpa kode acara: petunjuk dengan kata biasa, tanpa istilah teknis', 'tautan' in t and '?e=' not in t); pg2.screenshot(path=f'{OUT}/layar-tanpa-kode.png')
     pg2.close()
     # nama panjang tidak menabrak QR dan tidak keluar layar
     asli = ACARA; ACARA = {**asli, 'names': ['Raden Ajeng Kartika Ayuningtyas', 'Muhammad Abdurrahman Wicaksono']}

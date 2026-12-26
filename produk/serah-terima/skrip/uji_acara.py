@@ -106,7 +106,8 @@ def main():
     acara["serah_terima"] = {"retention_days": 60}
     db = {"events": {SLUG: {"style": acara["style"], "status": "live", "config": acara}},
           "tamu": {SLUG: ["Bapak Rudi & Keluarga", "Dimas & Laras", "Nadia"]},
-          "suara": suara, "disembunyikan": disembunyikan, "ucapan": 26, "wawancara": wawancara}
+          "suara": suara, "disembunyikan": disembunyikan, "ucapan": 26, "wawancara": wawancara,
+          "waktu_foto": {**{k: f"2027-06-06T0{9 - i // 3}:{10 + i}:00+08:00" for i, k in enumerate(booth_foto)}, digicam[0]: "2027-06-06T04:30:00+00:00"}}
     (ROOT / "lokal" / "db.json").write_text(json.dumps(db, ensure_ascii=False), encoding="utf-8")
     total_r2 = len(list(R2.rglob("*.*")))
     print(f"{total_r2} file di R2 tiruan, {len(disembunyikan)} disembunyikan\n")
@@ -121,6 +122,10 @@ def main():
     cek("foto disembunyikan TIDAK ikut", disembunyikan[0] not in json.dumps(json.loads((ROOT / "lokal" / "drive" / "_index.json").read_text())))
     cek("isi halaman: film, buku tamu, album, suara, poster", bagian(m) == {"film", "guestbook", "album", "voice", "poster", "interview"}, ",".join(m))
     cek("album 10 foto + ZIP", m["album"]["count"] == 10 and "zip" in m["album"], m["album"]["count"])
+    w = [p.get("waktu") for p in m["album"]["photos"]]
+    cek("foto urut jam asli, yang tanpa jam di belakang", w[:6] == ["2027-06-06T08:13:00+08:00", "2027-06-06T08:14:00+08:00", "2027-06-06T08:15:00+08:00",
+        "2027-06-06T09:10:00+08:00", "2027-06-06T09:11:00+08:00", "2027-06-06T04:30:00+00:00"] and not any(w[6:]), w)
+    cek("momen acara ikut dengan jam mulai", len(m["album"].get("momen", [])) >= 2 and all(x["judul"] and "T" in x["mulai"] for x in m["album"]["momen"]), m["album"].get("momen"))
     cek("3 pesan suara + 1 video penelepon dengan nama", [v["guest"] for v in m["voice"]] == ["Keluarga Hasan", "Tante Maya", "Om Bambang", "Pakde Joko"])
     cek("video penelepon masuk Pesan Suara, bukan Video Booth", [bool(v.get("video")) for v in m["voice"]] == [False, False, False, True]
         and any("Pesan Suara/" in p and p.endswith("Pakde Joko.mp4") for p in isi_drive()), [p for p in isi_drive() if "Joko" in p])
