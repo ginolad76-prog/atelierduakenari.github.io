@@ -131,6 +131,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;
 .qr-box svg{display:block;width:100%;height:auto}
 .qr-checkin p{margin:0;max-width:300px;font-size:14px}
 
+/* paused motion must never freeze the check-in QR while it is still covered */
+.ad-diam .qr-checkin,.ad-diam .qr-checkin *,.ad-diam .qr-checkin ::before,.ad-diam .qr-checkin ::after{animation:none!important}
+
 /* the QR as an object of the theme's world (DK_QR.pasang); each theme dresses .qb itself */
 .qb-wadah{margin-top:46px;gap:16px}
 .qb-wadah h3{font-size:28px;text-wrap:balance}
