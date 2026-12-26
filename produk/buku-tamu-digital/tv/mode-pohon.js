@@ -58,6 +58,9 @@
   }
   window.TV_TREE = { draw, slot, growth, leafColors, count: SHAPE.slots.length };
 
+  // Tempat bunga di tajuk pohon-tv.webp: tiap 4 angka = kiri dan atas dalam persen, urut dari yang paling berjauhan supaya mekarnya merata.
+  const TITIK = '50361170876912079630510249700639791075473052272570289552565332085319686629691253234082366511644084244347412681581328416036371917206245116856582886450249341857627018400214445544881622077769551173394069654821503144296128336221207015354418475587537929271549287917886288319039720739532130486365324333353074615869804243392023601538132457762450497853573761570864356507457313384224467234161283653457342448437044156640074606614418562565824930392920535950143648642763637270472354325524536668236252715242652335154907301340696158487735651591497457321383142213392252072320194244511049854052406937170765698270113388355833912889228428391748322848425638333165865819471631465927302742450160103334295649188320786555152461933342437443743075194667356057201037193867522652602582537148661941362226385611571562526231173704616677148432722426114514515476088026075257576236542869136558874959413227824584624529206676273249392991534049355251224322172078394840354078616230453679211569491068316644246931314205201071643862165206489045411421597845624854473023557038251167'.match(/.{4}/g).map((t) => [t.slice(0, 2) / 100, t.slice(2) / 100]);
+
   window.TV_MODES = window.TV_MODES || {};
   window.TV_MODES.pohon = (canvas, L) => {
     const ctx = canvas.getContext('2d');
@@ -68,15 +71,18 @@
     const n = () => leaves.filter(Boolean).length;
     // Di TV pohonnya sudah besar sejak ucapan pertama (poster memakai draw() di atas, tidak berubah).
     const besar = () => size * (0.86 + 0.14 * Math.min(1, n() / 150));
-    const tempat = (i) => { const s = SHAPE.slots[i % SHAPE.slots.length], k = besar(), j = Math.floor(i / SHAPE.slots.length); return { x: x0 + (s.x + j * 0.013) * k, y: y0 + (s.y - j * 0.011) * k, rot: s.rot + j }; };
-    const jari = () => besar() * (0.056 - 0.026 * Math.min(1, n() / 400));
+    const lebar = () => besar() * 964 / 1126;   // ukuran asli pohon-tv.webp
+    const tempat = (i) => { const [u, v] = TITIK[i % TITIK.length], j = Math.floor(i / TITIK.length); return { x: x0 + (u - 0.5 + j * 0.013) * lebar(), y: y0 + (v - 1 - j * 0.011) * besar(), rot: i * 2.4 }; };
+    const jari = () => besar() * (0.046 - 0.018 * Math.min(1, n() / 260));
+    // Pohon ukiran kuno (pustaka Atelier, ADK-bukit-ornamen-015).
+    const pohon = new Image(); pohon.onload = () => { if (cache) rebuild(); }; pohon.src = '../../bersama/gambar/pohon-tv.webp';
     const mekar = new Image(); mekar.onload = () => { if (cache) rebuild(); }; mekar.src = '../../bersama/gambar/mekar-tv.webp';
     function bunga(g, p, i, r) {
       if (!mekar.naturalWidth) { g.fillStyle = '#C9677A'; g.beginPath(); g.arc(p.x, p.y, r * 0.8, 0, 6.283); g.fill(); return; }
       const s = mekar.naturalHeight;
       g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.drawImage(mekar, (i % (mekar.naturalWidth / s)) * s, 0, s, s, -r, -r, r * 2, r * 2); g.restore();
     }
-    // Kuncup dan daun kecil: pohon tidak terlihat gundul walau ucapannya baru sedikit.
+    // Kuncup dan daun kecil di dahan atas.
     function kuncup(g, p, i, r) {
       leaf(g, { x: p.x - r, y: p.y + r * 0.5, rot: p.rot }, r * 1.5, i % 2 ? '#7E9A76' : '#A3B690');
       g.fillStyle = ['#D98C97', '#F0CDC8', '#A6424F', '#FBF3E6'][i % 4];
@@ -109,9 +115,8 @@
       g.fillStyle = halo; g.fillRect(0, 0, W, H);
       g.fillStyle = mix(L.bg, L.fg, 0.08);
       g.beginPath(); g.ellipse(x0, y0 + 6, size * 0.55, size * 0.05, 0, 0, 6.283); g.fill();
-      dahan(g, x0, y0, besar(), L);
-      const r = jari(), kr = Math.max(3, besar() * 0.011);
-      for (let i = 0; i < SHAPE.slots.length; i += 2) kuncup(g, tempat(i), i, kr);
+      if (pohon.naturalWidth) g.drawImage(pohon, x0 - lebar() / 2, y0 - besar(), lebar(), besar()); else dahan(g, x0, y0, besar(), L);
+      const r = jari();
       leaves.forEach((id, i) => { if (id && id !== flying?.id) bunga(g, tempat(i), i, r); });
       dahanAtas(g);
     }

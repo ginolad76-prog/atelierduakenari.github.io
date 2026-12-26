@@ -124,6 +124,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 .tv-qr-code{flex:none;width:21vh;height:21vh;padding:.9vh;background:#fff;color:#141414}
 .tv-qr p{font-size:3.2vh;max-width:9em;text-wrap:balance}
 [data-mode="kenari"] .tv-qr{border-radius:0}
+[data-mode="kenari"] .tv-credit{color:#FFFBF0;opacity:1}   /* di atas rumput hijau */
 @media (orientation:portrait){
   .tv-card,[data-mode] .tv-card{width:auto}
   .tv-from{font-size:min(3.9vh,5vw)}
@@ -132,9 +133,14 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
   .tv-text,.tv-text.long{font-size:min(6.5vh,7.6vw)}
   .tv-text.short{font-size:min(8vh,9.4vw)}
   [data-mode] .tv-head{left:16vw;width:68vw;top:3.5vh}
-  /* mode pohon: kotak QR menyempit di kiri (tulisan di bawah kode) supaya pohonnya terlihat utuh di kanan */
-  [data-mode="pohon"] .tv-qr:not(.tv-qr-kamera){right:auto;flex-direction:column;gap:1vh;padding:2vh;text-align:center}
-  [data-mode="pohon"] .tv-qr p{font-size:4.4vw}
+  /* mode pohon dan kenari: kotak QR menyempit di kiri (tulisan di bawah kode) supaya pohonnya terlihat utuh di kanan */
+  :is([data-mode="pohon"],[data-mode="kenari"]) .tv-qr:not(.tv-qr-kamera){right:auto;flex-direction:column;gap:1vh;padding:2vh;text-align:center}
+  :is([data-mode="pohon"],[data-mode="kenari"]) .tv-qr p{font-size:4.4vw}
+  [data-mode="kenari"] .tv-card{--px:calc(100vw/150);padding:5.6vw 6vw 5vw}
+  [data-mode="kenari"] .tv-from{margin-top:2vw}
+  [data-mode="kenari"] .tv-text.long~.tv-from{font-size:3.6vw}
+  [data-mode="kenari"] .tv-count{color:#FFFBF0;opacity:1}
+  [data-mode="kenari"] .tv-star{font-size:2.6vw;margin-bottom:1.4vw}
   [data-mode="pohon"] .tv-card{padding:5.6vw 6vw 5vw;background-size:auto 17vw,auto}
   [data-mode="pohon"] .tv-star{font-size:2.6vw;margin-bottom:1.4vw}
   [data-mode="pohon"] .tv-from{padding-right:15vw;margin-top:2vw}
