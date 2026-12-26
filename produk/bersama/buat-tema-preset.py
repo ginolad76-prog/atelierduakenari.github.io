@@ -8,7 +8,7 @@ import re
 root = pathlib.Path(__file__).resolve().parents[2]
 themes = root / 'produk/undangan-digital/themes'
 NAMA = {
-    'pixel': 'Pixel Kenangan', 'jawa': 'Keraton Jawa', 'gebyok-asri': 'Gebyok Asri', 'rumah-kenari': 'Rumah Kenari', 'serambi-malam': 'Serambi Malam', 'bugis': 'Bugis Makassar', 'banjar': 'Banjar Sasirangan',
+    'pixel': 'Pixel Kenangan', 'jawa': 'Keraton Jawa', 'gebyok-asri': 'Gebyok Asri', 'rumah-kenari': 'Rumah Kenari', 'serambi-malam': 'Serambi Malam', 'dermaga-senja': 'Dermaga Senja', 'bugis': 'Bugis Makassar', 'banjar': 'Banjar Sasirangan',
     'kutai-dayak': 'Kutai & Dayak', 'peranakan': 'Peranakan', 'surat': 'Surat & Perangko', 'bioskop': 'Tiket Bioskop',
     'scrapbook': 'Scrapbook Polaroid', 'vinyl': 'Vinyl & Kaset', 'strip': 'Strip Photobooth', 'minimal': 'Modern Minimal', 'cat-air': 'Taman Cat Air',
     'islami': 'Islami Elegan', 'segel-lilin': 'Segel Lilin', 'pusaka-senja': 'Pusaka Senja', 'lukis': 'Lukis Nusantara', 'taman': 'Taman Mawar', 'ruang-teduh': 'Ruang Teduh', 'komik': 'Komik Pahlawan', 'ulang-tahun-anak': 'Ulang Tahun Anak', 'pesta': 'Pesta & Sweet Seventeen', 'kota-neon': 'Kota Neon',
@@ -16,10 +16,10 @@ NAMA = {
 
 # Tema yang masih ditawarkan. Yang lain bertanda "lama": tidak muncul di pilihan acara baru, tetapi acara yang sudah
 # memakainya tetap tampil normal. Mengembalikan satu tema = tambahkan di sini lalu jalankan skrip ini lagi.
-DIJUAL = {'gebyok-asri', 'rumah-kenari', 'serambi-malam'}
+DIJUAL = {'gebyok-asri', 'rumah-kenari', 'serambi-malam', 'dermaga-senja'}
 
 # Nama warna bawaan untuk tema yang punya pilihan warna sendiri (baris .theme-x[data-warna=...] di theme.css-nya).
-WARNA_BAWAAN = {'gebyok-asri': 'Marun', 'rumah-kenari': 'Hijau Botol', 'serambi-malam': 'Emas'}
+WARNA_BAWAAN = {'gebyok-asri': 'Marun', 'rumah-kenari': 'Hijau Botol', 'serambi-malam': 'Emas', 'dermaga-senja': 'Emas Lampu'}
 
 def var(css, name):
     m = re.search(rf'--{name}\s*:\s*([^;]+);', css)

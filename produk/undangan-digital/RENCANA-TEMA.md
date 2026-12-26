@@ -10,7 +10,7 @@ Tiap tema wajib punya **satu gagasan**, **satu pembuka yang hanya dimiliki tema 
 |---|---|---|---|---|---|---|
 | 1 | Jawa | adat | Gunungan adalah Mahameru | Gunungan wayang terbelah | Cetakan 1869, buku wayang 1923 | **acuan, hampir selesai** |
 | 2 | Jawa Keraton | adat | Pusaka keraton | Tirai beludru dan lampu gantung | Foto keraton karya Cephas (CC0) | perlu lukisan |
-| 3 | Bugis-Makassar | adat | Berlayar bersama | Layar pinisi terkembang | Cetakan kapal dan pesisir Sulawesi abad ke-19 | perlu lukisan |
+| 3 | Bugis: Dermaga Senja | adat | Bertamu ke rumah panggung, dari gerbang sampai teras laut | Berjalan di dermaga melewati gerbang walasuji | Model 3D sendiri (lamming, bosara, walasuji), foto rumah Bugis CC BY, ukiran kapal lama | pratinjau 26 Des 2026, menunggu oke pemilik |
 | 4 | Banjar | adat | Pasar terapung, sungai kehidupan | Jukung membelah air | Cetakan Sungai Barito/Martapura abad ke-19 | perlu lukisan |
 | 5 | Kutai & Dayak | adat | Mahakam dan hutan | Daun hutan tersibak | Cetakan Mahakam (Bock, 1881) | perlu lukisan |
 | 6 | Peranakan Tionghoa | adat | Seribu Tahun Bersama (百年好合) | Pintu lak merah berpanel peony, 囍 emas terbelah | Peony antik, bebek mandarin, kuau emas, Pecinan Batavia, rumah Tionghoa vektor | selesai 2 Des 2026 (template tema adat) |
