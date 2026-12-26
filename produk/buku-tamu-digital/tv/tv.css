@@ -121,7 +121,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 
 /* kotak QR sekeluarga dengan kartu; bidang di belakang kode tetap putih dengan ruang kosong 4 kotak */
 .tv-qr{background:var(--card);color:var(--fg);border-radius:.6vh;padding:2vh 3vh 2vh 2vh;border:2px solid color-mix(in srgb,var(--accent) 62%,#E3BE62);outline:1px solid color-mix(in srgb,var(--accent) 62%,#E3BE62);outline-offset:-7px;box-shadow:0 1vh 2.4vh rgba(0,0,0,.22)}
-.tv-qr-code{flex:none;width:21vh;height:21vh;padding:.9vh;background:#fff}
+.tv-qr-code{flex:none;width:21vh;height:21vh;padding:.9vh;background:#fff;color:#141414}
 .tv-qr p{font-size:3.2vh;max-width:9em;text-wrap:balance}
 [data-mode="kenari"] .tv-qr{border-radius:0}
 @media (orientation:portrait){
