@@ -87,25 +87,29 @@ async function venue() {
   if (data?.phase !== 'live' || document.hidden) return;
   try { const r = await rpc('vinyl_public', { p_slug: slug, p_key: kunci }); const np = r?.now_playing; $('#venue').hidden = !np; if (np) $('#venue').innerHTML = `Sedang diputar di ruang acara: <b>${esc(np.title)}</b>`; } catch {}
 }
-function gagal(pesan) { document.querySelector('.sampul').hidden = true; $('#gagal').hidden = false; $('#gagal-pesan').textContent = pesan; }
+// Tautan salah: mencoba lagi tidak menolong, jadi beri contoh dan jalan ke website. Selain itu: coba lagi tanpa memuat ulang halaman.
+function gagal(judul, ket, tautanSalah) {
+  document.querySelector('.sampul').hidden = true; $('#gagal').hidden = false;
+  document.querySelector('meta[name=theme-color]').content = '#3A1219';
+  DK_GAGAL($('#gagal-isi'), { judul, ket, ...(tautanSalah ? { ke: [['Dengar contohnya', '?contoh=1'], ['Lihat Atelier Dua Kenari', '../../website/?dari=lagu-acara']] } : { ulang: muat }) });
+}
 
 async function muat() {
-  if (!siap) return gagal('Layanan belum tersambung.');
-  if (!slug || !kunci) return gagal('Link lagu tidak lengkap. Buka lagi dari undangan atau QR acara.');
+  if (!siap) return gagal('Lagu belum bisa dibuka', 'Layanan belum tersambung. Coba lagi sebentar lagi.');
+  if (!slug || !kunci) return gagal('Tautan lagunya belum lengkap', 'Buka lagi dari undangan, atau pindai ulang QR di tempat acara.', true);
   try {
     data = await rpc('vinyl_public', { p_slug: slug, p_key: kunci });
-    if (!data) return gagal('Link lagu sudah tidak berlaku. Minta link terbaru ke pasangan.');
+    if (!data) return gagal('Tautan ini sudah tidak berlaku', 'Minta tautan terbaru ke pengantin.', true);
     $('#gagal').hidden = true; document.querySelector('.sampul').hidden = false;
     await render();
     if (lagu.length) urlLagu(lagu[idx]).then((u) => pemutar.putar({ kunci: lagu[idx].id, url: u, main: false })).catch(() => {});
     venue(); setInterval(venue, 20e3);
-  } catch (e) { gagal(e.message); }
+  } catch (e) { gagal('Lagu belum bisa dibuka', e.message); }
 }
 
 tt = new Turntable($('#tt'), { onToggle: toggle, onSeek: (ms) => { if (pemutar.kunci === lagu[idx]?.id) pemutar.geser(ms); } });
 $('#putar').addEventListener('click', toggle);
 $('#daftar').addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) pilih(Number(li.dataset.i)); });
-$('#ulang').addEventListener('click', muat);
 pemutar.onended = () => { if (idx < lagu.length - 1) pilih(idx + 1); else { setMain(false); tt.angkat(); } };
 requestAnimationFrame(detak);
 muat();

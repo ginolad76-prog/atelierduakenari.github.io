@@ -79,5 +79,33 @@ with sync_playwright() as p:
         pg.goto(BASE + hal, wait_until='domcontentloaded'); pg.wait_for_timeout(2600)
         ada = set(pg.evaluate("[...document.fonts].filter(f=>f.status=='loaded').map(f=>f.family.replace(/[\"']/g,''))")); g = pg.evaluate('geser')
         cek(f'{hal}: huruf merek termuat, tanpa server luar', wajib <= ada and not luar); cek(f'{hal}: pergeseran {g:.3f} <= 0.1', g <= .1); pg.close()
+    # -- galeri contoh undangan: merek dan jalan kembali di layar pertama, tidak melebar, semua gambar termuat --
+    for w, h in ((320, 640), (375, 812), (820, 1180), (1180, 820)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/produk/undangan-digital/'); pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelectorAll('main img').forEach(i=>i.loading='eager')"); pg.wait_for_timeout(900)
+        u = pg.evaluate("""() => ({ lebih: document.documentElement.scrollWidth - innerWidth, atas: ['.merek', '.atas .balik'].every((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom < 90 && r.height >= 44; }),
+          gambar: [...document.querySelectorAll('main a')].every((a) => a.querySelector('img')?.naturalWidth > 0), kartu: document.querySelector('main a').getBoundingClientRect().top < innerHeight / 2 })""")
+        cek(f'galeri {w}: tidak melebar, merek + Kembali di atas, gambar termuat, kartu pertama terlihat', u['lebih'] <= 0 and u['atas'] and u['gambar'] and u['kartu']); pg.close()
+    # -- Lagu Acara tanpa tautan lengkap: ada merek dan jalan keluar yang berguna; sinyal putus: bisa dicoba lagi --
+    for w, h in ((320, 640), (375, 812), (820, 1180), (1180, 820)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/produk/vinyl-player/'); pg.wait_for_selector('.dk-gagal h1')
+        T = pg.locator('.dk-gagal div a, .dk-gagal div button').all_inner_texts()
+        cek(f'lagu {w}: tautan tidak lengkap = contoh + website, tanpa Coba lagi, tidak melebar', T == ['Dengar contohnya', 'Lihat Atelier Dua Kenari'] and pg.locator('.pintu .merek').is_visible() and pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        pg.close()
+    pg = b.new_page(viewport={'width': 375, 'height': 812}); n = []; jawab = {'isi': None}
+    def server(r):
+        n.append(1); r.abort() if jawab['isi'] is None else r.fulfill(status=200, content_type='application/json', body=jawab['isi'])
+    pg.route('**/*supabase.co/**', server); pg.goto(f'{BASE}/produk/vinyl-player/?e=contoh-x&k=abcdefghij'); pg.wait_for_selector('.dk-gagal button')
+    sebelum = len(n); pg.locator('.dk-gagal button').click(); pg.wait_for_timeout(400)
+    cek('lagu: sinyal putus = Coba lagi memanggil server lagi tanpa memuat ulang halaman', len(n) > sebelum and pg.locator('.dk-gagal button').inner_text() == 'Coba lagi')
+    jawab['isi'] = 'null'; pg.locator('.dk-gagal button').click(); pg.wait_for_function("document.querySelector('.dk-gagal h1').textContent.includes('tidak berlaku')")
+    cek('lagu: tautan kedaluwarsa = tanpa Coba lagi', pg.locator('.dk-gagal button').count() == 0)
+    pg.locator('.dk-gagal a').first.click(); pg.wait_for_selector('#daftar li[data-i]')
+    cek('lagu: "Dengar contohnya" membuka pemutar contoh', pg.locator('#gagal').is_hidden() and pg.locator('.sampul').is_visible()); pg.close()
+    # -- lima contoh undangan: 3 + 2 di tablet tegak, sebaris di layar lebar --
+    for w, mau in ((820, [3, 2]), (1180, [5])):
+        pg = b.new_page(viewport={'width': w, 'height': 900}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(500)
+        L = pg.evaluate("Object.values([...document.querySelectorAll('.ic')].reduce((o,e)=>{const y=e.offsetTop;o[y]=(o[y]||0)+1;return o},{}))")
+        cek(f'website {w}: contoh undangan tersusun {mau}', L == mau); pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)

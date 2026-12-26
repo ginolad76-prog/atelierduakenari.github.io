@@ -174,7 +174,7 @@ p{margin:0}
   .moods{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-width:860px){
-  .inv{grid-template-columns:repeat(4,1fr)}
+  .inv{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}
   :root{--hh:76px}
   .top{padding:0 max(24px,calc((100% - 1120px)/2))}
   .hero-in{grid-template-columns:1.1fr 1fr;padding:96px 0 120px;min-height:min(760px,calc(100svh - var(--hh) - 28px))}
@@ -463,9 +463,12 @@ p,li,summary{text-wrap:pretty}
   .lay>summary img,.lay[open]>summary img{width:100%;height:auto;aspect-ratio:900/473;border-radius:0}
   .lay>summary span,.lay[open]>summary span{display:block;padding:16px 16px 0}
   .lay>div,.lay[open]>div{padding:8px 16px 20px}
+  .inv{grid-template-columns:repeat(6,1fr);row-gap:30px}.ic{grid-column:span 2;align-content:start}.ic:nth-child(4):nth-last-child(2){grid-column:2/span 2}
   .pk{grid-template-columns:1fr 1fr;align-items:start}.pc.hi{grid-column:1/-1;order:-1}
   .lipat[open]>summary{display:none}
 }
 /* kuntum gugur di bagian kontak hanya lewat di tepi, tidak pernah di atas tulisan; di HP cukup mawar sudut */
 @media (max-width:859px){.kontak .gugur{display:none}}
 @media (min-width:860px){.kontak .gugur{--t:linear-gradient(to right,#000 calc(50% - 410px),transparent calc(50% - 364px),transparent calc(50% + 364px),#000 calc(50% + 410px));-webkit-mask:var(--t);mask:var(--t)}}
+/* HP: bagian layanan tepat di bawah pembuka, jadi satu tombol cukup dan rumahnya terlihat lebih tinggi */
+@media (max-width:639px){.hero .cta .ghost{display:none}}
