@@ -153,6 +153,23 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
 .theme-rumah-peranakan .sec.quote{padding-block:292px 112px}
 .theme-rumah-peranakan .sec.quote blockquote{font:400 clamp(24px,6.9vw,30px)/1.42 var(--font-display);text-wrap:balance}
 .theme-rumah-peranakan .sec.quote cite{margin-top:22px}
+/* gallery: family portraits in lacquer frames, each hung from a cord on its own nail */
+.theme-rumah-peranakan .sec.gallery .gal{gap:52px 14px;align-items:start;margin-top:46px}
+.theme-rumah-peranakan .gal figure{position:relative}
+.theme-rumah-peranakan .gal figure::before{content:"";position:absolute;left:50%;top:-31px;width:92px;height:33px;margin-left:-46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 33'%3E%3Cpath d='M4 33L46 6l42 27' fill='none' stroke='%23C0893A' stroke-width='1.6'/%3E%3Ccircle cx='46' cy='6' r='5' fill='%23F6D58A' stroke='%238A5A14'/%3E%3C/svg%3E") no-repeat}
+.theme-rumah-peranakan .gal .gal-open{box-sizing:border-box;padding:0;border:solid transparent;border-width:17px;border-radius:0;border-image:url(a/bingkai.webp) 76 stretch;box-shadow:0 10px 12px -4px rgba(6,32,28,.55)}
+.theme-rumah-peranakan .gal figure:nth-child(3n+1) .gal-open{border-width:24px}
+.theme-rumah-peranakan .gal figure:nth-child(3n+1) img{aspect-ratio:1/1}
+.theme-rumah-peranakan .gal figure:nth-child(3n){margin-top:34px}
+/* the thanks are written on a silk scroll that hangs at the garden end of the house */
+.theme-rumah-peranakan .sec.closing{--g:min(90vw,390px);--taman:calc(min(100vw,560px)*14/9);padding:336px max(12px,calc(50% - var(--g)/2 + 38px)) 0}
+.theme-rumah-peranakan .sec.closing::before{content:"";position:absolute;z-index:0;left:50%;top:276px;bottom:calc(var(--taman) - 34px);width:var(--g);margin-left:calc(var(--g)/-2);
+  background:linear-gradient(#8A5A14,#F6D58A 34%,#C0893A 58%,#6B430D) 0 0/100% 13px no-repeat,linear-gradient(#8A5A14,#F6D58A 34%,#C0893A 58%,#6B430D) 0 100%/100% 13px no-repeat,
+  linear-gradient(var(--card),var(--card)) 50% 50%/calc(100% - 56px) calc(100% - 88px) no-repeat,linear-gradient(var(--emas),var(--emas)) 50% 50%/calc(100% - 52px) calc(100% - 84px) no-repeat,
+  url(a/ubin.webp) 50% 0/36px content-box,linear-gradient(var(--accent),var(--accent)) content-box;box-sizing:border-box;padding:0 12px}
+.theme-rumah-peranakan .sec.closing>:not(.fl-o,.rp-atap,.fl-pulang){position:relative;z-index:1}
+.theme-rumah-peranakan .fl-pulang{margin-top:64px}
+.theme-rumah-peranakan .closing .share-row{margin-top:26px}
 /* very large text (a 188 px wide view) and a phone on its side: the sign is too small to hold the words, so they get a plate of their own */
 @media (max-width:260px),(orientation:landscape) and (max-height:520px){
   .theme-rumah-peranakan .cover-inner{position:relative;min-height:100svh;padding:14px 12px;justify-content:center;gap:10px}
