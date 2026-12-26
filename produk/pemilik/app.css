@@ -418,3 +418,8 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
   #h-beranda, #sapa { display: inline-block; } #h-beranda { margin-right: .9rem; }
 }
 .daftar-acara .meta.galat-kecil { color: var(--merah); font-weight: 500; }
+
+/* layar kode 6 angka */
+#kode6 { font-size: 1.5rem; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+#kode-qr svg { display: block; width: 200px; height: 200px; margin: .75rem auto; }
+#kode-rahasia { overflow-wrap: anywhere; user-select: all; color: var(--tinta); }

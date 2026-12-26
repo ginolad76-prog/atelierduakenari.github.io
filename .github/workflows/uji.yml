@@ -87,6 +87,7 @@ jobs:
           jalan() { echo "::group::$*"; if ! timeout 420 "$@" 2>&1 | tee -a /tmp/layar.txt; then echo "::error title=$2::GAGAL: $*"; gagal=1; fi; echo "::endgroup::"; }
           if [ "${{ matrix.bagian }}" = dasbor ]; then
             jalan python produk/pemilik/tes/uji-staf-ui.py $B $O
+            jalan python produk/pemilik/tes/uji-kode.py $B $O
             jalan python produk/pemilik/tes/uji-uang-null.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-tema.py $B $O

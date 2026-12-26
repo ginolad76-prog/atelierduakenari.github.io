@@ -74,6 +74,8 @@
     sesi = bacaLokal(SESI, null);
     if (!sesi) { try { const t = sessionStorage.getItem('dk-owner'); if (t) sesi = { access_token: t, exp: Date.now() + 3600e3 }; } catch {} }
     if (!sesi) return tampil('#v-masuk');
+    const faktor = await perluKode();
+    if (faktor) return halamanKode(faktor);
     // Not the owner yet? While nobody holds the owner role, the first account to log in takes it (klaim_pemilik_pertama).
     // Peran diperiksa server (peran_saya): pemilik, manajer, admin, atau tidak ada. Staf tidak pernah ikut klaim pemilik.
     let p = await api('/rest/v1/rpc/peran_saya', { method: 'POST', body: '{}' }).catch(() => undefined);
@@ -93,6 +95,63 @@
     addEventListener('hashchange', rute);
     rute();
   }
+
+  // ---------- Kode 6 angka (login 2 langkah). Database memeriksa hal yang sama (uid_masuk), jadi layar ini hanya jalan masuknya. ----------
+  const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } };
+  async function gotrue(path, method = 'GET', body) {
+    const r = await fetch(`${C.SUPABASE_URL}/auth/v1/${path}`, { method, headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) })
+      .catch(() => { throw new Error('belum tersambung. Cek internet, lalu coba lagi.'); });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || (r.status === 403 && /session|jwt/i.test(j.error_code || ''))) { keluarPaksa(); throw new Error('Sesi habis'); }
+    if (!r.ok) throw Object.assign(new Error(j.msg || `HTTP ${r.status}`), { status: r.status, kode: j.error_code });
+    return j;
+  }
+  // null = boleh lanjut; daftar authenticator (kosong = harus memasang dulu) = minta kode
+  async function perluKode() {
+    if (kuat(await token())) return null;
+    const semua = ((await gotrue('user')).factors || []).filter((f) => f.factor_type === 'totp');
+    const siap = semua.filter((f) => f.status === 'verified');
+    if (siap.length) return siap;
+    if (!(await api('/rest/v1/pemilik?select=user_id')).length) return null; // staf tanpa authenticator
+    for (const f of semua) await gotrue(`factors/${f.id}`, 'DELETE').catch(() => {}); // pendaftaran lama yang tidak selesai
+    return [];
+  }
+  async function halamanKode(faktor) {
+    if (!faktor.length) {
+      const f = await gotrue('factors', 'POST', { factor_type: 'totp', friendly_name: `Dasbor Kenari ${new Date().toISOString().slice(0, 16)}` });
+      faktor = [f];
+      $('#h-kode').textContent = 'Pasang authenticator';
+      $('#kode-ket').textContent = 'Akun pemilik dijaga dengan kode dari HP. Dipasang sekali saja.';
+      $('#kode-qr').innerHTML = window.DK_QR.svg(f.totp.uri, { dark: '#2A1A1C', light: '#ffffff', label: 'QR untuk aplikasi authenticator' });
+      $('#kode-rahasia').textContent = f.totp.secret.replace(/(.{4})(?=.)/g, '$1 ');
+      $('#kode-pasang').hidden = false;
+    }
+    tampil('#v-kode');
+    const isian = $('#kode6'), pesan = $('#pesan-kode'), tombol = $('#form-kode button[type=submit]');
+    isian.focus();
+    $('#form-kode').onsubmit = async (e) => {
+      e.preventDefault();
+      const code = isian.value.replace(/\D/g, '');
+      if (code.length !== 6) { pesan.textContent = 'Kodenya harus 6 angka.'; return; }
+      tombol.disabled = true; pesan.textContent = '';
+      try {
+        let j, galat;
+        for (const f of faktor) { // lebih dari satu authenticator: kode dari yang mana pun diterima
+          try { j = await gotrue(`factors/${f.id}/verify`, 'POST', { challenge_id: (await gotrue(`factors/${f.id}/challenge`, 'POST', {})).id, code }); break; }
+          catch (err) { galat = err; if (err.status !== 422 && err.status !== 400) throw err; }
+        }
+        if (!j) throw galat;
+        simpanSesi(j);
+        location.reload(); // sama seperti sesudah password: dasbor dimulai bersih dengan sesi baru
+      } catch (err) {
+        pesan.textContent = err.status === 429 ? 'Terlalu sering mencoba. Tunggu 1 menit, lalu coba lagi.'
+          : err.status === 422 || err.status === 400 ? 'Kode salah atau sudah lewat. Ketik kode terbaru di aplikasi.'
+          : `Kode belum terkirim: ${err.message}`;
+        isian.value = ''; isian.focus();
+      } finally { tombol.disabled = false; }
+    };
+  }
+  $('#kode-keluar').onclick = async () => { await gotrue('logout?scope=local', 'POST').catch(() => {}); keluarPaksa(); };
   async function muatAcara() {
     acara = await api('/rest/v1/events?select=id,slug,style,config,status,created_at&order=created_at.desc');
     // Buku Tamu: hapus otomatis data meja yang lewat batas simpan klien, lalu foto hadiahnya di R2 (tidak menghalangi dasbor)
@@ -102,7 +161,7 @@
   const jenis = (a) => a.config?.uji ? 'uji' : a.config?.is_sample ? 'contoh' : 'klien';
 
   // ---------- views & routing ----------
-  const VIEW = ['#v-masuk', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender', '#v-produk'];
+  const VIEW = ['#v-masuk', '#v-kode', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender', '#v-produk'];
   function tampil(id) {
     for (const v of VIEW) $(v).hidden = v !== id;
     $('#status').hidden = true;
