@@ -17,7 +17,10 @@ B = f"http://127.0.0.1:{srv.server_port}/"; gagal = []
 APL = {"Buku Tamu": "buku-tamu-digital/meja/?e=contoh-jawa&demo=1&d=demo", "Halo": "telepon-pesan-suara/?e=contoh-minimal", "Booth": "ipadbooth-acara/uji/?e=contoh-minimal"}
 AWALAN = {"Buku Tamu": "dk-bukutamu-", "Halo": "dk-telepon-", "Booth": "dk-booth-"}
 def cek(nama, ok, info=""):
-    print(("LULUS  " if ok else "GAGAL  ") + nama + (f"  ({info})" if info != "" else "")); ok or gagal.append(nama)
+    print(("LULUS  " if ok else "GAGAL  ") + nama + (f"  ({info})" if info != "" else ""), flush=True); ok or gagal.append(nama)
+# ready tidak pernah gagal sendiri, jadi diberi batas 20 detik supaya uji ini tidak macet
+SIAP = """Promise.race([navigator.serviceWorker.ready.then(() => ''), new Promise((r) => setTimeout(async () => { const d = await navigator.serviceWorker.getRegistrations();
+  r('belum siap: ' + (d.map((x) => [x.scope, x.installing?.state, x.waiting?.state, x.active?.state].join(' ')).join(' | ') || 'tidak terdaftar')); }, 20000))])"""
 teks = lambda p: " ".join(p.inner_text("body").split())
 with sync_playwright() as pw:
     br = pw.chromium.launch(channel="chrome", headless=True, args=["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
@@ -25,8 +28,9 @@ with sync_playwright() as pw:
     p.goto(B + "bersama/sentuh.css"); p.evaluate("Promise.all(['dk-telepon-v1','dk-booth-v1','aplikasi-lain-v1'].map((n) => caches.open(n)))")
     for n, u in APL.items():
         for _ in range(2):  # kunjungan kedua sudah dilayani service worker, seperti pemakaian sebenarnya
-            p.goto(B + u); p.evaluate("navigator.serviceWorker.ready.then(() => 1)"); p.wait_for_timeout(1500)
-        nyala[n] = teks(p); cek(f"{n} terbuka saat ada sinyal", len(nyala[n]) > 20, nyala[n][:70])
+            p.goto(B + u); siap = p.evaluate(SIAP); p.wait_for_timeout(1500)
+            if siap: break
+        nyala[n] = teks(p); cek(f"{n} terbuka saat ada sinyal", len(nyala[n]) > 20 and not siap, siap or nyala[n][:70])
     ada = p.evaluate("caches.keys()")
     for n, a in AWALAN.items(): cek(f"simpanan {n} masih ada, satu versi saja", sum(k.startswith(a) for k in ada) == 1, ada)
     cek("simpanan aplikasi lain tidak ikut terhapus", "aplikasi-lain-v1" in ada)
