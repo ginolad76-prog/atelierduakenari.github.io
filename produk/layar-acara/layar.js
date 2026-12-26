@@ -62,7 +62,7 @@
     $('#sapa').textContent = n.length === 2 ? 'Selamat datang di pernikahan' : 'Selamat datang';
     $('#tanggal').textContent = tglAcara(a);
     const tujuan = new URL(`../tamu/?e=${e}`, location.href).href;
-    $('#qr').innerHTML = window.DK_QR ? window.DK_QR.svg(tujuan, { dark: '#23181a', light: '#FBF6EC', label: 'Kode QR kenangan acara' }) : '';
+    $('#qr').innerHTML = window.DK_QR ? window.QR_HIAS.dari(tujuan, 'Kode QR kenangan acara') : '';
     $('#alamat').textContent = tujuan.replace(/^https?:\/\//, '').replace(/([/?&])/g, '$1\u200B'); // boleh patah hanya setelah / ? &
   }
 
@@ -172,7 +172,7 @@
     const n = (a.names || []).filter(Boolean).slice(0, 2);
     $('#pe-nama').textContent = n.length === 2 ? `${n[0]} & ${n[1]}` : n[0] || a.label || '';
     $('#pe-tanggal').textContent = tglAcara(a);
-    $('#pe-qr').innerHTML = window.DK_QR ? window.DK_QR.svg('https://kenari.dkandco.id/?dari=layar', { dark: '#23181a', light: '#FBF6EC', label: 'Kode QR website Atelier Dua Kenari' }) : '';
+    $('#pe-qr').innerHTML = window.DK_QR ? window.QR_HIAS.dari('https://kenari.dkandco.id/?dari=layar', 'Kode QR website Atelier Dua Kenari') : '';
   }
 
   function papan(teks) {

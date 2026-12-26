@@ -29,7 +29,7 @@
     const u = new URL('../', location.href);
     u.search = new URLSearchParams({ e: slug, ...(contoh ? { uji: '1' } : { k: kode }), ...(meja ? { meja: String(meja) } : {}) }).toString();
     const g = window.qrcode(0, 'M'); g.addData(u.href); g.make(); // koreksi M: tahan lipatan & sedikit noda
-    const d = el('div', 'qr'); d.innerHTML = g.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); d.dataset.url = u.href; // quiet zone 4 modul: aman di cahaya redup
+    const d = el('div', 'qr'); d.innerHTML = window.QR_HIAS(g.isDark, g.getModuleCount(), { label: 'Kode QR' }); d.dataset.url = u.href; // ruang kosong 4 kotak sudah di dalam gambarnya: aman di cahaya redup
     return d;
   }
   function mono() { // inisial dalam bingkai tema acara

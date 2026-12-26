@@ -73,7 +73,7 @@ jobs:
           python-version: "3.12"
       - name: Pasang Playwright (Chrome + WebKit), ffmpeg untuk Serah Terima
         run: |
-          pip install --quiet playwright==1.65.3
+          pip install --quiet playwright==1.65.3 zxing-cpp pillow
           python -m playwright install --with-deps chrome webkit
           if [ "${{ matrix.bagian }}" = alat ]; then sudo apt-get install -y -q ffmpeg; fi
       - name: Server lokal (menyajikan repo, config.js di-stub di dalam tiap uji)
@@ -111,6 +111,7 @@ jobs:
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-ekosistem.mjs $B/produk $O/lagu-ajakan.jpg
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-kru.mjs $B/produk
             jalan python produk/serah-terima/tes/uji-cerita.py $B
+            jalan python produk/bersama/tes/uji-qr.py
             jalan python produk/serah-terima/skrip/uji_acara.py
             # DILEWATI: serah-terima/skrip/uji_film.py (olah video ffmpeg >10 menit di laptop). Alasan & tiket: RANCANGAN/kenari/UJI-OTOMATIS.md
           fi

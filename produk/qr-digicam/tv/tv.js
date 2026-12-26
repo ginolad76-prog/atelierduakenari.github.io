@@ -18,7 +18,7 @@
   // QR ke kamera tamu (kode yang sama dengan QR meja). Tanpa pustaka QR (CDN gagal) kotaknya disembunyikan.
   const kamera = new URL('../index.html', location.href);
   kamera.search = new URLSearchParams(key ? { e: D.slug, k: key } : { e: D.slug }).toString();
-  if (window.qrcode) { const qr = window.qrcode(0, 'M'); qr.addData(kamera.href); qr.make(); $('#qr-code').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+  if (window.qrcode) { const qr = window.qrcode(0, 'M'); qr.addData(kamera.href); qr.make(); $('#qr-code').innerHTML = window.QR_HIAS(qr.isDark, qr.getModuleCount(), { label: 'Kode QR' }); }
   else $('#qr').hidden = true;
 
   // Kuis Pengantin (paket kuis-pengantin): saat kru membuka kuis, layar kuis menutup slideshow; kuis selesai = kembali sendiri.

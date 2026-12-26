@@ -1,0 +1,61 @@
+# Uji QR berhias: tiap QR difoto dari browser lalu dibaca balik oleh dua pembaca. Butuh: playwright, zxing-cpp, pyzbar, pillow.
+# Jalankan: python produk/bersama/tes/uji-qr.py [folder-foto]
+import io, json, pathlib, sys, threading, functools
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from PIL import Image, ImageFilter
+from playwright.sync_api import sync_playwright
+import zxingcpp
+try: from pyzbar import pyzbar
+except Exception: pyzbar = None   # CI: cukup satu pembaca
+AKAR = pathlib.Path(__file__).resolve().parents[3]; FOTO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+class H(SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+s = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(AKAR))); threading.Thread(target=s.serve_forever, daemon=True).start()
+B = f'http://127.0.0.1:{s.server_port}'; gagal = []; lulus = 0
+def cek(nama, ok, ket=''):
+    global lulus
+    if ok: lulus += 1
+    else: gagal.append(nama)
+    print('LOLOS' if ok else 'GAGAL', nama, ket if not ok else '')
+def baca(png):
+    m = Image.open(io.BytesIO(png)).convert('RGB')
+    a = {r.text for r in zxingcpp.read_barcodes(m)}
+    return a, ({r.data.decode() for r in pyzbar.decode(m)} if pyzbar else a), m
+K = 'https://kenari.dkandco.id/produk/'
+TEKS = [K + 'tamu/?e=ayu-dan-bima', K + 'qr-digicam/?e=nama-pengantin-yang-panjang-sekali-dan-pasangannya-2027&k=Ab3dEf6hIj9kLm2nOp5q&meja=24',
+        K + 'telepon-pesan-suara/dengar/?e=nama-pengantin-yang-panjang-sekali-2027&t=Zm9vYmFyYmF6cXV4MTIzNA']
+STUB = "window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};"
+ACARA = {'names': ['Sekar', 'Wisnu'], 'date': '2027-06-06T09:00:00+08:00', 'timezone': 'Asia/Makassar', 'tz_label': 'WITA', 'city': 'Samarinda', 'theme': {'bg': '#1D2742', 'fg': '#F7F1E3', 'accent': '#D2A955'},
+         'style': 'jawa', 'paket': {'qr-digicam': {'pilihan': 'album-tv'}, 'kuis-pengantin': {'pilihan': 'x'}}}
+TEMA = {'kenari': None, 'emas-terang': ('#1E2246', '#FFC857'), 'hijau': ('#16352B', '#D2A955'), 'krem': ('#FBF6EC', '#8A3B2E'), 'semua-terang': ('#FFFFFF', '#FFE9A8')}
+with sync_playwright() as p:
+    b = p.chromium.launch(channel='chrome'); g = b.new_page(viewport={'width': 700, 'height': 700}); g.goto(B + '/produk/bersama/tes/')
+    for f in ('undangan-digital/engine/qr.js', 'telepon-pesan-suara/vendor/qrcode-generator-1.4.4.js', 'bersama/qr-hias.js'): g.add_script_tag(url=f'{B}/produk/{f}')
+    for nt, t in TEMA.items():
+        for i, teks in enumerate(TEKS):
+            for alat in ('DK_QR', 'pustaka', 'polos (pembanding)'):
+                g.evaluate("""([t,teks,alat]) => { const h = document.documentElement.style; ['--tema-bg','--tema-aksen'].forEach((v,i) => t ? h.setProperty(v,t[i]) : h.removeProperty(v));
+                  let s; if (alat !== 'pustaka') s = QR_HIAS.dari(teks, 'Kode QR'); else { const q = qrcode(0,'M'); q.addData(teks); q.make(); s = QR_HIAS(q.isDark, q.getModuleCount()); }
+                  if (alat === 'polos (pembanding)') s = DK_QR.svg(teks, { dark: '#2A1A1C' });
+                  document.body.innerHTML = '<div id=x style="width:264px;margin:60px">' + s + '</div>'; document.body.style.background = t ? t[0] : '#5E1C26'; }""", [t, teks, alat])
+                z, y, m = baca(g.screenshot())
+                # jauh: satu kotak QR tinggal 2,5 titik kamera + sedikit kabur. Di bawah itu QR polos pun terbaca hanya kebetulan (dibandingkan 27 Des 2026).
+                kotak = g.evaluate("+document.querySelector('svg').getAttribute('viewBox').split(' ')[2]"); k = 2.5 * kotak / 264
+                j = {r.text for r in zxingcpp.read_barcodes(m.resize((round(700 * k),) * 2, Image.LANCZOS).filter(ImageFilter.GaussianBlur(.6)))}
+                cek(f'{nt} teks {i + 1} {alat}', teks in z and teks in y and teks in j, f'zxing {teks in z} pyzbar {teks in y} jauh {teks in j}')
+    mata = g.evaluate("document.querySelector('svg g g').getAttribute('fill')"); cek('tema serba terang tetap memakai mata gelap', mata == '#5E1C26', mata)
+    if FOTO:
+        g.set_viewport_size({'width': 1500, 'height': 420}); g.evaluate("""([T,teks]) => { const h = document.documentElement.style; document.body.style.cssText='display:flex;margin:0'; document.body.innerHTML = '';
+          for (const t of Object.values(T)) { ['--tema-bg','--tema-aksen'].forEach((v,i) => t ? h.setProperty(v,t[i]) : h.removeProperty(v)); const d = document.createElement('div'); d.style.cssText = 'flex:1;padding:24px;background:' + (t ? t[0] : '#5E1C26'); d.innerHTML = QR_HIAS.dari(teks, 'Kode QR'); document.body.append(d); } }""", [TEMA, TEKS[0]]); g.screenshot(path=FOTO / 'qr-papan.png')
+    g.close()
+    for n, u, sel, isi in (('digicam-tv', 'qr-digicam/tv/?e=contoh-jawa', '#qr-code svg', 'qr-digicam/'), ('digicam-kartu', 'qr-digicam/kartu/?e=contoh-jawa', '.qr svg', 'qr-digicam/'),
+                           ('kuis-tv', 'kuis-pengantin/tv/?e=contoh-jawa', '#qr svg', 'kuis-pengantin/'), ('layar', 'layar-acara/?e=contoh-jawa', '#qr svg', 'tamu/?e=contoh-jawa')):
+        c = b.new_context(viewport={'width': 1280, 'height': 720}, service_workers='block'); c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body=STUB if n in ('kuis-tv', 'layar') else 'window.UNDANGAN_CONFIG={};', content_type='text/javascript')); c.route('https://stub.test/**', lambda r: r.fulfill(json=ACARA if 'get_event' in r.request.url else {'tahap': 'tunggu', 'peserta': 12, 'soal_ke': 0, 'jumlah': 5, 'papan': []} if 'kuis_status' in r.request.url else [])); g = c.new_page(); E = []
+        g.on('pageerror', lambda e: E.append(str(e)[:120])); g.goto(f'{B}/produk/{u}')
+        try: g.wait_for_selector(sel, timeout=15000); g.wait_for_timeout(2500)
+        except Exception: pass
+        png = g.screenshot(); z, y, _ = baca(png)
+        if FOTO: (FOTO / f'qr-{n}.png').write_bytes(png)
+        cek(f'halaman {n} terbaca', any(isi in t for t in z | y) and not E, f'{z} {y} {E}'); c.close()
+    b.close()
+print(f'{lulus} lolos,', 'GAGAL: ' + ', '.join(gagal) if gagal else 'SEMUA LOLOS'); sys.exit(bool(gagal))

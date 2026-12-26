@@ -296,7 +296,7 @@
       const qr = el('button', { type: 'button', className: 'tombol kecil', textContent: 'QR' });
       const kotak = el('div', { className: 'qr', hidden: true });
       qr.onclick = () => {
-        if (!kotak.firstChild) kotak.innerHTML = window.DK_QR ? DK_QR.svg(h, { dark: '#2A1A1C', light: '#ffffff', label: 'Kode QR' }) : '';
+        if (!kotak.firstChild) kotak.innerHTML = window.DK_QR ? window.QR_HIAS.dari(h, 'Kode QR') : '';
         kotak.hidden = !kotak.hidden; qr.setAttribute('aria-expanded', String(!kotak.hidden));
       };
       qr.setAttribute('aria-expanded', 'false');

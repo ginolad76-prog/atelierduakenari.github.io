@@ -622,7 +622,7 @@
   function drawQr(m) {
     const url = new URL(`dengar/?e=${encodeURIComponent(slug)}&t=${encodeURIComponent(m.token)}`, location.href).href;
     const q = window.qrcode(0, 'M'); q.addData(url); q.make();
-    $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    $('#qr').innerHTML = window.QR_HIAS(q.isDark, q.getModuleCount(), { label: 'Kode QR' });
     $('#qr').dataset.url = url;
   }
 
