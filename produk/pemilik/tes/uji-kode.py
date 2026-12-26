@@ -48,7 +48,16 @@ with sync_playwright() as p:
     def beranda(pg):
         try: pg.wait_for_selector('#v-beranda:not([hidden])', timeout=25000)
         except Exception: print('TERTAHAN', [m[:2] for m in S['minta'][-12:]], S['verify'], pg.inner_text('body')[:400], pg.err); raise
-    def isi(pg, kode): pg.fill('#kode6', kode); pg.click('#form-kode button[type=submit]')
+    # sentuh.js mengabaikan ketukan kedua pada tombol kirim yang sama dalam 0,4 detik; orang mengetik 6 angka lebih lama dari itu
+    def isi(pg, kode): pg.fill('#kode6', kode); pg.wait_for_timeout(450); pg.click('#form-kode button[type=submit]')
+    # kode salah, lalu ketuk lagi kurang dari 0,4 detik: diabaikan (tidak dobel), dan ketukan berikutnya tetap jalan
+    pg = buka(tunggu='#v-kode:not([hidden])')
+    n = pg.evaluate('''async () => { const i = document.querySelector('#kode6'), t = document.querySelector('#form-kode button[type=submit]');
+      i.value = '000000'; t.click(); const m = performance.now(); i.value = '000000'; t.click(); return performance.now() - m; }''')
+    pg.wait_for_function("document.querySelector('#pesan-kode').textContent.includes('salah')"); pg.wait_for_timeout(450)
+    cek('ketuk dua kali cepat: kode terkirim sekali', n < 400 and len(S['verify']) == 1)
+    isi(pg, '654321'); pg.wait_for_function("document.querySelector('#pesan-kode').textContent.includes('salah')"); pg.wait_for_timeout(200)
+    cek('sesudah itu kode baru tetap terkirim, dan kode tidak disimpan sebagai draf', len(S['verify']) == 2 and not pg.evaluate("Object.keys(sessionStorage).some(k=>k.includes('kode6'))")); tutup(pg)
 
     for lama in (True, False):
         n = 'database lama' if lama else 'database baru'
