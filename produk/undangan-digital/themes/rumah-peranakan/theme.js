@@ -20,7 +20,7 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
     gerak: 'gerbang', dalam: 'rumah', bingkai: 'tengah', hitung: 'makan', pulang: 'belakang',
     ruang: ['.sec.gallery', '.sec.gift'],
     potret: (o) => o('rumpun-rapat', 'fl-potret-bunga'),
-    antara: () => '<img class="rp-antara" src="../themes/rumah-peranakan/a/teh.webp" width="760" height="400" alt="" aria-hidden="true" decoding="async">',
+    antara: () => '<img class="rp-antara" src="../themes/rumah-peranakan/a/teh.webp" width="760" height="322" alt="" aria-hidden="true" decoding="async">',
     hias: (o) => ({
       '.sec.quote': atap(o) + lampion(o),
       '.sec.couple': pojok(o) + rumpun(o),
