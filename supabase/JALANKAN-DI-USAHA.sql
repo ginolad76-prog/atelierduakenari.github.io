@@ -92,11 +92,20 @@ create table if not exists kenari.pemilik (
 alter table kenari.pemilik enable row level security;
 drop policy if exists pemilik_diri on kenari.pemilik;
 create policy pemilik_diri on kenari.pemilik for select to authenticated using (user_id = auth.uid());
--- Login 2 langkah: akun pemilik, dan akun lain yang sudah memasang authenticator, baru dianggap masuk sesudah kode 6 angka (token aal2).
+-- Login 2 langkah: akun pemilik, dan akun lain yang sudah memasang authenticator, baru dianggap masuk sesudah kode 6 angka (token aal2)
+-- atau lewat Google yang akunnya sudah dikunci (sesi_google).
 -- uid_masuk() = auth.uid() yang sudah lolos itu, selain itu null. Fungsi security definer yang memeriksa pemilik acara WAJIB memakainya
 -- (fungsi itu melewati RLS); supabase/uji-masuk.mjs menolak yang memakai auth.uid() langsung.
+-- Sesi Google pemilik tetap bertanda aal1; yang tahu sesi itu sah hanya project bersama (kk__kuat, milik Koi). Project lain tidak punya fungsinya: selalu salah.
+create or replace function kenari.sesi_google() returns boolean language plpgsql stable security definer set search_path = kenari as $$
+declare f text := 'public' || '.kk__kuat()'; v boolean; -- dipisah supaya gabung.py tidak mengganti nama schemanya
+begin
+  if to_regprocedure(f) is null then return false; end if;
+  execute 'select ' || f into v; return coalesce(v, false);
+end $$;
+revoke all on function kenari.sesi_google() from public, anon, authenticated;
 create or replace function kenari.uid_masuk() returns uuid language sql stable security definer set search_path = kenari as $$
-  select case when coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+  select case when coalesce(auth.jwt() ->> 'aal', '') = 'aal2' or kenari.sesi_google()
     or not (exists (select 1 from pemilik where user_id = auth.uid())
       or exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified')) then auth.uid() end;
 $$;
