@@ -116,7 +116,7 @@ body.ada-bisu .mj .credit{padding-bottom:0}
   .mj-taman{display:block;position:fixed;inset:0;z-index:0;overflow:clip;pointer-events:none;
     background:radial-gradient(70% 55% at 50% 32%,color-mix(in srgb,var(--card) 85%,#fff 15%),transparent)}
   /* untaian hanya di pojok kanan: tidak menyentuh judul maupun kotak angka */
-  .mj-taman::before{background-image:url(../../undangan-digital/themes/rumah-kenari/a/rumpun.webp),url(../../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp),url(../../bersama/gambar/untaian-tv.webp);background-size:auto 34vh,auto 34vh,auto 110px;background-position:-2vh calc(100% + 2vh),calc(100% + 2vh) calc(100% + 2vh),calc(100% + 207px) -8px}
+  .mj-taman::before{background-image:url(../../undangan-digital/themes/rumah-kenari/a/rumpun.webp),url(../../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp),url(../../bersama/gambar/untaian-tv.webp);background-size:auto 34vh,auto 25vh,auto 110px;background-position:-2vh calc(100% + 2vh),calc(100% + 5vh) calc(100% + 1vh),calc(100% + 207px) -8px}
   .mj{position:relative;z-index:1;max-width:1140px;min-height:100dvh;padding:28px 32px 32px;gap:24px;align-content:start}
   .mj-top h1{font-size:46px}
   .mj-stat{gap:12px}
@@ -158,12 +158,15 @@ body.ada-bisu .mj .credit{padding-bottom:0}
   .mj-ok .muted{font-size:22px}
   body.bt-page .mj .credit{padding:0}
 }
+/* Tegak: tombol unduh di tengah, di antara dua rumpun bunga */
+@media (min-width:768px) and (min-height:600px) and (orientation:portrait){.mj #unduh-catatan{justify-self:center}}
 /* Rebah: kerja di kiri, catatan di kanan; isian tamu di kiri, hadiah di kanan. */
 @media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
   .mj-cari{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:28px}
   .mj-cari>*{grid-column:1}
   .mj-cari>.mj-baru{grid-column:2;grid-row:1/8}
   .mj-cari>#unduh-catatan{grid-column:2;grid-row:8}
+  .mj-qr{grid-row:4/8;align-content:center}   /* tepi bawahnya sejajar dengan daftar di kanan */
   .mj-qr .btn,.mj-kode input{padding-inline:16px;font-size:17px}
   .mj-baru button>span:first-child{flex-basis:9em}
   .mj-pil{gap:8px}

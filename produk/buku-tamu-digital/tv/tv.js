@@ -32,7 +32,6 @@
 
   document.title = `Layar Ucapan · ${BT.names()}`;
   $('#names').textContent = BT.names();
-  $('#names').classList.toggle('panjang', BT.names().length > 28);
   if (BT.bahasa()[0] === 'en') BT.setLang('en');
   BT.translate();
   $('#card').classList.add(M.cardSide || 'left');
@@ -103,15 +102,27 @@
     t.classList.toggle('short', w.text.length <= 60);
     $('#from').textContent = w.name || BT.T('Tamu undangan');
     $('#star').hidden = !w.star;
-    pas(t, card);
     card.classList.remove('empty');
+    pas(t, card);
     card.classList.remove('out');
   }
-  // Huruf sebesar mungkin, lalu mengecil sampai kartu muat di ruangnya (tidak menabrak nama di atas atau kotak QR di bawah).
+  // Nama pengantin sebesar mungkin, lalu mengecil sampai muat di kolomnya (nama panjang).
+  function pasNama() {
+    const n = $('#names'); n.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(n).fontSize);
+    while ((n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1) && px > innerHeight * 0.03) n.style.fontSize = `${px *= 0.95}px`;
+  }
+  // Kartu digantung di antara nama (bila nama ada di atasnya) dan kotak QR; hurufnya mengecil sampai muat. --tali = panjang tali sampai tepi atas layar.
   function pas(t, card) {
     t.style.fontSize = '';
-    const maks = innerHeight * 0.48; let px = parseFloat(getComputedStyle(t).fontSize);
+    const vh = innerHeight / 100, qr = $('#qr').getBoundingClientRect(), qk = $('#qr-kamera').getBoundingClientRect();
+    const diBawahNama = innerWidth < innerHeight || document.body.dataset.mode === 'kenari';
+    const atas = diBawahNama ? $('#head').getBoundingClientRect().bottom + 2.5 * vh : 13 * vh, kotak = qr.width ? qr : qk;
+    const bawah = kotak.width && kotak.left < card.offsetLeft + card.offsetWidth ? kotak.top - 3 * vh : 80 * vh;
+    const maks = bawah - atas; let px = parseFloat(getComputedStyle(t).fontSize);
     while (card.offsetHeight > maks && px > Math.min(innerWidth, innerHeight) * 0.026) t.style.fontSize = `${px *= 0.94}px`;
+    const pusat = (atas + bawah) / 2;
+    card.style.top = `${pusat}px`; card.style.setProperty('--tali', `${pusat - card.offsetHeight / 2}px`);
   }
   function hideCard() { current = null; $('#card').classList.add('out'); }
   function invite() {
@@ -119,7 +130,7 @@
     $('#text').textContent = 'Pindai kode QR dan tulis ucapan pertama untuk kedua mempelai.';
     $('#text').className = 'tv-text'; $('#text').style.fontSize = '';
     $('#from').textContent = '';
-    $('#card').classList.add('empty'); $('#card').classList.remove('out');
+    $('#star').hidden = true; $('#card').classList.add('empty'); pas($('#text'), $('#card')); $('#card').classList.remove('out');
   }
   function next() {
     let w = queue.shift(), fresh = !!w;
@@ -144,7 +155,7 @@
 
   // ---------- animasi ----------
   let last = performance.now();
-  function resize() { M.resize(innerWidth, innerHeight); }
+  function resize() { pasNama(); M.resize(innerWidth, innerHeight); if (!$('#card').classList.contains('out')) pas($('#text'), $('#card')); }
   function loop(t) {
     if (FRAME_MS && t - last < FRAME_MS) return requestAnimationFrame(loop);
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
@@ -174,7 +185,7 @@
 
   // ---------- mulai ----------
   await poll(true);
-  resize(); addEventListener('resize', resize);
+  resize(); addEventListener('resize', resize); document.fonts?.ready.then(resize);   // huruf hias datang belakangan: ukur ulang
   M.restore([...pool.values()]);
   requestAnimationFrame(loop);
   setInterval(() => poll(false), POLL);

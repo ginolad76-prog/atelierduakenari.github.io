@@ -42,7 +42,7 @@
       stars = [];
       if (darkSky) for (let i = 0; i < 70; i++) { const s = [Math.floor(R() * W), Math.floor(R() * H * 0.6)]; g.fillStyle = R() > 0.8 ? '#FFC857' : '#FFFFFF'; g.fillRect(s[0], s[1], 1, 1); stars.push(s); }
       // bulan / matahari
-      const mx = Math.round(W * 0.47), my = 22;
+      const mx = Math.round(W * 0.55), my = 22;
       g.fillStyle = darkSky ? '#F7F1E3' : '#FFE29A';
       for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 81) g.fillRect(mx + x, my + y, 1, 1);
       if (darkSky) { g.fillStyle = mix(sky, '#000', 0.08); for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if ((x - 4) * (x - 4) + (y + 2) * (y + 2) <= 49) g.fillRect(mx + x, my + y, 1, 1); }
