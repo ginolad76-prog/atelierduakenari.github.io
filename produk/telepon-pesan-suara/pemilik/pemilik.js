@@ -3,7 +3,7 @@
 // Akses tabel lewat Row Level Security: pemilik hanya melihat acara miliknya. File diputar lewat r2-sign + kunci dengar acara.
 (() => {
   const $ = (s) => document.querySelector(s);
-  const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
+  const kuat = (t) => { try { const k = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return k.aal === 'aal2' || (k.amr || []).some((a) => a.method === 'oauth'); } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
   const C = window.UNDANGAN_CONFIG || {};
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const when = (t) => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
