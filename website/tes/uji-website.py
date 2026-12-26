@@ -28,8 +28,8 @@ with sync_playwright() as p:
         cek(f'{w}: tidak melebar, tombol WA tanpa gulir, tanpa galat', u['lebih'] <= 0 and u['wa'] <= h and not err)
         cek(f'{w}: kelopak tidak melewati tulisan', not u['kena'])
         L = pg.evaluate("[...document.querySelectorAll('.lay')].map(d=>[d.querySelector('h3').getBoundingClientRect().height>0,d.open])")
-        cek(f'{w}: lima nama layanan terlihat, penjelasan {"terbuka" if w >= 860 else "terlipat"}', L == [[True, w >= 860]] * 5)
-        cek(f'{w}: isi paket {"terbuka" if w >= 860 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 860] * 2)
+        cek(f'{w}: lima nama layanan terlihat, penjelasan {"terbuka" if w >= 700 else "terlipat"}', L == [[True, w >= 700]] * 5)
+        cek(f'{w}: isi paket {"terbuka" if w >= 700 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 700] * 2)
         if w == 360:
             for l in pg.locator('.lay').all(): l.locator('summary').click()
             cek('360: kelima penjelasan layanan muncul setelah diketuk', all(l.locator('div p').last.is_visible() for l in pg.locator('.lay').all()))
@@ -46,6 +46,20 @@ with sync_playwright() as p:
         cek(f'{w}: HP, rumah, dan kenari satu sumbu ({d:.1f} px, digulir {d2:.1f} px)', max(d, d2) <= 2)
         if w in (393, 430):
             pg.locator('#undangan .inv').scroll_into_view_if_needed(); pg.wait_for_timeout(700); cek(f'{w}: tombol WA mengambang tersembunyi di atas kartu undangan', not pg.locator('.wa-float').is_visible())
+        pg.close()
+    # -- layar lebar (pelajaran iPadBooth 26 Des): tablet tegak punya tepi lega dan gambar layanan besar; ikon kepala halaman berdekatan --
+    for w, h in ((390, 844), (820, 1180), (1180, 820), (1440, 900)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)
+        r = pg.evaluate("()=>{const k=s=>document.querySelector(s).getBoundingClientRect(),a=k('.top [data-bunyi]'),j=k('#jeda'),n=k('#nav');return{tepi:k('#layanan .wrap').left,gbr:k('.lay img').width,sela:j.left-a.right,menu:a.left-n.right}}")
+        if w >= 820: cek(f'{w}: tepi isi lega ({r["tepi"]:.0f} px)', r['tepi'] >= 28)
+        if w == 820:
+            t = pg.evaluate("()=>({isi:[...document.querySelectorAll('.lipat,.lay')].every(d=>d.open),k:[...document.querySelectorAll('.pc')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width)]})})")
+            cek(f'820: isi paket dan layanan terbuka semua, dua paket lain berdampingan {t["k"]}', t['isi'] and t['k'][0][0] == t['k'][2][0] and t['k'][1][1] > 700)
+        x = pg.evaluate("()=>{const g=document.querySelector('.kontak .gugur');if(!g||!g.checkVisibility())return 'tidak ada';return getComputedStyle(g).maskImage}")
+        cek(f'{w}: kuntum gugur tidak melewati tulisan kontak', x == 'tidak ada' or (w >= 860 and 'gradient' in x))  # perangkat ringan: kelopak memang tidak dipasang
+        if w == 820: cek(f'820: gambar layanan besar ({r["gbr"]:.0f} px)', r['gbr'] >= 220)
+        cek(f'{w}: ikon suara dan jeda berdekatan ({r["sela"]:.0f} px)', 0 <= r['sela'] <= 16)
+        if w >= 860: cek(f'{w}: ikon suara dekat menu ({r["menu"]:.0f} px)', 0 <= r['menu'] <= 24)
         pg.close()
     # -- bagian berhias tidak bisa tergulir ke samping di dalamnya (25 Des: formulir pernah tergeser 30 px sesudah Kirim) --
     pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)
@@ -65,5 +79,33 @@ with sync_playwright() as p:
         pg.goto(BASE + hal, wait_until='domcontentloaded'); pg.wait_for_timeout(2600)
         ada = set(pg.evaluate("[...document.fonts].filter(f=>f.status=='loaded').map(f=>f.family.replace(/[\"']/g,''))")); g = pg.evaluate('geser')
         cek(f'{hal}: huruf merek termuat, tanpa server luar', wajib <= ada and not luar); cek(f'{hal}: pergeseran {g:.3f} <= 0.1', g <= .1); pg.close()
+    # -- galeri contoh undangan: merek dan jalan kembali di layar pertama, tidak melebar, semua gambar termuat --
+    for w, h in ((320, 640), (375, 812), (820, 1180), (1180, 820)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/produk/undangan-digital/'); pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelectorAll('main img').forEach(i=>i.loading='eager')"); pg.wait_for_timeout(900)
+        u = pg.evaluate("""() => ({ lebih: document.documentElement.scrollWidth - innerWidth, atas: ['.merek', '.atas .balik'].every((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom < 90 && r.height >= 44; }),
+          gambar: [...document.querySelectorAll('main a')].every((a) => a.querySelector('img')?.naturalWidth > 0), kartu: document.querySelector('main a').getBoundingClientRect().top < innerHeight / 2 })""")
+        cek(f'galeri {w}: tidak melebar, merek + Kembali di atas, gambar termuat, kartu pertama terlihat', u['lebih'] <= 0 and u['atas'] and u['gambar'] and u['kartu']); pg.close()
+    # -- Lagu Acara tanpa tautan lengkap: ada merek dan jalan keluar yang berguna; sinyal putus: bisa dicoba lagi --
+    for w, h in ((320, 640), (375, 812), (820, 1180), (1180, 820)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/produk/vinyl-player/'); pg.wait_for_selector('.dk-gagal h1')
+        T = pg.locator('.dk-gagal div a, .dk-gagal div button').all_inner_texts()
+        cek(f'lagu {w}: tautan tidak lengkap = contoh + website, tanpa Coba lagi, tidak melebar', T == ['Dengar contohnya', 'Lihat Atelier Dua Kenari'] and pg.locator('.pintu .merek').is_visible() and pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        pg.close()
+    pg = b.new_page(viewport={'width': 375, 'height': 812}); n = []; jawab = {'isi': None}
+    def server(r):
+        n.append(1); r.abort() if jawab['isi'] is None else r.fulfill(status=200, content_type='application/json', body=jawab['isi'])
+    pg.route('**/*supabase.co/**', server); pg.goto(f'{BASE}/produk/vinyl-player/?e=contoh-x&k=abcdefghij'); pg.wait_for_selector('.dk-gagal button')
+    sebelum = len(n); pg.locator('.dk-gagal button').click(); pg.wait_for_timeout(400)
+    cek('lagu: sinyal putus = Coba lagi memanggil server lagi tanpa memuat ulang halaman', len(n) > sebelum and pg.locator('.dk-gagal button').inner_text() == 'Coba lagi')
+    jawab['isi'] = 'null'; pg.locator('.dk-gagal button').click(); pg.wait_for_function("document.querySelector('.dk-gagal h1').textContent.includes('tidak berlaku')")
+    cek('lagu: tautan kedaluwarsa = tanpa Coba lagi', pg.locator('.dk-gagal button').count() == 0)
+    pg.locator('.dk-gagal a').first.click(); pg.wait_for_selector('#daftar li[data-i]')
+    cek('lagu: "Dengar contohnya" membuka pemutar contoh', pg.locator('#gagal').is_hidden() and pg.locator('.sampul').is_visible()); pg.close()
+    # -- lima contoh undangan: 3 + 2 di tablet tegak, sebaris di layar lebar --
+    for w, mau in ((820, [3, 2]), (1180, [5])):
+        pg = b.new_page(viewport={'width': w, 'height': 900}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(500)
+        L = pg.evaluate("Object.values([...document.querySelectorAll('.ic')].reduce((o,e)=>{const y=e.offsetTop;o[y]=(o[y]||0)+1;return o},{}))")
+        cek(f'website {w}: contoh undangan tersusun {mau}', L == mau); pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)
