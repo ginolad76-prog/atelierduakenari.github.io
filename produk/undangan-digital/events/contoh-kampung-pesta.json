@@ -1,0 +1,247 @@
+{
+  "is_sample": true,
+  "style": "kampung-pesta",
+  "label": "Pernikahan",
+  "names": [
+    "Nadira",
+    "Rizky"
+  ],
+  "parents": "Putri dari Bapak Hendra & Ibu Lestari\nPutra dari Bapak Surya & Ibu Wulan",
+  "date": "2027-09-18T11:00:00+08:00",
+  "timezone": "Asia/Makassar",
+  "tz_label": "WITA",
+  "quote": {
+    "text": "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.",
+    "source": "QS. Ar-Rum: 21"
+  },
+  "schedule": [
+    {
+      "title": "Akad Nikah",
+      "groups": [
+        "keluarga"
+      ],
+      "start": "2027-09-18T08:00:00+08:00",
+      "end": "2027-09-18T09:30:00+08:00",
+      "place": "Rumah mempelai wanita, Samarinda",
+      "maps_query": "Samarinda",
+      "notes": "Pintu dibuka pukul 07.30."
+    },
+    {
+      "title": "Resepsi",
+      "start": "2027-09-18T11:00:00+08:00",
+      "end": "2027-09-18T14:00:00+08:00",
+      "place": "Gedung Contoh, Samarinda",
+      "maps_query": "Samarinda",
+      "notes": "Parkir di halaman depan."
+    }
+  ],
+  "theme": {
+    "bg": "#FFF3DF",
+    "fg": "#4A2130",
+    "accent": "#B8304F",
+    "card": "#FFFDF8",
+    "font_display": "Marcellus",
+    "font_body": "Nunito",
+    "motif": "kampung-pesta"
+  },
+  "photos": {
+    "cover": {
+      "src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan di tepi balkon",
+      "w": 1080,
+      "h": 1440,
+      "pos": "40% 40%"
+    },
+    "hero": {
+      "src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan saling bersandar",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 30%"
+    }
+  },
+  "couple": [
+    {
+      "full_name": "Nadira Azzahra",
+      "parents": "Putri pertama Bapak Hendra & Ibu Lestari",
+      "photo": {
+        "src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=900&h=1200&fit=crop&crop=focalpoint&fp-x=0.62&fp-y=0.36&fp-z=1.9&q=70&auto=format",
+        "w": 900,
+        "h": 1200,
+        "alt": "Foto contoh: potret pengantin wanita"
+      },
+      "instagram": "contoh.nadira"
+    },
+    {
+      "full_name": "Rizky Pratama",
+      "parents": "Putra kedua Bapak Surya & Ibu Wulan",
+      "photo": {
+        "src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=900&h=1200&fit=crop&crop=focalpoint&fp-x=0.74&fp-y=0.32&fp-z=2&q=70&auto=format",
+        "w": 900,
+        "h": 1200,
+        "alt": "Foto contoh: potret pengantin pria"
+      },
+      "instagram": "contoh.rizky"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan saling bersandar",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan di lorong bertiang",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1779144962387-9670037ff44a?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan berdampingan",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop",
+      "alt": "Foto contoh: pasangan di tepi balkon",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    }
+  ],
+  "story": [
+    {
+      "date": "2023",
+      "title": "Foto berdua pertama",
+      "text": "Antre bilik foto di pasar malam. Hasilnya buram, tapi masih kami simpan sampai sekarang.",
+      "photo": {
+        "src": "../themes/kampung-pesta/a/dekat-foto.webp",
+        "alt": "Bilik foto di kampung",
+        "w": 1080,
+        "h": 760
+      }
+    },
+    {
+      "date": "2026",
+      "title": "Lamaran di bawah pohon",
+      "text": "Rizky menggantung satu kertas di pohon belakang rumah. Nadira membacanya, lalu mengangguk.",
+      "photo": {
+        "src": "../themes/kampung-pesta/a/dekat-pohon.webp",
+        "alt": "Pohon ucapan yang berbunga",
+        "w": 1080,
+        "h": 760
+      }
+    },
+    {
+      "date": "2027",
+      "title": "Hari ini",
+      "text": "Sekampung ikut ramai, dan kalian sudah sampai di sini.",
+      "photo": {
+        "src": "../themes/kampung-pesta/a/dekat-pelaminan.webp",
+        "alt": "Pelaminan di kampung pesta",
+        "w": 1080,
+        "h": 760
+      }
+    }
+  ],
+  "gift": [
+    {
+      "bank": "Bank Contoh",
+      "holder": "Nadira Azzahra",
+      "number": "0000 1234 5678"
+    }
+  ],
+  "gift_address": {
+    "name": "Nadira Azzahra",
+    "phone": "0812-0000-0000",
+    "address": "Jl. Contoh Kenari No. 12, Samarinda 75119"
+  },
+  "qris": {
+    "src": "../events/foto-contoh/qris-contoh.svg",
+    "alt": "Contoh kode QRIS (bukan kode pembayaran asli)"
+  },
+  "paket": {
+    "undangan-digital": {
+      "pilihan": "personal"
+    },
+    "telepon-pesan-suara": {
+      "pilihan": "satu",
+      "tambahan": [
+        "pesan-jauh"
+      ]
+    }
+  },
+  "city": "Samarinda",
+  "rundown": [
+    {
+      "time": "08.00",
+      "title": "Akad nikah",
+      "groups": [
+        "keluarga"
+      ]
+    },
+    {
+      "time": "09.30",
+      "title": "Foto keluarga",
+      "groups": [
+        "keluarga"
+      ]
+    },
+    {
+      "time": "11.00",
+      "title": "Resepsi dibuka"
+    },
+    {
+      "time": "13.00",
+      "title": "Lempar buket"
+    }
+  ],
+  "dress_code": {
+    "text": "Merah marun, krem, atau biru malam.",
+    "colors": [
+      "#7A1F36",
+      "#FFF3DF",
+      "#E9B35E",
+      "#1B2F5E"
+    ]
+  },
+  "rules": [
+    "Mohon hadir 15 menit sebelum acara dimulai.",
+    "Tunjukkan kode QR undangan di meja penerima tamu."
+  ],
+  "turut": [
+    "Keluarga Besar Bapak Hendra",
+    "Keluarga Besar Bapak Surya"
+  ],
+  "demo_guests": {
+    "k7x2": {
+      "name": "Ibu Ratna & Keluarga",
+      "grp": "keluarga"
+    },
+    "d4mz": {
+      "name": "Dimas & Pasangan",
+      "grp": "teman",
+      "max": 2
+    }
+  },
+  "demo_wishes": [
+    {
+      "name": "Bagas, teman kuliah",
+      "text": "Akhirnya! Aku datang paling pagi, simpankan aku lemper.",
+      "attend": "yes",
+      "likes": 5,
+      "reply": "Siap, lempernya sudah kami sisihkan."
+    },
+    {
+      "name": "Tante Ratna",
+      "text": "Semoga rumahnya selalu ramai tawa. Sehat terus kalian berdua.",
+      "attend": "yes",
+      "likes": 3
+    }
+  ]
+}
