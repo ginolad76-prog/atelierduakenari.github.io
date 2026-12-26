@@ -375,7 +375,7 @@
     $('#alat').append(tombolBisu());
     const isi = $('#isi');
     const t = await token();
-    if (!t) return ganti(isi, kosong('Masuk dulu', KENARI ? 'Masuk di Dasbor Pemilik, lalu buka lagi halaman ini.' : (C.teksMasukPemilik || 'Masuk di Kasir sebagai pemilik (dengan kode 2 langkah), lalu buka lagi halaman ini.'), el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, KENARI ? 'Buka Dasbor Pemilik' : (C.tombolMasukPemilik || 'Buka Kasir'))));
+    if (!t || (KENARI && klaim(t).aal !== 'aal2')) return ganti(isi, kosong('Masuk dulu', KENARI ? 'Masuk di Dasbor Pemilik, lalu buka lagi halaman ini.' : (C.teksMasukPemilik || 'Masuk di Kasir sebagai pemilik (dengan kode 2 langkah), lalu buka lagi halaman ini.'), el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, KENARI ? 'Buka Dasbor Pemilik' : (C.tombolMasukPemilik || 'Buka Kasir'))));
     if (!KENARI && klaim(t).aal !== 'aal2') return ganti(isi, kosong('Perlu kode 2 langkah', C.teksMasukPemilik || 'Buka Kasir, masuk ke menu Pemilik dan masukkan kode 2 langkah. Setelah itu buka lagi halaman ini.', el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, C.tombolMasukPemilik || 'Buka Kasir')));
     addEventListener('hashchange', gambarPemilik);
     gambarPemilik();

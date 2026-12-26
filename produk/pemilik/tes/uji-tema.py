@@ -31,7 +31,7 @@ with sync_playwright() as p:
     for lebar in (360, 1200):
         EVS[0]['config']['theme'] = dict(DASAR); TULIS.clear()
         c = b.new_context(viewport={'width': lebar, 'height': 800}, reduced_motion='reduce'); errs = []
-        c.add_init_script("localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'t',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
+        c.add_init_script("localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'e30.eyJhYWwiOiJhYWwyIn0.x',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
         c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};", content_type='text/javascript'))
         c.route('https://stub.test/**', server); c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())

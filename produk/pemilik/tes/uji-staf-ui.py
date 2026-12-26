@@ -64,7 +64,7 @@ def buka(b, w, h, hal, siap='#nav:not([hidden])'):
     pg.route('**/undangan-digital/config.js', lambda r: r.fulfill(content_type='application/javascript', body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};"))
     pg.route('https://stub.test/**', server)
     pg.route('https://fonts.**/**', lambda r: r.abort())
-    pg.add_init_script("localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'t',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
+    pg.add_init_script("localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'e30.eyJhYWwiOiJhYWwyIn0.x',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
     pg.goto(f'{BASE}/produk/pemilik/{hal}'); pg.wait_for_selector(siap, timeout=8000); pg.wait_for_timeout(600)
     return pg
 def tunggu(pg, sel, isi, ms=8000):

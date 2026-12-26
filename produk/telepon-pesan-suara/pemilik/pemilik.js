@@ -1,8 +1,9 @@
 // Halaman pemilik Telepon Pesan Suara: dengarkan, sembunyikan/tampilkan, hapus, unduh semua (ZIP), ekspor CSV,
-// buat link kotak suara pengantin, dan jejak aktivitas. Masuk pakai link email (sesi 'dk-owner' sama dengan halaman pemilik lain).
+// buat link kotak suara pengantin, dan jejak aktivitas. Masuk lewat dasbor pemilik (sesi 'dk-owner-sesi').
 // Akses tabel lewat Row Level Security: pemilik hanya melihat acara miliknya. File diputar lewat r2-sign + kunci dengar acara.
 (() => {
   const $ = (s) => document.querySelector(s);
+  const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
   const C = window.UNDANGAN_CONFIG || {};
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const when = (t) => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -10,7 +11,7 @@
 
   async function api(path, opt = {}) {
     const r = await fetch(`${C.SUPABASE_URL}${path}`, { ...opt, headers: { ...(path.startsWith('/rest/v1/') ? C.SKEMA : null), apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
-    if (r.status === 401) { try { sessionStorage.removeItem('dk-owner'); } catch {} location.reload(); throw new Error('401'); }
+    if (r.status === 401) { $('#state').hidden = true; $('#login').hidden = false; throw new Error('Sesi habis. Masuk lagi di dasbor pemilik.'); }
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`);
     return r.status === 204 ? null : r.json();
   }
@@ -33,10 +34,9 @@
 
   async function start() {
     if (!C.SUPABASE_URL) { $('#state').textContent = 'Supabase belum disambungkan (undangan-digital/config.js kosong).'; return; }
-    const h = new URLSearchParams(location.hash.slice(1));
-    if (h.get('access_token')) { try { sessionStorage.setItem('dk-owner', h.get('access_token')); } catch {} history.replaceState(null, '', location.pathname + location.search); }
-    try { tok = sessionStorage.getItem('dk-owner'); } catch {}
-    if (!tok) { $('#state').hidden = true; $('#login').hidden = false; return; }
+    try { const s = JSON.parse(localStorage.getItem('dk-owner-sesi')); tok = s?.exp > Date.now() ? s.access_token : null; } catch {}
+    if (!tok) { try { tok = sessionStorage.getItem('dk-owner'); } catch {} }
+    if (!tok || !kuat(tok)) { $('#state').hidden = true; $('#login').hidden = false; return; }
     events = await api('/rest/v1/events?select=id,slug,config,status&order=created_at.desc');
     $('#logout').hidden = false;
     if (!events.length) { $('#state').textContent = 'Belum ada acara di akun ini.'; return; }
@@ -134,12 +134,5 @@
   $('#copy').onclick = () => { if ($('#link').value) navigator.clipboard?.writeText($('#link').value).then(() => ($('#copy').textContent = 'Tersalin')); };
   $('#event').onchange = loadEvent;
   $('#logout').onclick = () => { try { sessionStorage.removeItem('dk-owner'); } catch {} location.reload(); };
-  $('#login').onsubmit = async (e) => {
-    e.preventDefault();
-    // REST GoTrue membaca alamat kembali dari query redirect_to (options.emailRedirectTo hanya untuk supabase-js).
-    const r = await fetch(`${C.SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(location.href.split('#')[0])}`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: $('#email').value, create_user: false }) }).catch(() => null);
-    $('#login-msg').textContent = r?.ok ? 'Cek email Anda, lalu klik link masuknya.' : 'Gagal mengirim. Pastikan email ini akun pemilik.';
-  };
   start().catch(() => { $('#state').hidden = false; $('#state').textContent = navigator.onLine ? 'Gagal memuat. Coba muat ulang.' : 'Tidak ada internet.'; });
 })();

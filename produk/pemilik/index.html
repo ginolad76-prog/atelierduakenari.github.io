@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=22">
+<link rel="stylesheet" href="app.css?v=23">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -46,6 +46,29 @@
       </div>
     </form>
     <p id="pesan-masuk" class="catatan" role="status"></p>
+  </section>
+
+  <section id="v-kode" class="kartu sempit" hidden aria-labelledby="h-kode">
+    <h1 id="h-kode">Masukkan kode 6 angka</h1>
+    <p id="kode-ket">Buka aplikasi authenticator di HP, lalu ketik kode yang sedang tampil.</p>
+    <div id="kode-pasang" hidden>
+      <ol class="langkah">
+        <li>Buka aplikasi authenticator, tekan tambah, lalu pindai QR ini.</li>
+        <li>Kalau dasbor dibuka di HP yang sama, ketik kunci di bawah QR ke aplikasinya.</li>
+        <li>Ketik 6 angka yang muncul.</li>
+      </ol>
+      <div id="kode-qr"></div>
+      <p class="catatan">Kunci: <b id="kode-rahasia"></b></p>
+    </div>
+    <form id="form-kode" data-tanpa-draf>
+      <label>Kode 6 angka <input id="kode6" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+      <p id="pesan-kode" class="catatan galat-kecil" role="alert"></p>
+      <div class="tombol-baris">
+        <button type="submit" class="tombol utama">Buka dasbor</button>
+        <button id="kode-keluar" type="button" class="tombol">Keluar</button>
+      </div>
+    </form>
+    <p class="catatan">Kode terus ditolak? Nyalakan jam otomatis di HP. HP authenticator hilang? Ikuti Panduan Darurat Kenari bagian D.</p>
   </section>
 
   <section id="v-izin" class="kartu sempit" hidden aria-labelledby="h-izin">
@@ -367,7 +390,7 @@
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
 <script src="isi.js?v=7"></script>
 <script src="tamu.js?v=8"></script>
