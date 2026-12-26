@@ -9,7 +9,7 @@ const INTI = ['../bersama/sentuh.js', '../bersama/sentuh.css', '../bersama/kuncu
   '../bersama/tema.js', '../undangan-digital/config.js', '../undangan-digital/engine/engine.css', 'ikon-dk-192.png'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI)).catch(() => {})));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('dk-bukutamu') && n !== CACHE).map((n) => caches.delete(n))))));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('dk-bukutamu') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET') return;
