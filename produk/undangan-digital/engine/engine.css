@@ -124,12 +124,29 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;
 .to-hub{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;min-height:48px;display:inline-flex;align-items:center;
   padding:0 18px;border-radius:999px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 
-/* personal check-in QR: always black on white so every scanner reads it, whatever the theme colours */
+/* personal check-in QR: black on white unless the theme draws its own (theme.qr); then dark ink on a light ground, tested with uji-qr.py */
 .qr-checkin{margin-top:36px;display:grid;gap:10px;justify-items:center}
 .qr-checkin h3{margin:0;font:400 22px/1.2 var(--font-display)}
 .qr-box{width:min(64vw,220px);padding:10px;background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .qr-box svg{display:block;width:100%;height:auto}
 .qr-checkin p{margin:0;max-width:300px;font-size:14px}
+
+/* paused motion must never freeze the check-in QR while it is still covered */
+.ad-diam .qr-checkin,.ad-diam .qr-checkin *,.ad-diam .qr-checkin ::before,.ad-diam .qr-checkin ::after{animation:none!important}
+
+/* the QR as an object of the theme's world (DK_QR.pasang); each theme dresses .qb itself */
+.qb-wadah{margin-top:46px;gap:16px}
+.qb-wadah h3{font-size:28px;text-wrap:balance}
+.qb-wadah>p.muted{font-size:16px;color:var(--fg)}
+.qb{position:relative;box-sizing:border-box;width:min(100%,330px);margin-inline:auto}
+.qb *{box-sizing:border-box}
+.qb-isi{position:relative}
+.qb .qr-box{width:100%;padding:0;border-radius:0;background:none;box-shadow:none}
+.qr-checkin .qb-nama{max-width:none;margin:0;font:400 24px/1.2 var(--font-nama,var(--font-display));text-align:center;overflow-wrap:anywhere}
+.qr-checkin .qb-panjang{font-size:19px}
+.qr-checkin .qb-kode{max-width:none;margin:0;font-size:16px;text-align:center}
+.qb-kode b{margin-left:4px;font:600 21px/1 var(--font-body);letter-spacing:.08em}
+.qb img{pointer-events:none}
 
 /* optional sections: story, gallery, guest guide, jump menu */
 .jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 16px 8px;max-width:560px;margin:0 auto}

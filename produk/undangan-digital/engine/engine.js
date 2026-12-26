@@ -459,8 +459,10 @@
     if (!code || !ev.guest_name || !window.DK_QR) return;
     try {
       const url = `${location.origin}${location.pathname}?e=${slug}&u=${code}`;
-      $('#qr').innerHTML = window.DK_QR.svg(url, { label: `QR check-in untuk ${esc(guest)}` });
+      $('#qr').innerHTML = window.DK_QR.svg(url, { label: `QR check-in untuk ${esc(guest)}`, ...theme.qr?.svg });
       $('#qr-wrap').hidden = false;
+      // theme.qr = { svg: { light, gambar }, pasang(wrap, { … }) }: the QR becomes an object of the theme's world (kereta-malam: a train ticket)
+      theme.qr?.pasang?.($('#qr-wrap'), { nama: esc(guest), acara: esc(`${ev.label || jenis().label} ${ev.names.join(' & ')}`), tanggal: esc(fmtDate(ev.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), kode: esc(code) });
     } catch (e) { console.warn(e); }
   }
 

@@ -1,0 +1,240 @@
+/* Kereta Malam: a wedding on a night train. Layout comes from engine/film.css; here only what belongs to this journey: blush paper, night blue,
+   brass, tickets, a railway line, a ticket window, luggage tags, and the 1869 views of Java that pass the windows. */
+.theme-kereta-malam{
+  --bg:#FCEEE7; --fg:#1B2547; --muted:#4F5672; --accent:#22356F; --on-accent:#FFF3E2; --card:#FFFAF3; --line:rgba(34,53,111,.32);
+  --emas:#BC8634; --emas-tua:#855612; --emas-terang:#F7D894; --mawar:#A23A58; --malam:#141E46; --teduh-1:rgba(16,22,56,.62); --teduh-2:rgba(16,22,56,.94); --radius:0px;
+  --font-display:'Federo','Marcellus',Georgia,serif; --font-body:'Cabin',system-ui,sans-serif; --font-nama:'Federo','Marcellus',Georgia,serif;
+  --display-size:clamp(38px,11vw,54px);
+  color-scheme:light;font-variant-numeric:lining-nums;
+}
+.theme-kereta-malam .fl-latar::before{opacity:.10;filter:none}
+.theme-kereta-malam :is(.names,.cover-names,.closing-names,.fl-potret-kata span,.sec h2,.mempelai h3,.card h3,.story-list h3){font-weight:400!important;letter-spacing:0!important}
+/* cover: the names are painted on the station sign. --p is one pixel of the 1080x1920 film as shown on this screen, so the words sit on the sign
+   on every phone and engine/film.js can carry them along while the camera moves in */
+.theme-kereta-malam :is(.cover,.fl-stage){--p:max(calc(100vw / 1080),calc(100svh / 1920))}
+.theme-kereta-malam .cover{background:var(--malam)}
+.theme-kereta-malam .fl-pintu{animation:none;object-position:50% 50%}
+.theme-kereta-malam .fl-gelap{background:linear-gradient(transparent 74%,rgba(16,22,56,.5))}
+.theme-kereta-malam .cover-inner{position:absolute;inset:0;max-width:none;padding:0 0 calc(18px + env(safe-area-inset-bottom));justify-content:flex-end}
+.theme-kereta-malam :is(.cover,.fl-papan) .cover-kicker{display:none!important}
+.theme-kereta-malam .fl-papan{position:absolute;left:50%;top:calc(50% - var(--p)*569);width:calc(var(--p)*690);height:calc(var(--p)*214);translate:-50% -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;will-change:transform}
+.theme-kereta-malam .cover-names{margin:0;color:#22356F;font-size:min(calc(var(--p)*112),calc(var(--p)*1240 / var(--fl-huruf,13)))!important;line-height:1.05;text-shadow:0 1px 0 #fff;white-space:nowrap}
+.theme-kereta-malam .cover-names :is(.fl-n,.amp){display:inline;font-size:1em;margin:0;color:inherit}
+.theme-kereta-malam .cover-names .amp{margin:0 .2em;color:var(--mawar)}
+.theme-kereta-malam .fl-tanggal{margin:calc(var(--p)*8) 0 0;color:#3A2A3A;font:500 max(14px,calc(var(--p)*34))/1.25 var(--font-body);letter-spacing:0}
+.theme-kereta-malam .fl-panjang .cover-names{white-space:normal;font-size:max(15px,calc(var(--p)*42))!important;line-height:1.1}
+.theme-kereta-malam .fl-panjang .cover-names :is(.fl-n,.amp){display:block}
+.theme-kereta-malam .fl-panjang .cover-names .amp{line-height:.8}
+.theme-kereta-malam .fl-panjang .fl-tanggal{margin-top:2px;font-size:max(13px,calc(var(--p)*28))}
+.theme-kereta-malam .fl-stage .fl-papan{z-index:1;pointer-events:none}
+.theme-kereta-malam .fl-bawah{gap:10px;width:min(80vw,320px)}
+/* the guest's name is on their own ticket */
+.theme-kereta-malam .cover-to{--k:radial-gradient(circle 9px at 0 50%,#0000 96%,#000);box-sizing:border-box;width:100%;margin:0;padding:11px 26px 12px;color:var(--fg);font:500 16px/1.3 var(--font-body);text-shadow:none;
+  background:linear-gradient(var(--card),var(--card)) 50%/calc(100% - 8px) calc(100% - 8px) no-repeat,var(--emas);
+  -webkit-mask:var(--k) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;mask:var(--k) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat}
+.theme-kereta-malam .cover-to b{margin-top:1px;color:var(--fg);font:400 22px/1.2 var(--font-display);overflow-wrap:anywhere}
+.theme-kereta-malam #open,.theme-kereta-malam .btn{font-family:var(--font-body);font-weight:700;letter-spacing:.01em;font-size:18px;border-radius:4px}
+.theme-kereta-malam #open{width:100%;min-height:54px;background:var(--accent);border:1px solid var(--emas-terang);box-shadow:0 0 0 3px var(--accent)}
+.theme-kereta-malam .fl-lewati,.theme-kereta-malam .fl-gulir{font-family:var(--font-body);letter-spacing:.01em;font-size:16px;border-radius:4px}
+/* headings: a short piece of track under each */
+.theme-kereta-malam .sec h2{font-size:clamp(34px,9.8vw,46px);line-height:1.06;text-wrap:balance}
+.theme-kereta-malam .card h3{font-size:26px}
+.theme-kereta-malam .hero .names .amp,.theme-kereta-malam .closing-names .amp{display:inline;font-size:1em;margin:0 .2em;color:var(--mawar)}
+.theme-kereta-malam .fl-garis{width:168px;height:16px;margin:12px auto 24px;background:linear-gradient(var(--emas),var(--emas)) 0 4px/100% 2px no-repeat,linear-gradient(var(--emas),var(--emas)) 0 10px/100% 2px no-repeat,repeating-linear-gradient(90deg,var(--emas) 0 3px,transparent 3px 12px) 3px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.theme-kereta-malam .bingkai-inisial{background:var(--card)}
+.theme-kereta-malam :is(input,select,textarea){background:#FFFEFB;color:var(--fg);border-color:rgba(34,53,111,.6)}
+.theme-kereta-malam ::placeholder{color:#666C86;opacity:1}
+/* hero: on the cream blind between two windows */
+.theme-kereta-malam .sec.hero{padding:15.5svh 19% 36svh}
+.theme-kereta-malam .hero-foto{height:25svh;margin-bottom:0;border-radius:999px 999px 6px 6px}
+.theme-kereta-malam .hero-foto>img:not(.fl-o){border-radius:999px 999px 3px 3px}
+.theme-kereta-malam .sec.hero.fl-panjang{padding:17svh 21% 35svh}
+.theme-kereta-malam .sec.hero.fl-panjang .hero-foto{height:18.5svh}
+.theme-kereta-malam .sec.hero.fl-panjang .names{font-size:clamp(17px,2.6svh,22px);line-height:1.08}
+.theme-kereta-malam .sec.hero .fl-garis{height:16px;width:120px;margin:7px auto}
+/* night: the same painted sky the train leaves under. The verse is read while the train passes below it */
+.theme-kereta-malam .sec:is(.quote,.fl-gelap-ruang){background:linear-gradient(var(--malam) 4%,rgba(20,30,70,.72) 45%,rgba(20,30,70,.25)) 0 100%/100% 524px no-repeat,url(a/pita-solo.webp) 50% 100%/auto 520px repeat-x,var(--malam);color:var(--on-accent)}
+.theme-kereta-malam .sec.quote{--t:min(74vw,430px);padding:calc(max(100vw,560px)*.155 + 140px) 30px calc(var(--t) + 150px);overflow:clip;background:linear-gradient(#191F4D,rgba(25,31,77,.86) 34%,rgba(25,31,77,0) 72%),url(a/langit.webp) 34% 100%/auto min(210vw,980px) no-repeat,#191F4D}
+.theme-kereta-malam .sec.quote blockquote{color:var(--on-accent);font:400 clamp(24px,6.9vw,30px)/1.4 var(--font-display);text-wrap:balance;text-shadow:0 1px 10px rgba(16,22,56,.7)}
+.theme-kereta-malam .sec.quote cite{margin-top:22px;color:var(--emas-terang);font:500 18px/1.2 var(--font-body);letter-spacing:0}
+.km-tenda{left:50%;top:-4px;width:max(100vw,560px);margin-left:calc(max(100vw,560px) / -2)}
+.theme-kereta-malam .sec .km-tenda{z-index:2}
+.km-untai-atas{left:50%;top:10px;width:min(96vw,470px);margin-left:calc(min(96vw,470px) / -2)}
+.km-untai{left:50%;top:calc(max(100vw,560px)*.155 - 4px);width:min(96vw,470px);margin-left:calc(min(96vw,470px) / -2)}
+.km-rel{left:0;right:0;bottom:calc(var(--t)*.24);height:12px;background:linear-gradient(#F7D894,#8A5A14) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,#3A2433 0 9px,transparent 9px 21px) 0 3px}
+.km-kereta{left:0;bottom:calc(var(--t)*.24 + 9px);width:max(118vw,560px);transform:translateX(-14%)}
+.km-tanggul{left:50%;top:calc(100% - var(--t)*.22);width:max(108vw,640px);margin-left:calc(max(108vw,640px) / -2)}
+/* wallpaper rooms: Morris's peacocks and dragons, as on the carriage walls */
+.theme-kereta-malam .sec.gallery{background:linear-gradient(rgba(20,30,70,.80),rgba(20,30,70,.80)),url(a/motif.webp) 50% 0/420px auto,var(--malam)}
+.theme-kereta-malam .fl-gelap-ruang .btn-primary{background:var(--emas-terang);color:var(--malam);border-color:var(--emas-terang)}
+.theme-kereta-malam .sec.fl-gelap-ruang{padding-top:calc(max(100vw,560px)*.155 + 52px);padding-bottom:130px}
+.theme-kereta-malam .sec.gift{padding-bottom:min(80vw,420px)}
+/* the couple look out of the lit ring that hangs on the last carriage */
+.theme-kereta-malam .sec.couple{padding-top:210px;padding-bottom:300px}
+.theme-kereta-malam .mempelai .bingkai{width:min(82vw,330px);aspect-ratio:760/770;padding:0;border:0;border-radius:0;background:none}
+.theme-kereta-malam .mempelai .bingkai>img{position:absolute;left:12%;top:11%;width:76%;height:auto;aspect-ratio:1;border-radius:50%;object-position:50% 0}
+.theme-kereta-malam .mempelai .bingkai::after{content:"";position:absolute;inset:0;background:url(a/bundar.webp) 50% 0/100% auto no-repeat;pointer-events:none}
+.theme-kereta-malam .mempelai h3{margin-top:2px}
+.km-antara{width:min(300px,72vw);height:auto;margin:-14px 0 -10px}
+.km-pojok-ki,.km-pojok-ka{top:-14px;width:230px}
+.km-pojok-ki{left:-26px}.km-pojok-ka{right:-26px}
+.km-buket-ki,.km-buket-ka{bottom:-20px;width:210px}
+.km-buket-ki{left:-62px}.km-buket-ka{right:-62px}
+.km-kaki{left:50%;bottom:-6px;width:min(112vw,600px);margin-left:calc(min(112vw,600px) / -2);-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.km-busur{left:50%;top:26px;width:min(100vw,540px);margin-left:calc(min(100vw,540px) / -2)}
+/* countdown in the dining car: the words stand under the starry ceiling, the cake stays in full light */
+.theme-kereta-malam .sec.countdown{background-color:var(--malam);background-position:50% 100%;display:flex;flex-direction:column;padding:max(64px,9svh) 14px max(66px,9.5svh);color:var(--on-accent)}
+.theme-kereta-malam .sec.countdown::before{z-index:1;height:40%;background:linear-gradient(rgba(20,30,70,.96),rgba(20,30,70,.80) 60%,rgba(20,30,70,0))}
+.theme-kereta-malam .sec.countdown h2{margin-bottom:12px;color:var(--emas-terang)}
+.theme-kereta-malam .sec.countdown .cd div{padding-block:8px 7px;background:var(--card);border:2px solid var(--emas);border-radius:4px}
+.theme-kereta-malam .sec.countdown .cd b{color:var(--accent);font-weight:400}
+.theme-kereta-malam .sec.countdown .cd :is(span,small){color:var(--fg)}
+.theme-kereta-malam .fl-kalender{margin:auto auto 0}
+/* each event is a ticket: a view from the line on its head, a stub to tear off with the map */
+.theme-kereta-malam .sec.schedule{padding-top:calc(min(100vw,540px)*.30 + 64px);padding-bottom:min(66vw,350px)}
+.theme-kereta-malam #sched{gap:30px}
+.theme-kereta-malam #sched .card{--g:13px;--b:94px;--m:radial-gradient(circle var(--g) at 0 calc(100% - var(--b)),#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--g) at 100% calc(100% - var(--b)),#0000 97%,#000) 100% 0/51% 100% no-repeat;
+  position:relative;box-sizing:border-box;width:min(100%,400px);margin:0 auto;padding:178px 22px 22px;gap:4px;border:0;color:var(--fg);
+  background:linear-gradient(transparent 118px,rgba(20,30,70,.38) 154px) 0 0/100% 154px no-repeat,var(--foto,url(a/pita-solo.webp)) var(--geser,50%) 100%/112% auto no-repeat,var(--card);background-size:100% 154px,400px auto,auto;background-position:0 0,50% var(--naik,-226px),0 0;background-repeat:no-repeat,repeat-x,repeat;
+  -webkit-mask:var(--m);mask:var(--m)}
+.theme-kereta-malam #sched .card::before{content:"";position:absolute;inset:150px 0 0;background:linear-gradient(var(--emas),var(--emas)) 0 0/100% 4px no-repeat,var(--card);z-index:0}
+.theme-kereta-malam #sched .card::after{content:"";position:absolute;left:20px;right:20px;bottom:calc(var(--b) - 1px);border-top:3px dotted var(--emas);z-index:1}
+.theme-kereta-malam #sched .card>*{position:relative;z-index:1}
+.theme-kereta-malam #sched .card:nth-child(even){--foto:url(a/pita-anyer.webp);--naik:-196px}
+.theme-kereta-malam #sched h3{font-size:clamp(28px,8vw,34px);color:var(--accent);text-wrap:balance}
+.theme-kereta-malam #sched .card :is(p,small,.muted){color:var(--fg)}
+.theme-kereta-malam #sched .card>p:nth-of-type(2){margin-block:2px;font:400 clamp(24px,6.6vw,28px)/1.2 var(--font-display);color:var(--mawar);white-space:nowrap}
+.theme-kereta-malam #sched .card>p:nth-of-type(3){font-weight:700}
+.theme-kereta-malam #sched .card .btn{margin-top:44px;min-height:50px;width:100%;box-sizing:border-box}
+.theme-kereta-malam .fl-potret{background:var(--malam)}
+.theme-kereta-malam .fl-potret>.fl-potret-bunga{bottom:-5vw}
+/* their story runs along the line, one stop after another */
+.theme-kereta-malam .sec.story{padding-top:210px;padding-bottom:300px}
+.theme-kereta-malam .story-list{position:relative;gap:52px;padding:6px 0 10px 50px;text-align:left}
+.theme-kereta-malam .story-list::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:20px;background:linear-gradient(var(--emas),var(--emas)) 4px 0/3px 100% no-repeat,linear-gradient(var(--emas),var(--emas)) 13px 0/3px 100% no-repeat,repeating-linear-gradient(#7B5A55 0 4px,transparent 4px 15px)}
+.theme-kereta-malam .story-list li{display:block!important;position:relative;text-align:left!important}
+.theme-kereta-malam .story-list li>*{text-align:left!important}
+.theme-kereta-malam .story-list li::before{content:"";display:block;position:absolute;left:-46px;top:4px;width:18px;height:18px;border:5px solid var(--accent);border-radius:50%;background:var(--emas-terang);box-shadow:0 0 0 3px var(--bg)}
+.theme-kereta-malam .story-list .when{display:block;padding:0;font:400 34px/1 var(--font-display);color:var(--mawar)}
+.theme-kereta-malam .story-list h3{margin:6px 0 4px;font-size:27px}
+.theme-kereta-malam .story-foto{margin:0 0 16px;padding:8px;border:0;border-radius:2px;background:#fff;box-shadow:0 1px 2px rgba(27,37,71,.3),0 10px 18px -8px rgba(27,37,71,.45);rotate:-1.4deg}
+.theme-kereta-malam .story-list li:nth-child(even) .story-foto{rotate:1.2deg}
+.theme-kereta-malam .story-foto img{width:100%;aspect-ratio:3/2;border-radius:0}
+/* gallery: the arched windows of the carriage */
+.theme-kereta-malam .sec.gallery .gal{gap:18px 14px;align-items:start}
+.theme-kereta-malam .gal .gal-open{box-sizing:border-box;padding:5px;border:7px solid var(--accent);outline:2px solid var(--emas-terang);border-radius:999px 999px 6px 6px;background:var(--emas);overflow:hidden}
+.theme-kereta-malam .gal img{border-radius:999px 999px 2px 2px}
+.theme-kereta-malam .gal figure:nth-child(3n+1) .gal-open,.theme-kereta-malam .gal figure:nth-child(3n+1) img{border-radius:160px 160px 6px 6px}
+.theme-kereta-malam .gal figure:nth-child(3n+1) img{aspect-ratio:1/1}
+/* what to wear */
+.theme-kereta-malam .sec.guide{padding-top:calc(min(96vw,470px)*.32 + 60px);padding-bottom:min(60vw,320px)}
+.theme-kereta-malam .swatches{gap:8px;width:fit-content;margin:16px auto 0!important;padding:0 12px;border-top:5px solid var(--emas)}
+.theme-kereta-malam .swatch{width:54px;height:92px;border:1px solid var(--emas);border-top:0;border-radius:0 0 3px 3px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 3px,rgba(0,0,0,.2) 9px 11px,rgba(255,255,255,.2) 18px)!important}
+.theme-kereta-malam .rules{list-style:none;margin:6px auto 0;padding:0;max-width:300px;text-align:center}
+.theme-kereta-malam .rules li+li{margin-top:12px;padding-top:14px;background:linear-gradient(var(--emas),var(--emas)) 50% 0/44px 1px no-repeat}
+/* the reply is given at the ticket window, under its own awning */
+.theme-kereta-malam .sec.rsvp{padding-top:84px;padding-bottom:min(118vw,590px)}
+.theme-kereta-malam #rsvp-form{box-sizing:border-box;width:auto;max-width:430px;margin:0 auto;margin-inline:-8px;padding:84px 18px 22px;border:8px solid var(--accent);border-radius:10px 10px 4px 4px;outline:2px solid var(--emas);outline-offset:-5px;background:url(a/tenda.webp) 50% -3px/440px auto no-repeat,var(--card)}
+.theme-kereta-malam :is(#rsvp-form,#wish-form,#gift-form) .btn-primary{width:100%}
+.km-koper{left:50%;bottom:34px;width:min(80vw,400px);margin-left:calc(min(80vw,400px) / -2)}
+/* check-in: a ticket out of the brass slot of the same window; heart punched by the conductor */
+.theme-kereta-malam .km-loket{margin-top:46px;gap:14px}
+.theme-kereta-malam .km-loket h3{font-size:30px;color:var(--accent)}
+.theme-kereta-malam .km-loket>p{font-size:16px;color:var(--fg)}
+.km-celah{position:relative;width:min(100%,340px);padding:9px 12px 16px;margin-inline:auto;box-sizing:border-box;clip-path:inset(0 -26px -40px)}
+.km-celah::before{content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:18px;border-radius:9px;background:linear-gradient(#0B1130 0 0) 50% 50%/calc(100% - 14px) 6px no-repeat,linear-gradient(#F7D894,#BC8634 45%,#7A5012);box-shadow:0 2px 5px rgba(27,37,71,.4)}
+.km-celah::after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:9px;border-radius:9px 9px 0 0;background:linear-gradient(#F7D894,#D0A050)}
+.km-karcis{position:relative;z-index:1;text-align:left;color:var(--fg);background:var(--card);filter:drop-shadow(0 1px 1px rgba(27,37,71,.35)) drop-shadow(0 9px 10px rgba(27,37,71,.28))}
+.km-karcis-atas{position:relative;height:122px;overflow:hidden;background:linear-gradient(transparent 78%,rgba(20,30,70,.5)),url(a/pita-anyer.webp) 50% 78%/330px auto;border-bottom:4px solid var(--emas)}
+.km-karcis-atas i{position:absolute;inset:0;background:url(a/kereta.webp) calc(100% - 8px) 100%/112% auto no-repeat}
+.km-karcis dl{margin:0;padding:14px 20px 18px;display:grid;gap:9px;background:linear-gradient(100deg,var(--card) 52%,rgba(255,250,243,.86)),url(a/motif.webp) 100% 0/210px auto}
+.km-karcis dt{font:500 14px/1.2 var(--font-body);color:var(--muted)}
+.km-karcis dd{margin:1px 0 0;font:700 17px/1.3 var(--font-body);overflow-wrap:anywhere}
+.km-karcis .km-nama{font:400 25px/1.15 var(--font-display);color:var(--mawar)}
+.km-karcis .km-panjang{font-size:20px}
+.theme-kereta-malam .km-karcis .qr-box{position:relative;box-sizing:border-box;width:100%;padding:12px 14px 0;border-radius:0;box-shadow:none;background:none}
+/* tear line: dots between two bites taken from the edges */
+.km-karcis .qr-box::before{content:"";position:absolute;left:16px;right:16px;top:-2px;border-top:4px dotted var(--emas)}
+.km-karcis dl{position:relative}
+.km-karcis dl::before,.km-karcis dl::after{content:"";position:absolute;bottom:-11px;width:11px;height:22px;background:var(--bg);z-index:1}
+.km-karcis dl::before{left:0;border-radius:0 11px 11px 0}.km-karcis dl::after{right:0;border-radius:11px 0 0 11px}
+.theme-kereta-malam .km-kode{margin:0;padding:12px 20px 16px;background:linear-gradient(rgba(255,250,243,.86) 0 0),url(a/motif.webp) 50% 30%/210px auto;border-top:1px solid var(--emas);max-width:none;text-align:center;font-size:16px;color:var(--fg)}
+.km-kode b{margin-left:4px;font:400 22px/1 var(--font-display);letter-spacing:.06em}
+.km-lubang{position:absolute;right:20px;bottom:15px;width:25px;fill:var(--bg);stroke:rgba(27,37,71,.34);stroke-width:1.2;rotate:-12deg}
+.km-tunggu .km-karcis{transform:translateY(-101%)}
+.km-cetak .km-karcis{animation:km-cetak 1.5s linear both}
+.km-cetak .km-karcis-atas i{animation:km-tiba 1.9s cubic-bezier(.16,.8,.3,1) .5s both}
+.km-cetak .km-lubang{animation:km-lubang .28s cubic-bezier(.3,1.7,.5,1) 2.2s both}
+@keyframes km-cetak{0%{transform:translateY(-101%)}22%,30%{transform:translateY(-70%)}52%,60%{transform:translateY(-36%)}88%{transform:translateY(1%)}100%{transform:none}}
+@keyframes km-tiba{from{transform:translateX(-112%)}}
+@keyframes km-lubang{from{opacity:0;scale:1.9}}
+/* gifts and wishes travel as luggage tags: cut corners, a brass eyelet */
+.theme-kereta-malam #gift{gap:22px}
+.theme-kereta-malam :is(#gift .card,.wish-list li:not(.muted)){--c:26px;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%,0 var(--c));border:0;border-radius:0}
+.theme-kereta-malam #gift .card{box-sizing:border-box;width:min(100%,360px);margin-inline:auto;padding:58px 22px 24px;color:var(--fg);background:radial-gradient(circle at 50% 28px,var(--malam) 0 7px,var(--emas) 7.5px 14px,transparent 14.5px) no-repeat,linear-gradient(var(--mawar),var(--mawar)) 0 100%/100% 7px no-repeat,var(--card)}
+.theme-kereta-malam #gift .card h3{color:var(--accent)}
+.theme-kereta-malam #gift .card :is(p,.muted){color:var(--fg)}
+.theme-kereta-malam #gift .rek .acct{color:var(--mawar);font:700 clamp(24px,7vw,30px)/1.25 var(--font-body);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em}
+.theme-kereta-malam #gift .card .btn{color:var(--accent);border-color:var(--accent)}
+.theme-kereta-malam #gift-form{border:0}
+.theme-kereta-malam .sec.wishes{padding-top:210px;padding-bottom:300px}
+.theme-kereta-malam .wish-list{gap:20px}
+.theme-kereta-malam .wish-list li{background:var(--card);transform:none!important;rotate:none!important;box-shadow:none!important}
+.theme-kereta-malam .wish-list li:not(.muted){padding:56px 20px 18px;color:var(--on-accent);background:radial-gradient(circle at 50% 28px,var(--bg) 0 7px,var(--emas-terang) 7.5px 14px,transparent 14.5px) no-repeat,var(--accent)}
+.theme-kereta-malam .wish-list li:not(.muted):nth-child(even){background:radial-gradient(circle at 50% 28px,var(--bg) 0 7px,var(--emas-terang) 7.5px 14px,transparent 14.5px) no-repeat,#8A2C4A}
+.theme-kereta-malam .wish-list li:not(.muted) :is(b,p,.suka){color:var(--on-accent)}
+.theme-kereta-malam .wish-list .wish-head b{color:var(--emas-terang);font:400 21px/1.25 var(--font-display)}
+.theme-kereta-malam .wish-list .hadir{background:var(--emas-terang);color:#1B2547}
+.theme-kereta-malam .wish-list .balasan{background:var(--card);border:0;border-radius:3px}
+.theme-kereta-malam .wish-list li:not(.muted) .balasan :is(b,p){color:var(--fg)}
+/* arrival: the morning station; the maker's mark lies on its floor, no empty strip below */
+.theme-kereta-malam .sec.closing{padding-top:calc(min(100vw,540px)*.30 + 64px)}
+.theme-kereta-malam .fl-pulang{aspect-ratio:9/14;margin-top:20px}
+.theme-kereta-malam main{position:relative;padding-bottom:0}
+body:has(.theme-kereta-malam) .credit,body.theme-kereta-malam .credit,.theme-kereta-malam .credit{position:absolute;inset:auto 0 calc(12px + env(safe-area-inset-bottom));z-index:2;width:fit-content;margin-inline:auto;padding:0!important;background:none}
+@media (prefers-reduced-motion:no-preference){
+  .km-ayun{transform-origin:50% 0;animation:fl-angin var(--w,9s) ease-in-out var(--d,0s) infinite}
+  .km-kereta{animation:km-lewat 30s linear infinite}
+}
+@keyframes km-lewat{0%{transform:translateX(-104%)}78%,100%{transform:translateX(104%)}}
+/* wide screens: the carriage walls stand on both sides of the paper */
+@media (min-width:700px){
+  .theme-kereta-malam .fl-latar::after{--s:calc(50vw - 330px);content:"";position:absolute;inset:0;background:linear-gradient(90deg,#7A5012,#F7D894,#7A5012) var(--s) 0/7px 100% no-repeat,linear-gradient(90deg,#7A5012,#F7D894,#7A5012) calc(100% - var(--s)) 0/7px 100% no-repeat,
+    linear-gradient(90deg,rgba(20,30,70,.62),rgba(20,30,70,.34)) 0 0/var(--s) 100% no-repeat,linear-gradient(270deg,rgba(20,30,70,.62),rgba(20,30,70,.34)) 100% 0/var(--s) 100% no-repeat,url(a/motif.webp) 0 0/420px auto;
+    -webkit-mask:linear-gradient(#000,#000) 0 0/calc(var(--s) + 7px) 100% no-repeat,linear-gradient(#000,#000) 100% 0/calc(var(--s) + 7px) 100% no-repeat;mask:linear-gradient(#000,#000) 0 0/calc(var(--s) + 7px) 100% no-repeat,linear-gradient(#000,#000) 100% 0/calc(var(--s) + 7px) 100% no-repeat}
+  .km-pojok-ki,.km-buket-ki{left:-68px}.km-pojok-ka,.km-buket-ka{right:-68px}
+  .theme-kereta-malam .sec.quote{background:linear-gradient(#191F4D,rgba(25,31,77,.80) 40%,rgba(25,31,77,0) 80%),url(a/langit.webp) 50% 78%/cover no-repeat,#191F4D}
+  .theme-kereta-malam #sched .card{background-size:100% 154px,400px auto,auto}
+}
+@media (min-width:620px){.km-kaki{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+  .km-kereta{width:900px}@keyframes km-lewat{0%{transform:translateX(-900px)}78%,100%{transform:translateX(100vw)}}}
+@media (min-aspect-ratio:4/5) and (min-height:560px){.theme-kereta-malam :is(.cover,.fl-stage){--p:calc(62svh / 1080)}.theme-kereta-malam .sec.hero{padding-inline:110px}.theme-kereta-malam :is(.cover,.fl-stage:not(.fl-habis),.sec.countdown){background:linear-gradient(rgba(20,30,70,.62),rgba(20,30,70,.62)),url(a/motif.webp) 50% 0/420px auto,var(--malam)}.theme-kereta-malam .fl-gelap{background:none}.theme-kereta-malam .sec.countdown::before{width:min(100%,calc(100svh*.62));margin-inline:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
+/* very large text (a 188 px wide view) and a phone on its side: the sign is too small to hold the words, so they get a plate of their own */
+@media (max-width:260px),(orientation:landscape) and (max-height:520px){
+  .theme-kereta-malam .cover-inner{position:relative;min-height:100svh;padding:14px 12px;justify-content:center;gap:10px}
+  .theme-kereta-malam .fl-papan{position:static;translate:none;box-sizing:border-box;width:min(100%,360px);height:auto;padding:12px;background:var(--card);border:3px solid var(--emas)}
+  .theme-kereta-malam .cover .cover-names{font-size:26px!important;white-space:normal}
+  .theme-kereta-malam .cover .fl-bawah{width:min(100%,360px)}
+  .theme-kereta-malam .fl-stage .fl-papan{display:none}
+}
+@media (max-width:260px){
+  .theme-kereta-malam #sched .card{padding-inline:12px;-webkit-mask:none;mask:none}.theme-kereta-malam #sched .card::after{display:none}.theme-kereta-malam #sched .card>p:nth-of-type(n){white-space:normal}
+  .theme-kereta-malam .story-list{padding-left:36px}.theme-kereta-malam .story-list li::before{left:-36px}.theme-kereta-malam .story-list::before{left:4px}
+  .theme-kereta-malam #rsvp-form{padding-inline:8px;border-width:4px}.theme-kereta-malam .wish-list li:not(.muted){padding-inline:12px}
+}
+
+/* colour choices offered in the dashboard (buat-tema-preset.py reads id, name and accent from these lines). The journey stays; the ink of names,
+   headings, buttons and frames changes. */
+.theme-kereta-malam[data-warna=marun]{/* Marun Beludru */ --accent:#7E2642; --fg:#3A1626; --muted:#6E4656; --line:rgba(126,38,66,.32); --mawar:#22356F}
+.theme-kereta-malam[data-warna=hijau]{/* Hijau Gerbong */ --accent:#1F5247; --fg:#15332D; --muted:#46635C; --line:rgba(31,82,71,.32)}
+.theme-kereta-malam[data-warna=ungu]{/* Ungu Senja */ --accent:#5A2F6E; --fg:#2E1A3A; --muted:#63506C; --line:rgba(90,47,110,.32)}
+
+/* answers as two big buttons; the native inputs stay in place for keyboard and screen readers */
+.theme-kereta-malam .choice{position:relative}
+.theme-kereta-malam .choice input{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:26px;height:26px;padding:0;border:2px solid var(--accent);border-radius:4px;background:transparent}
+.theme-kereta-malam .choice input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.4 3.4L14 6' fill='none' stroke='%23FFF3E2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.theme-kereta-malam .choice:has(input[type=radio]){min-height:56px;margin-top:10px;padding:8px 16px;border:1.5px solid var(--line);border-radius:4px;background:var(--card);font-weight:700!important;font-size:18px;transition:background-color .2s,color .2s}
+.theme-kereta-malam .choice input[type=radio]{border-radius:50%}
+.theme-kereta-malam .choice:has(input[type=radio]:checked){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.theme-kereta-malam .choice input[type=radio]:checked{border-color:var(--on-accent);background-color:transparent}
+.theme-kereta-malam .choice:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}

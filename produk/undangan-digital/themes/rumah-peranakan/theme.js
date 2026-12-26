@@ -21,6 +21,17 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
     ruang: ['.sec.gallery', '.sec.gift'],
     potret: (o) => o('rumpun-rapat', 'fl-potret-bunga'),
     antara: () => '<img class="rp-antara" src="../themes/rumah-peranakan/a/teh.webp" width="760" height="322" alt="" aria-hidden="true" decoding="async">',
+    // check-in QR = a red paper-cut: the dark modules stay joined, as cut paper must
+    qr: window.DK_QR && {
+      svg: { light: '#FFF9EC', gambar: DK_QR.hias({
+        tinta: ['#9A0F22'],
+        titik: (x, y, ada) => { const R = .46, a = ada(0, -1), b = ada(1, 0), c = ada(0, 1), d = ada(-1, 0), t = [a || d ? 0 : R, a || b ? 0 : R, c || b ? 0 : R, c || d ? 0 : R];
+          return `M${x + t[0]} ${y}H${x + 1 - t[1]}Q${x + 1} ${y} ${x + 1} ${y + t[1]}V${y + 1 - t[2]}Q${x + 1} ${y + 1} ${x + 1 - t[2]} ${y + 1}H${x + t[3]}Q${x} ${y + 1} ${x} ${y + 1 - t[3]}V${y + t[0]}Q${x} ${y} ${x + t[0]} ${y}z`; },
+        mata: `<circle r="3" fill="none" stroke="#9A0F22"/><g fill="#9A0F22">${[0, 72, 144, 216, 288].map((r) => `<circle cy="-.85" r=".86" transform="rotate(${r})"/>`).join('')}<circle r=".9"/></g>`,
+      }) },
+      pasang: DK_QR.pasang({ kelas: 'qb-kertas', judul: 'Guntingan Kertas Anda', teks: 'Tunjukkan QR di guntingan kertas ini ke petugas di pintu masuk. QR ini khusus untuk Anda.',
+        atas: '<img class="qb-kenari" src="../themes/rumah-peranakan/a/kenari-bunga.webp" width="640" height="216" alt="" decoding="async">' }),
+    },
     hias: (o) => ({
       '.sec.quote': atap(o) + lampion(o),
       '.sec.couple': pojok(o) + rumpun(o),

@@ -5,7 +5,7 @@ const INTI = ["uji/", "uji/index.html", "uji/uji.css", "uji/layar.js", "uji/kame
   "kamera.js", "komposisi.js", "cetak.js", "vendor/qrcode-generator-1.4.4.js", "../bersama/tema.js", "../bersama/sentuh.js", "../bersama/sentuh.css", "../bersama/gerak.js", "../bersama/gerak.css", "../bersama/kuncup.css", "../bersama/tema-preset.json", "ikon-dk.svg"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI)).catch(() => {})));
-self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n))))));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith("dk-booth-") && n !== CACHE).map((n) => caches.delete(n))))));
 self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET") return;

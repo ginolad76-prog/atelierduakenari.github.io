@@ -53,6 +53,16 @@
     fonts: 'https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap',
     openLabel: 'Buka Gebyok',
     navBawah: false,
+    // check-in QR = a batik cloth hung from a carved beam; every dark module is one kawung petal
+    qr: window.DK_QR && {
+      svg: { light: 'transparent', gambar: DK_QR.hias({
+        tinta: ['#4A1010'],
+        titik: (x, y) => (x + y) % 2 ? `M${x + 1} ${y}v.42q0 .58-.58 .58h-.42v-.42q0-.58 .58-.58z` : `M${x} ${y}h.42q.58 0 .58 .58v.42h-.42q-.58 0-.58-.58z`,
+        mata: '<rect x="-3" y="-3" width="6" height="6" rx="1.9" fill="none" stroke="#7A4A12"/><g fill="#4A1010"><circle r="1.25"/><circle cx="-.62" cy="-.62" r=".9"/><circle cx=".62" cy="-.62" r=".9"/><circle cx="-.62" cy=".62" r=".9"/><circle cx=".62" cy=".62" r=".9"/></g>',
+      }) },
+      pasang: DK_QR.pasang({ kelas: 'qb-kain', judul: 'Kain Tanda Tamu', teks: 'Tunjukkan QR di kain ini ke petugas di pintu masuk. QR ini khusus untuk Anda.',
+        atas: `<i class="qb-balok"></i><img class="qb-melati" src="${A}untaian.webp" width="900" height="350" alt="" decoding="async">` }),
+    },
     adegan: { partikel: '' },
     cover(cover, ev) {
       if (!reduce) { filmBuka = video('pembuka.mp4', '', 'pintu.jpg', false); filmBuka.load(); } // large: starts loading while the guest reads the cover

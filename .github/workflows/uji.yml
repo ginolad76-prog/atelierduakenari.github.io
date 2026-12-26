@@ -33,7 +33,7 @@ jobs:
         run: |
           set -o pipefail
           node --test \
-            produk/bersama/supabase/tes/uji-r2-sign.mjs produk/bersama/uji-produk.mjs produk/bersama/uji-tema.mjs \
+            produk/bersama/supabase/tes/uji-r2-sign.mjs produk/bersama/uji-produk.mjs produk/bersama/uji-tema.mjs produk/bersama/uji-sw-tetangga.mjs \
             produk/buku-tamu-digital/supabase/tes/uji.mjs produk/buku-tamu-digital/uji-sw.mjs \
             produk/calon-klien/supabase/uji.mjs produk/cek-barang/supabase/uji.mjs \
             produk/ipadbooth-acara/uji-tema-bingkai.mjs produk/ipadbooth-acara/supabase/tes/uji.mjs produk/ipadbooth-acara/supabase/tes/uji-podcast.mjs produk/ipadbooth-acara/supabase/tes/uji-wawancara.mjs \
@@ -106,6 +106,7 @@ jobs:
           else
             jalan python produk/bersama/tes/uji-sentuh.py $B $O
             jalan python produk/bersama/tes/uji-ketuk.py
+            jalan python produk/bersama/tes/uji-offline.py
             jalan python produk/bersama/tes/uji-tema-layar.py $B $O
             jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
             jalan python produk/vinyl-player/uji-album-layar.py pribadi

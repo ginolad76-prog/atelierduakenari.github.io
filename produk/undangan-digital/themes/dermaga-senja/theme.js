@@ -21,6 +21,16 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
     ruang: ['.sec.gallery', '.sec.gift'],
     potret: (o) => o('rumpun-rapat', 'fl-potret-bunga'),
     antara: () => '<img class="ds-antara" src="../themes/dermaga-senja/a/bosara.webp" width="900" height="413" alt="" aria-hidden="true" decoding="async">',
+    // check-in QR = woven into a pinisi sail: every dark module is a sulapa eppa diamond
+    qr: window.DK_QR && {
+      svg: { light: 'transparent', gambar: DK_QR.hias({
+        tinta: ['#4A1638', '#5C1F2C'],
+        titik: (x, y) => `M${x + .5} ${y - .12}l.4 .22 .22 .4-.22 .4-.4 .22-.4-.22-.22-.4 .22-.4z`,
+        mata: '<path d="M-3-3h6v6h-6z" fill="none" stroke="#7A3018"/><path d="M-1.500-1.500h3v3h-3z" fill="#4A1638"/><path d="M0-1.200L1.200 0 0 1.200-1.200 0z" fill="#63262F"/>',
+      }) },
+      pasang: DK_QR.pasang({ kelas: 'qb-pinisi', judul: 'Layar Pinisi Anda', teks: 'Tunjukkan QR di layar pinisi ini ke petugas di pintu masuk. QR ini khusus untuk Anda.',
+        atas: '<i class="qb-tali"></i>', bawah: '<img class="qb-kapal" src="../themes/dermaga-senja/a/pinisi.webp" width="420" height="439" alt="" decoding="async">' }),
+    },
     hias: (o) => ({
       '.sec.quote': renda(o) + lampion(o) + cahaya([12, 62, 1], [86, 78, 4]),
       '.sec.couple': pojok(o) + rumpun(o) + cahaya([10, 30, 2], [88, 46, 5], [14, 68, 3]),

@@ -250,3 +250,17 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 /* the venue photo: the same gold line as the story photos */
 .theme-gebyok-asri .sched-foto{margin:0 0 28px;padding:6px;border:1px solid var(--emas);border-radius:180px 180px 0 0}
 .theme-gebyok-asri .sched-foto img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:174px 174px 0 0}
+
+/* check-in: batik kawung on a carved beam; it unrolls when first seen */
+.qb-kain{padding-top:26px}
+.qb-balok{position:absolute;z-index:2;left:-14px;right:-14px;top:0;height:40px;background:url(a/list-ukir.webp) 50% 50%/auto 100% repeat-x;border-radius:3px;box-shadow:0 4px 7px rgba(58,14,14,.45)}
+.qb-melati{position:absolute;z-index:3;left:-7%;top:22px;width:114%;height:auto}
+.qb-kain .qb-isi{--k:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235A1414'/%3E%3Cg fill='%23E9CC86'%3E%3Cellipse cx='8' cy='8' rx='9' ry='4.700' transform='rotate(45 8 8)'/%3E%3Cellipse cx='24' cy='8' rx='9' ry='4.700' transform='rotate(-45 24 8)'/%3E%3Cellipse cx='8' cy='24' rx='9' ry='4.700' transform='rotate(-45 8 24)'/%3E%3Cellipse cx='24' cy='24' rx='9' ry='4.700' transform='rotate(45 24 24)'/%3E%3C/g%3E%3Cg fill='%235A1414'%3E%3Ccircle cx='8' cy='8' r='1.500'/%3E%3Ccircle cx='24' cy='8' r='1.500'/%3E%3Ccircle cx='8' cy='24' r='1.500'/%3E%3Ccircle cx='24' cy='24' r='1.500'/%3E%3C/g%3E%3C/svg%3E");
+  margin:0 4px;padding:96px 26px 88px;filter:drop-shadow(0 10px 9px rgba(58,14,14,.3));
+  background:repeating-linear-gradient(90deg,rgba(58,14,14,.075) 0 2px,rgba(58,14,14,0) 18px 34px,rgba(58,14,14,.05) 47px 49px) 0 0/100% calc(100% - 22px) no-repeat,linear-gradient(#FBF6EC,#FBF6EC) 50% 66px/calc(100% - 48px) calc(100% - 154px) no-repeat,var(--k) 50% 0/24px 24px;
+  -webkit-mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 22px) no-repeat,repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px) 0 100%/100% 24px no-repeat;mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 22px) no-repeat,repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px) 0 100%/100% 24px no-repeat}
+.qb-kain .qb-nama{color:#5A1414;padding:0 6px}
+.qb-kain .qb-kode{color:#3A2A20}
+.qb-tunggu.qb-kain .qb-isi{clip-path:inset(0 -20px 100%)}
+.qb-muncul.qb-kain .qb-isi{animation:qb-gelar 1.7s cubic-bezier(.3,.1,.2,1) both}
+@keyframes qb-gelar{from{clip-path:inset(0 -20px 100%)}to{clip-path:inset(0 -20px -20px)}}

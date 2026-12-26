@@ -198,3 +198,18 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
 /* text at 200%: a thin gold line instead of the wide sign frame, so the words keep the room */
 @media (max-width:260px){.theme-rumah-peranakan #sched .card{border:2px solid var(--emas);border-image:none;background:#55292E;padding:14px 8px}.theme-rumah-peranakan #sched .card>p:nth-of-type(n){margin-inline:0;white-space:normal}}
 @media (max-width:260px){.theme-rumah-peranakan #rsvp-form{border:2px solid var(--emas);border-image:none;padding:12px 8px}.theme-rumah-peranakan .wish-list li:not(.muted){padding-inline:10px}}
+
+/* check-in: red paper-cut; it unfolds from its crease when first seen */
+.qb-kertas{padding-top:64px;filter:drop-shadow(0 7px 7px rgba(74,20,32,.32))}
+.qb-kenari{position:absolute;z-index:2;left:50%;top:0;width:270px;height:auto;margin-left:-135px}
+.qb-kertas .qb-isi{--u:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23FFF9EC'%3E%3Cg id='a'%3E%3Cellipse cx='16' cy='9.500' rx='3' ry='4.500'/%3E%3Cellipse cx='16' cy='9.500' rx='3' ry='4.500' transform='rotate(72 16 16)'/%3E%3Cellipse cx='16' cy='9.500' rx='3' ry='4.500' transform='rotate(144 16 16)'/%3E%3Cellipse cx='16' cy='9.500' rx='3' ry='4.500' transform='rotate(216 16 16)'/%3E%3Cellipse cx='16' cy='9.500' rx='3' ry='4.500' transform='rotate(288 16 16)'/%3E%3C/g%3E%3Cpath d='M0 11q5 5 0 10zM32 11q-5 5 0 10zM11 0q5 5 10 0zM11 32q5-5 10 0z'/%3E%3C/g%3E%3C/svg%3E");
+  padding:46px 40px 44px;background:linear-gradient(90deg,transparent 49.800%,rgba(74,20,32,.10) 50%,transparent 50.400%),linear-gradient(#FFF9EC,#FFF9EC) 50% 50%/calc(100% - 68px) calc(100% - 68px) no-repeat,var(--u) 0 0/32px 32px round,#9A0F22;
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 5.500px,transparent 6px) -5.500px -5.500px/11px 11px round,linear-gradient(#000,#000) 50% 50%/calc(100% - 10px) calc(100% - 10px) no-repeat;mask:radial-gradient(circle at 50% 50%,#000 5.500px,transparent 6px) 0 0/11px 11px round,linear-gradient(#000,#000) 50% 50%/calc(100% - 10px) calc(100% - 10px) no-repeat}
+.qb-kertas .qb-nama{color:#8E1224}
+.qb-kertas .qr-box{width:calc(100% + 12px);margin-inline:-6px}
+.qb-kertas .qb-kode{color:#4A1420}
+.qb-tunggu.qb-kertas .qb-isi{transform:scaleX(.03)}
+.qb-muncul.qb-kertas .qb-isi{animation:qb-buka 1.3s cubic-bezier(.3,.1,.2,1) both}
+.qb-muncul.qb-kertas .qb-kenari{animation:qb-tumbuh .8s ease-out .9s both}
+@keyframes qb-buka{0%{transform:scaleX(.03)}45%,52%{transform:scaleX(.52)}100%{transform:none}}
+@keyframes qb-tumbuh{from{opacity:0;transform:translateY(12px)}}

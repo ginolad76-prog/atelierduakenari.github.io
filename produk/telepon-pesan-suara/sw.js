@@ -5,7 +5,7 @@ const INTI = ['./', 'index.html', 'app.css', 'app.js', 'sapaan.js', 'gagang.js',
   '../bersama/tema.js', '../bersama/qr-hias.js?v=1', '../bersama/qr-benda.js?v=1', '../bersama/gambar/qr/kepala-jambon.webp', '../bersama/gambar/qr/kepala-putih.webp', '../bersama/huruf/huruf.css?v=1', '../bersama/huruf/dm-serif-display.woff2', '../bersama/sentuh.js', '../bersama/sentuh.css', '../bersama/kuncup.css', '../bersama/pegas.js', '../bersama/bunyi.js', '../undangan-digital/config.js'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI)).catch(() => {})));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n))))));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('dk-telepon-') && n !== CACHE).map((n) => caches.delete(n))))));
 self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET') return;

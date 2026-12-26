@@ -67,7 +67,7 @@ window.DK_FILM = (k) => {
   return {
     fonts: k.fonts,
     openLabel: k.openLabel || 'Buka Undangan',
-    navBawah: false,
+    navBawah: false, qr: k.qr,
     adegan: { partikel: '' },
     cover(cover, ev) {
       if (!document.querySelector('.fl-latar')) document.body.prepend(Object.assign(document.createElement('div'), { className: 'fl-latar' }));
