@@ -3,6 +3,7 @@
 // berisi foto dan nama -> isi -> hitung mundur, foto penuh, ruang gelap, penutup; semuanya dari lukisan yang sama.
 // Dipakai dari theme.js:  window.UNDANGAN_THEME = DK_FILM({ gaya, fonts, openLabel, dalam, bingkai, hitung, pulang, ruang, sampul, potret, hias })
 //   dalam/bingkai/hitung/pulang = nama berkas di themes/<gaya>/a/ (nama.mp4 + nama.jpg); juga sampul.jpg, pembuka.mp4, latar.jpg
+//   bayang = { nama gambar: data URI buram mungil } (RANCANGAN/undangan/bayang.py), tampil sebelum gambarnya selesai dimuat
 //   gerak = nama film berulang untuk sampul (tanpa ini sampulnya gambar diam); antara(o) = hiasan di antara kedua mempelai
 //   sampul/potret(o) -> html; hias(o) -> { selektor: html }; o(gambar, kelas, style, dari) = satu hiasan
 window.DK_FILM = (k) => {
@@ -12,10 +13,12 @@ window.DK_FILM = (k) => {
   document.body.classList.add('tema-film');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const o = (n, cls, st = '', m = '') => `<img class="fl-o ${cls}" src="${A}${n}.webp" alt="" aria-hidden="true" decoding="async"${st ? ` style="${st}"` : ''}${m ? ` data-m="${m}"` : ''}>`;
+  const buram = (n) => k.bayang?.[n] ? `url(${k.bayang[n]}) center/cover no-repeat` : '';
   const video = (src, cls, poster, loop) => {
     const v = document.createElement('video');
     Object.assign(v, { muted: true, playsInline: true, loop, preload: loop ? 'none' : 'auto', poster: A + poster });
     v.className = cls; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.src = A + src;
+    v.style.background = buram(poster.replace('.jpg', ''));
     return v;
   };
 
@@ -51,7 +54,7 @@ window.DK_FILM = (k) => {
   document.addEventListener('visibilitychange', selaras);
   new MutationObserver(selaras).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  let filmBuka = null;
+  let filmBuka = null, dibuka = false;
   const tanggal = (ev) => { try { return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: ev.timezone || undefined }).format(new Date(ev.date)); } catch { return ''; } };
 
   return {
@@ -60,12 +63,20 @@ window.DK_FILM = (k) => {
     navBawah: false,
     adegan: { partikel: '' },
     cover(cover, ev) {
-      if (!reduce) { filmBuka = video('pembuka.mp4', '', 'sampul.jpg', false); filmBuka.load(); } // starts loading while the guest reads the cover
       if (!document.querySelector('.fl-latar')) document.body.prepend(Object.assign(document.createElement('div'), { className: 'fl-latar' }));
       cover.classList.remove('ber-foto', 'sampul-setengah', 'sampul-atas');
       cover.insertAdjacentHTML('afterbegin', `<img class="fl-pintu" src="${A}sampul.jpg" alt="" aria-hidden="true" fetchpriority="high"><i class="fl-gelap" aria-hidden="true"></i>`);
       // the cover moves too while the guest reads it; without it the still picture stays
-      if (k.gerak && !reduce) { const d = siapkan(k.gerak); d.poster = `${A}sampul.jpg`; d.classList.add('fl-pintu'); cover.querySelector('.fl-gelap').before(d); film[k.gerak].tampak = true; selaras(); }
+      // pictures first, films after: on a phone signal the films (megabytes) would starve the pictures and the guest would see an empty screen
+      const gambar = cover.querySelector('img.fl-pintu'); gambar.style.background = buram('sampul');
+      const muat = (im) => new Promise((ok) => { if (im.complete) ok(); else im.onload = im.onerror = ok; });
+      const muatBuka = () => { if (!filmBuka) { filmBuka = video('pembuka.mp4', '', 'sampul.jpg', false); filmBuka.load(); } };
+      if (!reduce) muat(gambar).then(() => muat(Object.assign(new Image(), { src: `${A}${k.dalam}.jpg` }))).then(() => {
+        if (cover.hidden || dibuka) return;
+        if (!k.gerak) return muatBuka();
+        const d = siapkan(k.gerak); d.poster = `${A}sampul.jpg`; d.style.background = ''; d.classList.add('fl-pintu'); cover.querySelector('.fl-gelap').before(d); film[k.gerak].tampak = true; selaras();
+        d.addEventListener('canplaythrough', muatBuka, { once: true }); setTimeout(muatBuka, 5000);
+      });
       cover.insertAdjacentHTML('beforeend', k.sampul?.(o) || '');
       const inner = cover.querySelector('.cover-inner');
       cover.classList.toggle('fl-panjang', (ev?.names || []).join('').length > 28); // full names run down over the picture: smaller, on a stronger veil
@@ -96,6 +107,7 @@ window.DK_FILM = (k) => {
       });
     },
     open(stage) {
+      dibuka = true;
       if (reduce) return Promise.resolve();
       return new Promise((done) => {
         stage.innerHTML = '<div class="fl-stage"><button type="button" class="fl-lewati">Lewati</button></div>';
@@ -116,9 +128,9 @@ window.DK_FILM = (k) => {
         v.play().catch(tutup);
         v.addEventListener('ended', tutup); v.addEventListener('error', tutup);
         s.querySelector('.fl-lewati').onclick = tutup;
-        // never stuck: on a weak signal wait while it still moves; seven still seconds and the guest goes in
-        let detik = -1, macet = 0;
-        const jaga = setInterval(() => { if (selesai) return clearInterval(jaga); macet = v.currentTime === detik ? macet + 1 : 0; detik = v.currentTime; if (macet > 6) tutup(); }, 1000);
+        // never stuck: on a weak signal, seven still seconds in all (four if it never started) or six seconds past the film's own length, and the guest goes in
+        let detik = -1, macet = 0, lama = 0;
+        const jaga = setInterval(() => { if (selesai) return clearInterval(jaga); if (v.currentTime === detik) macet++; detik = v.currentTime; if (macet > (detik ? 6 : 3) || ++lama > v.duration / 1.15 + 6) tutup(); }, 1000);
       });
     },
     decorate(main, ev) {
