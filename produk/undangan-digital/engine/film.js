@@ -3,19 +3,23 @@
 // berisi foto dan nama -> isi -> hitung mundur, foto penuh, ruang gelap, penutup; semuanya dari lukisan yang sama.
 // Dipakai dari theme.js:  window.UNDANGAN_THEME = DK_FILM({ gaya, fonts, openLabel, dalam, bingkai, hitung, pulang, ruang, sampul, potret, hias })
 //   dalam/bingkai/hitung/pulang = nama berkas di themes/<gaya>/a/ (nama.mp4 + nama.jpg); juga sampul.jpg, pembuka.mp4, latar.jpg
+//   bayang = { nama gambar: data URI buram mungil } (RANCANGAN/undangan/bayang.py), tampil sebelum gambarnya selesai dimuat
 //   gerak = nama film berulang untuk sampul (tanpa ini sampulnya gambar diam); antara(o) = hiasan di antara kedua mempelai
 //   sampul/potret(o) -> html; hias(o) -> { selektor: html }; o(gambar, kelas, style, dari) = satu hiasan
 window.DK_FILM = (k) => {
   const A = `../themes/${k.gaya}/a/`;
   const akar = document.documentElement.style, letak = (n) => `url("${new URL(`${A}${n}.jpg`, location.href).href}")`;
-  Object.entries({ latar: 'latar', dalam: k.dalam, bingkai: k.bingkai, hitung: k.hitung, pulang: k.pulang }).forEach(([v, n]) => akar.setProperty(`--g-${v}`, letak(n)));
+  Object.entries({ latar: 'latar', dalam: k.dalam, bingkai: k.bingkai, hitung: k.hitung, pulang: k.pulang }).forEach(([v, n]) => { akar.setProperty(`--g-${v}`, letak(n)); akar.setProperty(`--b-${v}`, k.bayang?.[n] ? `url(${k.bayang[n]})` : 'none'); });
   document.body.classList.add('tema-film');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const o = (n, cls, st = '', m = '') => `<img class="fl-o ${cls}" src="${A}${n}.webp" alt="" aria-hidden="true" decoding="async"${st ? ` style="${st}"` : ''}${m ? ` data-m="${m}"` : ''}>`;
-  const video = (src, cls, poster, loop) => {
+  // a film stays invisible until its first frame is really there; the sharp picture underneath is that same frame (iPhones drop the poster while loading)
+  const video = (src, cls, loop) => {
     const v = document.createElement('video');
-    Object.assign(v, { muted: true, playsInline: true, loop, preload: loop ? 'none' : 'auto', poster: A + poster });
-    v.className = cls; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.src = A + src;
+    Object.assign(v, { muted: true, playsInline: true, loop, preload: loop ? 'none' : 'auto' });
+    v.className = cls; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.src = src;
+    v.style.opacity = 0; const ada = () => { v.style.opacity = ''; };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(ada); else v.addEventListener('timeupdate', ada, { once: true });
     return v;
   };
 
@@ -47,11 +51,16 @@ window.DK_FILM = (k) => {
   const film = {}; // name -> { v, tampak }
   const selaras = () => Object.values(film).forEach(({ v, tampak }) => { if (tampak && !diam()) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); });
   // made while the opening runs, so the first scene is already loaded and moving when the opening hands over
-  const siapkan = (nama) => (film[nama] ||= { v: video(`${nama}.mp4`, `fl-film fl-film-${nama}`, `${nama}.jpg`, true), tampak: false }).v;
+  const siapkan = (nama) => (film[nama] ||= { v: video(`${A}${nama}.mp4`, `fl-film fl-film-${nama}`, true), tampak: false }).v;
   document.addEventListener('visibilitychange', selaras);
   new MutationObserver(selaras).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  let filmBuka = null;
+  let dibuka = false, _film, _dalam;
+  const muat = (im) => im.decode().catch(() => {});
+  const gambarDalam = () => _dalam ||= muat(Object.assign(new Image(), { src: `${A}${k.dalam}.jpg` }));
+  // the whole opening film is fetched before it plays, so it never stops halfway (iPhones ignore preload)
+  const filmBuka = () => _film ||= fetch(`${A}pembuka.mp4`).then((r) => { if (!r.ok) throw r.status; return r.blob(); }).then((b) => URL.createObjectURL(b));
+  const paling = (janji, ms) => Promise.race([janji, new Promise((ok) => { setTimeout(ok, ms); })]);
   const tanggal = (ev) => { try { return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: ev.timezone || undefined }).format(new Date(ev.date)); } catch { return ''; } };
 
   return {
@@ -60,12 +69,17 @@ window.DK_FILM = (k) => {
     navBawah: false,
     adegan: { partikel: '' },
     cover(cover, ev) {
-      if (!reduce) { filmBuka = video('pembuka.mp4', '', 'sampul.jpg', false); filmBuka.load(); } // starts loading while the guest reads the cover
       if (!document.querySelector('.fl-latar')) document.body.prepend(Object.assign(document.createElement('div'), { className: 'fl-latar' }));
       cover.classList.remove('ber-foto', 'sampul-setengah', 'sampul-atas');
       cover.insertAdjacentHTML('afterbegin', `<img class="fl-pintu" src="${A}sampul.jpg" alt="" aria-hidden="true" fetchpriority="high"><i class="fl-gelap" aria-hidden="true"></i>`);
       // the cover moves too while the guest reads it; without it the still picture stays
-      if (k.gerak && !reduce) { const d = siapkan(k.gerak); d.poster = `${A}sampul.jpg`; d.classList.add('fl-pintu'); cover.querySelector('.fl-gelap').before(d); film[k.gerak].tampak = true; selaras(); }
+      // pictures first, films after: on a phone signal the films (megabytes) would starve the pictures and the guest would see an empty screen
+      const gambar = cover.querySelector('img.fl-pintu');
+      if (k.bayang?.sampul) { gambar.style.background = `url(${k.bayang.sampul}) center/cover no-repeat`; gambar.classList.add('fl-buram'); }
+      muat(gambar).then(() => { gambar.classList.remove('fl-buram'); return gambarDalam(); }).then(() => reduce || filmBuka()).catch(() => {}).then(() => {
+        if (reduce || cover.hidden || dibuka || !k.gerak) return;
+        const d = siapkan(k.gerak); d.classList.add('fl-pintu'); cover.querySelector('.fl-gelap').before(d); film[k.gerak].tampak = true; selaras();
+      });
       cover.insertAdjacentHTML('beforeend', k.sampul?.(o) || '');
       const inner = cover.querySelector('.cover-inner');
       cover.classList.toggle('fl-panjang', (ev?.names || []).join('').length > 28); // full names run down over the picture: smaller, on a stronger veil
@@ -96,30 +110,38 @@ window.DK_FILM = (k) => {
       });
     },
     open(stage) {
+      dibuka = true;
       if (reduce) return Promise.resolve();
-      return new Promise((done) => {
-        stage.innerHTML = '<div class="fl-stage"><button type="button" class="fl-lewati">Lewati</button></div>';
-        if (film[k.gerak]) { film[k.gerak].tampak = false; selaras(); }
-        const s = stage.firstElementChild, v = filmBuka || video('pembuka.mp4', '', 'sampul.jpg', false);
-        s.prepend(v);
-        const muatDalam = () => { siapkan(k.dalam).preload = 'auto'; };
-        v.readyState > 3 ? muatDalam() : v.addEventListener('canplaythrough', muatDalam, { once: true });
-        let selesai = false;
-        const tutup = () => {
+      gambarDalam();
+      // the cover stays in view until the film is complete; a signal too weak for that skips the film and goes straight to the sharp picture inside
+      stage.innerHTML = '<div class="fl-stage"><p class="fl-tunggu" role="status"></p><button type="button" class="fl-lewati" hidden>Lewati</button></div>';
+      const s = stage.firstElementChild, tunggu = s.querySelector('.fl-tunggu'), lewati = s.querySelector('.fl-lewati');
+      const pesan = setTimeout(() => { tunggu.textContent = 'Sebentar ya, sedang dibuka'; }, 500);
+      return paling(filmBuka().catch(() => {}), 8000).then((src) => new Promise((done) => {
+        let v = null, selesai = false;
+        const tutup = async () => {
           if (selesai) return; selesai = true;
-          const c = document.querySelector('#cover'); if (c) c.style.visibility = 'hidden';
+          await paling(gambarDalam(), 6000);
+          clearTimeout(pesan); tunggu.remove(); lewati.remove();
+          const c = document.querySelector('#cover');
           // reached the end: hand over at once, the first screen inside is this very frame (no cut, no fade);
-          // skipped early: fade, since the picture underneath differs
-          if (v.ended || v.currentTime > v.duration - .15) done(); else { s.classList.add('fl-habis'); setTimeout(done, 450); }
+          // skipped early: fade through the page's colour, since the picture underneath differs
+          if (v && (v.ended || v.currentTime > v.duration - .15)) { if (c) c.style.visibility = 'hidden'; done(); return; }
+          s.classList.add('fl-habis'); setTimeout(() => { if (c) c.style.visibility = 'hidden'; done(); }, 450);
         };
-        v.playbackRate = 1.15;
-        v.play().catch(tutup);
-        v.addEventListener('ended', tutup); v.addEventListener('error', tutup);
-        s.querySelector('.fl-lewati').onclick = tutup;
-        // never stuck: on a weak signal wait while it still moves; seven still seconds and the guest goes in
-        let detik = -1, macet = 0;
-        const jaga = setInterval(() => { if (selesai) return clearInterval(jaga); macet = v.currentTime === detik ? macet + 1 : 0; detik = v.currentTime; if (macet > 6) tutup(); }, 1000);
-      });
+        if (!src) return tutup();
+        v = video(src, '', false);
+        s.prepend(v);
+        siapkan(k.dalam).preload = 'auto';
+        // a browser that cannot play from memory gets the plain address once
+        const gagal = () => { if (!v.src.startsWith('blob:')) return tutup(); v.src = `${A}pembuka.mp4`; putar(); };
+        const putar = () => v.play().then(() => { v.playbackRate = 1.15; clearTimeout(pesan); tunggu.remove(); lewati.hidden = false; if (film[k.gerak]) { film[k.gerak].tampak = false; selaras(); } }, gagal);
+        putar();
+        v.addEventListener('ended', tutup);
+        lewati.onclick = tutup;
+        // never stuck: the guest goes in even if the phone refuses to run the film to its end
+        setTimeout(tutup, 16000);
+      }));
     },
     decorate(main, ev) {
       const sec = (q) => main.querySelector(q);
@@ -149,8 +171,9 @@ window.DK_FILM = (k) => {
       }
       // countdown: another place in the same painting, moving while seen
       const cd = sec('.sec.countdown');
+      if (cd) cd.insertAdjacentHTML('afterbegin', '<div class="fl-o fl-adegan" aria-hidden="true"></div>'); // the still picture, also where no film plays
       if (cd && !reduce) {
-        const v = siapkan(k.hitung); v.classList.add('fl-o', 'fl-adegan'); cd.prepend(v);
+        cd.firstElementChild.append(siapkan(k.hitung));
         new IntersectionObserver(([en]) => { film[k.hitung].tampak = en.isIntersecting; selaras(); }).observe(cd);
       }
       if (cd && sec('#ics')) {
@@ -175,7 +198,7 @@ window.DK_FILM = (k) => {
       const tutupan = sec('.sec.closing');
       if (tutupan) {
         const kaki = Object.assign(document.createElement('div'), { className: 'fl-pulang' }); kaki.setAttribute('aria-hidden', 'true');
-        if (!reduce) { film.pulang = { v: video(`${k.pulang}.mp4`, 'fl-film', `${k.pulang}.jpg`, true), tampak: false }; kaki.append(film.pulang.v);
+        if (!reduce) { film.pulang = { v: video(`${A}${k.pulang}.mp4`, 'fl-film', true), tampak: false }; kaki.append(film.pulang.v);
           new IntersectionObserver(([en]) => { film.pulang.tampak = en.isIntersecting; selaras(); }).observe(kaki); }
         tutupan.append(kaki);
       }

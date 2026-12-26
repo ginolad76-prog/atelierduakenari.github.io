@@ -58,9 +58,19 @@ h1 .dan { display: block; font-size: .5em; line-height: 1.6; color: var(--tema-a
 .kredit { font-size: 12px; letter-spacing: .04em; color: var(--redup); }
 .contoh { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--tema-aksen); color: var(--tema-aksen); border-radius: 2px; }
 
-.gagal { min-height: 100dvh; display: grid; place-content: center; gap: 12px; text-align: center; padding: 24px; }
-.gagal h1 { font-size: 26px; }
-.gagal button { justify-self: center; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--tema-aksen); background: none; color: var(--tema-fg); font: inherit; cursor: pointer; }
+/* layar gagal: belum ada tema acara, jadi memakai taman Dua Kenari (isi kartu dari ../bersama/gagal.js) */
+.pintu { --tema-kartu: #FBF6EC; --tema-fg: #2A1A1C; --tema-aksen: #5E1C26; --tema-bg: #FBF6EC; --tema-huruf-judul: 'DM Serif Display', 'DM Cadangan', Georgia, serif; --tema-huruf-teks: 'Jost', 'Jost Cadangan', system-ui, sans-serif;
+  min-height: 100dvh; display: grid; align-content: start; justify-items: center; padding: max(20px, env(safe-area-inset-top, 0px)) 0 min(44vw, 330px);
+  background: url(../../website/assets/img/adegan-kenari.webp) 50% calc(100% + 6px) / max(100%, 430px) auto no-repeat, radial-gradient(90% 60% at 50% 78%, #8A3C48, rgba(138, 60, 72, 0)), linear-gradient(#3A1219, #5E1C26 55%, #74283A); }
+.pintu > div { width: 100%; }
+.pintu .merek:focus-visible { outline-color: #D2A955; }
+@media (min-width: 700px) { .pintu { align-content: center; background-size: min(100%, 860px) auto, auto, auto; } .pintu .dk-gagal { width: 520px; } }
+/* layar rebah: taman lebih lebar dari kartu, jadi kedua kenari berdiri di kiri dan kanannya */
+@media (min-width: 1000px) { .pintu { padding-bottom: 60px; background-size: max(124%, 1400px) auto, auto, auto; background-position: 50% calc(100% + 170px), 0 0, 0 0; } .pintu .dk-gagal { width: 440px; } }
+.merek{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#FBF6EC;text-decoration:none;font:400 21px/1 'DM Serif Display','DM Cadangan',Georgia,serif}
+.merek .cap{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#FBF6EC;color:#5E1C26;font-size:23px}
+.merek .cap svg{position:absolute;right:1px;top:4px;width:10px;height:8px;color:#D2A955}
+.merek .nama{display:grid}.merek i{font:italic 500 15px/1 'Cormorant Garamond',Georgia,serif;color:#D2A955}
 
 @media (min-width: 900px) {
   .sampul { max-width: 1080px; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); column-gap: 64px; align-items: start; padding-top: 64px; }

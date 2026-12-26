@@ -49,7 +49,7 @@
         for (let x = 0; x <= W; x += 8) g.lineTo(x, H * k - 26 * Math.sin(x / 170 + a * 9) - 14 * Math.sin(x / 61));
         g.lineTo(W, H); g.fill();
       }
-      sprites = [26, 40, 60, 150].map((s) => sprite(Math.round(s * H / 720)));
+      sprites = [26, 40, 60, 225].map((s) => sprite(Math.round(s * H / 720 * (s > 200 && W < H ? 0.45 : 1))));
     }
     function reset(l, anywhere) {
       l.depth = Math.random();
@@ -67,10 +67,18 @@
     }
     function launch(w) {
       if (heroes.length >= 3) heroes.shift();
-      heroes.push({ id: w.id, x: W * (0.2 + Math.random() * 0.14), y: H + 60, v: 46 * H / 720, ph: Math.random() * 6 });
+      for (const h of heroes) if (h.diam) { h.diam = false; h.v = H * 0.2; }   // lampion sebelumnya naik lagi, yang baru berdiri di bawah nama
+      heroes.push({ id: w.id, diam: W > H, x: W * (W > H ? 0.185 : 0.2 + Math.random() * 0.14), y: H + 160, v: 46 * H / 720, ph: Math.random() * 6 });
       if (!ids.includes(w.id)) { ids.push(w.id); if (ids.length > 1000) ids.shift(); fill(); }
     }
-    const draw = (s, x, y, a) => { ctx.globalAlpha = a; ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); };
+    // Lampion meredup di dekat nama pengantin supaya namanya selalu terbaca.
+    let nama = null;
+    const redup = (s, x, y) => {
+      if (!nama) return 1;
+      const jauh = Math.hypot(Math.max(0, nama.l - x, x - nama.r), Math.max(0, nama.t - y, y - nama.b)) - s.width / 4;
+      return Math.min(1, Math.max(0.12, jauh / (H * 0.1)));
+    };
+    const draw = (s, x, y, a) => { ctx.globalAlpha = a * redup(s, x, y); ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); };
 
     return {
       cardSide: 'right',
@@ -91,6 +99,8 @@
       },
       frame(dt, t) {
         ctx.globalAlpha = 1; ctx.drawImage(sky, 0, 0);
+        const b = document.querySelector('#names')?.getBoundingClientRect(), z = W / innerWidth;
+        nama = b?.width ? { l: b.left * z, r: b.right * z, t: (b.top - innerHeight * 0.05) * z, b: b.bottom * z } : null;
         const k = this.calm ? 0.25 : 1;   // kurangi gerakan: naik jauh lebih pelan
         for (const l of lamps) {
           l.y -= l.v * dt * k;
@@ -100,9 +110,10 @@
         }
         for (let i = heroes.length - 1; i >= 0; i--) {
           const h = heroes[i];
-          h.y -= h.v * dt * k; h.v *= 1 - 0.02 * dt;
+          if (h.diam) h.y += (H * 0.735 - h.y) * (this.calm ? 1 : 1 - Math.exp(-1.1 * dt));
+          else { h.y -= h.v * dt * k; h.v *= 1 - 0.02 * dt; }
           if (h.y < -200) { heroes.splice(i, 1); continue; }
-          draw(sprites[3], h.x + Math.sin(t * 0.7 + h.ph) * 22, h.y, 0.92 + 0.08 * Math.sin(t * 4 + h.ph));
+          draw(sprites[3], h.x + Math.sin(t * 0.7 + h.ph) * (h.diam ? 8 : 22), h.y, 0.92 + 0.08 * Math.sin(t * 4 + h.ph));
         }
         ctx.globalAlpha = 1;
       },

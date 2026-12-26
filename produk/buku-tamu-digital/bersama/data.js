@@ -242,7 +242,7 @@ window.BT = (() => {
 
     // TV: { now, items:[{id,name,text,at}], hidden:[id] }
     async feed(since) {
-      if (live) return rpc('gb_tv_feed', { p_slug: slug, p_since: since || null });
+      if (live) return rpc('gb_tv_feed', { p_slug: slug, p_since: since || null, ...(device && { p_device: device }) });
       const hidden = store.get(K.hidden, []), ok = store.get(K.ok, {}), appr = demoApproval(), star = store.get(K.star, {});
       const items = demoAll().filter((w) => !hidden.includes(w.id) && (star[w.id] || ok[w.id] || (!appr && !kasar(w))))
         .map((w) => ({ id: w.id, name: w.anon ? null : w.name, text: w.text, star: !!star[w.id], at: [star[w.id], ok[w.id], appr ? null : w.at].filter(Boolean).sort().pop() }))

@@ -10,7 +10,7 @@ Tiap tema wajib punya **satu gagasan**, **satu pembuka yang hanya dimiliki tema 
 |---|---|---|---|---|---|---|
 | 1 | Jawa | adat | Gunungan adalah Mahameru | Gunungan wayang terbelah | Cetakan 1869, buku wayang 1923 | **acuan, hampir selesai** |
 | 2 | Jawa Keraton | adat | Pusaka keraton | Tirai beludru dan lampu gantung | Foto keraton karya Cephas (CC0) | perlu lukisan |
-| 3 | Bugis-Makassar | adat | Berlayar bersama | Layar pinisi terkembang | Cetakan kapal dan pesisir Sulawesi abad ke-19 | perlu lukisan |
+| 3 | Bugis: Dermaga Senja | adat | Bertamu ke rumah panggung, dari gerbang sampai teras laut | Berjalan di dermaga melewati gerbang walasuji | Model 3D sendiri (lamming, bosara, walasuji), foto rumah Bugis CC BY, ukiran kapal lama | pratinjau 26 Des 2026, menunggu oke pemilik |
 | 4 | Banjar | adat | Pasar terapung, sungai kehidupan | Jukung membelah air | Cetakan Sungai Barito/Martapura abad ke-19 | perlu lukisan |
 | 5 | Kutai & Dayak | adat | Mahakam dan hutan | Daun hutan tersibak | Cetakan Mahakam (Bock, 1881) | perlu lukisan |
 | 6 | Peranakan Tionghoa | adat | Seribu Tahun Bersama (百年好合) | Pintu lak merah berpanel peony, 囍 emas terbelah | Peony antik, bebek mandarin, kuau emas, Pecinan Batavia, rumah Tionghoa vektor | selesai 2 Des 2026 (template tema adat) |
@@ -31,6 +31,7 @@ Tiap tema wajib punya **satu gagasan**, **satu pembuka yang hanya dimiliki tema 
 | 21 | Strip Photobooth | interaktif | Undangan adalah strip pertama album acara | Mesin booth mencetak strip 4 foto (kertas ditarik bertahap, lepas dan berayun); acara, RSVP, amplop jadi strip yang digeser | Strip digambar kode iPadBooth sendiri, jadi kaki strip sama dengan cetakan booth hari H; 4 warna (Ivory, Dusty blue, Marun, Hitam film) | live 10 Des 2026 |
 | 22 | Gebyok Asri | adat, **produk entry** | Pintu gebyok dibuka, tamu masuk ke dunia lukisan yang terus bergerak | Film pintu gebyok jati terbuka sampai joglo di kaki air terjun, lalu melebur ke bingkai gebyok berisi foto | Pustaka studio, keluarga bukit (lihat SUMBER.md tema) | **live** 23 Des 2026 |
 | 23 | Rumah Kenari | umum (bukan adat) | Datang bertamu ke rumah di ujung taman, disambut sepasang kenari | Gerbang besi terbuka, kamera masuk ke taman, berhenti di depan air mancur | Susunan sendiri dari pustaka studio + kenari merek (lihat SUMBER.md tema) | pratinjau 24 Des 2026, menunggu oke pemilik |
+| 24 | Kampung Pesta | umum | Undangan yang dijelajahi: tamu jadi tokoh di kampung di atas air | Pilih tokoh, gerbang dibuka, tokohnya berjalan masuk | Model 3D sendiri (Blender) | tersambung mesin undangan 26 Des 2026, menunggu oke pemilik |
 
 Urutan kerja: selesaikan Jawa, lalu satu per satu ke bawah. Tema adat memakai resep lima bahan di `brand/STANDAR-DESAIN.md`; lukisannya disiapkan chat utama dengan `alat-lukisan/`.
 

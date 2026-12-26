@@ -21,6 +21,7 @@
   $('#names').textContent = BT.names();
   $('#contoh').hidden = !ev.is_sample;
   $('#loading').hidden = true; $('#main').hidden = false;
+  const bisu = $('.bt-bisu'); if (bisu) $('.mj-top').append(bisu);   // tombol suara di kepala halaman: tidak menutup daftar tamu
 
   const NOMINAL = BT.meja.nominal();
   const JENIS = { amplop: 'Amplop', kado: 'Kado', transfer: 'Transfer', lainnya: 'Lainnya' };

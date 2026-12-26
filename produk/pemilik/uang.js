@@ -297,8 +297,8 @@
         const tunggu = by.some((b) => b.tagihan_id === t.id && b.status === 'menunggu');
         const h = sisaHari(t.jatuh_tempo);
         if (t.jumlah - m <= 0 || (h > 3 && !tunggu)) continue;
-        item.push({ h: tunggu ? -999 : h, li: el('li', {}, el('a', { href: `#acara/${p.events?.slug}/uang`, textContent: `${p.klien_nama} · ${t.judul} ${rp(t.jumlah - m)}` }),
-          el('span', { className: `catatan${tunggu || h < 0 ? ' galat-kecil' : ''}`, textContent: tunggu ? ' · bukti transfer menunggu dicek' : h < 0 ? ` · lewat ${-h} hari` : h === 0 ? ' · jatuh tempo hari ini' : ` · ${h} hari lagi` })) });
+        item.push({ h: tunggu ? -999 : h, li: el('li', {}, el('a', { href: `#acara/${p.events?.slug}/uang` }, el('b', { textContent: `${p.klien_nama} · ${t.judul} ${rp(t.jumlah - m)}` }),
+          el('span', { className: `meta${tunggu || h < 0 ? ' galat-kecil' : ''}`, textContent: tunggu ? 'Bukti transfer menunggu dicek' : h < 0 ? `Lewat ${-h} hari` : h === 0 ? 'Jatuh tempo hari ini' : `${h} hari lagi` }))) });
       }
       item.sort((x, y) => x.h - y.h);
       w.replaceChildren(...item.map((x) => x.li));

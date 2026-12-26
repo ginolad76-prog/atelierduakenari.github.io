@@ -26,6 +26,7 @@ before(async () => {
   db = new PGlite({ extensions: { pgcrypto } })
   await db.exec(f('./shim.sql'))
   await db.exec(f('../../../undangan-digital/supabase/schema.sql'))
+  await db.exec(f('../../../undangan-digital/supabase/pintu.sql'))
   await db.exec(f('../../../bersama/supabase/perangkat.sql'))
   await db.exec(f('../guestbook.sql'))
   await db.query(`insert into auth.users(id, email) values ($1, 'o@x.test'), ($2, 'x@x.test')`, [O, X])
@@ -433,4 +434,33 @@ test('pengaman lengkap pos: QR hanya untuk daftar HP, persetujuan pemilik, batas
   assert.match(await err(as(null, 'select * from gb_hp')), /permission denied/)
   assert.match(await err(as(null, 'select * from gb_log')), /permission denied/)
   await setTanggal(0)
+})
+
+test('KEAMANAN: undangan terkunci, layar TV tanpa kode perangkat tidak membocorkan ucapan, nama tamu, atau jumlah hadir', async () => {
+  const lain = await one(X, `select device_new('acara-b', 'Layar TV')`), tv = await one(O, `select device_new('acara-a', 'Layar TV')`)
+  const baca = (d) => one(null, 'select gb_tv_feed($1, null, $2)', ['acara-a', d])
+  const terbuka = await feed()
+  assert.ok(terbuka.items.length > 0 && !terbuka.kunci, 'acara biasa: TV tetap jalan tanpa kode')
+  const idA = (await db.query(`select id from events where slug = 'acara-a'`)).rows[0].id
+  const cek = async () => {
+    for (const d of [null, '', 'salahsalah', lain]) {
+      const k = await baca(d)
+      assert.deepEqual([k.kunci, k.items, k.hidden, k.arrivals, k.hadir], [true, [], [], [], 0], `kode ${d}`)
+    }
+    assert.equal((await feed()).items.length, 0, 'panggilan lama tanpa parameter kode juga kosong')
+    assert.equal((await baca(tv)).items.length, terbuka.items.length, 'kode perangkat acara ini: ucapan tampil')
+  }
+  await db.query(`insert into undangan_atur(event_id, mode) values ($1, 'kunci')`, [idA]); await cek()
+  await db.query('delete from undangan_atur where event_id = $1', [idA])
+  await db.query(`update events set config = config || '{"pintu":{"aktif":true}}' where id = $1`, [idA]); await cek()
+  await db.query(`update events set config = config - 'pintu' where id = $1`, [idA])
+})
+
+test('KEAMANAN: kapsul waktu punya batas total 3.000 per acara', async () => {
+  const idA = (await db.query(`select id from events where slug = 'acara-a'`)).rows[0].id
+  await db.query(`update events set config = config || '{"paket":{"buku-tamu-digital":{"pilihan":"tv","tambahan":["kapsul"]}}}' where id = $1`, [idA])
+  await db.query(`insert into time_capsule(event_id, guest, pesan, kirim_pada, created_at) select $1, 'Isi ' || n, 'pesan', current_date, now() - interval '1 day' from generate_series(1, 3000) n`, [idA])
+  assert.match(await err(as(null, 'select gb_capsule_submit($1, $2, $3, null)', ['acara-a', 'Tamu baru', 'Halo dari masa lalu'])), /sudah penuh/)
+  await db.query(`delete from time_capsule where guest like 'Isi %'`)
+  assert.ok(await one(null, 'select gb_capsule_submit($1, $2, $3, null)', ['acara-a', 'Tamu baru', 'Halo dari masa lalu']))
 })

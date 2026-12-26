@@ -133,6 +133,20 @@ with sync_playwright() as p:
     cek(f'320: nama acara di kepala halaman cukup sekali ({n})', n == 1)
     cek('320: petunjuk posisi tetap menyebut tab', 'Pantau' in pg.locator('.remah >> visible=true').inner_text())
     pg.close()
+    # ---- layar lebar (pelajaran iPadBooth 26 Des): empat daftar beranda dua kolom, semuanya di layar pertama; tablet tegak & HP tetap satu kolom ----
+    KOLOM = "()=>['minggu-ini','tagihan-beranda','agenda','tindakan'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[Math.round(r.left),Math.round(r.top+scrollY)]})"
+    for w, h, n in ((390, 844, 1), (820, 1180, 1), (1180, 820, 2), (1440, 900, 2)):
+        pg = buka(b, w, h, '#beranda'); k = pg.evaluate(KOLOM)
+        cek(f'{w}: beranda {n} kolom {k}', len({x for x, _ in k}) == n)
+        cek(f'{w}: keterangan "Lewat 1 hari" di dalam kartu tagihan', 'Lewat 1 hari' in pg.locator('#tagihan-beranda li a').first.inner_text())
+        cek(f'{w}: keterangan agenda tidak diawali titik pemisah', not pg.locator('#agenda .catatan').first.inner_text().strip().startswith('·'))
+        cek(f'{w}: tidak melebar ke samping', pg.evaluate('document.documentElement.scrollWidth') <= w)
+        if n == 1: cek(f'{w}: urutan daftar tetap', [y for _, y in k] == sorted(y for _, y in k))
+        else: cek(f'{w}: "Perlu ditindaklanjuti" di layar pertama ({atas(pg, "#tindakan li"):.0f})', atas(pg, '#tindakan li') + 50 <= layar(pg))
+        if n == 2:
+            pg.evaluate("document.body.dataset.peran='admin'"); L = pg.evaluate("()=>[document.querySelector('#minggu-ini').offsetWidth,document.querySelector('#v-beranda').offsetWidth]")
+            cek(f'{w}: staf melihat satu daftar selebar halaman {L}', L[0] > L[1] - 4)
+        pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos')
 sys.exit(0 if all(hasil) else 1)
