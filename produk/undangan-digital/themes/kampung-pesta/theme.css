@@ -127,6 +127,6 @@ body.theme-kampung-pesta.polos{background:#0B1C3F url(a/peta.webp) center/cover}
 @media (max-height:520px) and (orientation:landscape){#cover .cover-inner{flex-direction:row;align-items:center;background:#0a1537b8}#cover header,.kp-bawah{flex:1;min-width:0;padding-block:10px}.pilih img{height:84px}#menu i{display:none}#menu button{min-height:44px}#menu .sudah::after{display:none}#lewati,#sapa{bottom:84px}#sapa.awal{padding:10px 16px 12px;gap:6px}#sapa small{display:none}#lembar{max-height:92svh}.kepala{max-height:44svh}}
 /* teks diperbesar atau layar sangat sempit: pilihan tokoh dua kolom, menu bisa digeser, nama pengantin cukup di sampul */
 @media (max-width:300px){.pilih{display:grid;grid-template-columns:1fr 1fr}.pilih img{height:84px}.kp-bawah{padding-top:16px}#open{height:auto;padding:12px}
-#atas b{display:none}#atas{justify-content:flex-end}#menu{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#menu button{flex:0 0 auto;padding-inline:8px}#sapa small{display:none}
+#atas b{display:none}#atas{justify-content:flex-end}#menu{display:grid;grid-template-columns:1fr 1fr}#menu i,#menu .sudah::after{display:none}#menu button{min-height:30px;font-size:14px}#sapa small{display:none}
 .masuk .contoh{display:none}.masuk :is(.bunyi-u,.ad-gerak){top:calc(var(--aman-a) + 14px)}.masuk .bunyi-u{left:8px}.masuk .bunyi-u~.ad-gerak{left:8px;top:calc(var(--aman-a) + 66px)}#semua{padding-inline:10px}}
 @media (prefers-reduced-motion:reduce){#peta,#cover,#dalam,#lembar,#lembar.naik,#sapa,.papan,.pilih *{transition:none}}
