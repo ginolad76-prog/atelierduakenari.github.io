@@ -21,6 +21,40 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
     ruang: ['.sec.gallery', '.sec.gift'],
     potret: (o) => o('rumpun', 'fl-potret-bunga'),
     antara: () => '<img class="km-antara" src="../themes/kereta-malam/a/untai.webp" width="900" height="300" alt="" aria-hidden="true" decoding="async">',
+    // check-in QR = the guest's train ticket: every run of dark modules is a carriage, the three eyes are locomotive wheels
+    qr: {
+      svg: {
+        light: 'var(--card)',
+        gambar: (gelap, n) => {
+          const mata = [[0, 0], [n - 7, 0], [0, n - 7]], diMata = (x, y) => mata.some(([a, b]) => x >= a && x < a + 7 && y >= b && y < b + 7);
+          let d = '';
+          for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+            if (!gelap(x, y) || diMata(x, y)) continue;
+            let p = 1; while (x + p < n && gelap(x + p, y) && !diMata(x + p, y)) p++;
+            d += `M${x + .36} ${y + .05}h${p - .72}a.3 .3 0 0 1 .3 .3v.3a.3 .3 0 0 1-.3 .3h-${(p - .72).toFixed(2)}a.3 .3 0 0 1-.3-.3v-.3a.3 .3 0 0 1 .3-.3z`; x += p - 1;
+          }
+          const ruji = [0, 45, 90, 135].map((r) => `<path d="M-2.5 0h5" transform="rotate(${r})"/>`).join('');
+          return `<path d="${d}" fill="var(--fg)"/>` + mata.map(([a, b]) => `<g transform="translate(${a + 3.5} ${b + 3.5})"><g stroke="#F3E6D3" stroke-width=".3">${ruji}</g><circle r="3" fill="none" stroke="var(--mawar)"/><circle r="1.55" fill="var(--mawar)"/></g>`).join('');
+        },
+      },
+      pasang(w, { nama, acara, tanggal, kode }) {
+        w.classList.add('km-loket');
+        w.querySelector('h3').textContent = 'Karcis masuk';
+        w.querySelector('.muted').textContent = 'Tunjukkan karcis ini ke petugas di pintu masuk. Karcis ini khusus untuk Anda.';
+        const k = Object.assign(document.createElement('div'), { className: 'km-karcis' });
+        k.innerHTML = `<div class="km-karcis-atas" aria-hidden="true"><img src="../themes/kereta-malam/a/kereta.webp" width="1500" height="379" alt="" decoding="async"></div>
+          <dl><div><dt>Penumpang</dt><dd class="km-nama">${nama}</dd></div><div><dt>Tujuan</dt><dd>${acara}</dd></div><div><dt>Berangkat</dt><dd>${tanggal}</dd></div></dl>`;
+        k.append(w.querySelector('#qr'));
+        k.insertAdjacentHTML('beforeend', `<p class="km-kode">Kode <b>${kode}</b></p><svg class="km-lubang" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1 12 1 7a5.500 5.500 0 0 1 11-1.600A5.500 5.500 0 0 1 23 7c0 5-4 8.500-11 14z"/></svg>`);
+        const celah = Object.assign(document.createElement('div'), { className: 'km-celah' }); celah.append(k);
+        w.querySelector('h3').after(celah);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // the ticket comes out of the slot the first time it is seen, then the conductor punches it
+        celah.classList.add('km-tunggu');
+        const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { celah.classList.replace('km-tunggu', 'km-cetak'); io.disconnect(); } }, { rootMargin: '0px 0px -25% 0px' });
+        io.observe(celah);
+      },
+    },
     hias: (o) => ({
       '.sec.quote': tenda(o) + o('untai', 'km-untai km-ayun', '--w:11s', 'turun') + malam(o),
       '.sec.couple': pojok(o) + buket(o),

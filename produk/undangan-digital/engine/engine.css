@@ -124,7 +124,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;
 .to-hub{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;min-height:48px;display:inline-flex;align-items:center;
   padding:0 18px;border-radius:999px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 
-/* personal check-in QR: always black on white so every scanner reads it, whatever the theme colours */
+/* personal check-in QR: black on white unless the theme draws its own (theme.qr); then dark ink on a light ground, tested with uji-qr.py */
 .qr-checkin{margin-top:36px;display:grid;gap:10px;justify-items:center}
 .qr-checkin h3{margin:0;font:400 22px/1.2 var(--font-display)}
 .qr-box{width:min(64vw,220px);padding:10px;background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}

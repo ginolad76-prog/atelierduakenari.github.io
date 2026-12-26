@@ -138,8 +138,10 @@
     return masked(best);
   }
 
-  function svg(text, { dark = '#000', light = '#fff', label = 'QR code' } = {}) {
+  function svg(text, { dark = '#000', light = '#fff', label = 'QR code', gambar } = {}) {
     const g = matrix(text), size = g.length, q = 4, n = size + q * 2;
+    // gambar = (gelap(x, y), size) => svg: a theme draws the modules itself. The caller must keep ink dark on light; the quiet zone stays here.
+    if (gambar) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-q} ${-q} ${n} ${n}" role="img" aria-label="${label}"><rect x="${-q}" y="${-q}" width="${n}" height="${n}" fill="${light}"/>${gambar((x, y) => !!g[y]?.[x], size)}</svg>`;
     let d = '';
     g.forEach((row, y) => row.forEach((c, x) => { if (c) d += `M${x + q} ${y + q}h1v1h-1z`; }));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" role="img" aria-label="${label}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;

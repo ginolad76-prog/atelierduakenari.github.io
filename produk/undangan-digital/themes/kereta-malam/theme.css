@@ -137,6 +137,36 @@
 .theme-kereta-malam #rsvp-form{box-sizing:border-box;width:auto;max-width:430px;margin:0 auto;margin-inline:-8px;padding:84px 18px 22px;border:8px solid var(--accent);border-radius:10px 10px 4px 4px;outline:2px solid var(--emas);outline-offset:-5px;background:url(a/tenda.webp) 50% -3px/440px auto no-repeat,var(--card)}
 .theme-kereta-malam :is(#rsvp-form,#wish-form,#gift-form) .btn-primary{width:100%}
 .km-koper{left:50%;bottom:34px;width:min(80vw,400px);margin-left:calc(min(80vw,400px) / -2)}
+/* check-in: a ticket out of the brass slot of the same window; heart punched by the conductor */
+.theme-kereta-malam .km-loket{margin-top:46px;gap:14px}
+.theme-kereta-malam .km-loket h3{font-size:30px;color:var(--accent)}
+.theme-kereta-malam .km-loket>p{font-size:16px;color:var(--fg)}
+.km-celah{position:relative;width:min(100%,340px);padding:9px 12px 16px;margin-inline:auto;box-sizing:border-box;overflow:clip}
+.km-celah::before{content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:18px;border-radius:9px;background:linear-gradient(#0B1130 0 0) 50% 50%/calc(100% - 14px) 6px no-repeat,linear-gradient(#F7D894,#BC8634 45%,#7A5012);box-shadow:0 2px 5px rgba(27,37,71,.4)}
+.km-celah::after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:9px;border-radius:9px 9px 0 0;background:linear-gradient(#F7D894,#D0A050)}
+.km-karcis{position:relative;z-index:1;text-align:left;color:var(--fg);background:var(--card);filter:drop-shadow(0 1px 1px rgba(27,37,71,.35)) drop-shadow(0 9px 10px rgba(27,37,71,.28))}
+.km-karcis-atas{position:relative;height:122px;overflow:hidden;background:linear-gradient(transparent 78%,rgba(20,30,70,.5)),url(a/pita-anyer.webp) 50% 78%/330px auto;border-bottom:4px solid var(--emas)}
+.km-karcis-atas img{position:absolute;right:8px;bottom:0;width:112%;max-width:none;height:auto}
+.km-karcis dl{margin:0;padding:14px 20px 16px;display:grid;gap:9px}
+.km-karcis dt{font:500 14px/1.2 var(--font-body);color:var(--muted)}
+.km-karcis dd{margin:1px 0 0;font:700 17px/1.3 var(--font-body);overflow-wrap:anywhere}
+.km-karcis .km-nama{font:400 25px/1.15 var(--font-display);color:var(--mawar)}
+.theme-kereta-malam .km-karcis .qr-box{position:relative;box-sizing:border-box;width:100%;padding:12px 14px 0;border-radius:0;box-shadow:none;background:none}
+/* tear line: dots between two bites taken from the edges */
+.km-karcis .qr-box::before{content:"";position:absolute;left:16px;right:16px;top:-2px;border-top:4px dotted var(--emas)}
+.km-karcis dl{position:relative}
+.km-karcis dl::before,.km-karcis dl::after{content:"";position:absolute;bottom:-11px;width:11px;height:22px;background:var(--bg);z-index:1}
+.km-karcis dl::before{left:-1px;border-radius:0 11px 11px 0}.km-karcis dl::after{right:-1px;border-radius:11px 0 0 11px}
+.theme-kereta-malam .km-kode{margin:0;padding:0 20px 18px;max-width:none;text-align:center;font-size:16px;color:var(--fg)}
+.km-kode b{margin-left:4px;font:400 22px/1 var(--font-display);letter-spacing:.06em}
+.km-lubang{position:absolute;right:20px;bottom:15px;width:25px;fill:var(--bg);stroke:rgba(27,37,71,.34);stroke-width:1.2;rotate:-12deg}
+.km-tunggu .km-karcis{transform:translateY(-101%)}
+.km-cetak .km-karcis{animation:km-cetak 1.5s linear both}
+.km-cetak .km-karcis-atas img{animation:km-tiba 1.9s cubic-bezier(.16,.8,.3,1) .5s both}
+.km-cetak .km-lubang{animation:km-lubang .28s cubic-bezier(.3,1.7,.5,1) 2.2s both}
+@keyframes km-cetak{0%{transform:translateY(-101%)}22%,30%{transform:translateY(-70%)}52%,60%{transform:translateY(-36%)}88%{transform:translateY(1%)}100%{transform:none}}
+@keyframes km-tiba{from{transform:translateX(-112%)}}
+@keyframes km-lubang{from{opacity:0;scale:1.9}}
 /* gifts and wishes travel as luggage tags: cut corners, a brass eyelet */
 .theme-kereta-malam #gift{gap:22px}
 .theme-kereta-malam :is(#gift .card,.wish-list li:not(.muted)){--c:26px;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%,0 var(--c));border:0;border-radius:0}
