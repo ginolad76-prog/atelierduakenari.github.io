@@ -131,6 +131,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;
 .qr-box svg{display:block;width:100%;height:auto}
 .qr-checkin p{margin:0;max-width:300px;font-size:14px}
 
+/* paused motion must never freeze the check-in QR while it is still covered */
+.ad-diam .qr-checkin,.ad-diam .qr-checkin *,.ad-diam .qr-checkin ::before,.ad-diam .qr-checkin ::after{animation:none!important}
+
 /* optional sections: story, gallery, guest guide, jump menu */
 .jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 16px 8px;max-width:560px;margin:0 auto}
 .jump a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;font-weight:600;font-size:15px}
