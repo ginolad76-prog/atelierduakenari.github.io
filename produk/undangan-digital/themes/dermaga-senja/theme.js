@@ -19,18 +19,18 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
     gerak: 'gerbang', dalam: 'rumah', bingkai: 'tengah', hitung: 'makan', pulang: 'belakang',
     ruang: ['.sec.gallery', '.sec.gift'],
     potret: (o) => o('rumpun-rapat', 'fl-potret-bunga'),
-    antara: () => '<img class="ds-antara" src="../themes/dermaga-senja/a/sulapa.webp" alt="" aria-hidden="true" decoding="async">',
+    antara: () => '<img class="ds-antara" src="../themes/dermaga-senja/a/bosara.webp" width="900" height="413" alt="" aria-hidden="true" decoding="async">',
     hias: (o) => ({
       '.sec.quote': renda(o) + lampion(o) + cahaya([12, 62, 1], [86, 78, 4]),
       '.sec.couple': pojok(o) + rumpun(o) + cahaya([10, 30, 2], [88, 46, 5], [14, 68, 3]),
       '.sec.schedule': renda(o) + lampion(o) + o('rumpun-rapat', 'ds-kaki', '', 'naik') + cahaya([34, 80, 2], [66, 74, 5]),
       '.sec.story': o('pinisi', 'ds-pinisi', '', 'kiri') + o('rumpun-ka', 'ds-rumpun-ka fl-angin', '--d:-3s', 'tumbuh') + cahaya([40, 90, 1], [62, 84, 4]),
       '.sec.gallery': renda(o) + lampion(o),
-      '.sec.guide': pojok(o) + cahaya([50, 5, 3]),
+      '.sec.guide': pojok(o) + o('rumpun-rapat', 'ds-kaki', '', 'naik') + cahaya([50, 5, 3], [30, 92, 1], [70, 88, 5]),
       '.sec.rsvp': o('rumah-dermaga', 'fl-wayang', '', 'naik') + cahaya([20, 62, 1], [78, 66, 5]),
       '.sec.gift': renda(o) + lampion(o) + o('bosara', 'ds-bosara', '', 'naik'),
       '.sec.wishes': pojok(o) + rumpun(o) + cahaya([84, 34, 2], [12, 58, 4]),
-      '.sec.closing': renda(o) + cahaya([18, 44, 2], [80, 38, 5]),
+      '.sec.closing': renda(o) + lampion(o) + cahaya([18, 44, 2], [80, 38, 5]),
     }),
   });
 });

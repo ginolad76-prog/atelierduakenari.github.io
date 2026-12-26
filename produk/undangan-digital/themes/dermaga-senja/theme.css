@@ -75,19 +75,23 @@
 .ds-pojok-ki{left:-56px}.ds-pojok-ka{right:-56px}
 .ds-rumpun-ki,.ds-rumpun-ka{bottom:0;height:250px;width:auto;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 .ds-rumpun-ki{left:-26px}.ds-rumpun-ka{right:-26px}
-.ds-antara{width:min(170px,60vw);height:auto;margin:-14px 0 -12px}
+.ds-antara{width:min(270px,70vw);height:auto;margin:-18px 0 -10px;padding:14px 0;background:radial-gradient(50% 50% at 50% 52%,rgba(255,176,92,.3),rgba(255,176,92,0))}
 .theme-dermaga-senja .sec.couple{padding-top:200px;padding-bottom:270px}
 .ds-kaki{left:50%;bottom:-6px;width:min(108vw,560px);margin-left:calc(min(108vw,560px) / -2);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 .theme-dermaga-senja .sec.schedule{padding-top:256px;padding-bottom:min(62vw,330px)}
 .theme-dermaga-senja .sec.schedule>.ds-renda{width:max(100vw,640px)}
 .theme-dermaga-senja .sec.story{padding-bottom:320px}
 .ds-pinisi{left:-8px;bottom:44px;width:210px}
-.theme-dermaga-senja .sec.guide{padding-top:210px}
+.theme-dermaga-senja .sec.guide{padding-top:210px;padding-bottom:min(50vw,280px)}
 .theme-dermaga-senja .fl-wayang{width:min(112%,560px);-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 88%,transparent)}
 .theme-dermaga-senja .sec.rsvp{padding-bottom:min(122vw,610px)}
 .theme-dermaga-senja .sec.wishes{padding-top:200px;padding-bottom:280px}
-.theme-dermaga-senja .sec.closing{padding-top:170px}
+.theme-dermaga-senja .sec.closing{padding-top:200px}
 .theme-dermaga-senja .fl-pulang{aspect-ratio:9/14}
+/* the walk ends on the terrace: the maker's mark lies on its planks, no empty strip below */
+.theme-dermaga-senja main{position:relative;padding-bottom:0}
+.theme-dermaga-senja .credit{position:absolute;inset:auto 0 calc(12px + env(safe-area-inset-bottom));z-index:2;padding:0 70px;background:none}
+.theme-dermaga-senja.tema-film:not(.ada-nav-bawah) .credit{padding-bottom:0} /* nothing floats at the bottom centre: lie low, off the feast */
 /* sparks off the lamps, the same as in the film */
 .ds-cahaya{left:var(--x);top:var(--y);width:6px;height:6px;border-radius:50%;background:#FFE3A6;box-shadow:0 0 12px 5px rgba(255,190,104,.42);opacity:.8}
 @media (prefers-reduced-motion:no-preference){
