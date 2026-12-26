@@ -423,3 +423,10 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
 #kode6 { font-size: 1.5rem; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
 #kode-qr svg { display: block; width: 200px; height: 200px; margin: .75rem auto; }
 #kode-rahasia { overflow-wrap: anywhere; user-select: all; color: var(--tinta); }
+
+/* ---------- masuk lewat Google ---------- */
+#google-masuk { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; min-height: 52px; background: #fff; color: #1F1F1F; border: 1px solid #747775; font-weight: 600; }
+#google-masuk[hidden] { display: none; }
+.google .catatan { text-align: center; margin: .6rem 0 0; }
+.atau { display: flex; align-items: center; gap: .75rem; margin: 1.1rem 0; color: var(--pudar); }
+.atau::before, .atau::after { content: ''; flex: 1; border-top: 1px solid var(--garis); }

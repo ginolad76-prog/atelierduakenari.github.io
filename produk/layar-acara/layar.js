@@ -241,12 +241,21 @@
     else if (['Home', 'Escape', 'b', 'B', '.'].includes(k)) { ev.preventDefault(); tampil(daftar.indexOf('diam') < 0 ? 0 : daftar.indexOf('diam')); }
     else if (k === 'f' || k === 'F') { ev.preventDefault(); document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {}); }
   });
+  function belumSiap() {
+    const m = $('#memuat'), t = (e, c, isi) => Object.assign(document.createElement(e), { className: c, textContent: isi });
+    document.documentElement.classList.add('belum');
+    m.replaceChildren(t('b', 'bl-judul', slug ? 'Layar belum tersambung' : 'Acaranya belum dipilih'),
+      t('span', 'bl-ket', slug ? 'Periksa internet di laptop ini. Layar mencoba lagi sendiri.' : 'Buka lagi layar ini dari tautan acaranya. Minta tautannya ke admin Dua Kenari.'),
+      ...(slug ? [t('span', 'bl-kode', `Kode acara: ${slug}`)] : []));
+  }
+
   let tikus; addEventListener('mousemove', () => { document.body.classList.add('mouse'); clearTimeout(tikus); tikus = setTimeout(() => document.body.classList.remove('mouse'), 2500); });
 
   (async () => {
-    acara = await muat();
+    // gagal memuat: layar bergambar untuk kru, dan dicoba lagi sendiri tiap 15 detik (tidak ada yang berdiri di depan TV)
+    while (!(acara = await muat())) { belumSiap(); if (!slug) return; await new Promise((r) => setTimeout(r, 15000)); }
+    document.documentElement.classList.remove('belum');
     $('#memuat').hidden = true;
-    if (!acara) { $('#memuat').hidden = false; $('#memuat').textContent = slug ? 'Acara belum bisa dimuat. Periksa internet, lalu muat ulang.' : 'Alamat layar belum lengkap: tambahkan ?e=<kode acara>.'; return; }
     try { window.DK_TEMA?.terapkan({ motif: acara.style, ...(acara.theme || {}) }); } catch {}
     isiDiam(acara); isiPenutup(acara);
     daftar = PERAN[peran].filter(ada);

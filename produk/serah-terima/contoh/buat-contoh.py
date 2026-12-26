@@ -259,8 +259,22 @@ def tambah_wawancara(m, mesin):
     m["voice"][0]["photo"] = m["album"]["photos"][3]
 
 
+def album_cerita(m):
+    """Album contoh memakai foto berlisensi bebas yang sama dengan undangannya (undangan-digital/events/foto-contoh/SUMBER.md), dengan jam contoh."""
+    g, p, tgl = ACARA["gallery"], ACARA["photos"], ACARA["date"][:10]
+    isi = [(g[2], "08:41"), (g[4], "08:52"), (g[0], "09:18"), (p["cover"], "09:34"), (g[1], "11:12"), (p["hero"], "11:46"), (p["countdown"], "12:05"), (p["venue"], "12:31")]
+    m["album"]["photos"] = [{"src": x["src"], "thumb": x["src"].replace("w=1080", "w=700"), "name": f"contoh-{i + 1:02}.jpg", "waktu": f"{tgl}T{j}:00+08:00"} for i, (x, j) in enumerate(isi)]
+    m["album"]["cover"] = {"src": p["hero"]["src"]}
+    m["album"]["momen"] = [{"judul": r["title"], "mulai": f"{tgl}T{r['time'].replace('.', ':')}:00+08:00"} for r in ACARA["rundown"]]
+    m["album"]["count"] = m["stats"]["foto"] = len(isi)
+
+
 if __name__ == "__main__":
-    if "--wawancara" in sys.argv:
+    if "--cerita" in sys.argv:
+        data = json.loads((HERE / f"{SLUG}.json").read_text(encoding="utf-8"))
+        album_cerita(data["manifest"])
+        (HERE / f"{SLUG}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif "--wawancara" in sys.argv:
         sys.path.insert(0, str(HERE.parent / "skrip"))
         import film as mesin
         data = json.loads((HERE / f"{SLUG}.json").read_text(encoding="utf-8"))

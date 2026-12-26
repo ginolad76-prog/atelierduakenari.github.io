@@ -88,6 +88,7 @@ jobs:
           if [ "${{ matrix.bagian }}" = dasbor ]; then
             jalan python produk/pemilik/tes/uji-staf-ui.py $B $O
             jalan python produk/pemilik/tes/uji-kode.py $B $O
+            jalan python produk/pemilik/tes/uji-google.py $B $O
             jalan python produk/pemilik/tes/uji-uang-null.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-tema.py $B $O
@@ -110,6 +111,7 @@ jobs:
             jalan python produk/vinyl-player/uji-album-layar.py pribadi
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-ekosistem.mjs $B/produk $O/lagu-ajakan.jpg
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-kru.mjs $B/produk
+            jalan python produk/serah-terima/tes/uji-cerita.py $B
             jalan python produk/serah-terima/skrip/uji_acara.py
             # DILEWATI: serah-terima/skrip/uji_film.py (olah video ffmpeg >10 menit di laptop). Alasan & tiket: RANCANGAN/kenari/UJI-OTOMATIS.md
           fi
