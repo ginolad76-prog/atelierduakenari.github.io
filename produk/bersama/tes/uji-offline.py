@@ -7,6 +7,7 @@ AKAR = Path(__file__).resolve().parents[2]
 class Server(http.server.ThreadingHTTPServer): request_queue_size = 256
 class Diam(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def end_headers(self): self.send_header("Cache-Control", "no-store"); super().end_headers()  # simpanan biasa browser tidak boleh menolong
     def do_GET(self):
         if not self.path.split("?")[0].endswith("/config.js"): return super().do_GET()
         isi = b"window.UNDANGAN_CONFIG={};window.BOOTH_CONFIG={merek:'dk'};"
@@ -14,7 +15,7 @@ class Diam(http.server.SimpleHTTPRequestHandler):
 srv = Server(("127.0.0.1", 0), functools.partial(Diam, directory=str(AKAR)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f"http://127.0.0.1:{srv.server_port}/"; gagal = []
-APL = {"Buku Tamu": "buku-tamu-digital/meja/?e=contoh-jawa&demo=1&d=demo", "Halo": "telepon-pesan-suara/?e=contoh-minimal", "Booth": "ipadbooth-acara/uji/?e=contoh-minimal"}
+APL = {"Buku Tamu": "buku-tamu-digital/buku/?e=contoh-minimal", "Halo": "telepon-pesan-suara/?e=contoh-minimal", "Booth": "ipadbooth-acara/uji/?e=contoh-minimal"}
 AWALAN = {"Buku Tamu": "dk-bukutamu-", "Halo": "dk-telepon-", "Booth": "dk-booth-"}
 def cek(nama, ok, info=""):
     print(("LULUS  " if ok else "GAGAL  ") + nama + (f"  ({info})" if info != "" else ""), flush=True); ok or gagal.append(nama)
@@ -36,8 +37,9 @@ with sync_playwright() as pw:
     cek("simpanan aplikasi lain tidak ikut terhapus", "aplikasi-lain-v1" in ada)
     srv.shutdown(); srv.server_close(); c.set_offline(True)
     for n, u in APL.items():
+        p = c.new_page()  # tab baru: satu kegagalan tidak menyeret aplikasi berikutnya
         try: p.goto(B + u); p.wait_for_timeout(1500); t = teks(p)
         except Exception as e: t = "tidak terbuka: " + str(e)[:90]
         cek(f"{n} tetap terbuka tanpa sinyal", t[:40] == nyala[n][:40], t[:90])
     br.close()
-print(len(gagal), "gagal"); sys.exit(1 if gagal else 0)
+print(len(gagal), "gagal", flush=True); sys.exit(1 if gagal else 0)
