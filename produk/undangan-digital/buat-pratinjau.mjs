@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const local = process.argv[2] || 'http://127.0.0.1:8790/undangan-digital';
 const SITE = 'https://kenari.dkandco.id/produk/undangan-digital'; // alamat GitHub Pages (og:image wajib alamat lengkap)
-const LEBAR = ['serambi-malam', 'rumah-kenari', 'gebyok-asri'];
+const LEBAR = ['dermaga-senja', 'serambi-malam', 'rumah-kenari', 'gebyok-asri'];
 const styles = readdirSync(join(here, 'themes')).filter((s) => existsSync(join(here, 'events', `contoh-${s}.json`)));
 const potret = process.argv[3] ? styles.filter((s) => process.argv[3].split(',').includes(s)) : styles;
 const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',

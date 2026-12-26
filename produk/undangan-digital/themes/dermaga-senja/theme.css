@@ -1,0 +1,126 @@
+/* Dermaga Senja: a Bugis stilt house at the end of a pier, dusk over the sea. Layout comes from engine/film.css; here only colour, type and
+   what belongs to this house: plum night paper, lamp gold, maroon lamming cloth with gold lace, bosara, lanterns that swing, white and pink flowers. */
+.theme-dermaga-senja{
+  --bg:#2B1B45; --fg:#FBEBD6; --muted:#DCC7CF; --accent:#F3C67E; --on-accent:#331638; --card:#3A2456; --line:rgba(243,198,126,.34);
+  --emas:#C98F4E; --emas-tua:#F3C67E; --emas-terang:#FBDDA6; --malam:#421630; --teduh-1:rgba(34,14,46,.72); --teduh-2:rgba(34,14,46,.94); --radius:0px;
+  --font-display:'Marcellus',Georgia,serif; --font-body:'Alegreya Sans',system-ui,sans-serif; --font-nama:'Marcellus',Georgia,serif;
+  --display-size:clamp(38px,11vw,54px);
+  color-scheme:dark;
+}
+.theme-dermaga-senja .fl-latar::before{opacity:.16;filter:none}
+.theme-dermaga-senja :is(.names,.cover-names,.closing-names,.fl-potret-kata span,.sec h2,.mempelai h3,.card h3,.story-list h3){font-weight:400!important;letter-spacing:0!important}
+.theme-dermaga-senja .amp{font-family:'Pinyon Script',cursive!important;color:var(--emas-terang)!important}
+/* cover: names stand in the dusk inside the gate, guest and button on the planks */
+.theme-dermaga-senja .cover{background:#2B1B45}
+.theme-dermaga-senja .fl-pintu{animation:none;object-position:50% 50%}
+.theme-dermaga-senja .fl-gelap{background:radial-gradient(44% 10% at 50% 39%,rgba(40,16,58,.66) 30%,rgba(40,16,58,.36) 66%,rgba(40,16,58,0) 100%),radial-gradient(60% 17% at 50% 79%,rgba(38,14,36,.9) 34%,rgba(38,14,36,.66) 66%,rgba(38,14,36,0) 100%)}
+.theme-dermaga-senja .cover-inner{padding:33.5svh 24px calc(11svh + env(safe-area-inset-bottom))}
+.theme-dermaga-senja .cover-kicker{font:500 16px/1.3 var(--font-body);letter-spacing:.02em;color:var(--emas-terang)}
+.theme-dermaga-senja .cover-names{color:#FFF4DE;margin-top:4px;max-width:60vw;font-size:min(var(--fl-fs,36px),9.1vw,4.6svh)!important;line-height:1.05;text-wrap:balance}
+.theme-dermaga-senja .cover-names :is(.fl-n,.amp){display:inline}
+.theme-dermaga-senja .cover-names .amp{font-size:1.2em;line-height:.6;margin:0 .14em 0 .06em}
+.theme-dermaga-senja .cover.fl-panjang .cover-names :is(.fl-n,.amp){display:block;margin:0;line-height:1.12}
+.theme-dermaga-senja .fl-tanggal{font:500 16px/1.3 var(--font-body);letter-spacing:.01em;color:var(--fg);margin-top:8px}
+.theme-dermaga-senja .cover-to{color:var(--fg);font:400 17px/1.4 var(--font-body)}
+.theme-dermaga-senja .cover-to b{color:#FFF4DE;font:400 23px/1.2 var(--font-display)}
+.theme-dermaga-senja .fl-bawah{gap:12px}
+.theme-dermaga-senja :is(.cover-names,.cover-kicker,.fl-tanggal,.cover-to){text-shadow:0 0 12px #2A0E3A,0 0 4px #2A0E3A}
+.theme-dermaga-senja .cover.fl-panjang .cover-names{font-size:min(23px,3svh)!important;line-height:1.12}
+.theme-dermaga-senja .cover.fl-panjang .fl-gelap{background:radial-gradient(56% 17% at 50% 44%,rgba(40,16,58,.88) 46%,rgba(40,16,58,.5) 74%,rgba(40,16,58,0) 100%),radial-gradient(64% 19% at 50% 79%,rgba(38,14,36,.92) 40%,rgba(38,14,36,.7) 70%,rgba(38,14,36,0) 100%)}
+.theme-dermaga-senja #open,.theme-dermaga-senja .btn{font-family:var(--font-body);font-weight:700;letter-spacing:.01em;font-size:18px}
+.theme-dermaga-senja .fl-lewati,.theme-dermaga-senja .fl-gulir{font-family:var(--font-body);letter-spacing:.01em;font-size:16px}
+/* headings and small print */
+.theme-dermaga-senja .sec h2{font-size:clamp(33px,9.4vw,44px);line-height:1.08}
+.theme-dermaga-senja .card h3{font-size:25px}
+.theme-dermaga-senja .hero .names .amp,.theme-dermaga-senja .closing-names .amp{display:inline;font-size:1.2em;line-height:.6;margin:0 .16em 0 .08em}
+.theme-dermaga-senja .fl-garis{width:196px;height:33px;margin:10px auto 22px;background:url(a/sulapa.webp) center/contain no-repeat}
+.theme-dermaga-senja .bingkai-inisial{background:var(--card)}
+.theme-dermaga-senja :is(input,select,textarea){background:#22133A;color:var(--fg);border-color:rgba(243,198,126,.5)}
+.theme-dermaga-senja ::placeholder{color:#BDA9BD;opacity:1}
+.theme-dermaga-senja .wish-list li{background:rgba(58,36,86,.84)}
+.theme-dermaga-senja .err{color:#FFB9A8}
+/* hero: on the lamming cloth, between its curtains, above the bench */
+.theme-dermaga-senja .sec.hero{padding:19svh 16% 33svh}
+.theme-dermaga-senja .hero-foto{height:30svh}
+.theme-dermaga-senja .sec.hero .names{text-shadow:0 0 14px #2A0E2E,0 0 4px #2A0E2E}
+.theme-dermaga-senja .sec.hero .fl-garis{height:22px;width:130px;margin:6px auto}
+.theme-dermaga-senja .sec.hero :is(.date-line,.kicker){text-shadow:0 0 10px #2A0E2E}
+/* maroon rooms: lamming cloth with a faint walasuji weave, gold lace on its upper edge */
+.theme-dermaga-senja .sec:is(.quote,.fl-gelap-ruang){background:linear-gradient(rgba(66,22,48,.93),rgba(66,22,48,.93)),url(a/anyam.webp) 50% 0/64px;color:var(--fg)}
+.theme-dermaga-senja .sec.quote{padding:270px 36px 104px}
+.theme-dermaga-senja .sec.quote blockquote{color:var(--fg);font:400 italic clamp(20px,5.6vw,24px)/1.5 var(--font-body)}
+.theme-dermaga-senja .sec.quote cite{color:var(--emas-terang);font:400 18px/1.2 var(--font-display);letter-spacing:.01em}
+.theme-dermaga-senja .fl-gelap-ruang :is(p,li,label,legend,small,.muted,.hint,figcaption){color:var(--fg)}
+.theme-dermaga-senja .fl-gelap-ruang :is(.btn,.btn-primary){color:var(--emas-terang)}
+.theme-dermaga-senja .fl-gelap-ruang .btn-primary{background:var(--accent);color:var(--on-accent)}
+.theme-dermaga-senja .sec.fl-gelap-ruang{padding-top:258px}
+.theme-dermaga-senja .sec.gift{padding-bottom:min(74vw,420px)}
+.sec.wishes>:is(.ds-pojok-ki,.ds-pojok-ka){top:4px}
+.ds-renda{left:50%;top:-4px;width:max(100vw,640px);margin-left:calc(max(100vw,640px) / -2)}
+.theme-dermaga-senja .sec .ds-renda{z-index:1}
+.ds-lampion-ki,.ds-lampion-ka{top:0;height:212px;width:auto;transform-origin:50% 0}
+.ds-lampion-ki{left:max(26px,calc(50% - 220px))}.ds-lampion-ka{right:max(26px,calc(50% - 220px))}
+.ds-bosara{left:50%;bottom:30px;width:min(94vw,500px);margin-left:calc(min(94vw,500px) / -2)}
+/* countdown over the feast */
+.theme-dermaga-senja .sec.countdown{background-color:#2B1B45;background-position:50% 100%;padding-top:13svh}
+.theme-dermaga-senja .sec.countdown::before{z-index:1;height:50%;background:linear-gradient(rgba(43,18,40,.93),rgba(43,18,40,.78) 62%,rgba(43,18,40,0))}
+.theme-dermaga-senja .sec.countdown .cd div{background:rgba(66,22,48,.92);border:1px solid var(--emas);border-radius:4px}
+.theme-dermaga-senja .sec.countdown .cd b{color:var(--emas-terang);font-weight:400}
+.theme-dermaga-senja .sec.countdown .cd :is(span,small){color:var(--fg)}
+.theme-dermaga-senja .fl-potret-kata{color:var(--fg)}
+.theme-dermaga-senja .fl-potret{background:var(--malam)}
+.theme-dermaga-senja .fl-potret>.fl-potret-bunga{bottom:-4vw}
+/* flowers, the ship, the house at the end of the pier */
+.ds-pojok-ki,.ds-pojok-ka{top:-30px;width:212px}
+.ds-pojok-ki{left:-56px}.ds-pojok-ka{right:-56px}
+.ds-rumpun-ki,.ds-rumpun-ka{bottom:0;height:250px;width:auto;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.ds-rumpun-ki{left:-26px}.ds-rumpun-ka{right:-26px}
+.ds-antara{width:min(270px,70vw);height:auto;margin:-18px 0 -10px;padding:14px 0;background:radial-gradient(50% 50% at 50% 52%,rgba(255,176,92,.3),rgba(255,176,92,0))}
+.theme-dermaga-senja .sec.couple{padding-top:200px;padding-bottom:270px}
+.ds-kaki{left:50%;bottom:-6px;width:min(108vw,560px);margin-left:calc(min(108vw,560px) / -2);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.theme-dermaga-senja .sec.schedule{padding-top:256px;padding-bottom:min(62vw,330px)}
+.theme-dermaga-senja .sec.schedule>.ds-renda{width:max(100vw,640px)}
+.theme-dermaga-senja .sec.story{padding-bottom:320px}
+.ds-pinisi{left:-8px;bottom:44px;width:210px}
+.theme-dermaga-senja .sec.guide{padding-top:210px;padding-bottom:min(50vw,280px)}
+.theme-dermaga-senja .fl-wayang{width:min(112%,560px);-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 88%,transparent)}
+.theme-dermaga-senja .sec.rsvp{padding-bottom:min(122vw,610px)}
+.theme-dermaga-senja .sec.wishes{padding-top:200px;padding-bottom:280px}
+.theme-dermaga-senja .sec.closing{padding-top:200px}
+.theme-dermaga-senja .fl-pulang{aspect-ratio:9/14}
+/* the walk ends on the terrace: the maker's mark lies on its planks, no empty strip below */
+.theme-dermaga-senja main{position:relative;padding-bottom:0}
+.theme-dermaga-senja .credit{position:absolute;inset:auto 0 calc(12px + env(safe-area-inset-bottom));z-index:2;padding:0 70px;background:none}
+.theme-dermaga-senja.tema-film:not(.ada-nav-bawah) .credit{padding-bottom:0} /* nothing floats at the bottom centre: lie low, off the feast */
+/* sparks off the lamps, the same as in the film */
+.ds-cahaya{left:var(--x);top:var(--y);width:6px;height:6px;border-radius:50%;background:#FFE3A6;box-shadow:0 0 12px 5px rgba(255,190,104,.42);opacity:.8}
+@media (prefers-reduced-motion:no-preference){
+  .ds-ayun{transform-origin:50% 0;animation:fl-ayun var(--t,8s) ease-in-out var(--d,0s) infinite}
+  .ds-ayun-atas{transform-origin:50% 0;animation:fl-angin var(--t,9s) ease-in-out var(--d,0s) infinite}
+  .ds-cahaya{animation:ds-cahaya var(--t,9s) ease-in-out var(--d,0s) infinite}
+  .ds-pinisi{transform-origin:50% 90%;animation:fl-angin 9s ease-in-out infinite}
+}
+@keyframes ds-cahaya{0%,100%{translate:0 0;opacity:0}18%{opacity:.95}34%{translate:22px -30px;opacity:.15}52%{opacity:.9}70%{translate:-18px -54px;opacity:.2}84%{opacity:.8}}
+.ad-diam .ds-cahaya{visibility:hidden}
+@media (min-width:620px){.ds-kaki,.theme-dermaga-senja .sec .fl-wayang{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
+@media (min-aspect-ratio:4/5) and (min-height:560px){.theme-dermaga-senja .sec.hero{padding-inline:110px}.theme-dermaga-senja .sec.countdown{background:none}.theme-dermaga-senja .cover-names{max-width:280px}}
+@media (max-height:740px) and (orientation:portrait){.theme-dermaga-senja .cover-inner{padding-top:32svh;padding-bottom:7svh}.theme-dermaga-senja .fl-bawah{gap:8px}.theme-dermaga-senja .cover-kicker,.theme-dermaga-senja .fl-tanggal{font-size:15px;margin-top:4px}.theme-dermaga-senja .sec.countdown{padding-top:8svh}}
+
+/* colour choices offered in the dashboard (buat-tema-preset.py reads id, name and accent from these lines). The dusk and the picture stay;
+   the ink of names, headings and buttons changes. */
+.theme-dermaga-senja[data-warna=mawar]{/* Merah Jambu */ --accent:#F6BFC0; --emas-tua:#F6BFC0; --emas-terang:#FBDAD8; --emas:#C98388; --line:rgba(246,191,192,.34)}
+.theme-dermaga-senja[data-warna=gading]{/* Gading */ --accent:#F6E7CB; --emas-tua:#F6E7CB; --emas-terang:#FCF4E2; --emas:#C2AB88; --line:rgba(246,231,203,.34)}
+.theme-dermaga-senja[data-warna=jingga]{/* Jingga Senja */ --accent:#FFB27A; --emas-tua:#FFB27A; --emas-terang:#FFD3AE; --emas:#C97A45; --line:rgba(255,178,122,.34)}
+.theme-dermaga-senja[data-warna=lembayung]{/* Lembayung */ --accent:#D9C3F2; --emas-tua:#D9C3F2; --emas-terang:#EBDDFA; --emas:#9C82BE; --line:rgba(217,195,242,.34)}
+
+@media (max-width:260px){.theme-dermaga-senja .fl-gelap{background:linear-gradient(180deg,rgba(38,14,46,0) 8%,rgba(38,14,46,.8) 24%,rgba(38,14,46,.88) 100%)}.theme-dermaga-senja .cover-names{max-width:none}.theme-dermaga-senja .cover-inner{padding-top:22svh}}
+@media (orientation:landscape) and (max-height:520px){.theme-dermaga-senja .fl-gelap{background:radial-gradient(46% 90% at 50% 50%,rgba(38,14,46,.88) 40%,rgba(38,14,46,.5) 74%,rgba(38,14,46,0))}.theme-dermaga-senja .cover-inner{padding:6svh 24px 6svh}}
+/* answers as two big lamp-coloured buttons; the native inputs stay in place for keyboard and screen readers */
+.theme-dermaga-senja .choice{position:relative}
+.theme-dermaga-senja .choice input{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:26px;height:26px;padding:0;border:2px solid var(--accent);border-radius:4px;background:transparent}
+.theme-dermaga-senja .choice input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.4 3.4L14 6' fill='none' stroke='%23331638' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.theme-dermaga-senja .choice:has(input[type=radio]){min-height:56px;margin-top:10px;padding:8px 16px;border:1.5px solid var(--line);border-radius:28px;background:rgba(34,14,46,.72);font-weight:700!important;font-size:18px;transition:background-color .2s,color .2s}
+.theme-dermaga-senja .choice input[type=radio]{border-radius:50%}
+.theme-dermaga-senja .choice:has(input[type=radio]:checked){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.theme-dermaga-senja .choice input[type=radio]:checked{border-color:var(--on-accent);background-color:transparent}
+.theme-dermaga-senja .choice:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}
