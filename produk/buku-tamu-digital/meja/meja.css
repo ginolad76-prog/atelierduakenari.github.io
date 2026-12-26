@@ -84,7 +84,7 @@ body.bt-page .mj-antre.gagal .btn{background:#fff;color:#8C1D18;border-color:#8C
 /* ---------- poles 22 Des 2026 ---------- */
 /* Layar cari: kotak cari pusatnya, "tamu tanpa undangan" tombol utama, QR/kode satu kelompok yang lebih tenang. */
 #walkin{margin-left:0}
-.mj-walkin{width:100%;min-height:60px;font-size:19px;justify-content:center}
+.mj .mj-walkin{width:100%;min-height:60px;font-size:19px;justify-content:center}
 .mj-qr{display:grid;gap:10px;padding:14px 16px;border:1.5px dashed var(--line);border-radius:var(--radius)}
 .mj-qr .lbl{margin:0}
 .hint-pemindai{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
@@ -103,3 +103,80 @@ body.bt-page .mj-antre.gagal .btn{background:#fff;color:#8C1D18;border-color:#8C
 .mj-ok-waktu::after{content:'';display:block;height:100%;background:var(--accent);transform-origin:left;animation:mj-waktu var(--lama,2200ms) linear forwards}
 @keyframes mj-waktu{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.mj-stat dd.naik{animation:none}.mj-ok-waktu{display:none}}
+
+/* Tombol suara duduk di kepala halaman (meja.js), jadi ruang cadangannya di bawah tidak perlu. */
+.mj-top .bt-bisu{position:static;flex:none;box-shadow:none}
+.mj-top>div:first-child{flex:1 1 auto;min-width:0}
+@media (max-width:420px){.mj-top .mj-stat{order:1}.mj-top>div:first-child{flex-basis:0}}
+body.ada-bisu .mj .mj-simpan{padding-left:22px}
+body.ada-bisu .mj .credit{padding-bottom:0}
+/* ---------- layar lega (iPad) 26 Des 2026: isi dibesarkan dulu, tegak dan rebah disusun sendiri, taman di belakang. HP tidak berubah. ---------- */
+.mj-taman{display:none}
+@media (min-width:768px) and (min-height:600px){
+  .mj-taman{display:block;position:fixed;inset:0;z-index:0;overflow:clip;pointer-events:none;
+    background:radial-gradient(70% 55% at 50% 32%,color-mix(in srgb,var(--card) 85%,#fff 15%),transparent)}
+  /* untaian hanya di pojok kanan: tidak menyentuh judul maupun kotak angka */
+  .mj-taman::before{background-image:url(../../undangan-digital/themes/rumah-kenari/a/rumpun.webp),url(../../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp),url(../../bersama/gambar/untaian-tv.webp);background-size:auto 34vh,auto 25vh,auto 110px;background-position:-2vh calc(100% + 2vh),calc(100% + 5vh) calc(100% + 1vh),calc(100% + 207px) -8px}
+  .mj{position:relative;z-index:1;max-width:1140px;min-height:100dvh;padding:28px 32px 32px;gap:24px;align-content:start}
+  .mj-top h1{font-size:46px}
+  .mj-stat{gap:12px}
+  .mj .mj-top{padding-right:88px}
+  .mj-stat div{min-width:88px;padding:12px}
+  .mj-stat dt{font-size:14px}
+  .mj-stat dd{font-size:34px}
+  .mj-cari{gap:18px}
+  .mj .lbl,.mj .field label{font-size:19px}
+  .mj-cari .big input{font-size:28px;min-height:76px;padding-inline:22px;border-radius:18px;background:var(--card)}
+  .mj-hasil button{min-height:70px;font-size:23px}
+  .mj .mj-walkin{min-height:72px;font-size:22px}
+  .mj-qr{padding:20px;background:var(--card);border-style:solid}
+  .mj-qr .btn,.mj-kode input{min-height:60px;font-size:19px}
+  .hint-pemindai{font-size:17px}
+  .mj-baru{background:var(--card);border:1.5px solid var(--line);border-radius:calc(var(--radius) + 6px);padding:20px}
+  .mj-baru h2{margin:0 0 14px;font-size:19px;color:var(--fg)}
+  /* baris kosong seperti halaman buku tamu kertas yang menunggu nama */
+  .mj-baru{display:grid;grid-template-rows:auto 1fr}
+  .mj-baru ul{align-content:start;background:repeating-linear-gradient(transparent 0 70.5px,var(--line) 70.5px 72px)}
+  .mj #unduh-catatan{background:var(--card)}
+  .mj-h-teks input:placeholder-shown{text-overflow:ellipsis}
+  .mj-baru button{min-height:66px;font-size:20px;background:var(--bg)}
+  .mj-hasil .tag,.mj-baru .tag{font-size:15px}
+  .mj-tamu{padding:28px;gap:26px}
+  .mj-tamu-head h2{font-size:44px}
+  .mj-tamu-head input{font-size:26px;min-height:68px}
+  .mj-pil{gap:12px}
+  .mj-pil button{min-height:62px;padding:10px 24px;font-size:20px}
+  .mj-step button{width:72px;height:72px;font-size:38px}
+  .mj-step output{min-width:92px;font-size:44px}
+  .mj-foto{flex-basis:140px;height:140px;font-size:16px}
+  .mj-h-teks input{min-height:58px;font-size:19px}
+  .mj-simpan{margin:0 -28px -28px;padding-inline:28px}
+  .mj-simpan .btn{min-height:68px;font-size:22px}
+  .mj-simpan .btn-primary{min-width:280px}
+  .mj-ok h2{font-size:64px}
+  .mj-stempel{font-size:84px;padding:22px 36px}
+  .mj-ok .muted{font-size:22px}
+  body.bt-page .mj .credit{padding:0}
+}
+/* Tegak: tombol unduh di tengah, di antara dua rumpun bunga */
+@media (min-width:768px) and (min-height:600px) and (orientation:portrait){.mj #unduh-catatan{justify-self:center}}
+/* Rebah: kerja di kiri, catatan di kanan; isian tamu di kiri, hadiah di kanan. */
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
+  .mj-cari{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:28px}
+  .mj-cari>*{grid-column:1}
+  .mj-cari>.mj-baru{grid-column:2;grid-row:1/8}
+  .mj-cari>#unduh-catatan{grid-column:2;grid-row:8}
+  .mj-qr{grid-row:4/8;align-content:center}   /* tepi bawahnya sejajar dengan daftar di kanan */
+  .mj-qr .btn,.mj-kode input{padding-inline:16px;font-size:17px}
+  .mj-baru button>span:first-child{flex-basis:9em}
+  .mj-pil{gap:8px}
+  .mj-pil button{padding-inline:14px;font-size:18px}
+  #t-pihak{display:grid;grid-template-columns:1fr 1fr}
+  .mj-pax{display:flex;align-items:center;justify-content:space-between}
+  .mj-tamu{row-gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:36px}
+  .mj-tamu>*{grid-column:1}
+  .mj-tamu>.mj-hadiah{grid-column:2;grid-row:1/6}
+  .mj-tamu>#t-err,.mj-tamu>.mj-simpan{grid-column:1/-1}
+  #tambah-hadiah{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (min-width:1000px) and (max-width:1100px) and (min-height:600px) and (orientation:landscape){.mj-aksi #scan-btn{flex:1 1 100%}}

@@ -29,7 +29,7 @@ await siap(); await sleep(400);
 ok(/2 catatan ditolak/.test(await ev(`document.querySelector('#antre').innerText`)) && !(await ev(`document.querySelector('#kirim-lagi').hidden`)), 'ditolak: jumlah dan tombol Coba kirim lagi tampil');
 await shot('antre-ditolak');
 const DL = mkdtempSync(join(tmpdir(), 'up-dl-')); await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
-const unduh = async () => { for (const f of readdirSync(DL)) rmSync(join(DL, f)); await klik('#unduh-antre'); for (let i = 0; i < 20; i++) { await sleep(200); const f = readdirSync(DL).find((x) => x.endsWith('.csv')); if (f) return [f, readFileSync(join(DL, f), 'utf8')]; } return ['', '']; };
+const unduh = async () => { for (const f of readdirSync(DL)) rmSync(join(DL, f), { force: true }); await klik('#unduh-antre'); for (let i = 0; i < 20; i++) { await sleep(200); const f = readdirSync(DL).find((x) => x.endsWith('.csv')); if (f) return [f, readFileSync(join(DL, f), 'utf8')]; } return ['', '']; };
 let [nf, isi] = await unduh();
 ok(/^catatan-meja-contoh-jawa-D-.*\.csv$/.test(nf) && isi.includes(`'=Bu Rina`) && isi.includes('"putih, ""besar"""') && isi.includes('D-1') && /ditolak/.test(isi) && /ngawur/.test(isi), `unduhan berisi catatan yang ditolak, aman di Excel (${nf})`);
 await klik('#kirim-lagi'); await sleep(1500);
@@ -56,7 +56,8 @@ await buka('rekap/?e=contoh-jawa&demo=1&k=demo'); const rb = await ev(`document.
 ok(/Bu Rina/.test(rb) && /Pak Budi/.test(rb) && /D-1/.test(rb) && /Kado/i.test(rb), 'rekap menerima semua catatan');
 ok(await ev(`(async () => { const r = await BT.meja.rekap(); return r.tamu.find((t) => t.nama === 'Pak Budi'); })().then((t) => t.pax + '/' + t.hadiah.length)`) === '2/2', 'jumlah orang terbaru yang dipakai, dua hadiah masuk');
 await buka('meja/?e=contoh-jawa&demo=1&d=demo&pos=D'); await klik('#unduh-catatan'); await sleep(800);
-ok(readdirSync(DL).length > 0 && /terkirim/.test(readFileSync(join(DL, readdirSync(DL).sort().at(-1)), 'utf8')), 'tanpa antrean pun catatan HP bisa diunduh');
+const csv = readdirSync(DL).filter((x) => x.endsWith('.csv')).sort();
+ok(csv.length > 0 && /terkirim/.test(readFileSync(join(DL, csv.at(-1)), 'utf8')), 'tanpa antrean pun catatan HP bisa diunduh');
 
 ok(errs.length === 0, `tanpa error JS ${errs.join(' | ')}`);
 ws.close(); chrome.kill();

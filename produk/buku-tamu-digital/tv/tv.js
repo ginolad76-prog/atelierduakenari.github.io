@@ -19,7 +19,8 @@
     ev = await BT.event();
     L = await BT.look(true);
     if (!BT.paket().aktif) { $('#start-msg').textContent = 'Layanan Buku Tamu Digital belum aktif untuk acara ini. Hubungi tim Dua Kenari.'; return; }
-    const name = (qs.get('mode') || ev.guestbook.mode || (/pixel|neon/.test(ev.style || '') ? 'kenari' : 'lampion')) // pixel birds only suit pixel themes; others get lanterns.replace(/[^a-z]/g, '');
+    const name = (qs.get('mode') || ev.guestbook.mode || (/pixel|neon/.test(ev.style || '') ? 'kenari' : 'lampion')).replace(/[^a-z]/g, ''); // pixel birds only suit pixel themes; others get lanterns
+    document.body.dataset.mode = name;
     await new Promise((ok, no) => { const s = Object.assign(document.createElement('script'), { src: `mode-${name}.js`, onload: ok, onerror: no }); document.head.appendChild(s); })
       .catch(() => new Promise((ok) => { const s = Object.assign(document.createElement('script'), { src: 'mode-kenari.js', onload: ok }); document.head.appendChild(s); }));
     const make = window.TV_MODES[name] || window.TV_MODES.kenari;
@@ -31,7 +32,6 @@
 
   document.title = `Layar Ucapan · ${BT.names()}`;
   $('#names').textContent = BT.names();
-  $('#names').classList.toggle('panjang', BT.names().length > 28);
   if (BT.bahasa()[0] === 'en') BT.setLang('en');
   BT.translate();
   $('#card').classList.add(M.cardSide || 'left');
@@ -71,6 +71,7 @@
     try {
       const d = await BT.feed(since);
       if (!d) throw new Error('acara tidak live');
+      if (d.kunci) return true;   // undangan terkunci: ucapan hanya untuk layar berkode perangkat (?d=)
       for (const id of d.hidden || []) drop(id);
       if (typeof d.hadir === 'number') hadir = d.hadir;
       // Sorotan baru dari pengantin: perbarui ucapan yang sudah ada.
@@ -103,15 +104,34 @@
     $('#from').textContent = w.name || BT.T('Tamu undangan');
     $('#star').hidden = !w.star;
     card.classList.remove('empty');
+    pas(t, card);
     card.classList.remove('out');
+  }
+  // Nama pengantin sebesar mungkin, lalu mengecil sampai muat di kolomnya (nama panjang).
+  function pasNama() {
+    const n = $('#names'); n.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(n).fontSize);
+    while ((n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1) && px > innerHeight * 0.03) n.style.fontSize = `${px *= 0.95}px`;
+  }
+  // Kartu digantung di antara nama (bila nama ada di atasnya) dan kotak QR; hurufnya mengecil sampai muat. --tali = panjang tali sampai tepi atas layar.
+  function pas(t, card) {
+    t.style.fontSize = '';
+    const vh = innerHeight / 100, qr = $('#qr').getBoundingClientRect(), qk = $('#qr-kamera').getBoundingClientRect();
+    const diBawahNama = innerWidth < innerHeight || document.body.dataset.mode === 'kenari';
+    const atas = diBawahNama ? $('#head').getBoundingClientRect().bottom + 2.5 * vh : 13 * vh, kotak = qr.width ? qr : qk;
+    const bawah = kotak.width && kotak.left < card.offsetLeft + card.offsetWidth ? kotak.top - 3 * vh : 80 * vh;
+    const maks = bawah - atas; let px = parseFloat(getComputedStyle(t).fontSize);
+    while (card.offsetHeight > maks && px > Math.min(innerWidth, innerHeight) * 0.026) t.style.fontSize = `${px *= 0.94}px`;
+    const pusat = (atas + bawah) / 2;
+    card.style.top = `${pusat}px`; card.style.setProperty('--tali', `${pusat - card.offsetHeight / 2}px`);
   }
   function hideCard() { current = null; $('#card').classList.add('out'); }
   function invite() {
     current = null;
     $('#text').textContent = 'Pindai kode QR dan tulis ucapan pertama untuk kedua mempelai.';
-    $('#text').className = 'tv-text';
+    $('#text').className = 'tv-text'; $('#text').style.fontSize = '';
     $('#from').textContent = '';
-    $('#card').classList.add('empty'); $('#card').classList.remove('out');
+    $('#star').hidden = true; $('#card').classList.add('empty'); pas($('#text'), $('#card')); $('#card').classList.remove('out');
   }
   function next() {
     let w = queue.shift(), fresh = !!w;
@@ -136,7 +156,7 @@
 
   // ---------- animasi ----------
   let last = performance.now();
-  function resize() { M.resize(innerWidth, innerHeight); }
+  function resize() { pasNama(); M.resize(innerWidth, innerHeight); if (!$('#card').classList.contains('out')) pas($('#text'), $('#card')); }
   function loop(t) {
     if (FRAME_MS && t - last < FRAME_MS) return requestAnimationFrame(loop);
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
@@ -165,8 +185,11 @@
   });
 
   // ---------- mulai ----------
-  await poll(true);
-  resize(); addEventListener('resize', resize);
+  if (await poll(true)) {
+    $('#start-msg').textContent = BT.device ? 'Kode perangkat salah. Hubungi kru Dua Kenari.' : 'Undangan acara ini dikunci. Tambahkan &d= dan kode perangkat di akhir alamat layar TV ini, lalu buka lagi.';
+    return;
+  }
+  resize(); addEventListener('resize', resize); document.fonts?.ready.then(resize);   // huruf hias datang belakangan: ukur ulang
   M.restore([...pool.values()]);
   requestAnimationFrame(loop);
   setInterval(() => poll(false), POLL);

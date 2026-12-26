@@ -67,7 +67,7 @@
     terakhir = kind === 'capsule' ? null : b; // capsule messages stay sealed: no card
     if (kind === 'capsule') {
       try { await BT.capsule.submit(b); done(false, true); }
-      catch (x) { show(offline(x) ? 'Sinyal sedang lemah. Coba kirim lagi sebentar.' : /Terlalu banyak/.test(x.message) ? 'Pesan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : 'Pesan belum terkirim. Coba lagi.'); }
+      catch (x) { show(offline(x) ? 'Sinyal sedang lemah. Coba kirim lagi sebentar.' : /Terlalu banyak/.test(x.message) ? 'Pesan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : /sudah penuh/.test(x.message) ? 'Kapsul waktu acara ini sudah penuh. Pesan kalian belum tersimpan.' : 'Pesan belum terkirim. Coba lagi.'); }
       finally { btn.disabled = false; btn.textContent = label; }
       if (!kiosk) BT.store.set(NK, b.name);
       return;

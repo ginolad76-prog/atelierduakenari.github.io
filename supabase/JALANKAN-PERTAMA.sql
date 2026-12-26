@@ -1010,28 +1010,7 @@ returns uuid language sql stable security definer set search_path = public, exte
     and char_length(coalesce(p_key, '')) between 6 and 40 and k.code_hash = crypt(lower(p_key), k.code_hash);
 $$;
 
--- ---------- TV: ucapan baru sejak p_since + daftar id yang disembunyikan ----------
-create or replace function public.gb_tv_feed(p_slug text, p_since timestamptz default null)
-returns jsonb language sql stable security definer set search_path = public as $$
-  with ev as (
-    select id, coalesce((config #>> '{guestbook,approval}')::boolean, false) as approval
-    from events where slug = p_slug and status = 'live' and config->'paket' ? 'buku-tamu-digital'
-  ), vis as (
-    select w.id, case when w.anon then null else w.name end as name, w.body as text,
-           greatest(w.created_at, coalesce(m.approved_at, w.created_at)) as at
-    from wishes w join ev on ev.id = w.event_id
-    left join guestbook_moderation m on m.wish_id = w.id
-    where not w.hidden and (not ev.approval or m.wish_id is not null)
-  )
-  select case when not exists (select 1 from ev) then null else jsonb_build_object(
-    'now', now(),
-    'items', coalesce((select jsonb_agg(v order by v.at) from (select * from vis where at > coalesce(p_since, '-infinity') order by at limit 300) v), '[]'),
-    'hidden', coalesce((select jsonb_agg(w.id) from (select w.id from wishes w join ev on ev.id = w.event_id where w.hidden limit 2000) w), '[]'),
-    'arrivals', coalesce((select jsonb_agg(a order by a.at) from (
-      select c.id, g.name, c.at from guestbook_checkins c join ev on ev.id = c.event_id join guests g on g.id = c.guest_id
-      where c.at > greatest(coalesce(p_since, now() - interval '2 minutes'), now() - interval '10 minutes') order by c.at limit 50) a), '[]')
-  ) end;
-$$;
+-- TV (gb_tv_feed): lihat bagian versi akhir di bawah.
 
 -- ---------- Moderasi (pengantin/kru dengan kode) ----------
 create or replace function public.gb_mod_list(p_slug text, p_key text)
@@ -1092,10 +1071,10 @@ begin
   -- shortcut: pesan suara (audio_messages) belum ada karena produk Telepon Pesan Suara belum dibuat; tambahkan di sini saat tabelnya ada.
 end $$;
 
-revoke all on function public.guestbook_new_key(text), public.gb_event_by_key(text,text), public.gb_tv_feed(text,timestamptz),
+revoke all on function public.guestbook_new_key(text), public.gb_event_by_key(text,text),
   public.gb_mod_list(text,text), public.gb_mod_set(text,text,uuid,text), public.gb_mod_approval(text,text,boolean), public.gb_book(text,text) from public, anon, authenticated;
 -- Supabase memberi anon hak execute secara default, jadi dicabut eksplisit di atas lalu diberi lagi seperlunya.
-grant execute on function public.gb_tv_feed(text,timestamptz), public.gb_mod_list(text,text), public.gb_mod_set(text,text,uuid,text),
+grant execute on function public.gb_mod_list(text,text), public.gb_mod_set(text,text,uuid,text),
   public.gb_mod_approval(text,text,boolean), public.gb_book(text,text) to anon, authenticated;
 grant execute on function public.guestbook_new_key(text) to authenticated;
 
@@ -1145,6 +1124,8 @@ begin
   if v_recent >= 3 then raise exception 'Terlalu banyak pesan, coba lagi nanti'; end if;
   -- KEAMANAN: batas per ACARA (ganti nama tidak bisa melewati batas per nama).
   if (select count(*) from time_capsule where event_id = v_event and created_at > now() - interval '1 minute') >= 30 then raise exception 'Terlalu banyak pesan, coba lagi nanti'; end if;
+  -- KEAMANAN: batas total per acara, supaya skrip yang sabar tidak memenuhi database.
+  if (select count(*) from time_capsule where event_id = v_event) >= 3000 then raise exception 'Kapsul waktu sudah penuh'; end if;
   insert into time_capsule(event_id, guest, pesan, kirim_pada) values (v_event, v_name, btrim(p_text), v_date);
   return v_date;
 end $$;
@@ -1274,11 +1255,15 @@ language sql volatile security definer set search_path = public as $$
 $$;
 
 -- TV: + sorotan (star), kata kasar ditahan, jumlah tamu hadir (check-in).
-create or replace function public.gb_tv_feed(p_slug text, p_since timestamptz default null)
+-- KEAMANAN: undangan yang dikunci (pintu aktif atau mode Kunci) hanya mengirim ucapan & nama ke layar yang membawa kode perangkat acara ini.
+drop function if exists public.gb_tv_feed(text, timestamptz);
+create or replace function public.gb_tv_feed(p_slug text, p_since timestamptz default null, p_device text default null)
 returns jsonb language sql stable security definer set search_path = public as $$
-  with ev as (
-    select id, coalesce((config #>> '{guestbook,approval}')::boolean, false) as approval
+  with acara as (
+    select id, (coalesce(config->'pintu'->>'aktif', 'false') = 'true' or undangan__kunci(id)) as kunci, coalesce((config #>> '{guestbook,approval}')::boolean, false) as approval
     from events where slug = p_slug and status = 'live' and config->'paket' ? 'buku-tamu-digital'
+  ), ev as (
+    select id, approval from acara where case when kunci then id = device_event(p_slug, p_device, 'buku-tamu-digital') else true end
   ), vis as (
     select w.id, case when w.anon then null else w.name end as name, w.body as text,
            (h.wish_id is not null) as star,
@@ -1289,8 +1274,8 @@ returns jsonb language sql stable security definer set search_path = public as $
     where not w.hidden
       and (h.wish_id is not null or m.wish_id is not null or (not ev.approval and not gb_kasar(w.name || ' ' || w.body)))
   )
-  select case when not exists (select 1 from ev) then null else jsonb_build_object(
-    'now', now(),
+  select case when not exists (select 1 from acara) then null else jsonb_build_object(
+    'now', now(), 'kunci', not exists (select 1 from ev),
     'items', coalesce((select jsonb_agg(v order by v.at) from (select * from vis where at > coalesce(p_since, '-infinity') order by at limit 300) v), '[]'),
     'hidden', coalesce((select jsonb_agg(w.id) from (select w.id from wishes w join ev on ev.id = w.event_id where w.hidden limit 2000) w), '[]'),
     'arrivals', coalesce((select jsonb_agg(a order by a.at) from (
@@ -1299,6 +1284,8 @@ returns jsonb language sql stable security definer set search_path = public as $
     'hadir', (select count(*) from guestbook_checkins c join ev on ev.id = c.event_id)
   ) end;
 $$;
+revoke all on function public.gb_tv_feed(text,timestamptz,text) from public, anon, authenticated;
+grant execute on function public.gb_tv_feed(text,timestamptz,text) to anon, authenticated;
 
 create or replace function public.gb_mod_list(p_slug text, p_key text)
 returns jsonb language plpgsql stable security definer set search_path = public as $$

@@ -8,11 +8,9 @@ body.tv.idle{cursor:none}
 .tv-head{position:fixed;top:4vh;left:4vw;margin:0;z-index:2;text-shadow:0 .2vh 1vh color-mix(in srgb,var(--bg) 70%,transparent)}
 .tv-kicker{margin:0;font:600 1.9vh/1.2 var(--font-body);letter-spacing:.25em;text-transform:uppercase;color:var(--accent)}
 .tv-names{margin:.4vh 0 0;font:400 5.4vh/1.05 var(--font-display);color:var(--fg);max-width:46vw;text-wrap:balance}
-/* Nama pengantin panjang: tetap di kolom kiri (tidak menabrak kartu ucapan), dua baris seimbang, huruf sedikit mengecil. */
-.tv-names.panjang{font-size:4.2vh}
 
 .tv-card{position:fixed;z-index:3;top:46%;width:min(44vw,1100px);transform:translateY(-50%);
-  background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--fg);border-radius:max(var(--radius),.6vh);
+  background:var(--card);color:var(--fg);border-radius:max(var(--radius),.6vh);
   padding:4.2vh 4.4vh 3.6vh;box-shadow:0 2vh 6vh rgba(0,0,0,.28);
   transition:opacity .7s ease,transform .9s cubic-bezier(.34,1.4,.64,1)}
 .tv-card.left{left:5vw}
@@ -53,6 +51,8 @@ body.tv.idle{cursor:none}
 kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px monospace}
 .scene-dark .tv-names,.scene-dark .tv-count,.scene-dark .tv-credit{color:#F7F1E3;text-shadow:none}
 .scene-dark .tv-kicker{color:#F2C46A}
+/* lampion yang lewat di belakang nama tidak menurunkan keterbacaan */
+.scene-dark .tv-head :is(.tv-names,.tv-kicker){text-shadow:0 0 .5vh #17172B,0 0 1.6vh #17172B,0 0 3vh #17172B}
 .tv-sambut{position:fixed;left:0;right:0;bottom:0;height:20vh;z-index:3;pointer-events:none}
 .tv-sambut canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .tv-sambut-msg{position:absolute;left:calc(20% + 7vh);bottom:9vh;margin:0;background:var(--card);color:var(--fg);border-radius:1.2vh;padding:1.4vh 2.4vh;
@@ -67,3 +67,81 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 @media (prefers-reduced-motion:reduce){.tv-card:not(.out) .tv-from,.tv-sambut-msg:not([hidden]){animation:none}}
 /* camera QR (QR Digicam) takes the wish QR place: one QR on the TV */
 @media (orientation:portrait){.tv-qr-kamera{display:none}}
+/* TV tegak: kotak QR selebar layar, jumlah ucapan dan kredit di garis bawahnya (dulu tertutup kotak QR) */
+@media (orientation:portrait){
+  .tv-names{max-width:90vw}
+  .tv-qr{left:5vw;right:5vw;bottom:9vh;justify-content:center}
+  .tv-count,.tv-hadir{left:auto;right:5vw;bottom:3vh}
+  .tv-hadir{bottom:5.8vh}
+  .tv-credit{bottom:3vh}
+}
+/* 26 Des 2026, saran iPadBooth: kartu jadi benda yang digantung (kertas bertali, kertas berpita, papan kayu piksel), nama pengantin besar di kolom kiri.
+   Ucapan dibaca dari 3 m; huruf, tinggi, dan panjang tali diatur tv.js (pas, pasNama). */
+.tv-card{--emas:color-mix(in srgb,var(--accent) 62%,#E3BE62);--tepi:14px;width:50vw;top:43.5%;padding:4.8vh 5vh 4.2vh;box-shadow:0 1.6vh 3.4vh rgba(0,0,0,.3);
+  background:repeating-linear-gradient(92deg,rgba(120,84,30,.045) 0 1px,transparent 1px 5px),repeating-linear-gradient(1deg,rgba(255,255,255,.1) 0 1px,transparent 1px 7px),radial-gradient(120% 120% at 50% 40%,transparent 55%,rgba(120,84,30,.14)),var(--card);
+  transform-origin:50% calc(var(--tali,40vh)*-1);transition:transform .55s cubic-bezier(.5,0,.85,.4),opacity .1s .5s}
+.tv-card.out{transform:translateY(calc(-50% - 100vh))}
+.tv-card:not(.out){transition:none;animation:tv-turun 1.7s both}
+@keyframes tv-turun{0%{transform:translateY(calc(-50% - 100vh));animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  36%{transform:translateY(-50%);animation-timing-function:ease-in-out}56%{transform:translateY(-50%) rotate(1.1deg);animation-timing-function:ease-in-out}
+  78%{transform:translateY(-50%) rotate(-.4deg);animation-timing-function:ease-in-out}100%{transform:translateY(-50%)}}
+.tv-card::before{content:"";position:absolute;left:8%;right:8%;bottom:calc(100% - .4vh);height:var(--tali,40vh);
+  background:linear-gradient(#C9A24B,#C9A24B) 0 0/.3vh 100% no-repeat,linear-gradient(#C9A24B,#C9A24B) 100% 0/.3vh 100% no-repeat}
+.tv-card::after{content:"";position:absolute;inset:var(--tepi);border:2px solid var(--emas);outline:1px solid var(--emas);outline-offset:-7px;border-radius:inherit;pointer-events:none}
+.tv-text,.tv-text.long{font-size:6.5vh}
+.tv-text.short{font-size:8vh}
+.tv-from{font-size:3.9vh}
+.tv-card>*{position:relative;z-index:1}
+
+[data-mode="lampion"] .tv-card{width:58vw;border-radius:.6vh .6vh 50% 50%/.6vh .6vh 2.4vh 2.4vh;padding-bottom:5.4vh}
+[data-mode="pohon"] .tv-card{border-radius:.4vh;background:url(../../bersama/gambar/pojok-kertas.webp) 100% 100%/auto 15vh no-repeat,var(--card)}
+[data-mode="pohon"] .tv-card::before{height:calc(var(--tali,40vh) - 4.5vh);
+  background:linear-gradient(90deg,#8A2B39,#6E1F2B) 0 0/1.1vh 100% no-repeat,linear-gradient(90deg,#8A2B39,#6E1F2B) 100% 0/1.1vh 100% no-repeat}
+[data-mode="pohon"] .tv-from{padding-right:15vh}
+/* papan kayu piksel: satu kotak = satu piksel adegan (180 baris), sudut bertangga dari bayangan tajam */
+[data-mode="kenari"] .tv-card{--px:calc(100vh/180);--tepi:calc(var(--px)*2);border-radius:0;background:var(--card);
+  box-shadow:0 calc(var(--px)*-1) #6B4A2B,0 var(--px) #6B4A2B,var(--px) 0 #6B4A2B,calc(var(--px)*-1) 0 #6B4A2B,
+    0 calc(var(--px)*-4) #A87844,0 calc(var(--px)*4) #8A6238,calc(var(--px)*4) 0 #8A6238,calc(var(--px)*-4) 0 #A87844,
+    var(--px) calc(var(--px)*-3) #A87844,calc(var(--px)*-1) calc(var(--px)*-3) #A87844,var(--px) calc(var(--px)*3) #8A6238,calc(var(--px)*-1) calc(var(--px)*3) #8A6238,
+    calc(var(--px)*3) var(--px) #8A6238,calc(var(--px)*3) calc(var(--px)*-1) #8A6238,calc(var(--px)*-3) var(--px) #A87844,calc(var(--px)*-3) calc(var(--px)*-1) #A87844}
+[data-mode="kenari"] .tv-card::before{bottom:calc(100% + var(--px)*4);
+  background:repeating-linear-gradient(#6B4A2B 0 var(--px),#A87844 var(--px) calc(var(--px)*3)) 0 0/calc(var(--px)*2) 100% no-repeat,repeating-linear-gradient(#6B4A2B 0 var(--px),#A87844 var(--px) calc(var(--px)*3)) 100% 0/calc(var(--px)*2) 100% no-repeat}
+[data-mode="kenari"] .tv-card::after{border-width:var(--px);outline:none}
+
+.tv-names{font-size:11vh;line-height:1.04;padding-block:.12em}
+.tv-names::after{margin-inline:auto}
+.tv-kicker{font-size:2.3vh}
+.tv-head{text-align:center}
+[data-mode="lampion"] .tv-head{left:2.5vw;width:32vw;top:11vh}
+[data-mode="lampion"] .tv-names{max-width:none;max-height:42vh}
+[data-mode="pohon"] .tv-head{left:2.5vw;width:42vw;top:4.5vh}
+[data-mode="pohon"] .tv-names{max-width:none;max-height:23vh}
+[data-mode="kenari"] .tv-head{left:11vw;width:38vw;top:2.5vh}
+[data-mode="kenari"] .tv-names{font-size:7.4vh;max-width:none;max-height:16vh}
+
+/* kotak QR sekeluarga dengan kartu; bidang di belakang kode tetap putih dengan ruang kosong 4 kotak */
+.tv-qr{background:var(--card);color:var(--fg);border-radius:.6vh;padding:2vh 3vh 2vh 2vh;border:2px solid color-mix(in srgb,var(--accent) 62%,#E3BE62);outline:1px solid color-mix(in srgb,var(--accent) 62%,#E3BE62);outline-offset:-7px;box-shadow:0 1vh 2.4vh rgba(0,0,0,.22)}
+.tv-qr-code{flex:none;width:21vh;height:21vh;padding:.9vh;background:#fff;color:#141414}
+.tv-qr p{font-size:3.2vh;max-width:9em;text-wrap:balance}
+[data-mode="kenari"] .tv-qr{border-radius:0}
+@media (orientation:portrait){
+  .tv-card,[data-mode] .tv-card{width:auto}
+  .tv-from{font-size:min(3.9vh,5vw)}
+  .tv-qr-code{width:min(21vh,38vw);height:min(21vh,38vw)}
+  .tv-qr p{font-size:min(3.2vh,5.2vw)}
+  .tv-text,.tv-text.long{font-size:min(6.5vh,7.6vw)}
+  .tv-text.short{font-size:min(8vh,9.4vw)}
+  [data-mode] .tv-head{left:16vw;width:68vw;top:3.5vh}
+  /* mode pohon: kotak QR menyempit di kiri (tulisan di bawah kode) supaya pohonnya terlihat utuh di kanan */
+  [data-mode="pohon"] .tv-qr:not(.tv-qr-kamera){right:auto;flex-direction:column;gap:1vh;padding:2vh;text-align:center}
+  [data-mode="pohon"] .tv-qr p{font-size:4.4vw}
+  [data-mode="pohon"] .tv-card{padding:5.6vw 6vw 5vw;background-size:auto 17vw,auto}
+  [data-mode="pohon"] .tv-star{font-size:2.6vw;margin-bottom:1.4vw}
+  [data-mode="pohon"] .tv-from{padding-right:15vw;margin-top:2vw}
+  [data-mode="pohon"] .tv-text.long~.tv-from{font-size:3.6vw}
+  [data-mode="pohon"] .tv-head{top:7vh}
+  [data-mode="pohon"] .tv-card::before{height:calc(var(--tali,40vh) - 3.6vw)}
+  [data-mode] .tv-names{font-size:min(6.4vh,11vw);max-height:14vh}
+  .tv-kicker{font-size:min(2vh,2.9vw)}
+}
+@media (prefers-reduced-motion:reduce){.tv-card,.tv-card:not(.out){animation:none;transition:opacity .2s linear}.tv-card.out{transform:translateY(-50%)}}
