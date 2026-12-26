@@ -10,7 +10,8 @@ except Exception: pyzbar = None   # CI: cukup satu pembaca
 AKAR = pathlib.Path(__file__).resolve().parents[3]; FOTO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 class H(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
-s = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(AKAR))); threading.Thread(target=s.serve_forever, daemon=True).start()
+class Server(ThreadingHTTPServer): request_queue_size = 256   # bawaan 5: sambungan ditolak saat ramai
+s = Server(('127.0.0.1', 0), functools.partial(H, directory=str(AKAR))); threading.Thread(target=s.serve_forever, daemon=True).start()
 B = f'http://127.0.0.1:{s.server_port}'; gagal = []; lulus = 0
 def cek(nama, ok, ket=''):
     global lulus
@@ -43,7 +44,7 @@ with sync_playwright() as p:
                 kotak = g.evaluate("+document.querySelector('svg').getAttribute('viewBox').split(' ')[2]"); k = 2.5 * kotak / 264
                 j = {r.text for r in zxingcpp.read_barcodes(m.resize((round(700 * k),) * 2, Image.LANCZOS).filter(ImageFilter.GaussianBlur(.6)))}
                 cek(f'{nt} teks {i + 1} {alat}', teks in z and teks in y and teks in j, f'zxing {teks in z} pyzbar {teks in y} jauh {teks in j}')
-    mata = g.evaluate("document.querySelector('svg g g').getAttribute('fill')"); cek('tema serba terang tetap memakai mata gelap', mata == '#5E1C26', mata)
+    mata = g.evaluate("/<g fill=.(#[0-9A-F]+)/i.exec(QR_HIAS.dari('x', 'x'))[1]"); cek('tema serba terang tetap memakai mata gelap', mata == '#5E1C26', mata)
     if FOTO:
         g.set_viewport_size({'width': 1500, 'height': 420}); g.evaluate("""([T,teks]) => { const h = document.documentElement.style; document.body.style.cssText='display:flex;margin:0'; document.body.innerHTML = '';
           for (const t of Object.values(T)) { ['--tema-bg','--tema-aksen'].forEach((v,i) => t ? h.setProperty(v,t[i]) : h.removeProperty(v)); const d = document.createElement('div'); d.style.cssText = 'flex:1;padding:24px;background:' + (t ? t[0] : '#5E1C26'); d.innerHTML = QR_HIAS.dari(teks, 'Kode QR'); document.body.append(d); } }""", [TEMA, TEKS[0]]); g.screenshot(path=FOTO / 'qr-papan.png')
