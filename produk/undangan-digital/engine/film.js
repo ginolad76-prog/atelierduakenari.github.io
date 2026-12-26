@@ -171,8 +171,9 @@ window.DK_FILM = (k) => {
       }
       // countdown: another place in the same painting, moving while seen
       const cd = sec('.sec.countdown');
+      if (cd) cd.insertAdjacentHTML('afterbegin', '<div class="fl-o fl-adegan" aria-hidden="true"></div>'); // the still picture, also where no film plays
       if (cd && !reduce) {
-        const v = siapkan(k.hitung); v.classList.add('fl-o', 'fl-adegan'); cd.prepend(v);
+        cd.firstElementChild.append(siapkan(k.hitung));
         new IntersectionObserver(([en]) => { film[k.hitung].tampak = en.isIntersecting; selaras(); }).observe(cd);
       }
       if (cd && sec('#ics')) {
