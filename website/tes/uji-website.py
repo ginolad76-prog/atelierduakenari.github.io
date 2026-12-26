@@ -102,8 +102,8 @@ with sync_playwright() as p:
     cek('lagu: tautan kedaluwarsa = tanpa Coba lagi', pg.locator('.dk-gagal button').count() == 0)
     pg.locator('.dk-gagal a').first.click(); pg.wait_for_selector('#daftar li[data-i]')
     cek('lagu: "Dengar contohnya" membuka pemutar contoh', pg.locator('#gagal').is_hidden() and pg.locator('.sampul').is_visible()); pg.close()
-    # -- enam contoh undangan: 3 + 3 di tablet tegak, sebaris di layar lebar --
-    for w, mau in ((820, [3, 3]), (1180, [6])):
+    # -- tujuh contoh undangan: 4 + 3 di tablet tegak, sebaris di layar lebar --
+    for w, mau in ((820, [4, 3]), (1180, [7])):
         pg = b.new_page(viewport={'width': w, 'height': 900}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(500)
         L = pg.evaluate("Object.values([...document.querySelectorAll('.ic')].reduce((o,e)=>{const y=e.offsetTop;o[y]=(o[y]||0)+1;return o},{}))")
         cek(f'website {w}: contoh undangan tersusun {mau}', L == mau); pg.close()
