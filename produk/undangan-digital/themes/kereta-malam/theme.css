@@ -146,7 +146,7 @@
 .km-celah::after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:9px;border-radius:9px 9px 0 0;background:linear-gradient(#F7D894,#D0A050)}
 .km-karcis{position:relative;z-index:1;text-align:left;color:var(--fg);background:var(--card);filter:drop-shadow(0 1px 1px rgba(27,37,71,.35)) drop-shadow(0 9px 10px rgba(27,37,71,.28))}
 .km-karcis-atas{position:relative;height:122px;overflow:hidden;background:linear-gradient(transparent 78%,rgba(20,30,70,.5)),url(a/pita-anyer.webp) 50% 78%/330px auto;border-bottom:4px solid var(--emas)}
-.km-karcis-atas i{position:absolute;inset:0;background:url(a/kereta.webp) calc(100% + 8px) 100%/112% auto no-repeat}
+.km-karcis-atas i{position:absolute;inset:0;background:url(a/kereta.webp) calc(100% - 8px) 100%/112% auto no-repeat}
 .km-karcis dl{margin:0;padding:14px 20px 18px;display:grid;gap:9px;background:linear-gradient(100deg,var(--card) 52%,rgba(255,250,243,.86)),url(a/motif.webp) 100% 0/210px auto}
 .km-karcis dt{font:500 14px/1.2 var(--font-body);color:var(--muted)}
 .km-karcis dd{margin:1px 0 0;font:700 17px/1.3 var(--font-body);overflow-wrap:anywhere}
