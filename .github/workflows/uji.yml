@@ -88,6 +88,7 @@ jobs:
           if [ "${{ matrix.bagian }}" = dasbor ]; then
             jalan python produk/pemilik/tes/uji-staf-ui.py $B $O
             jalan python produk/pemilik/tes/uji-kode.py $B $O
+            jalan python produk/pemilik/tes/uji-google.py $B $O
             jalan python produk/pemilik/tes/uji-uang-null.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-tema.py $B $O
