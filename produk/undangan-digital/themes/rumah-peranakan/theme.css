@@ -119,6 +119,23 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
 }
 @media (min-width:620px){.rp-kaki,.theme-rumah-peranakan .sec .fl-wayang{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
 @media (min-aspect-ratio:4/5) and (min-height:560px){.theme-rumah-peranakan :is(.cover,.fl-stage){--p:calc(62svh / 1080)}.theme-rumah-peranakan .sec.hero{padding-inline:110px}.theme-rumah-peranakan .sec.countdown{background:none}}
+/* the jade rooms end in the flower beam of the airwell, not in a straight cut */
+.theme-rumah-peranakan .sec:is(.quote,.fl-gelap-ruang){background:url(a/pita.webp) 50% 100%/auto 36px repeat-x,linear-gradient(rgba(23,88,80,.72),rgba(23,88,80,.72)),url(a/ubin.webp) 50% 0/72px,#175850}
+/* the reply is written on cream silk in the gold and lacquer frame of the tea room */
+.theme-rumah-peranakan #rsvp-form{box-sizing:border-box;width:auto;max-width:430px;margin:0 auto;margin-inline:-10px;padding:14px 12px 16px;border:solid transparent;border-width:33px;border-image:url(a/bingkai.webp) 76 stretch;background:var(--card) padding-box}
+.theme-rumah-peranakan :is(#rsvp-form,#wish-form,#gift-form) .btn-primary{width:100%}
+/* wishes arrive as red envelopes: a darker flap closed with a gold flower */
+.theme-rumah-peranakan .wish-list{gap:20px}
+.theme-rumah-peranakan .wish-list li:not(.muted){padding:74px 20px 16px;border:1px solid var(--emas);border-radius:5px;color:var(--on-accent);
+  background:radial-gradient(circle at 50% 46px,var(--lak) 0 4px,var(--emas-terang) 4.5px 14px,var(--emas) 14.5px 16px,transparent 16.5px) no-repeat,radial-gradient(ellipse 62% 46px at 50% 0,var(--lak) 0 97%,var(--emas) 98% 100%,transparent 100%) no-repeat,var(--accent)}
+.theme-rumah-peranakan .wish-list li:not(.muted) :is(b,p,.suka){color:var(--on-accent)}
+.theme-rumah-peranakan .wish-list .wish-head b{color:var(--emas-terang);font:400 20px/1.25 var(--font-display)}
+.theme-rumah-peranakan .wish-list .hadir{background:var(--emas-terang);color:#4A1420}
+.theme-rumah-peranakan .wish-list .balasan{background:var(--card);border:0;border-radius:3px}
+.theme-rumah-peranakan .wish-list li:not(.muted) .balasan :is(b,p){color:var(--fg)}
+/* dress code cloths hang from one gold rail */
+.theme-rumah-peranakan .swatches{width:fit-content;margin-inline:auto;padding:0 12px;border-top:5px solid var(--emas);border-radius:3px}
+.theme-rumah-peranakan .swatch{height:96px;border-top:0;border-radius:0 0 3px 3px}
 /* very large text (a 188 px wide view) and a phone on its side: the sign is too small to hold the words, so they get a plate of their own */
 @media (max-width:260px),(orientation:landscape) and (max-height:520px){
   .theme-rumah-peranakan .cover-inner{position:relative;min-height:100svh;padding:14px 12px;justify-content:center;gap:10px}
@@ -146,3 +163,4 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
 .theme-rumah-peranakan .choice:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}
 /* text at 200%: a thin gold line instead of the wide sign frame, so the words keep the room */
 @media (max-width:260px){.theme-rumah-peranakan #sched .card{border:2px solid var(--emas);border-image:none;background:#55292E;padding:14px 8px}.theme-rumah-peranakan #sched .card>p:nth-of-type(n){margin-inline:0;white-space:normal}}
+@media (max-width:260px){.theme-rumah-peranakan #rsvp-form{border:2px solid var(--emas);border-image:none;padding:12px 8px}.theme-rumah-peranakan .wish-list li:not(.muted){padding-inline:10px}}
