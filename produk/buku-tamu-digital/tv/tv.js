@@ -71,6 +71,7 @@
     try {
       const d = await BT.feed(since);
       if (!d) throw new Error('acara tidak live');
+      if (d.kunci) return true;   // undangan terkunci: ucapan hanya untuk layar berkode perangkat (?d=)
       for (const id of d.hidden || []) drop(id);
       if (typeof d.hadir === 'number') hadir = d.hadir;
       // Sorotan baru dari pengantin: perbarui ucapan yang sudah ada.
@@ -184,7 +185,10 @@
   });
 
   // ---------- mulai ----------
-  await poll(true);
+  if (await poll(true)) {
+    $('#start-msg').textContent = BT.device ? 'Kode perangkat salah. Hubungi kru Dua Kenari.' : 'Undangan acara ini dikunci. Tambahkan &d= dan kode perangkat di akhir alamat layar TV ini, lalu buka lagi.';
+    return;
+  }
   resize(); addEventListener('resize', resize); document.fonts?.ready.then(resize);   // huruf hias datang belakangan: ukur ulang
   M.restore([...pool.values()]);
   requestAnimationFrame(loop);

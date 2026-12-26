@@ -18,6 +18,7 @@ Waktu pasang ±15 menit. Lakukan **paling lambat 1 jam sebelum tamu datang**.
    - Matikan juga screensaver.
 3. Sambungkan laptop ke Wi-Fi gedung atau hotspot.
 4. Buka link TV dari halaman moderasi: tombol **Buka layar TV**. Contoh alamat: `.../buku-tamu-digital/tv/?e=laras-bima&mode=kenari`
+   Kalau undangannya dikunci, tambahkan `&d=` dan kode perangkat acara di akhir alamat. Tanpa kode, ucapan dan nama tamu tidak dikirim ke layar.
 5. Klik **Mulai layar penuh**. Kalau keluar dari layar penuh, tekan `F`.
 6. Tes kirim ucapan:
    - Pindai QR di pojok TV dengan HP kru, lalu kirim ucapan "Tes kru".
