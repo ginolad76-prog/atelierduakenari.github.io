@@ -55,6 +55,19 @@ test('pemilik tanpa kode: tidak ada satu baris pun yang terbaca atau berubah', a
   await assert.rejects(sebagai(P, 'aal1', `insert into storage.objects(bucket_id, name) values ('undangan', '${EV.slug}/x.jpg')`), /row-level security/);
 });
 
+test('pemilik lewat Google: terbuka hanya kalau penjaga Koi mengakui sesinya, dan kembali tertutup tanpa itu', async () => {
+  assert.equal(await nilai(P, 'aal1', 'select kenari.is_pemilik()'), false, 'project tanpa kk__kuat');
+  await db.exec(`create function public.kk__kuat() returns boolean language sql stable security definer as $$ select auth.uid() = '${P}'::uuid and current_setting('uji.google', true) = 'ya' $$; revoke all on function public.kk__kuat() from public`);
+  assert.equal(await nilai(P, 'aal1', 'select kenari.is_pemilik()'), false, 'sesi Google belum tercatat');
+  await db.exec(`set uji.google = 'ya'`);
+  try {
+    assert.equal(await nilai(P, 'aal1', 'select kenari.peran_saya()'), 'pemilik');
+    assert.ok(await nilai(P, 'aal1', 'select count(*)::int from kenari.events') > 0);
+    for (const q of Object.values(FUNGSI)) await sebagai(P, 'aal1', q);
+    assert.ok(!(await nilai(KUAT, 'aal1', 'select kenari.peran_saya()')), 'akun lain tidak ikut terbuka');
+    await assert.rejects(sebagai(P, 'aal1', 'select kenari.sesi_google()'), /permission denied/);
+  } finally { await db.exec(`reset uji.google; drop function public.kk__kuat()`); }
+});
 test('pemilik dengan kode: semua kembali seperti biasa', async () => {
   assert.equal(await nilai(P, 'aal2', 'select kenari.is_pemilik()'), true);
   assert.equal(await nilai(P, 'aal2', 'select kenari.peran_saya()'), 'pemilik');

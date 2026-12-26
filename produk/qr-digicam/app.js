@@ -320,7 +320,7 @@
 
   function setFramed(on) { framed = on; $('#frame-btn').setAttribute('aria-pressed', on); }
 
-  function gagal(judul, ket, ulang) { window.DK_GAGAL($('#gagal'), { judul, ket, ulang }); show('error'); }
+  function gagal(judul, ket, ulang) { window.DK_GAGAL($('#gagal'), { taman: true, judul, ket, ulang }); show('error'); }
 
   async function init() {
     try {

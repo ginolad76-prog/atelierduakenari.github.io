@@ -42,7 +42,7 @@
 (() => {
   const C = window.UNDANGAN_CONFIG || {}, LIVE = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY) && !/[?&]contoh=1/.test(location.search);
   const $ = (s) => document.querySelector(s);
-  const kuat = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
+  const kuat = (t) => { try { const k = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return k.aal === 'aal2' || (k.amr || []).some((a) => a.method === 'oauth'); } catch { return false; } }; // sudah memasukkan kode 6 angka di dasbor
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const E = new URLSearchParams(location.search).get('e'); // dari dasbor pemilik bersama: satu acara saja
   const tgl = (d) => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });

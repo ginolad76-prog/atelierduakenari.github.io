@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=23">
+<link rel="stylesheet" href="app.css?v=24">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -37,7 +37,12 @@
 
   <section id="v-masuk" class="kartu sempit" hidden>
     <h1>Dasbor pemilik</h1>
-    <p>Masuk dengan email dan password akun pemilik. Akun baru dibuat oleh admin, tidak bisa mendaftar sendiri di sini.</p>
+    <p id="masuk-ket">Masuk dengan email dan password akun pemilik. Akun baru dibuat oleh admin, tidak bisa mendaftar sendiri di sini.</p>
+    <div id="google" class="google" hidden>
+      <button id="google-masuk" type="button" class="tombol"><span>Lanjutkan dengan Google</span></button>
+      <p id="google-ket" class="catatan">Untuk pemilik, di HP atau laptop sendiri.</p>
+      <p class="atau" aria-hidden="true"><span>atau</span></p>
+    </div>
     <form id="form-masuk">
       <label>Email <input id="email" type="email" autocomplete="username" required></label>
       <label>Password <input id="sandi" type="password" autocomplete="current-password" minlength="8" required></label>
@@ -390,7 +395,8 @@
 <script src="../bersama/pegas.js" defer></script>
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="app.js?v=28"></script>
+<script src="google.js?v=1"></script>
+<script src="app.js?v=29"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
 <script src="isi.js?v=7"></script>
 <script src="tamu.js?v=8"></script>

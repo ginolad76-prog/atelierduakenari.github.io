@@ -313,6 +313,19 @@ class Supabase:
         return {x["r2_key"]: {"nama": x.get("guest_name"), "detik": x.get("durasi") or x.get("duration"), "foto": x.get("photo_r2_key"),
                             "jauh": x.get("sumber") == "jauh"} for x in r}
 
+    def waktu_foto(self, event_id):
+        """r2_key -> jam foto: saat dijepret (booth) atau saat masuk (Digicam). Dibaca per 1000 baris (batas Supabase)."""
+        waktu = {}
+        for tabel, kolom in (("booth_photos", "taken_at"), ("digicam_photos", "created_at")):
+            mulai = 0
+            while True:
+                r = self._req("GET", f"/rest/v1/{tabel}?event_id=eq.{event_id}&select=r2_key,{kolom}&order=id&limit=1000&offset={mulai}", boleh_gagal=True) or []
+                waktu.update({x["r2_key"]: x[kolom] for x in r if x.get(kolom)})
+                if len(r) < 1000:
+                    break
+                mulai += 1000
+        return waktu
+
     def serahan(self, event_id):
         r = self._req("GET", f"/rest/v1/deliveries?event_id=eq.{event_id}&select=*")
         return r[0] if r else None
@@ -357,6 +370,9 @@ class DBLokal:
 
     def wawancara(self, event_id):
         return self.d.get("wawancara", {})
+
+    def waktu_foto(self, event_id):
+        return self.d.get("waktu_foto", {})
 
     def jumlah_ucapan(self, event_id):
         return self.d.get("ucapan", 0)
@@ -464,6 +480,19 @@ def tema_acara(ev):
     tema["motif"] = ev.get("style")
     tema.update({k: v for k, v in ((ev.get("config") or {}).get("theme") or {}).items() if v})  # config.theme = satu sumber
     return tema
+
+
+def momen_acara(cfg):
+    """Susunan acara dengan jam mulai, untuk mengelompokkan foto: rundown (jam saja) atau schedule undangan. Tanpa jam = tidak dipakai."""
+    dasar = re.match(r"(\d{4}-\d{2}-\d{2})T[\d:]+(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$", str(cfg.get("date") or ""))
+    hasil = []
+    for r in cfg.get("rundown") or []:
+        j = re.search(r"(\d{1,2})[.:](\d{2})", str(r.get("time") or ""))
+        if r.get("title") and j and dasar:
+            hasil.append({"judul": r["title"], "mulai": f"{dasar[1]}T{int(j[1]):02d}:{j[2]}:00{dasar[2]}"})
+    if not hasil:
+        hasil = [{"judul": s["title"], "mulai": s["start"]} for s in cfg.get("schedule") or [] if s.get("title") and s.get("start")]
+    return sorted(hasil, key=lambda m: datetime.fromisoformat(m["mulai"].replace("Z", "+00:00")))
 
 
 def tanggal_indo(iso):
@@ -668,7 +697,10 @@ def siapkan(ctx, slug, musik=None, hari=None, tegak=False):
     if "guestbook" in layanan and (pdf or hal):
         manifest["guestbook"] = {**({"pdf": F(pdf)} if pdf else {}), "pages": [F(o) for o in hal]}
     if foto and "album" in layanan:
-        manifest["album"] = {"photos": [F(o) for o in foto], "count": len(foto), "folder_url": drive.url_folder(ke("Album Foto")),
+        jam = db.waktu_foto(ev["id"])
+        foto = sorted(foto, key=lambda o: (jam.get(o["key"]) is None, datetime.fromisoformat(jam[o["key"]].replace("Z", "+00:00")).timestamp() if jam.get(o["key"]) else 0))
+        momen = momen_acara(ev.get("config") or {})
+        manifest["album"] = {"photos": [{**F(o), **({"waktu": jam[o["key"]]} if jam.get(o["key"]) else {})} for o in foto], **({"momen": momen} if momen else {}), "count": len(foto), "folder_url": drive.url_folder(ke("Album Foto")),
                              **({"zip": {"id": zip_id, "size": zip_path.stat().st_size}} if zip_id else {})}
     if suara and "voice" in layanan:
         manifest["voice"] = [{"file": F(o), "guest": (info_suara.get(o["key"]) or {}).get("nama"),

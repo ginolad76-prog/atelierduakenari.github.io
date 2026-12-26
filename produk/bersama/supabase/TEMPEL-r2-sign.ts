@@ -270,11 +270,16 @@ async function bersihkan(req: Request) {
   return json({ dihapus: ok.length });
 }
 
-// Akun yang memanggil, dari token loginnya: diperiksa Supabase Auth dulu, lalu wajib sudah memasukkan kode 6 angka (aal2). Selain itu null.
+// Akun yang memanggil, dari token loginnya: diperiksa Supabase Auth dulu, lalu wajib sudah memasukkan kode 6 angka (aal2)
+// atau diakui database sebagai sesi pemilik (masuk lewat Google). Selain itu null.
 async function akunMasuk(req: Request) {
   const izin = req.headers.get('authorization') || '';
   const who = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: req.headers.get('apikey') || '', Authorization: izin } });
-  if (!who.ok || !sudahKode(izin)) return null;
+  if (!who.ok) return null;
+  if (!sudahKode(izin)) {
+    const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/is_pemilik`, { method: 'POST', headers: { apikey: req.headers.get('apikey') || '', Authorization: izin, ...SKEMA, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!r.ok || (await r.json()) !== true) return null;
+  }
   const { id } = await who.json();
   return /^[0-9a-f-]{36}$/.test(id || '') ? id as string : null;
 }

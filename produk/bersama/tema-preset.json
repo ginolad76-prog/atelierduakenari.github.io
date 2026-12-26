@@ -183,6 +183,44 @@
     "font_body": "Nunito",
     "motif": "kampung-pesta"
   },
+  "rumah-peranakan": {
+    "nama": "Rumah Peranakan",
+    "bg": "#FBF1DC",
+    "fg": "#4A1420",
+    "accent": "#8E1224",
+    "card": "#FFF9EC",
+    "font_display": "Marcellus",
+    "font_body": "Alegreya Sans",
+    "motif": "rumah-peranakan",
+    "bingkai": "tengah",
+    "warna": [
+      {
+        "id": "",
+        "nama": "Merah Lak",
+        "accent": "#8E1224"
+      },
+      {
+        "id": "giok",
+        "nama": "Hijau Giok",
+        "accent": "#14625A"
+      },
+      {
+        "id": "peony",
+        "nama": "Merah Peony",
+        "accent": "#A82450"
+      },
+      {
+        "id": "biru",
+        "nama": "Biru Porselen",
+        "accent": "#23508C"
+      },
+      {
+        "id": "kayu",
+        "nama": "Kayu Tua",
+        "accent": "#6B3A1C"
+      }
+    ]
+  },
   "bugis": {
     "nama": "Bugis Makassar",
     "bg": "#F3E7CF",

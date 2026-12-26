@@ -71,6 +71,7 @@
     if (!C.SUPABASE_URL) { $('#status').textContent = 'Supabase belum disambungkan (undangan-digital/config.js kosong).'; return; }
     const h = new URLSearchParams(location.hash.slice(1)); // older e-mail login links put the session in the address
     if (h.get('access_token')) { simpanSesi({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: h.get('expires_in') }); history.replaceState(null, '', location.pathname + '#beranda'); }
+    if (window.DK_GOOGLE?.hasil) await dariGoogle(DK_GOOGLE.hasil);
     sesi = bacaLokal(SESI, null);
     if (!sesi) { try { const t = sessionStorage.getItem('dk-owner'); if (t) sesi = { access_token: t, exp: Date.now() + 3600e3 }; } catch {} }
     if (!sesi) return tampil('#v-masuk');
@@ -106,9 +107,24 @@
     if (!r.ok) throw Object.assign(new Error(j.msg || `HTTP ${r.status}`), { status: r.status, kode: j.error_code });
     return j;
   }
+  // ---------- Google. Sesinya tetap tertulis aal1, jadi server (kk_sesi_catat / kk_peran_saya, schema public) yang memutuskan kuat atau tidak. ----------
+  const lewatGoogle = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).amr.some((a) => (a.method || a) === 'oauth'); } catch { return false; } };
+  const umum = (fn) => api(`/rest/v1/rpc/${fn}`, { method: 'POST', body: '{}', headers: { 'Accept-Profile': 'public', 'Content-Profile': 'public' } });
+  async function dariGoogle(h) {
+    DK_GOOGLE.hasil = null;
+    const pesan = $('#pesan-masuk');
+    if (h.galat) { pesan.textContent = h.galat; return; }
+    const r = await fetch(`${C.SUPABASE_URL}/auth/v1/token?grant_type=id_token`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: 'google', id_token: h.token, nonce: h.nonce }) }).catch(() => null);
+    const j = r?.ok ? await r.json().catch(() => ({})) : {};
+    if (!j.access_token) { pesan.textContent = 'Masuk dengan Google belum berhasil. Coba lagi, atau pakai password.'; return; }
+    simpanSesi(j);
+    await umum('kk_sesi_catat').catch(() => {}); // gagal atau belum dikenal = sesi tetap biasa, jadi kode 6 angka diminta
+  }
   // null = boleh lanjut; daftar authenticator (kosong = harus memasang dulu) = minta kode
   async function perluKode() {
-    if (kuat(await token())) return null;
+    const t = await token();
+    if (kuat(t)) return null;
+    if (lewatGoogle(t) && await umum('kk_peran_saya').then((r) => [].concat(r)[0]?.mfa === true, () => false)) return null;
     const semua = ((await gotrue('user')).factors || []).filter((f) => f.factor_type === 'totp');
     const siap = semua.filter((f) => f.status === 'verified');
     if (siap.length) return siap;
@@ -142,6 +158,7 @@
         }
         if (!j) throw galat;
         simpanSesi(j);
+        if (lewatGoogle(j.access_token)) await umum('kk_sesi_catat').catch(() => {}); // sekali kode, akun Google ini terkunci untuk berikutnya
         location.reload(); // sama seperti sesudah password: dasbor dimulai bersih dengan sesi baru
       } catch (err) {
         pesan.textContent = err.status === 429 ? 'Terlalu sering mencoba. Tunggu 1 menit, lalu coba lagi.'
@@ -777,6 +794,16 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   // ---------- Masuk / daftar ----------
   // "Daftar" first asks r2-sign to create the FIRST owner without a confirmation e-mail (Supabase's free mailer only
   // reaches team addresses); with an older r2-sign, or for later accounts, it falls back to normal sign-up.
+  if (window.DK_GOOGLE && C.GOOGLE_CLIENT_ID) {
+    const tombol = $('#google-masuk');
+    $('#google').hidden = false; $('#masuk-ket').textContent = 'Pilih cara masuk. Akun baru hanya dibuat oleh admin.'; tombol.insertAdjacentHTML('afterbegin', DK_GOOGLE.LOGO);
+    if (DK_GOOGLE.dalamAplikasi()) { tombol.hidden = true; $('#google-ket').textContent = 'Untuk masuk dengan Google, buka menu ⋯ lalu pilih Buka di browser.'; }
+    tombol.onclick = async () => {
+      tombol.disabled = true; $('#pesan-masuk').textContent = 'Membuka Google…';
+      try { await DK_GOOGLE.mulai(C.GOOGLE_CLIENT_ID); } catch { $('#pesan-masuk').textContent = 'Google belum bisa dibuka. Coba lagi, atau pakai password.'; tombol.disabled = false; }
+    };
+    addEventListener('pageshow', () => { tombol.disabled = false; }); // kembali dari Google dengan tombol Back
+  }
   $('#form-masuk').onsubmit = async (e) => {
     e.preventDefault();
     const daftar = e.submitter?.value === 'daftar', pesan = $('#pesan-masuk');

@@ -18,7 +18,7 @@
   const kurangiGerak = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // HP murah / Hemat Data: hiasan tetap tampil, tanpa goyang & mekar
   if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || navigator.connection?.saveData) document.documentElement.classList.add('ringan');
-  function fail(judul, ket, ulang) { window.DK_GAGAL($('#state'), { judul, ket, ulang, wa: 'Halo Dua Kenari, tautan kenangan kami tidak bisa dibuka.' }); show($('#state')); }
+  function fail(judul, ket, ulang) { window.DK_GAGAL($('#state'), { taman: true, judul, ket, ulang, wa: 'Halo Dua Kenari, tautan kenangan kami tidak bisa dibuka.' }); show($('#state')); }
 
   // ---------- data ----------
   async function rpc(name, args) {
@@ -127,14 +127,14 @@
     applyTheme(ev.theme, ev.style);
     document.documentElement.classList.toggle('tanpa-kredit', ev.kredit === false);
     show($('#gate'), false); show($('#state'), false); show($('#isi'));
-    $('#h-names').textContent = names(ev);
+    $('#h-names').innerHTML = (ev.names || []).map((n, i) => `${i ? ' <i>&amp;</i> ' : ''}<span>${esc(n)}</span>`).join('');
     document.title = `Kenangan ${names(ev)}`;
     if (ev.date) {
       const d = new Date(ev.date);
       $('#h-date').textContent = (ev.label ? `${ev.label.replace(/^undangan\s+/i, '')} · ` : '') + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ev.timezone || 'Asia/Makassar' });
     }
     const coverPhoto = m.album?.cover || m.album?.photos?.[0];
-    if (coverPhoto) { $('#h-photo-box').replaceChildren(Object.assign(new Image(), { src: thumbUrl(coverPhoto, 900), alt: 'Foto kenangan' })); show($('#h-photo-box')); }
+    if (coverPhoto) { $('#h-photo-box').replaceChildren(Object.assign(new Image(), { src: thumbUrl(coverPhoto, 900), alt: 'Foto kenangan' })); show($('#h-photo-box')); $('.hero').classList.add('penuh'); pasNama(); }
     const chips = [], beli = layananDibeli(ev.paket), boleh = (k) => !beli || beli.has(k);
     const add = (id, label) => { show($(`#${id}`)); chips.push(`<a href="#${id}">${label}</a>`); };
     if (boleh('film') && m.film?.file) { add('film', 'Film ucapan'); renderFilm(m.film); }
@@ -148,6 +148,7 @@
     renderUlang(ev);
     renderUlasan();
     chips.push('<a href="#thanks">Kartu terima kasih</a>');
+    if (!$('#momen').hidden) chips.unshift('<a href="#momen">Hari itu</a>');
     $('#chips').innerHTML = chips.join('');
     renderDrive(res);
     $('#surat-sapa').textContent = `Untuk ${names(ev) || 'kalian berdua'},`;
@@ -155,6 +156,14 @@
     $('#isi').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
+
+  // Nama sebesar mungkin tanpa keluar layar (nama panjang mengecil sendiri).
+  function pasNama() {
+    const h = $('#h-names'); h.style.fontSize = '';
+    const muat = h.clientWidth, isi = Math.max(...[...h.querySelectorAll('span')].map((s) => s.offsetWidth), 1);
+    if (isi > muat) h.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(h).fontSize) * muat / isi)}px`;
+  }
+  addEventListener('resize', pasNama); document.fonts?.ready.then(pasNama);
 
   function renderFilm(f) {
     const box = $('#film-box');
@@ -208,7 +217,35 @@
     }
     morePhotos();
     updateFav();
-    $('#grid').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openLb(+b.dataset.i); });
+    renderMomen(al.momen || []);
+    for (const w of ['#grid', '#momen-isi']) $(w).addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openLb(+b.dataset.i); });
+  }
+  // Tiap foto masuk kegiatan terakhir yang sudah mulai saat foto itu diambil. Foto yang dikirim lama sesudah acara hanya ada di album.
+  function renderMomen(momen) {
+    const tz = data.event.timezone || 'Asia/Makassar', jam = (t) => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(t).replace(':', '.');
+    const m = momen.map((x) => ({ judul: x.judul, t: Date.parse(x.mulai), foto: [] })).filter((x) => x.judul && x.t).sort((a, b) => a.t - b.t);
+    if (!m.length) return;
+    const awal = { judul: 'Sebelum acara', t: 0, foto: [] };
+    photos.forEach((p, i) => {
+      const t = Date.parse(p.waktu); if (!t || t < m[0].t - 12 * 36e5 || t > m[m.length - 1].t + 14 * 36e5) return;
+      const k = m.filter((x) => x.t <= t).pop() || awal; if (k === awal && !awal.t) awal.t = t;
+      k.foto.push(i);
+    });
+    const ada = [awal, ...m].filter((x) => x.foto.length);
+    if (!ada.length) return;
+    $('#momen-isi').innerHTML = ada.map((x) => {
+      const besar = x.foto[Math.floor(x.foto.length / 2)], kecil = x.foto.filter((i) => i !== besar).slice(0, 6), sisa = x.foto.length - 1 - kecil.length;
+      const tombol = (i, w, isi = '') => `<button type="button" data-i="${i}" aria-label="${esc(x.judul)}, lihat foto ${i + 1}">${`<img src="${esc(thumbUrl(photos[i], w))}" alt="" loading="lazy">`}${isi}</button>`;
+      return `<article class="mo"><div class="mo-besar">${tombol(besar, 1200)}<div class="mo-teks"><time>${jam(x.t)}</time><h3>${esc(x.judul)}</h3></div></div>${kecil.length ? `<ul class="mo-kecil n${Math.min(kecil.length, 6)}">${kecil.map((i, k) =>
+        `<li>${tombol(i, 600, sisa > 0 && k === kecil.length - 1 ? `<b>+${sisa}</b>` : '')}</li>`).join('')}</ul>` : ''}</article>`;
+    }).join('');
+    // strip booth dan foto memanjang ditampilkan utuh, tidak dipotong
+    $('#momen-isi').querySelectorAll('.mo-besar img').forEach((g) => { const f = () => { const r = g.naturalWidth / g.naturalHeight; g.classList.toggle('utuh', r < 0.55 || r > 2); }; g.complete && g.naturalWidth ? f() : g.addEventListener('load', f, { once: true }); });
+    show($('#momen'));
+    $('#album-info').textContent += ', semuanya ada di sini';
+    if (!('IntersectionObserver' in window) || kurangiGerak() || document.documentElement.classList.contains('ringan')) return;
+    const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('buka'); io.unobserve(e.target); } }), { threshold: 0.2 });
+    $('#momen').classList.add('js-tirai'); document.querySelectorAll('.mo-besar').forEach((e) => io.observe(e));
   }
   function morePhotos() {
     const html = photos.slice(shown, shown + PAGE).map((p, k) =>

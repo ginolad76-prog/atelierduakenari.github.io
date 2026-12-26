@@ -304,3 +304,62 @@ body{min-height:100vh;min-height:100dvh}
 .surat-mawar .mawar{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
 html{touch-action:manipulation}
 dialog{overscroll-behavior:contain}
+
+/* ---------- 27 Des: galeri bercerita. Foto utama memenuhi layar pertama, nama sangat besar, lalu foto per kegiatan dengan jamnya ---------- */
+.hero.penuh{padding:0 0 32px;min-height:0;gap:0;align-content:start;justify-items:stretch}
+.hero.penuh .hero-lengkung,.hero.penuh .hero-judul{grid-area:1/1}
+.hero.penuh .hero-lengkung{margin:0;height:92vh;height:92svh;min-height:460px;overflow:hidden}
+.hero.penuh .hero-photo{width:100%;height:100%;aspect-ratio:auto;border-radius:0;outline:0;border:0;margin:0;transform:none;box-shadow:none}
+.hero.penuh .hero-photo img{object-position:50% 28%}
+.hero.penuh .hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,rgba(20,10,10,.32) 62%,rgba(20,10,10,.82))}
+.hero.penuh .mawar{display:none}
+.hero.penuh .hero-judul{align-self:end;position:relative;padding:0 20px 30px;color:#fff;text-align:left;min-width:0}
+.hero.penuh .hero-names{font-size:min(25vw,13svh);line-height:.92;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(20,10,10,.35);color:#fff}
+.hero.penuh .hero-names span{display:inline-block;white-space:nowrap}
+.hero-names i{font-size:.5em;font-style:italic;opacity:.9}
+.hero.penuh .hero-names i{display:block;line-height:.9;margin:.06em 0}
+.hero.penuh .hero-date{margin-top:18px;color:#fff;letter-spacing:.02em;text-transform:none;font-size:17px}
+.hero.penuh .stats{margin-top:4px;color:rgba(255,255,255,.88);font-size:15px}
+.hero.penuh .hero-lead{justify-self:center;margin-top:34px;padding:0 20px;font-size:18px;max-width:36ch}
+.hero.penuh .chips{justify-self:center;padding-inline:16px}
+@media (min-aspect-ratio:1/1) and (min-width:700px){
+  .hero.penuh .hero-lengkung{margin-left:46%;height:100vh;height:100svh}
+  .hero.penuh .hero-photo::after{display:none}
+  .hero.penuh .hero-judul{align-self:center;width:46%;padding:0 3vw 0 5vw;color:var(--fg)}
+  .hero.penuh .hero-names{font-size:min(11.5vw,25svh);color:var(--accent);text-shadow:none}
+  .hero.penuh .hero-date{color:var(--fg)}.hero.penuh .stats{color:var(--muted)}
+}
+.momen{padding:72px 0 40px}
+.momen h2{text-align:center;padding:0 20px;margin-bottom:34px}
+.mo{max-width:1180px;margin:0 auto 14px}
+.mo button{display:block;width:100%;height:100%;padding:0;border:0;background:var(--soft);cursor:zoom-in;overflow:hidden;position:relative}
+.mo img{width:100%;height:100%;object-fit:cover;display:block}
+.mo-besar{position:relative;height:min(118vw,86svh);overflow:hidden}
+.mo-besar img{object-position:50% 30%}
+.mo-besar img.utuh{object-fit:contain;background:var(--card)}
+.mo-besar button::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 52%,rgba(20,10,10,.74))}
+.mo-teks{position:absolute;left:20px;right:20px;bottom:20px;color:#fff;pointer-events:none;text-align:left}
+.mo-teks time{display:block;font:400 clamp(46px,14vw,92px)/.95 var(--font-display);font-variant-numeric:lining-nums tabular-nums}
+.mo-teks h3{margin:6px 0 0;font:500 clamp(19px,5vw,26px)/1.25 var(--font-body);color:#fff;text-wrap:balance}
+.mo-kecil{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;grid-template-columns:repeat(3,1fr)}
+.mo-kecil li{aspect-ratio:4/5;min-width:0}
+.mo-kecil.n1{grid-template-columns:1fr}.mo-kecil.n1 li{aspect-ratio:3/2}
+.mo-kecil.n2,.mo-kecil.n4{grid-template-columns:repeat(2,1fr)}
+.mo-kecil.n5 li:nth-child(-n+2){aspect-ratio:1}.mo-kecil.n5{grid-template-columns:repeat(6,1fr)}.mo-kecil.n5 li{grid-column:span 2}.mo-kecil.n5 li:nth-child(-n+2){grid-column:span 3}
+.mo-kecil b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,10,10,.55);color:#fff;font:400 30px/1 var(--font-display)}
+.mo button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+@media (min-width:900px){
+  .mo{display:grid;grid-template-columns:1.25fr 1fr;gap:6px;padding:0 24px;margin-bottom:28px;height:min(82svh,760px)}
+  .mo:nth-child(even){grid-template-columns:1fr 1.25fr}.mo:nth-child(even) .mo-besar{order:2}
+  .mo:not(:has(.mo-kecil)){grid-template-columns:1fr}
+  .mo-besar{height:auto}.mo-kecil{margin:0;gap:6px;grid-auto-rows:minmax(0,1fr);min-height:0}.mo-kecil li,.mo-kecil.n1 li,.mo-kecil.n5 li:nth-child(n){aspect-ratio:auto;min-height:0}
+  .mo-kecil.n3,.mo-kecil.n6{grid-template-columns:1fr 1fr}.mo-kecil.n2{grid-template-columns:1fr}.mo-kecil.n3 li:first-child{grid-column:span 2}
+}
+/* tirai: foto besar terbuka dari tengah sekali saja, saat terlihat */
+@media (prefers-reduced-motion:no-preference){
+  html:not(.ringan) .hero.penuh .hero-lengkung{animation:tirai 1.2s cubic-bezier(.7,0,.2,1) both}
+  @keyframes tirai{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+  .js-tirai .mo-besar>*{clip-path:inset(0 0 0 100%)} /* anaknya, bukan bingkainya: bingkai yang tertutup habis tidak pernah dianggap terlihat */
+  .js-tirai .mo-besar.buka>*{clip-path:inset(0);transition:clip-path 1s cubic-bezier(.7,0,.2,1)}
+}
+[data-motif=pixel] .mo-teks h3,[data-motif=pixel] .hero-names{letter-spacing:0}

@@ -1,0 +1,252 @@
+{
+  "is_sample": true,
+  "style": "rumah-peranakan",
+  "label": "Pernikahan",
+  "names": [
+    "Laras",
+    "Bima"
+  ],
+  "parents": "Putri dari Bapak Hendra Wijaya & Ibu Lanny\nPutra dari Bapak Surya Gunawan & Ibu Meilan",
+  "date": "2027-02-14T10:00:00+08:00",
+  "timezone": "Asia/Makassar",
+  "tz_label": "WITA",
+  "quote": {
+    "text": "Seia sekata dalam suka dan duka, rukun sampai rambut memutih bersama.",
+    "source": "Doa kedua keluarga"
+  },
+  "schedule": [
+    {
+      "title": "Upacara Minum Teh",
+      "groups": [
+        "keluarga"
+      ],
+      "start": "2027-02-14T08:00:00+08:00",
+      "end": "2027-02-14T09:30:00+08:00",
+      "place": "Rumah keluarga Bapak Hendra Wijaya, Samarinda",
+      "maps_query": "Samarinda",
+      "notes": "Untuk keluarga kedua mempelai."
+    },
+    {
+      "title": "Resepsi",
+      "start": "2027-02-14T10:00:00+08:00",
+      "end": "2027-02-14T13:00:00+08:00",
+      "place": "Balai Pertemuan Melati, Samarinda",
+      "maps_query": "Samarinda",
+      "notes": "Parkir di halaman depan."
+    }
+  ],
+  "theme": {
+    "bg": "#FBF1DC",
+    "fg": "#4A1420",
+    "accent": "#8E1224",
+    "card": "#FFF9EC",
+    "font_display": "Marcellus",
+    "font_body": "Alegreya Sans",
+    "motif": "rumah-peranakan"
+  },
+  "photos": {
+    "cover": {
+      "src": "../events/foto-contoh/peranakan-berdua.jpg",
+      "alt": "Foto contoh: pasangan pengantin duduk berdua",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 30%"
+    },
+    "hero": {
+      "src": "../events/foto-contoh/peranakan-berdua.jpg",
+      "alt": "Foto contoh: pasangan pengantin duduk berdua",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 30%"
+    }
+  },
+  "couple": [
+    {
+      "full_name": "Laras Wijaya",
+      "parents": "Putri pertama Bapak Hendra Wijaya & Ibu Lanny",
+      "photo": {
+        "src": "../events/foto-contoh/peranakan-wanita.jpg",
+        "alt": "Foto contoh: potret pengantin wanita",
+        "w": 900,
+        "h": 1200,
+        "pos": "50% 30%"
+      },
+      "instagram": "contoh.laras"
+    },
+    {
+      "full_name": "Bima Gunawan",
+      "parents": "Putra kedua Bapak Surya Gunawan & Ibu Meilan",
+      "photo": {
+        "src": "../events/foto-contoh/peranakan-pria.jpg",
+        "alt": "Foto contoh: potret pengantin pria",
+        "w": 900,
+        "h": 1200,
+        "pos": "50% 30%"
+      },
+      "instagram": "contoh.bima"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "../events/foto-contoh/peranakan-berdua.jpg",
+      "alt": "Foto contoh: pasangan pengantin duduk berdua",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 14%"
+    },
+    {
+      "src": "../events/foto-contoh/peranakan-angpao.jpg",
+      "alt": "Foto contoh: pengantin wanita menebar angpao",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "../events/foto-contoh/peranakan-sepatu.jpg",
+      "alt": "Foto contoh: pengantin pria memasangkan sepatu merah",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    },
+    {
+      "src": "../events/foto-contoh/peranakan-teman.jpg",
+      "alt": "Foto contoh: pengantin pria dan dua temannya memegang angpao",
+      "w": 1080,
+      "h": 1440,
+      "pos": "50% 40%"
+    }
+  ],
+  "story": [
+    {
+      "date": "2021",
+      "title": "Salah meja",
+      "text": "Bima duduk di meja yang salah di pesta sepupunya. Laras yang menunjukkan kursinya, lalu mereka mengobrol sampai lampu gedung dimatikan.",
+      "photo": {
+        "src": "../events/foto-contoh/peranakan-teman.jpg",
+        "alt": "Foto contoh: pengantin pria dan dua temannya memegang angpao",
+        "w": 1080,
+        "h": 1440,
+        "pos": "50% 40%"
+      }
+    },
+    {
+      "date": "2024",
+      "title": "Belajar kue lapis",
+      "text": "Bima belajar membuat kue lapis dari nenek Laras. Tiga loyang pertama gosong, yang keempat habis sore itu juga.",
+      "photo": {
+        "src": "../events/foto-contoh/peranakan-kartu.jpg",
+        "alt": "Foto contoh: pasangan memegang kartu merah",
+        "w": 1080,
+        "h": 1440,
+        "pos": "50% 40%"
+      }
+    },
+    {
+      "date": "2026",
+      "title": "Lamaran",
+      "text": "Keluarga Bima datang membawa dua belas baki. Laras menjawab iya sebelum pertanyaannya selesai.",
+      "photo": {
+        "src": "../events/foto-contoh/peranakan-sepatu.jpg",
+        "alt": "Foto contoh: pengantin pria memasangkan sepatu merah",
+        "w": 1080,
+        "h": 1440,
+        "pos": "50% 40%"
+      }
+    }
+  ],
+  "gift": [
+    {
+      "bank": "Bank Contoh",
+      "holder": "Laras Wijaya",
+      "number": "0000 3333 4444"
+    }
+  ],
+  "gift_address": {
+    "name": "Laras Wijaya",
+    "phone": "0812-0000-0000",
+    "address": "Jl. Contoh Kenari No. 12, Samarinda 75119"
+  },
+  "qris": {
+    "src": "../events/foto-contoh/qris-contoh.svg",
+    "alt": "Contoh kode QRIS (bukan kode pembayaran asli)"
+  },
+  "paket": {
+    "undangan-digital": {
+      "pilihan": "personal"
+    },
+    "telepon-pesan-suara": {
+      "pilihan": "satu",
+      "tambahan": [
+        "pesan-jauh"
+      ]
+    }
+  },
+  "city": "Samarinda",
+  "rundown": [
+    {
+      "time": "08.00",
+      "title": "Upacara minum teh",
+      "groups": [
+        "keluarga"
+      ]
+    },
+    {
+      "time": "09.30",
+      "title": "Foto keluarga",
+      "groups": [
+        "keluarga"
+      ]
+    },
+    {
+      "time": "10.00",
+      "title": "Resepsi dibuka"
+    },
+    {
+      "time": "11.30",
+      "title": "Lempar buket"
+    }
+  ],
+  "dress_code": {
+    "text": "Merah, merah muda, hijau giok, atau krem.",
+    "colors": [
+      "#8E1224",
+      "#E79AA8",
+      "#175850",
+      "#F4E6C9"
+    ]
+  },
+  "rules": [
+    "Mohon hadir 15 menit sebelum acara dimulai.",
+    "Tunjukkan kode QR undangan di meja penerima tamu."
+  ],
+  "turut": [
+    "Keluarga Besar Bapak Hendra Wijaya",
+    "Keluarga Besar Bapak Surya Gunawan"
+  ],
+  "demo_guests": {
+    "k7x2": {
+      "name": "Ibu Ratna & Keluarga",
+      "grp": "keluarga"
+    },
+    "d4mz": {
+      "name": "Dimas & Pasangan",
+      "grp": "teman",
+      "max": 2
+    }
+  },
+  "demo_wishes": [
+    {
+      "name": "Dimas & Ayu",
+      "text": "Selamat, Laras dan Bima! Kami tunggu kue lapisnya di resepsi.",
+      "attend": "yes",
+      "likes": 5,
+      "reply": "Siap, sudah dipesan empat loyang!"
+    },
+    {
+      "name": "Tante Mei",
+      "text": "Rukun terus sampai tua, ya. Tante bangga sekali sama kalian berdua.",
+      "attend": "yes",
+      "likes": 3
+    }
+  ]
+}

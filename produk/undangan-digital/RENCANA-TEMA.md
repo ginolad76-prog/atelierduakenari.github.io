@@ -14,6 +14,7 @@ Tiap tema wajib punya **satu gagasan**, **satu pembuka yang hanya dimiliki tema 
 | 4 | Banjar | adat | Pasar terapung, sungai kehidupan | Jukung membelah air | Cetakan Sungai Barito/Martapura abad ke-19 | perlu lukisan |
 | 5 | Kutai & Dayak | adat | Mahakam dan hutan | Daun hutan tersibak | Cetakan Mahakam (Bock, 1881) | perlu lukisan |
 | 6 | Peranakan Tionghoa | adat | Seribu Tahun Bersama (百年好合) | Pintu lak merah berpanel peony, 囍 emas terbelah | Peony antik, bebek mandarin, kuau emas, Pecinan Batavia, rumah Tionghoa vektor | selesai 2 Des 2026 (template tema adat) |
+| 6b | Tionghoa: Rumah Peranakan | adat | Bertamu ke rumah Peranakan, dari pintu merah sampai taman belakang | Nama di papan lak, pintu 囍 terbuka, kamera berjalan masuk tanpa potongan | Model 3D sendiri, peony dan mawar domain publik | pratinjau 26 Des 2026, menunggu oke pemilik |
 | 7 | Islami | adat/agama | Cahaya di serambi | Lengkung mihrab menyala | Ornamen geometris dan kaligrafi domain publik | perlu lukisan |
 | 8 | Taman Cat Air | seni | Kebun botani | Halaman buku botani terbuka | Pelat botani 1800-an | perlu lukisan |
 | 9 | Surat & Perangko | seni | Surat cinta lewat pos | Amplop disobek, cap pos | Perangko dan kartu pos lama | sampul khas ada |

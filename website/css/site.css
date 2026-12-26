@@ -90,7 +90,7 @@ p{margin:0}
 /* undangan */
 .inv{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin:0 -16px 30px;padding-inline:16px;scrollbar-width:none}
 .inv::-webkit-scrollbar{display:none}
-.ic{scroll-snap-align:start;text-decoration:none;display:grid;gap:6px}
+.ic{scroll-snap-align:start;text-decoration:none;display:grid;gap:6px;align-content:start}
 .ic img{border-radius:18px;aspect-ratio:9/16;object-fit:cover;width:100%;background:var(--m2);outline:1px solid rgba(210,169,85,.35);outline-offset:-1px;transition:transform .3s}
 .ic:hover img{transform:translateY(-4px)}
 .ic b{font-family:var(--fd);font-weight:400;font-size:24px;margin-top:10px}

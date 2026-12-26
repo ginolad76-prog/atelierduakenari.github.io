@@ -364,10 +364,14 @@ dialog h3 { margin: 22px 0 8px; font: 600 15px var(--tema-huruf-teks); letter-sp
 .izin-batas { opacity: 1; }
 
 /* ---------- poles 22 Des 2026: mawar antik, layar terima kasih, iPad mendatar, mode ringan ---------- */
-/* Dua kepala mawar Redouté di sudut pelat (bunga saja, tanpa daun). Diam di perangkat lemah dan saat kurangi gerakan. */
-.plate > .mawar { position: absolute; z-index: 0; pointer-events: none; height: auto; width: clamp(64px, 9vw, 116px); }
-.mawar-a { top: 10px; left: 10px; transform-origin: 20% 20%; rotate: -10deg; }
-.mawar-b { bottom: 10px; right: 10px; transform-origin: 80% 80%; rotate: 8deg; }
+/* Rangkaian mawar Redouté tumbuh dari dua sudut pelat. Diam di perangkat lemah dan saat kurangi gerakan. */
+.plate > .mawar { position: absolute; z-index: 0; pointer-events: none; height: auto; width: clamp(104px, 17vw, 210px); }
+.mawar-a { top: 0; left: 0; transform-origin: 0 0; border-top-left-radius: 26px; }
+/* layar kecil: bunga hanya di layar yang isinya sedikit, supaya tidak di belakang tulisan dan tombol */
+@media (max-width: 600px), (max-height: 620px) { .plate:not(:has(> :is([data-screen="idle"], [data-screen="loading"], [data-screen="error"], [data-screen="off"]):not([hidden]))) > .mawar { opacity: 0; visibility: hidden; } }
+.mawar-b { bottom: 0; right: 0; transform-origin: 50% 50%; rotate: 180deg; border-top-left-radius: 26px; }
+/* iPad rebah: langkah dan tombol memenuhi bagian bawah, jadi kedua rangkaian menggantung di atas */
+@media (orientation: landscape) and (max-height: 900px) { .plate > .mawar { width: clamp(104px, 13vw, 156px); } .mawar-b { bottom: auto; top: 0; rotate: 90deg; } }
 .plate > :not(.mawar) { z-index: 1; }
 [data-motif="pixel"] .plate > .mawar { display: none; } /* gaya pixel: gambar kode, bukan lukisan */
 /* Terima kasih: tiga kepala mawar mekar sekali, lalu diam */
@@ -382,7 +386,7 @@ dialog h3 { margin: 22px 0 8px; font: 600 15px var(--tema-huruf-teks); letter-sp
      di tablet tersendat (uji-angkat gagal 5/8 kali; tanpa gerak 4/4 lolos, 23 Des). Saat merekam mawar diam. */
   .plate:has(> [data-screen="idle"]:not([hidden])) > .mawar { animation: mawar-goyang 2.4s ease-in-out 2 alternate; }
   .plate:has(> [data-screen="idle"]:not([hidden])) > .mawar-b { animation-delay: .4s; }
-  @keyframes mawar-goyang { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+  @keyframes mawar-goyang { 0%, 100% { transform: none; } 50% { transform: scale(1.025); } }
   [data-screen="saved"]:not([hidden]) .mekar img { animation: mekar .9s cubic-bezier(.2, .8, .2, 1) both; }
   [data-screen="saved"]:not([hidden]) .mekar img:nth-child(2) { animation-delay: .12s; }
   [data-screen="saved"]:not([hidden]) .mekar img:last-child { animation-delay: .24s; }

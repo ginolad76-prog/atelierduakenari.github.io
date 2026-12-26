@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=11">
-<link rel="stylesheet" href="../bersama/gagal.css">
-<script src="../bersama/gagal.js"></script>
+<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="../bersama/gagal.css?v=2">
+<script src="../bersama/gagal.js?v=2"></script>
 <link rel="stylesheet" href="../bersama/sentuh.css">
 <script src="../bersama/sentuh.js" defer></script>
 <script src="../bersama/bunyi.js" defer></script>
@@ -62,12 +62,20 @@
       <img class="mawar mawar-hero-a" src="../undangan-digital/hiasan/kepala-jambon.webp" alt="" width="180" height="126" decoding="async">
       <img class="mawar mawar-hero-b" src="../undangan-digital/hiasan/kepala-putih.webp" alt="" width="180" height="132" decoding="async">
     </div>
-    <h1 class="hero-names" id="h-names"></h1>
-    <p class="hero-date" id="h-date"></p>
-    <p class="stats" id="h-stats" hidden></p>
+    <div class="hero-judul">
+      <h1 class="hero-names" id="h-names"></h1>
+      <p class="hero-date" id="h-date"></p>
+      <p class="stats" id="h-stats" hidden></p>
+    </div>
     <p class="hero-lead">Doa, tawa, dan pelukan dari orang-orang tersayang di hari itu kami simpan di sini, supaya bisa kalian buka lagi kapan saja.</p>
     <nav class="chips" id="chips" aria-label="Isi halaman"></nav>
   </header>
+
+  <!-- foto dikelompokkan menurut jam jepret dan susunan acara; tersembunyi bila fotonya tidak punya jam -->
+  <section id="momen" class="momen" hidden aria-labelledby="t-momen">
+    <h2 id="t-momen">Hari itu, dari awal</h2>
+    <div id="momen-isi"></div>
+  </section>
 
   <section id="film" class="sec" hidden aria-labelledby="t-film">
     <h2 id="t-film">Film ucapan</h2>
@@ -217,6 +225,6 @@
 
 <script src="../undangan-digital/config.js"></script>
 <script src="../bersama/tema.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
