@@ -106,7 +106,7 @@
     "font_display": "EB Garamond",
     "font_body": "Alegreya Sans",
     "motif": "serambi-malam",
-    "bingkai": "bingkai",
+    "bingkai": "data:image/webp;base64,UklGRkQEAABXRUJQVlA4IDgEAAAwFACdASo8AGsAPt1oq1CopiOiqTQJmRAbiUAYR4as/Fc/LW0x7SAi1atcg0uZaAvpB6Dfwy81QpdhZeAJbYB9K9Ad7f0Qh+sW3ZF3fe8d8d8KwurMBah2ebIGm+H4QLIrrmU7zQ3d5GXYuhem056VT826bIVyURrflnm1DrdEZrgvP/qHzIhx94jSNTk5ubl6C5gPfz6R6t8Jy6lff1aEYPQAUlR3r6oKhAD+2tBm/1gJOk4ja7OdfYgmJOCo8p17BaEViKoTIpf1e77gA1VKeq3Hl86PJ5lefhYjT8/iWil/cu01GO5MS+n4DwP06P9VUUykudepQ5HtIIgEqp/DQeysfgZIsacXnJRLYydiQ0vSuvz3fEDQ1Xd/Shk9z50kRb6Vj2nYD9ziKuR9OQbXLLirtgY7+K8EFK1NoHtoeJZhn8z13KkSdBtcjFKyTqMMJfIA5uJUruuPs2B/JXS8PojLKWBS46qcjFQGiSXpBIeECwJBSs80Q8H0diYmuexxxpM9GYFmhHRzy/bmypFPC8lR0hdargnexW+/DIbFmTbsIGpm1vJEhM8jQbFkZxA4TxspYOjBWaTto9bTLk6rUoxdvspgZfm28yHiEsoeWgOkt5i3pVhBS1mFDIjwbip7Cu7QnTxBGqfrbOq3djqSuNTqsIn+IOEB4hchiGAYXwoF0TTsuLbZN7ysNW4yZGEPVyQ2jGFeuhxDkWLCJYX+quVNDFJQbKykGvXNtX0/HS5yOfL0iZQKoRXinq8UnmNJQ9PQ/NHCZ4QaVnuKIqtFFj1goRZF8z7Vnm8xA7Uw4OfQTEvYDl3xknAlhA0ZenvY1EmBUneQXvuOgYL/2SYxU4Ae4BF3geT4yi1zhJjd1SvkLUft08s6Cv9Op6Oz5rV80+i3Oh6KgiGYEaGcigCIEforSSZmy6IlpWleBYqZtSas1lj/2Ivn9W5RyHnzrFtVAFqggfHn1MNdamCC3+gBHLFdcEqPVyYzteUcIsHlFXQ4uJH+5mZGalu/w9EhE9WYnsnKl8o+DWva8LgfFrEKG1A7KNjCi/agU3DSOIHLzlQI/PikYi/oi5Dfmtr4qty0+4+t3vQvuGulTk1ZHWTxcVMKCQbYZbObadDVBFQNfcfAg8AJbb8Jkazu4kodWQ3nmIAXvA37Hahkog0gXzcJEno9iPgfDZZESx6Xii/lXx2zBIr75mgt95hzmoHY+DuUb7D5l5BRTS7TZiBbutkiIGq/h/7VZaRdDm94AZuo1CIT9aWgChj4KiSW0L7yeAEuvCIn/ygl1DEcRDcXfFk+UmMexlPcVaQp4J7pKHp8zeuyS66YaKypcwhE1sbcU1l1MkfaibXv9ZbQPzGvRO+17QG0hvGtccju9CC2ib5rBrg5uqK0u/CiXVHNo/1AmMZdxcMNsvQrYNdjd+Eg0oq1CNWVYn+AAAA=",
     "warna": [
       {
         "id": "",
@@ -134,6 +134,54 @@
         "accent": "#CBD8A6"
       }
     ]
+  },
+  "dermaga-senja": {
+    "nama": "Dermaga Senja",
+    "bg": "#2B1B45",
+    "fg": "#FBEBD6",
+    "accent": "#F3C67E",
+    "card": "#3A2456",
+    "font_display": "Marcellus",
+    "font_body": "Alegreya Sans",
+    "motif": "dermaga-senja",
+    "bingkai": "tengah",
+    "warna": [
+      {
+        "id": "",
+        "nama": "Emas Lampu",
+        "accent": "#F3C67E"
+      },
+      {
+        "id": "mawar",
+        "nama": "Merah Jambu",
+        "accent": "#F6BFC0"
+      },
+      {
+        "id": "gading",
+        "nama": "Gading",
+        "accent": "#F6E7CB"
+      },
+      {
+        "id": "jingga",
+        "nama": "Jingga Senja",
+        "accent": "#FFB27A"
+      },
+      {
+        "id": "lembayung",
+        "nama": "Lembayung",
+        "accent": "#D9C3F2"
+      }
+    ]
+  },
+  "kampung-pesta": {
+    "nama": "Kampung Pesta",
+    "bg": "#FFF3DF",
+    "fg": "#4A2130",
+    "accent": "#B8304F",
+    "card": "#FFFDF8",
+    "font_display": "Marcellus",
+    "font_body": "Nunito",
+    "motif": "kampung-pesta"
   },
   "bugis": {
     "nama": "Bugis Makassar",

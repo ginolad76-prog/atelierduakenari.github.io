@@ -1,4 +1,4 @@
-# Adegan pembuka website Kenari dari lapisan tema Rumah Kenari (RANCANGAN/undangan/rangkai_taman.py <png> <folder>).
+# Adegan pembuka website Kenari dari lapisan taman bebas pustaka (RANCANGAN/undangan/rangkai_taman_bebas.py <png> <folder>).
 # python adegan-web.py <folder-lapisan> <folder-keluaran>
 import sys
 import numpy as np

@@ -170,10 +170,11 @@ p{margin:0}
   .svc{grid-template-columns:1fr 1fr}
   .card.wide{grid-column:1/-1;grid-template-columns:1.2fr 1fr;align-items:center}
   .card.wide figure{height:100%;min-height:280px}
-  .inv{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0 0 34px;padding:0}
+  .inv{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible;margin:0 0 34px;padding:0}
   .moods{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-width:860px){
+  .inv{grid-template-columns:repeat(4,1fr)}
   :root{--hh:76px}
   .top{padding:0 max(24px,calc((100% - 1120px)/2))}
   .hero-in{grid-template-columns:1.1fr 1fr;padding:96px 0 120px;min-height:min(760px,calc(100svh - var(--hh) - 28px))}

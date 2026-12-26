@@ -18,18 +18,21 @@
   };
   const S = {}; for (const k in SPR) S[k] = [bake(SPR[k], false), bake(SPR[k], true)];
 
+  // Tempat burung hinggap di pohon-piksel.png (tepi atas dan sela tajuk), sudah diacak.
+  const UKURAN = [72, 74], HINGGAP = [[52,5],[12,19],[26,30],[46,4],[63,43],[17,44],[70,26],[63,12],[30,3],[41,0],[53,21],[6,19],[52,42],[47,14],[2,25],[54,30],[30,20],[45,31],[66,19],[7,33],[4,40],[21,37],[63,33],[14,32],[19,9],[57,12],[41,22],[10,26],[57,37],[36,32],[21,22],[36,4],[25,11],[37,13],[29,42],[14,13],[60,25],[41,41]];
   const { rng } = TV_UTIL, mix = (a, b, t) => TV_UTIL.mix(a, b, t);
 
   window.TV_MODES = window.TV_MODES || {};
   window.TV_MODES.kenari = (canvas, L) => {
     canvas.classList.add('pixel');
     const ctx = canvas.getContext('2d');
-    const H = 180;
-    let W = 320, bg, spots = [], stars = [], clouds = [];
+    let H = 180, W = 320, tegak = false, tanah = 14, bg, spots = [], stars = [], clouds = [];
     const birds = new Map();   // id -> bird
     const hearts = [];         // paling banyak beberapa buah, dibuang saat selesai
     let order = 0, hopT = 2;
 
+    // Pohon pixel: Karsiori, FREE Pixel Art Tree Pack (CC0).
+    const pohon = new Image(); pohon.onload = () => { if (bg) mode.resize(innerWidth, innerHeight); }; pohon.src = '../../bersama/gambar/pohon-piksel.png';
     const sky = L.bg, darkSky = L.dark;
     const ground = mix(L.bg, '#2C5A35', darkSky ? 0.55 : 0.75);
 
@@ -42,39 +45,21 @@
       stars = [];
       if (darkSky) for (let i = 0; i < 70; i++) { const s = [Math.floor(R() * W), Math.floor(R() * H * 0.6)]; g.fillStyle = R() > 0.8 ? '#FFC857' : '#FFFFFF'; g.fillRect(s[0], s[1], 1, 1); stars.push(s); }
       // bulan / matahari
-      const mx = Math.round(W * 0.47), my = 22;
+      const mx = Math.round(W * (tegak ? 0.95 : 0.55)), my = tegak ? 14 : 22;
       g.fillStyle = darkSky ? '#F7F1E3' : '#FFE29A';
       for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 81) g.fillRect(mx + x, my + y, 1, 1);
       if (darkSky) { g.fillStyle = mix(sky, '#000', 0.08); for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if ((x - 4) * (x - 4) + (y + 2) * (y + 2) <= 49) g.fillRect(mx + x, my + y, 1, 1); }
       // bukit
       g.fillStyle = mix(ground, sky, 0.45);
-      for (let x = 0; x < W; x++) { const h = 20 + Math.round(8 * Math.sin(x / 23) + 5 * Math.sin(x / 9 + 1)); g.fillRect(x, H - 14 - h, 1, h); }
-      g.fillStyle = ground; g.fillRect(0, H - 14, W, 14);
-      g.fillStyle = mix(ground, '#FFFFFF', 0.25); g.fillRect(0, H - 14, W, 2);
-      // pohon di kanan
-      const tx = Math.round(W * 0.74), base = H - 14;
-      const trunk = '#6B4A2B', trunkHi = '#8A6238';
-      g.fillStyle = trunk; g.fillRect(tx - 4, base - 70, 9, 70);
-      g.fillStyle = trunkHi; g.fillRect(tx - 4, base - 70, 2, 70);
-      const branch = (x, y, dx, dy, n) => { for (let i = 0; i < n; i++) { g.fillStyle = trunk; g.fillRect(Math.round(x + dx * i), Math.round(y + dy * i), 3, 3); } };
-      branch(tx, base - 60, -1.3, -0.8, 34); branch(tx, base - 55, 1.3, -0.9, 30); branch(tx, base - 75, -0.6, -1, 22); branch(tx, base - 75, 0.7, -1, 20);
-      const blobs = [[tx - 44, base - 92, 22], [tx + 40, base - 88, 21], [tx - 16, base - 112, 25], [tx + 18, base - 110, 24], [tx, base - 132, 20], [tx - 62, base - 70, 14], [tx + 60, base - 66, 13]];
-      const greens = ['#2C7A45', '#3DA35D', '#57C26F'];
-      for (const [cx, cy, r] of blobs) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
-        const d = x * x + y * y; if (d > r * r) continue;
-        const shade = y < -r * 0.35 ? 2 : y < r * 0.3 ? 1 : 0;           // atas terang, bawah gelap
-        g.fillStyle = greens[((x + y) & 1) && R() > 0.6 ? Math.max(0, shade - 1) : shade];   // dither
-        g.fillRect(cx + x, cy + y, 1, 1);
-      }
-      // titik hinggap = tepi atas tajuk yang tidak tertutup tajuk lain
+      for (let x = 0; x < W; x++) { const h = 20 + Math.round(8 * Math.sin(x / 23) + 5 * Math.sin(x / 9 + 1)); g.fillRect(x, H - tanah - h, 1, h); }
+      g.fillStyle = ground; g.fillRect(0, H - tanah, W, tanah);
+      g.fillStyle = mix(ground, '#FFFFFF', 0.25); g.fillRect(0, H - tanah, W, 2);
+      // Pohon di kanan. TV rebah: tiap piksel gambarnya = 2x2 piksel adegan; TV tegak: 1x1, berdiri utuh di samping kotak QR.
+      const [pw, ph] = UKURAN, k = tegak ? 1 : 2, px = tegak ? W - pw - 1 : Math.round(W * 0.74) - pw, py = H - tanah + 4 - ph * k;
+      g.imageSmoothingEnabled = false;
+      if (pohon.naturalWidth) g.drawImage(pohon, px, py, pw * k, ph * k);
       spots = [];
-      for (const [cx, cy, r] of blobs) for (let a = -2.7; a <= -0.45; a += 9 / r) {
-        const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
-        if (blobs.some(([bx, by, br]) => (bx !== cx || by !== cy) && (x - bx) ** 2 + (y - by) ** 2 < (br - 1) ** 2)) continue;
-        if (spots.some((s) => Math.abs(s.x - x) < 10 && Math.abs(s.y - y) < 6)) continue;
-        spots.push({ x, y, used: null });
-      }
-      spots.sort(() => R() - 0.5);
+      for (const [hx, hy] of HINGGAP) { const x = px + hx * k, y = py + hy * k + 1; if (spots.every((s) => Math.hypot(s.x - x, s.y - y) >= 10)) spots.push({ x, y, used: null }); }
       clouds = [0, 1, 2].map((i) => ({ x: W * (0.25 + R() * 0.35), y: 12 + i * 16 + R() * 6, w: 18 + Math.floor(R() * 16), v: 1 + R() * 1.5 }));
     }
 
@@ -106,10 +91,10 @@
     }
     const heart = (x, y) => { hearts.push({ x, y, t: 0 }); if (hearts.length > 12) hearts.shift(); };
 
-    return {
+    const mode = {
       cardSide: 'left',
       resize(w, h) {
-        W = Math.max(240, Math.round(H * w / h));
+        tegak = h > w; W = tegak ? 150 : Math.max(240, Math.round(180 * w / h)); H = tegak ? Math.round(150 * h / w) : 180; tanah = tegak ? Math.round(H * 0.1) : 14;
         canvas.width = W; canvas.height = H;
         const keep = [...birds.values()].filter((b) => b.state !== 'leave').sort((a, b) => a.order - b.order).map((b) => ({ id: b.id }));
         birds.clear(); build(); ctx.imageSmoothingEnabled = false;
@@ -173,5 +158,6 @@
         }
       },
     };
+    return mode;
   };
 })();
