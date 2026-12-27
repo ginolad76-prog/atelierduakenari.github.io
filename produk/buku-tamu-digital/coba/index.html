@@ -68,7 +68,7 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
 <main class="stage">
   <section class="tv" aria-label="Layar TV di acara">
     <div class="tv-frame"><iframe id="tv" title="Layar TV acara"></iframe></div>
-    <p class="cap">Layar TV di gedung. Ucapan CONTOH masuk sendiri tiap ±15 detik, seperti tamu yang sedang menulis.</p>
+    <p class="cap">Layar TV di gedung. Ucapan CONTOH masuk sendiri.</p>
   </section>
   <section class="phone" aria-label="HP tamu">
     <div class="phone-frame"><div class="phone-screen"><iframe id="hp" title="Formulir ucapan di HP tamu"></iframe></div></div>
@@ -76,7 +76,7 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
       <button type="button" data-hp="tulis" aria-pressed="true">QR buku tamu</button>
       <button type="button" data-hp="undangan" aria-pressed="false">Undangan digital</button>
     </div>
-    <p class="cap" id="hp-cap">Tamu memindai QR di TV atau meja tamu.<br>Tulis ucapan di sini, lalu lihat ucapan itu muncul di&nbsp;TV.</p>
+    <p class="cap" id="hp-cap">Tulis ucapan di sini, lalu lihat TV-nya.</p>
   </section>
 </main>
 
@@ -94,9 +94,8 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
   <a class="b" id="l-serah" href="../../serah-terima/index.html?d=contoh-sekar-wisnu" target="_blank" rel="noopener" title="PIN contoh: 123456">Hasil akhir: Serah Terima →</a>
   <button type="button" id="reset">Kosongkan ucapan kalian</button>
 </nav>
-<p class="note"><b>Coba juga:</b> buka <b>Tablet check-in</b> di tab lain, cari "Rahman", lalu lihat avatar pixel tamu berjalan masuk di bawah layar TV. Di HP tamu, pilih <b>Kapsul waktu</b> untuk pesan yang baru dibuka setahun lagi.</p>
-<p class="note"><b>Satu ekosistem Dua Kenari:</b> ucapan yang ditulis tamu di <b>Undangan Digital</b> juga terbang ke TV saat acara. Setelah acara, buku tamu (PDF) dan poster dimasukkan ke halaman <b>Serah Terima</b> untuk pengantin (contoh Sekar &amp; Wisnu, PIN 123456).</p>
-<p class="note">Silakan dicoba. Tulisan kalian di sini hanya tersimpan di HP atau laptop yang sedang dipakai. Kecuali ucapan di <b>Undangan digital</b>: ucapan itu masuk ke undangan contoh kami dan bisa terbaca pengunjung lain. Kode moderasi contoh: <b>demo</b>.</p>
+<p class="note"><b>Coba:</b> buka <b>Tablet check-in</b>, cari "Rahman", lalu lihat TV.</p>
+<p class="note">Kode contoh: <b>demo</b>. PIN Serah Terima: <b>123456</b>.</p>
 
 <script>
   const $ = (s) => document.querySelector(s);
@@ -111,8 +110,8 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
     $('#tv').src = `../tv/index.html?e=${e}&demo=1&mode=${m}&auto=1`;
     $('#hp').src = hp === 'undangan' ? `../../undangan-digital/u/index.html?e=${e}&u=k7x2` : `../tulis/index.html?e=${e}&demo=1`;
     $('#hp-cap').innerHTML = hp === 'undangan'
-      ? 'Undangan digital milik tamu. Di acara kalian nanti,<br>ucapan dari undangan juga muncul di&nbsp;TV.'
-      : 'Tamu memindai QR di TV atau meja tamu.<br>Tulis ucapan di sini, lalu lihat ucapan itu muncul di&nbsp;TV.';
+      ? 'Ucapan di undangan ini <b>bisa dibaca pengunjung lain</b>.'
+      : 'Tulis ucapan di sini, lalu lihat TV-nya.';
     $('#l-mod').href = `../moderasi/index.html?e=${e}&demo=1&k=demo`;
     $('#l-buku').href = `../buku/index.html?e=${e}&demo=1&k=demo`;
     $('#l-poster').href = `../poster/index.html?e=${e}&demo=1&k=demo`;

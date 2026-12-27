@@ -20,6 +20,7 @@ DEKAT = """() => { const s = document.querySelector('.bt-bisu'); if (!s?.checkVi
   for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight + 20; y += 20) { scrollTo({ top: y, behavior: 'instant' }); const a = s.getBoundingClientRect();
     for (const e of document.querySelectorAll('button,a,input,select')) { if (e === s || !e.checkVisibility()) continue; const r = e.getBoundingClientRect(); if (r.left < a.right + 8 && r.right > a.left - 8 && r.top < a.bottom && r.bottom > a.top) o.add(e.id || e.textContent.trim().slice(0, 20)); } }
   scrollTo({ top: 0, behavior: 'instant' }); return [...o] }"""
+PANJANG = """() => [...document.querySelectorAll('p,small,.cap,.note')].filter(e => e.checkVisibility({ visibilityProperty: true }) && !e.closest('.mod-list,.contoh,.mj-hasil,.dk-gagal')).map(e => e.innerText.trim()).filter(t => t.split(/\\s+/).length > 15)"""
 BESAR = "() => { const a = [...document.querySelectorAll('body *')].map(e => [e, parseFloat(getComputedStyle(e).fontSize)]); for (const [e, f] of a) e.style.fontSize = f * 1.3 + 'px'; }"
 with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
@@ -29,6 +30,12 @@ with sync_playwright() as p:
         c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-jawa&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
         if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
         u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat and not g.hilang, (u, g.galat, g.hilang))
+        x = g.evaluate(PANJANG); cek(f'{n} 360: tidak ada penjelasan lebih dari 15 kata', not x, x)
+        for q in g.query_selector_all('.bt-tanya'):
+            if not q.is_visible(): continue
+            i = q.get_attribute('popovertarget'); q.click(); t = g.locator('#' + i); buka_ = t.is_visible(); r = t.bounding_box() or {}
+            if FOTO and i == 'j-hapus': g.screenshot(path=FOTO / 'tanya.png')
+            t.locator('.btn').click(); cek(f'{n} 360: tombol ? {i} membuka dan menutup', buka_ and r['x'] >= 8 and r['x'] + r['width'] <= 352 and not t.is_visible() and q.bounding_box()['width'] >= 44, r)
         d = g.evaluate(DEKAT)
         if d is not None: cek(f'{n} 360: tombol suara tidak menempel tombol lain saat digulir', not d, d)
         g.evaluate(BESAR); g.wait_for_timeout(150); u = g.evaluate(UKUR); cek(f'{n} 360 huruf 130%', u['lebih'] <= 0 and not u['o'], u)

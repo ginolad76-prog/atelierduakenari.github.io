@@ -73,8 +73,8 @@
     }; });
     return el;
   }
-  const KOSONG = { menunggu: 'Belum ada HP yang minta izin. Kru cukup memindai QR pos di meja, lalu namanya muncul di sini.',
-    disetujui: 'Belum ada HP yang boleh mencatat.', dicabut: 'Belum ada.' };
+  const KOSONG = { menunggu: 'Belum ada. Kru memindai QR pos di meja dulu.',
+    disetujui: 'Belum ada.', dicabut: 'Belum ada.' };
   async function muat() {
     try {
       const d = await (demo ? contoh : rpc)('gb_hp_list', { p_slug: slug });

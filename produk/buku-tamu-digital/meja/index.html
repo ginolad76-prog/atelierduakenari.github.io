@@ -53,12 +53,12 @@
   <section id="s-hp" class="mj-hp" hidden>
     <img class="bt-benda tm-kenari" src="../../bersama/gambar/buku.webp" alt="" width="264" height="264">
     <h2 id="hp-h">Daftarkan HP ini</h2>
-    <p id="hp-p">Tulis nama, lalu tunggu sebentar. HP ini bisa mencatat tamu begitu pemilik acara menyetujuinya.</p>
+    <p id="hp-p">Tulis nama, lalu tunggu disetujui pemilik acara.</p>
     <form id="hp-form" class="mj-hp-form" novalidate>
       <div class="field big"><label for="hp-nama">Nama kru penerima tamu</label><input id="hp-nama" maxlength="40" autocomplete="name" required></div>
       <button class="btn btn-primary" type="submit" id="hp-kirim">Daftarkan HP ini</button>
     </form>
-    <p class="mj-hp-tunggu" id="hp-tunggu" role="status" hidden><span class="dk-kuncup besar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Menunggu persetujuan pemilik acara… Halaman ini terbuka sendiri begitu disetujui.</span></p>
+    <p class="mj-hp-tunggu" id="hp-tunggu" role="status" hidden><span class="dk-kuncup besar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Menunggu disetujui… Halaman ini terbuka sendiri.</span></p>
     <p class="err" id="hp-err" role="alert" hidden></p>
   </section>
 
@@ -73,7 +73,7 @@
         <button class="btn" type="button" id="scan-btn" hidden>Pindai QR undangan</button>
         <form id="kode-form" class="mj-kode"><label class="sr" for="kode">Kode di undangan</label><input id="kode" placeholder="Kode di undangan…" autocomplete="off" autocapitalize="none" maxlength="16"><button class="btn" type="submit">Pakai kode</button></form>
       </div>
-      <p class="hint-pemindai">Ada alat pemindai di meja? Arahkan ke QR undangan, layar tidak perlu diketuk.</p>
+      <p class="hint-pemindai">Ada alat pemindai? Arahkan ke QR.</p>
     </div>
     <div class="scan" id="scan" hidden><video id="video" playsinline muted autoplay></video></div>
     <p class="err" id="err" role="alert" hidden></p>
@@ -99,7 +99,7 @@
       </div>
     </div>
     <div class="mj-private" id="t-private" hidden>
-      <p><b>Tidak ada di daftar tamu.</b> Panggil tuan rumah. Catat hanya kalau tuan rumah mengizinkan.</p>
+      <p><b>Tidak ada di daftar tamu.</b> Tanya tuan rumah dulu.</p>
       <label class="switch"><input type="checkbox" id="t-izin"> <span><b>Diizinkan tuan rumah</b></span></label>
     </div>
     <div class="mj-pax">
