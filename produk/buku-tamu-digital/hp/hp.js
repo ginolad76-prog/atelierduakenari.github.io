@@ -44,8 +44,10 @@
   };
   contoh.n = 0;
 
-  if (!slug) return status('Alamat kurang lengkap. Buka halaman ini dari dasbor pemilik.');
-  if (!sesi && !demo) { $('#status').innerHTML = 'Masuk dulu di <a href="../../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.'; return; }
+  // belum bisa dipakai: layar gagal bersama, bukan halaman kosong tanpa gaya (tema acara belum tentu termuat)
+  const tutup = (judul, ket) => { $('.hp-wrap').hidden = true; $('#failed').hidden = false; window.DK_GAGAL($('#failed'), { taman: true, judul, ket, ke: [['Buka dasbor pemilik', '../../pemilik/']] }); };
+  if (!slug) return tutup('Halaman kru belum lengkap', 'Buka lagi halaman ini dari acaranya di dasbor pemilik.');
+  if (!sesi && !demo) return tutup('Masuk ke dasbor dulu', 'Sesudah masuk, buka lagi halaman HP kru ini.');
 
   // waktu ramah: "baru saja", "5 menit lalu"; lebih dari 6 jam pakai tanggal & jam
   const lalu2 = (t) => { if (!t) return '–'; const m = Math.round((Date.now() - new Date(t)) / 60000);

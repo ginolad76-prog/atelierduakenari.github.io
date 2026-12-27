@@ -10,8 +10,8 @@ if FOTO: FOTO.mkdir(parents=True, exist_ok=True)
 def cek(nama, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + nama + (f'  ({info})' if not ok else ''), flush=True)
 HAL = {'gambar': 'd=demo', 'poster': 'k=demo', 'hp': 'k=demo', 'coba': '', 'kapsul': 'k=demo', 'kapsul-buka': 'k=demo&buka=1', 'polaroid': 'd=demo', 'checkin': 'd=demo', 'hapus': '', 'moderasi': 'k=demo', 'tulis': '', 'meja': 'd=demo', 'rekap': 'k=demo'}
 UKUR = """() => { const w = innerWidth, o = [], t = [], c = document.querySelector('#contoh:not([hidden])')?.getBoundingClientRect();
-  const gulir = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(p).overflowX)) return true; };
-  for (const e of document.querySelectorAll('body *')) { if (e.closest('svg,.hp,.contoh') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || gulir(e)) continue; const r = e.getBoundingClientRect(), n = e.tagName + '#' + e.id + '.' + e.className;
+  const gulir = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX)) return true; };
+  for (const e of document.querySelectorAll('body *')) { if (e.closest('svg,.hp,.contoh,[aria-hidden=true]') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || gulir(e)) continue; const r = e.getBoundingClientRect(), n = e.tagName + '#' + e.id + '.' + e.className;
     if (r.width && (r.right > w + 1 || r.left < -1)) o.push([n, Math.round(r.left), Math.round(r.right)]);
     if (![...e.childNodes].some(x => x.nodeType == 3 && x.textContent.trim())) continue; const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect();
     if (q.width && q.left < 12) t.push([n, Math.round(q.left)]); if (c && /^H1/.test(n) && q.right > c.left && q.top < c.bottom && q.bottom > c.top) t.push([n, 'tertutup CONTOH']); }
@@ -20,13 +20,21 @@ BESAR = "() => { const a = [...document.querySelectorAll('body *')].map(e => [e,
 with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
     def buka(url, **k):
-        c = b.new_context(service_workers='block', reduced_motion='reduce', **k); c.route('**/*supabase.co/**', lambda r: r.abort()); g = c.new_page(); g.galat = []; g.on('pageerror', lambda e: g.galat.append(str(e)[:150])); g.goto(url); return c, g
+        c = b.new_context(service_workers='block', reduced_motion='reduce', **k); c.route('**/*supabase.co/**', lambda r: r.abort()); g = c.new_page(); g.galat = []; g.hilang = []; g.on('response', lambda r: r.status == 404 and g.hilang.append(r.url[-60:])); g.on('pageerror', lambda e: g.galat.append(str(e)[:150])); g.goto(url); return c, g
     for n, q in HAL.items():
         c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-jawa&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
         if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
-        u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat, (u, g.galat))
+        u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat and not g.hilang, (u, g.galat, g.hilang))
         g.evaluate(BESAR); g.wait_for_timeout(150); u = g.evaluate(UKUR); cek(f'{n} 360 huruf 130%', u['lebih'] <= 0 and not u['o'], u)
         if FOTO: g.screenshot(path=FOTO / f'{n}-130.png', full_page=n != 'coba')
+        c.close()
+    for keadaan, isi in (('belum masuk', "window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x'};"), ('gerbang HP pos', None)):
+        c = b.new_context(service_workers='block', reduced_motion='reduce', viewport={'width': 360, 'height': 740}); c.route('**/*supabase.co/**', lambda r: r.abort()); c.route('https://stub.test/**', lambda r: r.abort()); g = c.new_page()
+        if isi: c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body=isi, content_type='text/javascript'))
+        g.goto(f'{B}/hp/?e=acara-uji' if isi else f'{B}/meja/?e=contoh-jawa&demo=1&d=demo'); g.wait_for_timeout(1500)
+        if not isi: g.evaluate("() => { const s = document.querySelector('#s-hp'); for (const e of s.parentElement.children) if (e.tagName == 'SECTION' || e.className.includes('mj-stat')) e.hidden = e !== s; }")
+        g.wait_for_timeout(200); u = g.evaluate(UKUR); cek(f'{keadaan} 360', u['lebih'] <= 0 and not u['o'] and not u['t'], u)
+        if FOTO: g.screenshot(path=FOTO / f"{keadaan.replace(' ', '-')}.png")
         c.close()
     # QR TV: 1280x720 dan tegak; dibaca utuh, lalu dikecilkan sampai setengahnya + kabur (tamu berdiri jauh)
     for lebar, tinggi in ((1280, 720), (1080, 1920)):

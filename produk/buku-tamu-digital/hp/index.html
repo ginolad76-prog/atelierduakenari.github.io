@@ -8,6 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <title>HP kru · Buku Tamu</title>
 <link rel="stylesheet" href="../bersama/dasar.css">
+<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="../../bersama/gagal.css">
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <style>
   .hp-wrap{max-width:600px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
@@ -59,6 +61,7 @@
 </style>
 </head>
 <body class="bt-page">
+<div id="failed" class="state" hidden></div>
 <main class="hp-wrap">
   <header class="hp-kepala"><p class="kicker">HP kru penerima tamu</p>
   <h1 id="names">HP kru</h1></header>
@@ -72,6 +75,7 @@
 </main>
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js" defer></script>
+<script src="../../bersama/gagal.js" defer></script>
 <script src="../bersama/contoh.js" defer></script>
 <script src="../bersama/data.js" defer></script>
 <script src="hp.js" defer></script>

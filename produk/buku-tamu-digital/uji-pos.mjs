@@ -82,6 +82,6 @@ for (const [hp, teks] of [['dicabut', 'sudah dicabut'], ['luar', 'tidak berlaku'
 await shot('pos-hp-dicabut');
 // halaman HP kru pemilik tanpa login: tidak membuka apa pun
 await send('Page.navigate', { url: B + 'buku-tamu-digital/hp/?e=contoh-jawa' }); await sleep(1500);
-ok(/Masuk dulu/.test(await ev(`document.querySelector('#status').textContent`)), 'halaman HP kru: wajib login pemilik');
+ok(/Masuk ke dasbor dulu/.test(await ev(`document.querySelector('#failed').textContent`)), 'halaman HP kru: wajib login pemilik');
 ok(errs.length === 0, `tanpa error JS ${errs.join(' | ')}`);
 ws.close(); chrome.kill();

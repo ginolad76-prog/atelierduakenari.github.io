@@ -16,7 +16,7 @@
 .queue{margin:0;padding:12px 14px;border-radius:12px;background:var(--card);font-size:14px}
 .credit{padding-top:32px}
 /* Tema undangan (mis. Jawa) mewarnai kredit untuk latar gelap undangan; di halaman Buku Tamu yang terang pakai warna teks redup. */
-body.bt-page .credit{color:var(--muted)}
+body.bt-page .credit{color:var(--muted);padding-inline:16px}
 /* Tombol kedua: teks warna isi (kontras >= 4,5:1), emas tetap di garis tepi. */
 body.bt-page .btn:not(.btn-primary){color:var(--fg)}
 
@@ -153,6 +153,7 @@ body.bt-page{margin:0}
 .mj-hp h2{margin:0;font:400 28px/1.2 var(--font-display)}
 .mj-hp p{margin:0;font-size:17px}
 .mj-hp-form{display:grid;gap:12px}
+.mj-hp .bt-benda{width:min(30vw,16vh)}   /* tombol daftar tetap di layar pertama */
 .mj-hp-tunggu{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--card)}
 .mj-hp-tunggu .dk-kuncup{color:var(--accent);flex:none}
 
@@ -160,10 +161,10 @@ body.bt-page{margin:0}
    jadi tulisan tidak pernah lewat di atas bunga. Tema yang dunianya bukan taman tetap bersih (taman-tv.css). */
 body.bt-page:has(>.bt-taman){position:relative;isolation:isolate}
 .bt-taman{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none;--t:clamp(130px,22vh,240px)}
-.bt-taman.tm-sudut::before{background-image:var(--a),var(--b),var(--c);background-size:auto var(--t),auto calc(var(--t)*.8),auto 110px;
-  background-position:-14px calc(100% + 10px),calc(100% + 14px) calc(100% + 8px),calc(100% + 207px) -8px}
+.bt-taman.tm-sudut::before{background-image:url(../../undangan-digital/themes/rumah-kenari/a/rumpun.webp),url(../../undangan-digital/themes/rumah-kenari/a/rumpun-ka.webp);background-size:auto var(--t),auto calc(var(--t)*.8);
+  background-position:-14px calc(100% + 10px),calc(100% + 14px) calc(100% + 8px)}   /* tanpa untaian atas: menimpa judul di HP */
 .bt-taman~main{padding-bottom:calc(clamp(130px,22vh,240px) + 12px)}
-.bt-benda{width:min(46vw,24vh,220px);height:auto;aspect-ratio:1;border-radius:50% 50% 14px 14px;box-shadow:0 0 0 5px var(--card),0 0 0 6.5px color-mix(in srgb,var(--accent) 45%,#D2A955)}
+.bt-benda{width:min(46vw,24vh,220px);height:auto;aspect-ratio:1;justify-self:center;border-radius:50% 50% 14px 14px;box-shadow:0 0 0 5px var(--card),0 0 0 6.5px color-mix(in srgb,var(--accent) 45%,#D2A955)}
 
 /* ---------- poles 22 Des 2026 (semua layar Buku Tamu) ---------- */
 /* Kicker: jarak huruf dari tema undangan (.28em) terlalu renggang untuk layar kerja; tetap huruf kapital. */
