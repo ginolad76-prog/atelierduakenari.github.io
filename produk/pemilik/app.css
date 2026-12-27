@@ -430,3 +430,4 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
 .google .catatan { text-align: center; margin: .6rem 0 0; }
 .atau { display: flex; align-items: center; gap: .75rem; margin: 1.1rem 0; color: var(--pudar); }
 .atau::before, .atau::after { content: ''; flex: 1; border-top: 1px solid var(--garis); }
+.dk-taman body > footer, body:has(.dk-pintu:not([hidden])) > footer { display: none; } /* tulisan kaki tidak menimpa bunga */
