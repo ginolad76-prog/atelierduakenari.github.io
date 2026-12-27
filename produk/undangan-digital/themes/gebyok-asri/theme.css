@@ -264,3 +264,6 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 .qb-tunggu.qb-kain .qb-isi{clip-path:inset(0 -20px 100%)}
 .qb-muncul.qb-kain .qb-isi{animation:qb-gelar 1.7s cubic-bezier(.3,.1,.2,1) both}
 @keyframes qb-gelar{from{clip-path:inset(0 -20px 100%)}to{clip-path:inset(0 -20px -20px)}}
+/* small states (loading, RSVP sent, empty wishes): the pair of swans from the lake */
+.theme-gebyok-asri .benda{display:block;background-image:url(a/angsa.webp);--l:210px;--t:90px;--miring:.6deg;--naik:-4px}
+.theme-gebyok-asri #loading{background:url(a/bunga-pojok.webp) 0 0/min(46%,260px) auto,url(a/bunga-pojok-ka.webp) 100% 0/min(46%,260px) auto,radial-gradient(90% 40% at 50% 48%,rgba(168,128,60,.2),transparent),var(--bg);background-repeat:no-repeat}

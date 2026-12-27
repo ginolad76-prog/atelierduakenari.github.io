@@ -19,6 +19,27 @@ a{color:inherit}
 .state>*{max-width:min(100%,34ch);min-width:0;margin:0}
 #lambat{display:grid;justify-items:center;gap:16px}
 #lambat p{margin:0}
+/* ---------- small states: loading, no signal, RSVP sent, empty wishes ---------- */
+body:not([class*="theme-"]):has(#loading:not([hidden]),#failed:not([hidden])){--bg:#FBF6EC;--fg:#2A1A1C;--muted:#6B5550;--accent:#5E1C26;--on-accent:#FBF6EC}
+#loading{background:var(--bg)}
+#loading.pergi{position:fixed;inset:0;z-index:40;opacity:0;pointer-events:none;transition:opacity .5s ease-out}
+#failed h1{font:400 clamp(27px,8vw,34px)/1.15 var(--font-display);color:var(--accent);text-wrap:balance}
+#failed .dk-gagal{max-width:440px;margin:24px auto}
+.muat-siapa{display:grid;gap:6px;justify-items:center}
+.muat-siapa b{font:400 clamp(26px,7.6vw,34px)/1.2 var(--font-display);color:var(--fg);overflow-wrap:anywhere;text-wrap:balance}
+/* .benda = the theme's own object; a theme shows it by giving it a picture (background-image) and its size (--l wide, --t high) */
+.benda{display:none;width:var(--l,150px);height:var(--t,120px);background:50% 100%/contain no-repeat;transform-origin:var(--poros,50% 100%);animation:benda var(--lama,4.5s) ease-in-out infinite alternate}
+@keyframes benda{from{transform:rotate(calc(var(--miring,1.5deg)*-1)) translateY(0)}to{transform:rotate(var(--miring,1.5deg)) translateY(var(--naik,-5px))}}
+.balas:not([hidden]){display:grid;justify-items:center;gap:6px;text-align:center;color:var(--fg);font-weight:400}
+.balas>b{font:400 clamp(22px,6.4vw,27px)/1.25 var(--font-display);color:var(--accent);overflow-wrap:anywhere;text-wrap:balance;white-space:pre-line}
+.balas>span{max-width:34ch;text-wrap:pretty}
+.balas>.benda{margin-bottom:6px}
+.form .balas{margin-top:16px}
+#wish-empty{margin-top:34px}
+#loading .benda{scale:1.12}
+.balas>.btn{margin-top:12px;justify-self:center}
+.balas.sentuh-ok::before{content:none}
+@media (prefers-reduced-motion:reduce){.benda{animation:none}}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;
   font:600 16px/1.2 var(--font-body);border:1.5px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;text-decoration:none;

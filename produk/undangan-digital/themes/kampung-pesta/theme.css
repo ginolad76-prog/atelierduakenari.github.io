@@ -17,6 +17,8 @@ html,body.theme-kampung-pesta{height:100%;overflow:hidden;overscroll-behavior:no
 .siap #peta{opacity:1}
 body.theme-kampung-pesta.polos{background:#0B1C3F url(a/peta.webp) center/cover}
 #loading,#failed{color:var(--krem);position:relative;z-index:1}
+#loading{background:#0B1C3F}
+#loading .muat-siapa b,#loading .btn{color:var(--krem);border-color:currentColor}
 /* sampul */
 #cover{position:fixed;inset:0;min-height:0;padding:0;display:block;overflow:auto;color:var(--krem);z-index:2;transition:opacity .6s;background:linear-gradient(#0a1537 0,#0a1537f5 13%,#0a153766 27%,#0a153700 36%,#0a153700 54%,#0a1537d9 70%,#0a1537fa 100%)}
 .masuk #cover{opacity:0}
@@ -144,3 +146,6 @@ body.theme-kampung-pesta.polos{background:#0B1C3F url(a/peta.webp) center/cover}
 .qb-tunggu.qb-kartu{opacity:0}
 .qb-muncul.qb-kartu{animation:qb-ayun 2.2s ease-out both}
 @keyframes qb-ayun{0%{opacity:0;transform:translateY(-40px) rotate(-9deg)}18%{opacity:1;transform:rotate(-9deg)}38%{transform:rotate(6deg)}58%{transform:rotate(-3.500deg)}78%{transform:rotate(1.500deg)}100%{transform:none}}
+/* small states (loading, RSVP sent, empty wishes): a floating lotus candle */
+.theme-kampung-pesta .benda{display:block;background-image:url(a/lentera.webp);--l:140px;--t:140px;--miring:1.4deg;--naik:-6px}
+.theme-kampung-pesta #loading{background:radial-gradient(70% 34% at 50% 42%,rgba(255,196,140,.26),transparent),#0B1C3F;background-repeat:no-repeat}

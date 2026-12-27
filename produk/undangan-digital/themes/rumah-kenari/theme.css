@@ -109,3 +109,6 @@
 .qb-muncul.qb-taman .qb-burung{animation:qb-hinggap .9s cubic-bezier(.2,.8,.3,1) .9s both}
 @keyframes qb-mekar{from{opacity:0}}
 @keyframes qb-hinggap{from{opacity:0;transform:translate(26px,-34px)}}
+/* small states (loading, RSVP sent, empty wishes): the two canaries on their flowers */
+.theme-rumah-kenari .benda{display:block;background-image:url(a/kenari.webp);--l:230px;--t:122px;--miring:.8deg;--naik:-3px}
+.theme-rumah-kenari #loading{background:url(a/lis.webp) 50% 0/max(100%,560px) auto,url(a/lis.webp) 50% 100%/max(100%,560px) auto,radial-gradient(90% 42% at 50% 44%,rgba(116,146,104,.28),transparent),var(--bg);background-repeat:no-repeat}

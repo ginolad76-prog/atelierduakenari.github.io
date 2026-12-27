@@ -126,3 +126,6 @@
 .qb-tunggu.qb-jendela .qb-isi::after{opacity:.93}
 .qb-muncul.qb-jendela .qb-isi::after{animation:qb-nyala 1.5s linear both}
 @keyframes qb-nyala{0%{opacity:.93}18%{opacity:.5}26%{opacity:.8}44%{opacity:.36}52%{opacity:.5}100%{opacity:0}}
+/* small states (loading, RSVP sent, empty wishes): the lantern swings */
+.theme-serambi-malam .benda{display:block;background-image:url(a/lentera.webp);--l:70px;--t:190px;--poros:50% 0;--miring:4deg;--naik:0px}
+.theme-serambi-malam #loading{background:url(a/lis.webp) 50% 100%/max(100%,560px) auto,radial-gradient(60% 34% at 50% 42%,rgba(235,203,139,.2),transparent),var(--bg);background-repeat:no-repeat}
