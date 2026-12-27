@@ -21,7 +21,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235E1C26'/%3E%3Ctext x='30' y='45' font-family='Georgia,serif' font-size='34' fill='%23FBF6EC' text-anchor='middle'%3Edk%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%23D2A955'/%3E%3C/svg%3E">
 <link rel="preload" href="../produk/bersama/huruf/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../produk/bersama/huruf/jost.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../produk/bersama/huruf/huruf.css?v=1">
 <link rel="stylesheet" href="../produk/bersama/kuncup.css"><link rel="stylesheet" href="../produk/bersama/sentuh.css">
-<link rel="stylesheet" href="css/site.css?v=22">
+<link rel="stylesheet" href="css/site.css?v=23">
 </head>
 <body>
 <a class="skip" href="#isi">Langsung ke isi</a>
@@ -71,16 +71,26 @@
   <div class="wrap">
     <header class="sh"><h2>Lima layanan, satu gaya acara</h2>
       <p>Pilih satu atau gabungkan semuanya. Setiap layanan memakai warna dan tema acara kalian, jadi semuanya terlihat menyatu.</p></header>
+    <form class="nama-kalian" id="nama-kalian" autocomplete="off" novalidate>
+      <p id="nk-ket">Coba dengan nama kalian</p>
+      <div class="nk-baris" role="group" aria-labelledby="nk-ket">
+        <label class="sr" for="n1">Nama pertama</label><input id="n1" maxlength="16" placeholder="Laras" enterkeyhint="next" autocapitalize="words" spellcheck="false">
+        <span class="nk-dan" aria-hidden="true">&amp;</span>
+        <label class="sr" for="n2">Nama kedua</label><input id="n2" maxlength="16" placeholder="Bima" enterkeyhint="done" autocapitalize="words" spellcheck="false">
+      </div>
+      <button class="btn line sm" type="submit">Pasang di lima layanan</button>
+      <p class="sr" id="nk-kabar" role="status"></p>
+    </form>
     <div class="svc">
-      <details class="card lay"><summary><img src="assets/img/lay-undangan.webp" width="900" height="473" loading="lazy" alt="Kartu undangan bergambar gerbang taman keluar dari amplop bersegel, dihinggapi kenari"><span><h3>Undangan Digital</h3><small>Menyapa tiap tamu dengan namanya</small></span></summary>
+      <details class="card lay"><summary><i class="lukis"><img src="assets/img/lay-undangan.webp" width="900" height="473" loading="lazy" alt="Kartu undangan bergambar gerbang taman keluar dari amplop bersegel, dihinggapi kenari"><b class="nm nm-undangan" aria-hidden="true"><i data-n1>Laras</i><i class="dan">&amp;</i><i data-n2>Bima</i></b></i><span><h3>Undangan Digital</h3><small>Menyapa tiap tamu dengan namanya</small></span></summary>
         <div><p>Undangan yang menyapa tamu dengan namanya sendiri. Ada RSVP, ucapan, peta lokasi, dan musik.</p><a class="lnk" href="#undangan">Coba contohnya →</a></div></details>
-      <details class="card lay"><summary><img src="assets/img/lay-telepon.webp" width="900" height="473" loading="lazy" alt="Kenari di atas telepon putar merah di tengah bunga"><span><h3>Halo, Pengantin!</h3><small>Pesan suara tamu dari telepon jadul</small></span></summary>
+      <details class="card lay"><summary><i class="lukis"><img src="assets/img/lay-telepon.webp" width="900" height="473" loading="lazy" alt="Kenari di atas telepon putar merah di tengah bunga"><b class="nm nm-telepon" aria-hidden="true"><i data-dua>Laras &amp; Bima</i></b></i><span><h3>Halo, Pengantin!</h3><small>Pesan suara tamu dari telepon jadul</small></span></summary>
         <div><p class="jenis">Audio guestbook · personal voicemail untuk pengantin</p><p>Tamu mengangkat gagang telepon jadul, mendengar sapaan dari kalian, lalu meninggalkan pesan suara. Semua pesan bisa kalian putar lagi kapan saja.</p></div></details>
-      <details class="card lay"><summary><img src="assets/img/lay-booth.webp" width="900" height="473" loading="lazy" alt="iPad dan strip foto berisi sepasang kenari di depan rumah taman"><span><h3>iPadBooth</h3><small>Kru datang ke tamu, tanpa antrean</small></span></summary>
+      <details class="card lay"><summary><i class="lukis"><img src="assets/img/lay-booth.webp" width="900" height="473" loading="lazy" alt="iPad dan strip foto berisi sepasang kenari di depan rumah taman"><b class="nm nm-booth" aria-hidden="true"><i data-dua>Laras &amp; Bima</i></b></i><span><h3>iPadBooth</h3><small>Kru datang ke tamu, tanpa antrean</small></span></summary>
         <div><p>Kru kami berkeliling membawa iPad dan mendatangi tamu satu per satu. Tidak ada antrean. Foto langsung berbingkai tema acara, dan tamu menerima QR untuk mengunduhnya.</p></div></details>
-      <details class="card lay"><summary><img src="assets/img/lay-digicam.webp" width="900" height="473" loading="lazy" alt="Kamera jadul dengan kenari terpantul di lensanya"><span><h3>QR Digicam</h3><small>HP tamu berubah jadi kamera jadul</small></span></summary>
+      <details class="card lay"><summary><i class="lukis"><img src="assets/img/lay-digicam.webp" width="900" height="473" loading="lazy" alt="Kamera jadul dengan kenari terpantul di lensanya"><b class="nm nm-digicam" aria-hidden="true"><i data-n1>Laras</i><i class="dan">&amp;</i><i data-n2>Bima</i></b></i><span><h3>QR Digicam</h3><small>HP tamu berubah jadi kamera jadul</small></span></summary>
         <div><p>Tamu memindai QR di meja, dan kamera HP mereka berubah jadi kamera digital jadul, lengkap dengan cap tanggal oranye. Tanpa instal aplikasi. Jepretan tamu tampil bergantian di TV acara.</p></div></details>
-      <details class="card lay"><summary><img src="assets/img/lay-bukutamu.webp" width="900" height="473" loading="lazy" alt="Sepasang kenari di atas buku tamu yang terbuka"><span><h3>Buku Tamu Digital</h3><small>Ucapan tamu hidup di layar TV</small></span></summary>
+      <details class="card lay"><summary><i class="lukis"><img src="assets/img/lay-bukutamu.webp" width="900" height="473" loading="lazy" alt="Sepasang kenari di atas buku tamu yang terbuka"><b class="nm nm-buku kiri" aria-hidden="true"><i data-n1>Laras</i></b><b class="nm nm-buku kanan" aria-hidden="true"><i data-n2>Bima</i></b></i><span><h3>Buku Tamu Digital</h3><small>Ucapan tamu hidup di layar TV</small></span></summary>
         <div><p>Ucapan tamu hidup di layar TV acara, misalnya jadi kenari kecil yang terbang lalu hinggap di pohon. Setelah acara, semua ucapan kami jadikan buku tamu digital dan PDF siap cetak.</p><a class="lnk" href="../produk/buku-tamu-digital/coba/index.html">Coba simulasinya →</a></div></details>
     </div>
   </div>
@@ -216,5 +226,6 @@
 <script src="js/site.js?v=10"></script>
 <script src="../produk/undangan-digital/config.js"></script>
 <script src="js/tanya.js?v=6"></script>
+<script src="js/nama.js?v=1" defer></script>
 </body>
 </html>
