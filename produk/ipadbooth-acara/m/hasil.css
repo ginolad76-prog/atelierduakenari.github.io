@@ -19,3 +19,5 @@ figure img{display:block;width:100%;height:auto}
 .hapus summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .kredit{text-align:center;font-size:12px;opacity:.7;padding:24px 0 16px;display:flex;gap:6px;justify-content:center;align-items:center}
 .dk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#5E1C26;color:#F4F0E2;font:400 11px "DM Serif Display",Georgia,serif}
+#gif{margin-top:28px;display:grid;gap:14px}#gif h2{font:400 26px/1.2 var(--fd);margin:0}#gif .tombol:disabled{opacity:.7;cursor:wait}#gif-info{margin:0;font-size:15px;min-height:1.5em}
+#s-ada>.aksi{margin-top:14px}#s-ada>.hapus{margin-top:18px}

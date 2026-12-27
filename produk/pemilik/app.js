@@ -603,7 +603,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       const s = el('select', { name: `paket:${id}` }, new Option('Tidak dipakai', ''), ...l.pilihan.map((p) => new Option(p.nama, p.id)));
       const ext = (l.tambahan || []).map((t) => el('label', { className: 'centang' }, el('input', { type: 'checkbox', name: `tambahan:${id}`, value: t.id }), t.nama));
       const jamSewa = l.satuan === 'jam' ? [el('label', {}, 'Jumlah jam', el('input', { type: 'number', name: `jam:${id}`, min: 1, max: 12, value: 3 }))] : [];
-      return el('div', { className: 'satu-layanan' }, el('label', {}, l.nama, s), ...jamSewa, ...ext);
+      const gif = id === 'ipadbooth-acara' ? [el('label', { className: 'centang' }, el('input', { type: 'checkbox', name: `gif:${id}`, checked: true }), 'GIF di halaman hasil tamu')] : [];
+      return el('div', { className: 'satu-layanan' }, el('label', {}, l.nama, s), ...jamSewa, ...ext, ...gif);
     }));
     $('#gabungan').onchange = () => {
       const p = paket.paket_gabungan.find((x) => x.id === $('#gabungan').value);
@@ -665,6 +666,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
         $(`[name="paket:${id}"]`).value = c.paket?.[id]?.pilihan || '';
         for (const cb of $$(`[name="tambahan:${id}"]`)) cb.checked = (c.paket?.[id]?.tambahan || []).includes(cb.value);
         const j = $(`[name="jam:${id}"]`); if (j) j.value = c.paket?.[id]?.jam || 3;
+        const g = $(`[name="gif:${id}"]`); if (g) g.checked = c.paket?.[id]?.gif !== false;
       }
       f().kredit.checked = c.kredit !== false;
       f().status.value = a?.status || 'draft';
@@ -698,6 +700,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       if (!v) continue;
       pk[id] = { ...(lama.paket?.[id] || {}), pilihan: v, tambahan: $$(`[name="tambahan:${id}"]:checked`).map((cb) => cb.value) };
       const j = $(`[name="jam:${id}"]`); if (j) pk[id].jam = Math.min(12, Math.max(1, Number(j.value) || 3));
+      const g = $(`[name="gif:${id}"]`); if (g) pk[id].gif = g.checked;
     }
     return pk;
   }

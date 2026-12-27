@@ -238,6 +238,7 @@ async function mulai(){
     const cv=KO.rangkai(o);
     const blob=await KO.keJpeg(cv,0.86); // 0.86: hemat kuota, tetap tajam untuk cetak 4x6 (FITUR 122)
     S.hasil={blob,cv,o,video:null,mentah:S.videoMentah};S.videoMentah=null;
+    if(S.hasil.mentah&&n===1&&gifAktif())S.hasil.klip=StrukHidup.ambilKlip(S.hasil.mentah); // dibaca sekarang supaya "Pakai" tidak menunggu
     if(S.hasil.mentah){$("ke").textContent="Membuat video berbingkai…";S.hasil.video=await videoBerbingkai(S.hasil.mentah,cv,o).catch(()=>null)}
     tampilTinjau();
   }catch(e){$("ke").textContent="";G.kabar("Foto gagal: "+(e.message||e)+". Ketuk Mulai untuk mencoba lagi.","galat")}
@@ -285,8 +286,19 @@ async function gantiWarnaHasil(w){
   finally{S.sibuk=false;$("pakai").disabled=false}
 }
 function pakai(){return G.sibuk($("pakai"),simpanHasil).then(()=>G.segel(inisial(),"tersimpan"),e=>{$("warna-tinjau").hidden=false;G.kabar("Foto belum tersimpan: "+(e.message||e),"galat")})}
+/* GIF di halaman hasil tamu (../gif.js, mesin yang sama dengan booth Koi): cetakan kecil dititipkan di dalam berkas fotonya.
+   Beberapa foto bergiliran pindah kotak; satu foto memakai klip geraknya. Bawaan nyala, dimatikan per acara di dasbor. */
+function gifAktif(){return !!window.BoothGif&&!!window.StrukHidup&&!(S.paket&&S.paket.gif===false)}
+async function titipGif(h){
+  if(!gifAktif())return h.blob;const o=h.o,n=o.shots.length;
+  if(n>1)return BoothGif.titip(h.blob,k=>KO.rangkai(Object.assign({},o,{shots:o.shots.map((_,i)=>o.shots[(i+k)%n])})),n,BoothGif.JEDA_FOTO,10e6);
+  const K=h.klip?await h.klip.catch(()=>[]):[],m=Math.min(8,K.length);if(m<4)return h.blob;
+  const jarak=K.length>=16?2:1,awal=K.length-1-(m-1)*jarak;
+  return BoothGif.titip(h.blob,k=>KO.rangkai(Object.assign({},o,{shots:[K[awal+k*jarak]]})),m,BoothGif.JEDA_KLIP,10e6);
+}
 async function simpanHasil(){
   const h=S.hasil;if(!h)throw new Error("tidak ada foto");$("warna-tinjau").hidden=true;
+  if(ACR.pasang&&!h.gif){h.blob=await titipGif(h);h.gif=true}
   {
     await simpanFoto({id:crypto.randomUUID(),acara:S.acara,gaya:S.gaya,t:Date.now(),blob:h.blob,video:h.video||null,sembunyi:false});
     $("unduh").href=S.urlHasil;$("cetak").hidden=!S.tambahan.includes("cetak");

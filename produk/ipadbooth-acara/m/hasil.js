@@ -7,7 +7,7 @@ const q=new URLSearchParams(location.search),F=q.get("f")||"",SH=q.get("s")||"";
 let urlBlob=null,timer=null;
 const G=window.DKGerak||{sibuk:(b,f)=>Promise.resolve().then(f),layar(){},kabar(){},segel(){}}; // produk/bersama/gerak.js
 
-function tampil(id){for(const s of document.querySelectorAll("main section")){const t=s.id===id;if(t&&s.hidden)G.layar(s);s.hidden=!t}}
+function tampil(id){for(const s of document.querySelectorAll("main > section")){const t=s.id===id;if(t&&s.hidden)G.layar(s);s.hidden=!t}}
 function galat(t){$("galat").textContent=t;tampil("s-galat")}
 const hdr={"Content-Type":"application/json",apikey:CFG.supabaseKey,Authorization:"Bearer "+CFG.supabaseKey};
 async function rpc(fn,a){const r=await fetch(CFG.supabaseUrl.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{...hdr,...CFG.skema},body:JSON.stringify(a)});
@@ -17,6 +17,23 @@ function pakaiTema(d){
   window.DK_TEMA.terapkan(d.theme); // satu acara = satu tema (produk/bersama/tema.js)
   if(Array.isArray(d.names))$("judul").textContent=d.names.join(" & ");
   if(d.kredit===false)document.querySelector(".kredit").hidden=true; // events.config.kredit === false
+}
+
+// Lembar bagikan HP (Simpan Gambar, WA, IG); tidak bisa = unduh.
+async function bagi(b,nama){const f=new File([b],nama,{type:b.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});
+  const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nama;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+/* GIF dari cetakan kecil di dalam fotonya. Foto lama atau GIF dimatikan untuk acara ini: bagiannya tidak muncul. */
+async function siapkanGif(b){
+  $("gif").hidden=true;let isi=null;try{isi=window.BoothGif&&BoothGif.petik(new Uint8Array(await b.arrayBuffer()))}catch(e){}if(!isi)return;
+  const bs=$("gif-simpan"),bv=$("gif-video"),info=$("gif-info"),im=$("gif-img"),gagal=e=>{console.error(e);info.textContent="HP ini belum bisa membuatnya. Foto kalian di atas tetap aman."};
+  im.alt=$("gif-judul").textContent=isi.jeda<40?"Gaya kalian, diulang terus":"Foto kalian gantian tampil";im.src=URL.createObjectURL(isi.gambar[0]);$("gif").hidden=false;
+  const simpan=async(t,x,nama,asal)=>{try{await bagi(x,nama);t.textContent=asal;info.textContent="Tersimpan. Buat Story Instagram, pakai yang video."}
+    catch(e){if(e&&e.name==="NotAllowedError")t.textContent="Siap, ketuk sekali lagi";else{t.textContent=asal;if(!(e&&e.name==="AbortError"))gagal(e)}}};
+  let vid=null;bv.onclick=async()=>{if(!vid){bv.disabled=true;try{vid=await BoothGif.video(isi,p=>{bv.textContent=`Videonya lagi dibuat ${Math.round(p*100)}%`})}catch(e){bv.hidden=true;return gagal(e)}bv.disabled=false}
+    await simpan(bv,vid,"foto-booth-gerak."+(vid.type.includes("mp4")?"mp4":"webm"),"Simpan jadi video")};
+  try{const g=await BoothGif.buat(isi);im.src=URL.createObjectURL(g);bs.textContent="Simpan GIF";bs.disabled=false;bs.onclick=()=>simpan(bs,g,"foto-booth.gif","Simpan GIF")}
+  catch(e){bs.hidden=true;gagal(e)}
 }
 
 async function muat(){
@@ -36,7 +53,7 @@ async function muat(){
     $("foto").src=urlBlob;$("unduh").href=urlBlob;
     const file=new File([b],"foto-booth.jpg",{type:b.type||"image/jpeg"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){$("bagikan").hidden=false;$("bagikan").onclick=()=>G.sibuk($("bagikan"),()=>navigator.share({files:[file]})).catch(()=>{})}
-    tampil("s-ada");
+    tampil("s-ada");siapkanGif(b);
   }catch(e){galat("Periksa sinyal HP lalu coba lagi. ("+(e.message||e)+")")}
 }
 $("coba").onclick=()=>G.sibuk($("coba"),muat);

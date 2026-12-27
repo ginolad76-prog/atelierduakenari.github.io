@@ -33,6 +33,12 @@
   <section id="s-ada" hidden>
     <figure><img id="foto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Foto booth berbingkai"></figure>
     <div class="aksi"><a class="tombol utama" id="unduh" download="foto-booth.jpg">Unduh foto</a><button class="tombol" id="bagikan" type="button" hidden>Bagikan</button></div>
+    <section id="gif" aria-labelledby="gif-judul" hidden>
+      <h2 id="gif-judul"></h2>
+      <figure><img id="gif-img" alt=""></figure>
+      <div class="aksi"><button class="tombol utama" id="gif-simpan" type="button" disabled>GIF kalian lagi disiapkan</button><button class="tombol" id="gif-video" type="button">Simpan jadi video</button></div>
+      <p id="gif-info" role="status"></p>
+    </section>
     <details class="hapus"><summary>Hapus foto ini dari album acara</summary>
       <p>Foto akan disembunyikan dari album dan slideshow, lalu dihapus dari server. Ini tidak bisa dibatalkan.</p>
       <button class="tombol" id="hapus" type="button">Ya, hapus foto saya</button></details>
@@ -44,6 +50,9 @@
 <script src="../../bersama/tema.js"></script>
 <script src="../../bersama/gerak.js"></script>
 <script src="../config.js"></script>
+<script src="../mp4-kecil.js"></script>
+<script src="../struk-hidup.js"></script>
+<script src="../gif.js"></script>
 <script src="hasil.js"></script>
 </body>
 </html>
