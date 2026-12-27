@@ -8,7 +8,7 @@ def cek(n, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAG
 RIAK = '''(e) => { const w = e.querySelector('.sentuh-wadah'); if (!w) return 'efek sentuh tidak terpasang'; const c = getComputedStyle(w);
   return c.position === 'absolute' && c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.borderTopWidth === '0px' && c.opacity === '1' && Math.abs(w.offsetHeight - e.clientHeight) < 4 ? '' : `${c.position} ${c.backgroundColor} ${w.offsetHeight}/${e.clientHeight}`; }'''
 KONTRAS = '''(e) => { const L = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map((x) => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-  const t = document.createElement('i'); t.style.color = 'var(--bg)'; document.body.append(t); const k = [L(getComputedStyle(e).color), L(getComputedStyle(t).color)].sort((a, b) => b - a); t.remove(); return (k[0] + .05) / (k[1] + .05); }'''
+  const t = document.createElement('i'); t.style.color = 'var(--bg)'; document.body.append(t); const k = [L(getComputedStyle(e).color), L(/^rgb\\(/.test(getComputedStyle(e).backgroundColor) ? getComputedStyle(e).backgroundColor : getComputedStyle(t).color)].sort((a, b) => b - a); t.remove(); return (k[0] + .05) / (k[1] + .05); }'''
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
     c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
