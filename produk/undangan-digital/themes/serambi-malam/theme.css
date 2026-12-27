@@ -113,7 +113,7 @@
 @media (max-width:260px){.theme-serambi-malam .fl-gelap{background:linear-gradient(180deg,rgba(8,30,38,0) 8%,rgba(8,30,38,.6) 18%,rgba(8,30,38,.6) 44%,rgba(8,30,38,.86) 58%,rgba(8,30,38,.9) 100%)}}
 @media (orientation:landscape) and (max-height:520px){.theme-serambi-malam .fl-gelap{background:radial-gradient(46% 90% at 50% 50%,rgba(8,30,38,.88) 40%,rgba(8,30,38,.5) 74%,rgba(8,30,38,0))}}
 /* pesan gagal: merah bawaan mesin tidak terbaca di latar malam */
-.theme-serambi-malam .err{color:#FFB3A6}
+.theme-serambi-malam .err{color:#7E1717}
 
 /* check-in: a latticed window; the lamp behind it comes on */
 .qb-jendela .qb-isi{padding:118px 16px 18px;border:7px solid #C9A25C;border-radius:6px;overflow:hidden;background:url(a/lengkung.webp) 50% -1px/calc(100% + 2px) auto no-repeat,radial-gradient(circle at 50% 56%,#FFFBEE 30%,#FBE9BE 78%,#F3D796);
