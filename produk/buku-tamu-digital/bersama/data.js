@@ -26,7 +26,7 @@ window.BT = (() => {
       'Buku Tamu': 'Guest Book', 'Tulis ucapan dan doa. Nanti muncul di layar acara.': 'Write your wishes. They will appear on the event screen.',
       'Nama': 'Your name', 'Ucapan': 'Your wish', 'karakter tersisa': 'characters left', 'Sembunyikan nama saya di layar': 'Hide my name on screen',
       'Kirim ucapan': 'Send wish', 'Mengirim…': 'Sending…', 'Terima kasih!': 'Thank you!', 'Tulis ucapan lagi': 'Write another wish', 'Simpan kartu ucapan': 'Save wish card', 'Asli': 'Original', 'Hangat': 'Warm', 'Pudar': 'Faded', 'Hitam putih': 'Black & white',
-      'Kapsul waktu': 'Time capsule', 'Kunci di kapsul waktu': 'Seal in time capsule',
+      'Kapsul waktu': 'Time capsule', 'Tulis': 'Write', 'Dikunci setahun': 'Locked for a year', 'Dibuka pengantin': 'Opened by the couple', 'Tidak tampil di TV.': 'Not shown on the TV.', 'Kunci di kapsul waktu': 'Seal in time capsule',
       'Pesan untuk dibuka 1 tahun lagi': 'Message to open in one year', 'Ucapan sedang terbang ke layar.': 'Your wish is flying to the screen.',
       'Tulis nama dulu.': 'Please write your name first.', 'Tulis ucapan dulu.': 'Please write your wish first.',
       'Pindai, lalu tulis ucapan': 'Scan, then write your wish', 'Pindai & foto pakai kamera acara': 'Scan & use the event camera', 'Ucapan & doa untuk': 'Wishes for', 'ucapan': 'wishes', 'tamu hadir': 'guests arrived',

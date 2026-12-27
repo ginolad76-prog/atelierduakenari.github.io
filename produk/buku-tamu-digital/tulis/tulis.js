@@ -43,7 +43,7 @@
   const setKind = (k) => {
     kind = k;
     document.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === k));
-    $('#capsule-note').hidden = k !== 'capsule';
+    $('#capsule-note').hidden = k !== 'capsule'; $('#lead').hidden = k === 'capsule';   // kapsul tidak muncul di layar acara
     $('#anon-wrap').hidden = k === 'capsule';
     $('#text-label').textContent = BT.T(k === 'capsule' ? 'Pesan untuk dibuka 1 tahun lagi' : 'Ucapan');
     ta.maxLength = MAX[k]; ta.rows = k === 'capsule' ? 6 : 4;
@@ -85,7 +85,7 @@
   let reset;
   function done(queued, capsule) {
     $('#form').hidden = true; $('#done').hidden = false;
-    $('#lead').hidden = true; document.querySelector('.seg-tabs').hidden = true; // thank-you screen stands alone
+    $('#lead').hidden = $('#capsule-note').hidden = true; document.querySelector('.seg-tabs').hidden = true; // thank-you screen stands alone
     $('#kartu').hidden = kiosk || !terakhir; $('#ajak').hidden = kiosk;
     const kam = !kiosk && BT.kamera(); $('#ke-kamera').hidden = !kam; if (kam) $('#ke-kamera').href = kam;
     if (!kiosk && window.DK_TAMU && !capsule) { // one guest page for every door: remember this wish on this phone
@@ -102,8 +102,8 @@
     clearTimeout(reset);
     ta.value = ''; left(); $('#anon').checked = false;
     if (kiosk) $('#name').value = '';
-    $('#done').hidden = true; $('#form').hidden = false;
-    $('#lead').hidden = false; document.querySelector('.seg-tabs').hidden = !BT.paket().kapsul;
+    $('#done').hidden = true; $('#form').hidden = false; $('#capsule-note').hidden = kind !== 'capsule';
+    $('#lead').hidden = kind === 'capsule'; document.querySelector('.seg-tabs').hidden = !BT.paket().kapsul;
     (kiosk || !$('#name').value ? $('#name') : ta).focus();
   }
   $('#again').addEventListener('click', again);

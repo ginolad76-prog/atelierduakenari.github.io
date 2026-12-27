@@ -36,6 +36,10 @@ with sync_playwright() as p:
             i = q.get_attribute('popovertarget'); q.click(); t = g.locator('#' + i); buka_ = t.is_visible(); r = t.bounding_box() or {}
             if FOTO and i == 'j-hapus': g.screenshot(path=FOTO / 'tanya.png')
             t.locator('.btn').click(); cek(f'{n} 360: tombol ? {i} membuka dan menutup', buka_ and r['x'] >= 8 and r['x'] + r['width'] <= 352 and not t.is_visible() and q.bounding_box()['width'] >= 44, r)
+        if n == 'tulis':
+            lead, cerita = g.locator('#lead'), g.locator('#capsule-note'); g.click('[data-kind=capsule]'); g.wait_for_timeout(400)
+            cek('tulis kapsul: tiga gambar termuat, kalimat "muncul di layar acara" hilang', not lead.is_visible() and cerita.is_visible() and g.evaluate("() => { const i = [...document.querySelectorAll('#capsule-note img')]; return i.length === 3 && i.every(x => x.naturalWidth) && document.documentElement.scrollWidth <= innerWidth; }"))
+            g.click('[data-kind=wish]'); cek('tulis ucapan: cerita kapsul tersembunyi lagi', lead.is_visible() and not cerita.is_visible())
         d = g.evaluate(DEKAT)
         if d is not None: cek(f'{n} 360: tombol suara tidak menempel tombol lain saat digulir', not d, d)
         g.evaluate(BESAR); g.wait_for_timeout(150); u = g.evaluate(UKUR); cek(f'{n} 360 huruf 130%', u['lebih'] <= 0 and not u['o'], u)
