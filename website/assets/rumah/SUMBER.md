@@ -11,3 +11,6 @@
 
 ## Versi siang (27 Des 2026)
 Lapisan taman, rumah, air mancur, dan bunga: susunan yang sama, tanpa rona senja. `rumah-dekat.webp` = bagian tengah gambar rumah yang garisnya ditajamkan. `pintu-muka-lebar.webp`, `pintu-kiri.webp`, `pintu-kanan.webp` = render sendiri (Blender) dengan garis tinta dan hamparan bunga dari lapisan taman. `damas-hijau.webp` = motif `damas.webp` diwarnai hijau.
+
+## Rumah 3D (28 Des 2026)
+`rumah.webp`, `rumah-dekat.webp`, `rumah-dekat-lebar.webp`, `rumah-tangga.webp`, `pintu-muka-lebar.webp`, `pintu-kiri/kanan.webp` = satu model 3D buatan sendiri (Blender), satu kamera, lima ukuran. Rumah di `hp-malam.webp` dan `lebar-malam.webp` memakai model yang sama. Bunga dan cemara: lapisan taman yang sudah tercatat di atas; lentera: Poly Haven (CC0).

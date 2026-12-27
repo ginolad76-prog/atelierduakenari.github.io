@@ -63,15 +63,18 @@ body.siang:not(.buka) .top.lekat{color:var(--m);background:rgba(247,239,222,.94)
 .jalan-masuk .hero{height:calc(min(max(100svh,600px),1200px) + 210svh)}.jalan-masuk .panggung{position:sticky;top:0}
 .adegan{position:absolute;bottom:0;left:50%;width:max(100%,min(114vw,53svh));aspect-ratio:1080/1620;transform:translateX(-50%)}
 .lp{position:absolute;inset:0;transform-origin:50% 45.4%}.lp img{position:absolute;left:0;width:100%;max-width:none}
-.jalan-masuk .lp,.jalan-masuk .pintu,.jalan-masuk .ruang{will-change:transform}
+/* tiap gambar satu lapisan: browser memakai resolusi aslinya saat dibesarkan */
+.jalan-masuk .lp,.jalan-masuk .lp img,.jalan-masuk .pintu,.jalan-masuk .ruang{will-change:transform}
 .l1 img{bottom:0;-webkit-mask:linear-gradient(transparent 12%,rgba(0,0,0,.35) 24%,#000 36%);mask:linear-gradient(transparent 12%,rgba(0,0,0,.35) 24%,#000 36%)}
-.l2 img{left:8.33%;width:83.33%;bottom:45.06%}
-.l2 .dekat-rumah{left:26.85%;width:46.3%;bottom:45.06%;visibility:hidden}.mendekat .dekat-rumah{visibility:visible}
+.l2>img:first-child{left:8.33%;width:83.33%;bottom:46.47%}
+.l2 .dekat-rumah{visibility:hidden}.mendekat .dekat-rumah{visibility:visible}
+/* dipasang 4 dan 10 kali lebih besar lalu dikecilkan: pembulatan piksel tidak ikut membesar saat mendekat */
+.l2 .dekat-rumah img{left:0;top:0;width:171.08%;transform:translate(-20.774%,-28.483%) scale(.25)}.l2 .tangga{left:0;top:0;width:160.4%;transform:translate(-18.828%,-28.772%) scale(.1);visibility:hidden}.mendekat .tangga{visibility:visible}
 .l3 img{bottom:27.16%}
 .l5 img{left:23.33%;width:53.33%;bottom:27.28%}
 .l4 img{bottom:0}
-.jendela{animation:nyala 2.6s steps(7,end) .3s both}
-@keyframes nyala{from{opacity:.15}to{opacity:1}}
+
+
 .pintu,.ruang{display:none;position:absolute;pointer-events:none;visibility:hidden}
 .jalan-masuk .pintu,.jalan-masuk .ruang{display:block}
 .pintu{--s:max(110svh,110vw);left:50%;top:52%;width:calc(var(--s)*1.68);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)*-.84);perspective:calc(var(--s)*1.5);z-index:3}
@@ -94,11 +97,11 @@ body.siang:not(.buka) .top.lekat{color:var(--m);background:rgba(247,239,222,.94)
 .gugur span{position:absolute;top:-40px;animation:gugur 18s linear infinite;will-change:transform}
 .gugur img{width:36px;transform:scale(var(--s,1))}
 @keyframes gugur{to{transform:translate(var(--x,40px),620px) rotate(320deg)}}
-.diam .gugur span,.diam .jendela{animation-play-state:paused}
+.diam .gugur span{animation-play-state:paused}
 @media (min-width:700px){
   .adegan{width:auto;height:max(74svh,560px);aspect-ratio:3600/1460}
   .lp{transform-origin:50% 39.5%}.l1 img{-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%)}
-  .l2 img{left:37.5%;width:25%;bottom:50%}.l2 .dekat-rumah{left:43.056%;width:13.889%;bottom:50%}.l3 img{bottom:30.14%}.l5 img{left:42%;width:16%;bottom:30.27%}
+  .l2>img:first-child{left:37.5%;width:25%;bottom:51.48%}.l2 .tangga{display:none}.l2 .dekat-rumah img{width:100%;transform:translate(0,-20.271%) scale(.25)}.l3 img{bottom:30.14%}.l5 img{left:42%;width:16%;bottom:30.27%}
   .hero h1{font-size:clamp(50px,7.2vw,76px)}.hero h1 em{display:inline;font-size:1.2em}.hero-txt{padding-top:calc(var(--hh) + 4vh);padding-inline:40px}.lead{font-size:20px;max-width:30em}.cta .btn{flex:0 0 auto}.cta{margin-top:22px}
 }
 @media (min-width:700px) and (orientation:landscape){ /* laptop dan HP miring: tulisan di kiri, rumah di kanan */
@@ -323,7 +326,7 @@ body.siang:not(.buka) .top.lekat{color:var(--m);background:rgba(247,239,222,.94)
 
 /* tombol jeda + kurangi gerakan */
 .jeda-gerak *,.jeda-gerak *::before,.jeda-gerak *::after{animation-play-state:paused!important}
-.jeda-gerak .jendela,.jeda-gerak .lay>div,.jeda-gerak .faq details>p{animation:none!important}
+.jeda-gerak .lay>div,.jeda-gerak .faq details>p{animation:none!important}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:350px){.wm .it{font-size:14px}.wm .ds{font-size:18px}.brand{gap:8px}.btn{padding-inline:14px;font-size:16px}.tanya-grid{grid-template-columns:1fr}}
 /* HP lipat tertutup */

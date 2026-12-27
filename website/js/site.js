@@ -125,7 +125,7 @@ if("IntersectionObserver" in window){
       LB=[.302,.306,.312,.321,.33,.351,.39,.44,.495,.549,.595,.628,.64,.627,.592,.542,.485,.428,.378,.343,.33,.343,.378,.428,.485,.542,.592,.627,.64,.628,.595,.549,.495,.44,.39,.351,.33,.321,.312,.306,.302];
   function baca(a,t){t=Math.max(0,Math.min(.9999,t))*40;var i=t|0;return a[i]+(a[i+1]-a[i])*(t-i)}
   // mendekat ke pintu rumah (0..,46), pintu kecil di gambar rumah = pintu besar yang sama -> daun membuka (..,72) -> masuk ke ruang hijau (..1)
-  var pg=hero.querySelector(".panggung"),ad=pg.querySelector(".adegan"),lp=[].slice.call(ad.children),pt=pg.querySelector(".pintu"),rg=pg.querySelector(".ruang"),kr=pt.querySelector(".kiri"),kn=pt.querySelector(".kanan"),tx=pg.querySelector(".hero-txt");
+  var pg=hero.querySelector(".panggung"),ad=pg.querySelector(".adegan"),lp=[].slice.call(ad.children),pt=pg.querySelector(".pintu"),rg=pg.querySelector(".ruang"),kr=pt.querySelector(".kiri"),kn=pt.querySelector(".kanan"),tx=pg.querySelector(".hero-txt"),dk=ad.querySelector(".dekat-rumah"),tg=ad.querySelector(".tangga");
   function halus(p,a,b){p=Math.max(0,Math.min(1,(p-a)/(b-a)));return p*p*(3-2*p)}
   function masuk(p){
     var W=pg.clientWidth,H=pg.clientHeight,S=pt.offsetHeight,aw=ad.offsetWidth,ah=ad.offsetHeight,luas=aw>ah,
@@ -134,11 +134,11 @@ if("IntersectionObserver" in window){
     ad.style.transform="translate("+(dx*geser).toFixed(1)+"px,"+(dy*geser).toFixed(1)+"px) translateX(-50%)";ad.style.visibility=p<.46?"":"hidden";
     // langit, rumah, pagar, air mancur, bunga: makin dekat makin cepat lewat; dua yang terdepan juga turun keluar layar
     [.8,1,1.12,1.1,1.25].forEach(function(k,i){var turun=i>2?(i>3?.5:.62)*H*(1-Math.pow(Z,-.9)):0;lp[i].style.transform="translateY("+turun.toFixed(1)+"px) scale("+Math.pow(Z,k).toFixed(4)+")"});
-    pt.style.visibility=muncul>0&&p<.998?"visible":"hidden";pt.style.opacity=muncul;pt.style.transform="scale("+sk.toFixed(4)+")";
+    pt.style.visibility=muncul>0&&p<.998?"visible":"hidden";pt.style.opacity=muncul;pt.style.transform="translate("+(dx*(geser-1)).toFixed(1)+"px,"+(dy*(geser-1)).toFixed(1)+"px) scale("+sk.toFixed(4)+")";
     var lb=halus(sk,.17,.95),t=p<.46&&muncul>0?"radial-gradient("+(26+60*lb).toFixed(1)+"% "+(48+75*lb).toFixed(1)+"%,#000 62%,transparent)":"none";pt.style.webkitMaskImage=pt.style.maskImage=t;
     kr.style.transform="rotateY("+(d*104).toFixed(2)+"deg)";kn.style.transform="rotateY("+(-d*104).toFixed(2)+"deg)";
     rg.style.visibility=p>=.46?"visible":"hidden";rg.style.transform="scale("+(.74+.26*halus(p,.48,1)).toFixed(4)+")";rg.style.setProperty("--akhir",halus(p,.88,1));
-    tx.style.opacity=Math.max(0,1-p*7);tx.style.translate="0 "+(-p*260).toFixed(1)+"px";hero.style.setProperty("--teduh",Math.max(0,1-p*5));hero.classList.toggle("lewat",p>.15);hero.classList.toggle("mendekat",Z>2.2);document.body.classList.toggle("siang",p<.42);
+    tx.style.opacity=Math.max(0,1-p*7);tx.style.translate="0 "+(-p*260).toFixed(1)+"px";hero.style.setProperty("--teduh",Math.max(0,1-p*5));hero.classList.toggle("lewat",p>.15);dk.style.opacity=halus(Z,1.9,2.7);tg.style.opacity=halus(Z,2.2,3.2);hero.classList.toggle("mendekat",Z>1.9);document.body.classList.toggle("siang",p<.42);
   }
   function hitung(){
     antre=false;var h=innerHeight,r=hero.getBoundingClientRect(),q=st.getBoundingClientRect(),diam=akar.classList.contains("jeda-gerak");
