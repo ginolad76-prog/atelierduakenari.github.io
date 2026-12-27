@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="../bersama/studio.css?v=2">
-<link rel="stylesheet" href="kelola.css?v=2">
+<link rel="stylesheet" href="kelola.css?v=3">
 <link rel="stylesheet" href="../bersama/interaksi.css">
 <link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
 <link rel="stylesheet" href="../../bersama/gagal.css">
@@ -40,11 +40,12 @@
             <div class="piring-mini" id="piring-mini" aria-hidden="true"></div>
             <div class="min0"><p class="kini-judul" id="kini-judul">Belum ada yang diputar</p><p class="muted small" id="kini-artis">&nbsp;</p></div>
           </div>
-          <label class="cek"><input type="checkbox" id="kunci"> <span>Kunci remote</span></label>
-          <div class="baris-tombol"><a class="btn" id="ke-pemutar" target="_blank" rel="noopener">Pemutar</a><a class="btn" id="ke-kru" target="_blank" rel="noopener">Pemutar kru</a><a class="btn" id="ke-layar" target="_blank" rel="noopener">Layar proyektor</a><a class="btn" id="ke-remote" target="_blank" rel="noopener">Remote</a></div>
+          <label class="cek kunci"><input type="checkbox" id="kunci"> <span>Kunci remote</span><img src="gambar/kunci.webp" alt="" width="480" height="360"></label>
+          <div class="pintu-gambar"><a id="ke-pemutar" target="_blank" rel="noopener"><img src="gambar/pemutar.webp" alt="" width="480" height="360"><span>Pemutar</span></a><a id="ke-kru" target="_blank" rel="noopener"><img src="gambar/kru.webp" alt="" width="480" height="360"><span>Pemutar kru</span></a><a id="ke-layar" target="_blank" rel="noopener"><img src="gambar/layar.webp" alt="" width="480" height="360"><span>Layar proyektor</span></a><a id="ke-remote" target="_blank" rel="noopener"><img src="gambar/remote.webp" alt="" width="480" height="360"><span>Remote</span></a></div>
         </article>
         <article class="panel kartu">
           <div class="kepala-kartu"><h2>Link untuk tamu</h2></div>
+          <img class="gambar-link" src="gambar/link.webp" alt="" width="760" height="260">
           <p class="small muted">Link baru mematikan QR yang sudah dicetak.</p>
           <p class="mono small tautan" id="tautan-tamu" hidden></p>
           <div class="baris-tombol"><button class="btn utama kecil" type="button" id="buat-link">Buat link tamu</button><button class="btn kecil" type="button" id="salin-link" hidden>Salin link</button></div>
