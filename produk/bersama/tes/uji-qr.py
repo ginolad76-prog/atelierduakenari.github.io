@@ -71,5 +71,15 @@ with sync_playwright() as p:
         png = g.screenshot(); z, y, _ = baca(png)
         if FOTO: (FOTO / f'qr-{n}.png').write_bytes(png)
         cek(f'halaman {n} terbaca', any(isi in t for t in z | y) and not E, f'{z} {y} {E}'); c.close()
+    # Nama sangat panjang tidak boleh mendorong QR keluar dari TV Digicam (27 Des 2026), termasuk TV tegak.
+    PJG = {**json.loads((AKAR / 'produk/undangan-digital/events/contoh-jawa.json').read_text(encoding='utf-8')), 'names': ['Raden Ajeng Kusumaningtyas Putri', 'Muhammad Fathurrahman Hidayat']}
+    for w, t in ((1280, 720), (1920, 1080), (1080, 1920)):
+        c = b.new_context(viewport={'width': w, 'height': t}, service_workers='block'); g = c.new_page()
+        c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body='window.UNDANGAN_CONFIG={};', content_type='text/javascript')); c.route('**/events/contoh-jawa.json', lambda r: r.fulfill(json=PJG))
+        g.goto(f'{B}/produk/qr-digicam/tv/?e=contoh-jawa'); g.wait_for_selector('#wall li:nth-child(2)', state='attached', timeout=30000); g.wait_for_timeout(1500)
+        png = g.screenshot(); z, y, _ = baca(png)
+        if FOTO: (FOTO / f'qr-digicam-panjang-{w}.png').write_bytes(png)
+        luar = g.evaluate("['#names', '#qr', '.frame'].filter(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.left + e.scrollWidth > innerWidth + 1; })")
+        cek(f'TV Digicam {w}x{t}, nama sangat panjang: QR utuh dan terbaca', any('qr-digicam/' in x for x in z | y) and not luar, f'{z} {luar}'); c.close()
     b.close()
 print(f'{lulus} lolos,', 'GAGAL: ' + ', '.join(gagal) if gagal else 'SEMUA LOLOS'); sys.exit(bool(gagal))
