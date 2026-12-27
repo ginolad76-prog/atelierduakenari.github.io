@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5E1C26">
 <title>Remote Layar · Dua Kenari</title>
 <link rel="icon" href="../../ipadbooth-acara/ikon-dk.svg">
-<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1"><link rel="stylesheet" href="remote.css?v=2">
+<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1"><link rel="stylesheet" href="remote.css?v=2"><link rel="stylesheet" href="../../bersama/pintu.css?v=1"><link rel="stylesheet" href="../../bersama/gagal.css">
 </head>
 <body>
 <!-- Remote Layar Acara untuk HP kru/MC: remote/?e=<slug>. Masuk dengan kode perangkat acara dari pemilik (kode QR digicam tidak bisa). -->
@@ -17,7 +17,7 @@
   <div><h1>Remote layar</h1><p id="acara" class="kecil">Memuat acara…</p></div>
 </header>
 <main id="isi">
-  <form id="masuk" class="kartu" hidden>
+  <form id="masuk" class="kartu dk-pintu" hidden>
     <label for="kode">Kode kru dari pemilik</label>
     <input id="kode" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" minlength="6" maxlength="40" required placeholder="mis. ab12cd34">
     <button class="tombol utama">Masuk</button>
@@ -50,6 +50,7 @@
   <p id="kabar" class="kabar" role="status" aria-live="polite"></p>
 </main>
 <script src="../../undangan-digital/config.js"></script>
-<script src="remote.js?v=4"></script>
+<script src="../../bersama/gagal.js"></script>
+<script src="remote.js?v=5"></script>
 </body>
 </html>

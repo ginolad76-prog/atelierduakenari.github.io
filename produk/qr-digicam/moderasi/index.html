@@ -15,10 +15,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
 <style>
   /* Album acara + moderasi untuk pengantin/kru. Tema acara lewat tema.js. */
   :root { --bg: var(--tema-bg, #FBF6EC); --fg: var(--tema-fg, #2A1A1C); --accent: var(--tema-aksen, #5E1C26); --card: var(--tema-kartu, #F4F0E2);
-    --judul: var(--tema-huruf-judul, Georgia, serif); --teks: var(--tema-huruf-teks, system-ui, sans-serif);
+    --judul: var(--tema-huruf-judul, 'DM Serif Display', Georgia, serif); --teks: var(--tema-huruf-teks, Jost, system-ui, sans-serif);
     --ok: #2f7a45; --warn: #a35d00; --bad: #a3271f; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--teks); }
@@ -51,7 +52,7 @@
   .card input { min-height: 48px; font: 500 18px var(--teks); padding: 8px 12px; border: 1.5px solid color-mix(in srgb, var(--fg) 35%, transparent); border-radius: 8px; background: var(--bg); color: var(--fg); letter-spacing: .08em; }
   .btn { min-height: 48px; border: 0; border-radius: 999px; background: var(--accent); color: var(--bg); font: 600 16px var(--teks); cursor: pointer; padding: 0 20px; }
   .empty { padding: 32px; text-align: center; opacity: .75; }
-  .contoh { position: fixed; right: 8px; bottom: 8px; background: #c0392b; color: #fff; font: 700 11px/1 system-ui; letter-spacing: .1em; padding: 5px 8px; border-radius: 4px; margin: 0; }
+  .contoh { position: fixed; right: 8px; bottom: 8px; background: #c0392b; color: #fff; font: 700 11px/1 Jost, system-ui; letter-spacing: .1em; padding: 5px 8px; border-radius: 4px; margin: 0; }
   .brand { text-align: center; font-size: 14px; margin: 0; } /* tanpa opacity: kontras AA */
   h2.judul-log { font: 400 22px var(--judul); margin: 28px 0 8px; }
   .sub .dk-kuncup { color: var(--accent); margin-right: 8px; }

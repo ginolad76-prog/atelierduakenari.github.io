@@ -57,7 +57,7 @@
     $('#keluar').hidden = true;
     const inp = el('input', { id: 'kode', name: 'kode', inputmode: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: '40', required: true, 'aria-describedby': 'kode-ket' });
     const tombol = el('button', { type: 'submit', class: 'tombol utama' }, 'Masuk');
-    const form = el('form', { class: 'kartu', on: { submit: async (e) => {
+    const form = el('form', { class: 'kartu dk-pintu', on: { submit: async (e) => {
       e.preventDefault();
       const v = inp.value.trim().toLowerCase();
       if (v.length < 6) { inp.focus(); return; }
@@ -80,7 +80,7 @@
     if (!data) {
       const coba = el('button', { type: 'button', class: 'tombol utama' }, 'Coba lagi');
       coba.onclick = () => { coba.disabled = true; segarkan(); };
-      return $('#isi').replaceChildren(el('h1', {}, 'Butuh sinyal sebentar'), el('p', { class: 'catatan' }, 'Tugasmu dimuat sekali saat ada sinyal. Setelah itu tetap bisa dibaca tanpa sinyal.'), coba);
+      return $('#isi').replaceChildren(el('h1', {}, 'Butuh sinyal sebentar'), el('p', { class: 'catatan dk-pintu' }, 'Tugasmu dimuat sekali saat ada sinyal. Setelah itu tetap bisa dibaca tanpa sinyal.'), coba);
     }
     const tunggu = new Set(antre().map((a) => a.tugas));
     const kartu = data.tugas.map((t) => kartuTugas(t, tunggu.has(t.id)));
@@ -89,7 +89,7 @@
     $('#isi').replaceChildren(
       el('p', { class: 'kecil' }, `Halo, ${data.nama}`),
       el('h1', {}, kartu.length ? 'Tugas acaramu' : 'Belum ada tugas'),
-      ...(kartu.length ? kartu : [el('p', { class: 'catatan' }, 'Kalau pemilik menawarkan acara, tawarannya muncul di sini. Buka lagi halaman ini nanti.')]),
+      ...(kartu.length ? kartu : [el('p', { class: 'catatan dk-pintu' }, 'Kalau pemilik menawarkan acara, tawarannya muncul di sini. Buka lagi halaman ini nanti.')]),
       riw || '');
   }
 

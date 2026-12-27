@@ -33,7 +33,8 @@
   .names { margin: 0; font: 400 11mm/1.1 var(--tema-huruf-judul); color: var(--tema-aksen); }
   svg { width: 70mm; color: var(--tema-fg); }
   ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 5mm; text-align: left; font: 500 7mm/1.3 var(--tema-huruf-teks); }
-  ol b { display: inline-grid; place-items: center; width: 11mm; height: 11mm; margin-right: 4mm; border-radius: 50%; background: var(--tema-aksen); color: var(--tema-bg); font-size: 6mm; vertical-align: middle; }
+  ol li { display: grid; grid-template-columns: 15mm 1fr; align-items: center; }
+  ol b { display: inline-grid; place-items: center; width: 11mm; height: 11mm; border-radius: 50%; background: var(--tema-aksen); color: var(--tema-bg); font-size: 6mm; vertical-align: middle; }
   .note { margin: 0; font-size: 4.6mm; opacity: .8; max-width: 140mm; }
   .maker { position: absolute; bottom: 16mm; left: 0; right: 0; margin: 0; font-size: 3.6mm; opacity: .7; }
   @media print { html, body { background: none; } .tools { display: none; } .sheet { margin: 0; } }
@@ -54,9 +55,9 @@
   <svg viewBox="0 0 200 100" aria-hidden="true"><path d="M40 62 Q100 0 160 62" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"/><rect x="6" y="58" width="72" height="30" rx="12" fill="currentColor"/><rect x="122" y="58" width="72" height="30" rx="12" fill="currentColor"/></svg>
   <ol>
     <li><b>1</b><span id="s1">Angkat gagang telepon</span></li>
-    <li><b>2</b>Dengarkan sapaan pengantin</li>
-    <li><b>3</b>Setelah bunyi “tuut”, sampaikan doa dan ucapan Anda</li>
-    <li><b>4</b>Pindai QR di layar untuk mendengar ulang di HP Anda</li>
+    <li><b>2</b><span>Dengarkan sapaan pengantin</span></li>
+    <li><b>3</b><span>Setelah bunyi “tuut”, sampaikan doa dan ucapan Anda</span></li>
+    <li><b>4</b><span>Pindai QR di layar untuk mendengar ulang di HP Anda</span></li>
   </ol>
   <p class="note">Pesan disimpan untuk pengantin. Anda bisa meminta pesan dihapus kapan saja lewat QR tadi.</p>
   <p class="maker" id="maker">dibuat oleh dua kenari</p>

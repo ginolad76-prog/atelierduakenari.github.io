@@ -23,7 +23,7 @@ main:focus { outline: none; }
 .sinyal { margin: 0; padding: .6rem 16px; background: var(--kuning-bg); color: var(--emas-tua); font-size: 1rem; text-align: center; }
 .kartu { background: var(--putih); border: 1px solid var(--garis); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
 .kartu.selesai { opacity: .85; }
-dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+dl { margin: 0; display: grid; grid-template-columns: 5.4rem 1fr; gap: 6px 14px; }
 dt { color: var(--pudar); font-size: 1rem; } dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .honor { font-variant-numeric: tabular-nums; }
 .catatan, .kecil { font-size: 1rem; color: var(--pudar); margin: 0; }

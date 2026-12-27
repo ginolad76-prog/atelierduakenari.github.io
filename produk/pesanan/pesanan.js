@@ -251,7 +251,7 @@
   }
 
   async function muat() {
-    if (!/^[0-9a-f]{36}$/.test(token)) { window.DK_GAGAL(main, { taman: true, judul: 'Tautannya tidak lengkap', ket: 'Buka lagi tautan yang kami kirim lewat WhatsApp.', wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
+    if (!/^[0-9a-f]{36}$/.test(token)) { window.DK_GAGAL(main, { taman: true, judul: 'Tagihannya belum ketemu', ket: 'Tautannya kurang lengkap. Ketuk tautan tagihan di chat WhatsApp kami sekali lagi.', wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
     try { d = await rpc('pesanan_klien', { p_token: token }); }
     catch { if (!d) window.DK_GAGAL(main, { taman: true, judul: 'Tagihan belum bisa dibuka', ket: 'Data kalian tetap aman. Periksa internet, lalu coba lagi.', ulang: true, wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }
     if (!d) { window.DK_GAGAL(main, { taman: true, judul: 'Tautan tidak dikenali', ket: 'Tautan ini salah atau sudah diganti. Minta tautan baru ke kami, ya.', wa: 'Halo Dua Kenari, tautan pembayaran kami tidak bisa dibuka.' }); return; }

@@ -18,7 +18,7 @@
   const kurangiGerak = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // HP murah / Hemat Data: hiasan tetap tampil, tanpa goyang & mekar
   if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || navigator.connection?.saveData) document.documentElement.classList.add('ringan');
-  function fail(judul, ket, ulang) { window.DK_GAGAL($('#state'), { taman: true, judul, ket, ulang, wa: 'Halo Dua Kenari, tautan kenangan kami tidak bisa dibuka.' }); show($('#state')); }
+  function fail(judul, ket, ulang) { window.DK_GAGAL($('#state'), { gambar: '../../website/assets/img/lay-serah.webp', taman: true, judul, ket, ulang, wa: 'Halo Dua Kenari, tautan kenangan kami tidak bisa dibuka.' }); show($('#state')); }
 
   // ---------- data ----------
   async function rpc(name, args) {
@@ -473,7 +473,7 @@
 
   // ---------- mulai ----------
   (async () => {
-    if (!/^[a-z0-9-]{6,64}$/.test(token)) return fail('Tautannya tidak lengkap', 'Buka lagi tautan yang kami kirim lewat WhatsApp.');
+    if (!/^[a-z0-9-]{6,64}$/.test(token)) return fail('Kotak kenangannya belum ketemu', 'Alamatnya terpotong. Buka langsung dari pesan WhatsApp kami, jangan disalin sebagian.');
     show($('#sample'), DEMO);
     if (DEMO) $('.gate-help').textContent = 'Mode contoh: PIN-nya 123456.';
     try {

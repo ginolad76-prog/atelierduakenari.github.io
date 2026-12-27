@@ -11,7 +11,7 @@
   function formKode(galatTeks = '') {
     const inp = el('input', { id: 'kode', maxlength: '40', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', required: true, placeholder: 'Contoh: ab12cd34…' });
     const galat = el('p', { class: 'galat', role: 'alert' }, galatTeks);
-    main.replaceChildren(el('form', { class: 'kartu', on: { submit: async (e) => {
+    main.replaceChildren(el('form', { class: 'kartu dk-pintu', on: { submit: async (e) => {
       e.preventDefault();
       const k = inp.value.trim().toLowerCase();
       if (k.length < 6) { galat.textContent = 'Kode kuis 8 huruf/angka. Mintakan ke pemilik.'; return; }

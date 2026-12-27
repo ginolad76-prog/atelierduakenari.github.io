@@ -431,3 +431,10 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
 .google .catatan { text-align: center; margin: .6rem 0 0; }
 .atau { display: flex; align-items: center; gap: .75rem; margin: 1.1rem 0; color: var(--pudar); }
 .atau::before, .atau::after { content: ''; flex: 1; border-top: 1px solid var(--garis); }
+
+/* Beranda: keempat daftar kosong = satu kartu taman, bukan empat judul kosong. Hanya bila semua sudah selesai dimuat dan memang kosong. */
+.lega { display: none; }
+.papan:has(#minggu-ini-kosong:not([hidden])):has(#tagihan-beranda-kosong:not([hidden])):has(#agenda-kosong:not([hidden])):has(#tindakan-kosong:not([hidden])) { display: block; }
+.papan:has(#minggu-ini-kosong:not([hidden])):has(#tagihan-beranda-kosong:not([hidden])):has(#agenda-kosong:not([hidden])):has(#tindakan-kosong:not([hidden])) > div { display: none; }
+.papan:has(#minggu-ini-kosong:not([hidden])):has(#tagihan-beranda-kosong:not([hidden])):has(#agenda-kosong:not([hidden])):has(#tindakan-kosong:not([hidden])) > .lega { display: grid; justify-items: center; gap: .6rem; padding: 2rem 1.25rem min(42vw, 230px); border: 1px solid var(--garis); border-radius: 18px; text-align: center; background: #fff url(../bersama/gambar/taman-antik.webp) 50% 100% / auto min(40vw, 215px) no-repeat; }
+.lega h2, .lega p { margin: 0; }

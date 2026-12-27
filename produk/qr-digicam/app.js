@@ -320,7 +320,7 @@
 
   function setFramed(on) { framed = on; $('#frame-btn').setAttribute('aria-pressed', on); }
 
-  function gagal(judul, ket, ulang) { window.DK_GAGAL($('#gagal'), { taman: true, judul, ket, ulang }); show('error'); }
+  function gagal(judul, ket, ulang) { window.DK_GAGAL($('#gagal'), { gambar: '../../website/assets/img/lay-digicam.webp', taman: true, judul, ket, ulang }); show('error'); }
 
   async function init() {
     try {
@@ -342,7 +342,7 @@
         ev = await r.json();
       }
     } catch (e) {
-      if (e instanceof TypeError) gagal('Sinyalnya putus', 'Kameranya belum bisa dibuka. Periksa internet, lalu coba lagi.', true);
+      if (e instanceof TypeError) gagal('Kameranya belum terbuka', 'Sambungannya sedang putus. Periksa internet, lalu ketuk Coba lagi.', true);
       else if (e.message === 'kode') gagal('QR-nya tidak lengkap', 'Pindai lagi QR yang ada di meja.');
       else gagal('QR tidak dikenali', 'Minta kru memeriksa QR di meja.');
       return;

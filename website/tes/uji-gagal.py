@@ -7,19 +7,19 @@ def cek(nama, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else '
 T = 'a' * 36; P = 'produk/'
 # nama, alamat, jawaban server, judul yang harus tampil, ada "Coba lagi", ada WhatsApp
 KASUS = [('404', '404.html', None, 'Halaman ini tidak ada', False, True),
-  ('serah tautan salah', P + 'serah-terima/?d=x', None, 'Tautannya tidak lengkap', False, True),
+  ('serah tautan salah', P + 'serah-terima/?d=x', None, 'Kotak kenangannya belum ketemu', False, True),
   ('serah putus', P + f'serah-terima/?d={T}', 'putus', 'Sambungannya putus', True, True),
   ('serah tidak ada', P + f'serah-terima/?d={T}', 'kosong', 'Kenangannya belum bisa dibuka', False, True),
   ('digicam QR salah', P + 'qr-digicam/?e=acara-uji&k=abcdef', 'kosong', 'QR tidak dikenali', False, False),
-  ('digicam putus', P + 'qr-digicam/?e=acara-uji&k=abcdef', 'putus', 'Sinyalnya putus', True, False),
-  ('digicam server galat', P + 'qr-digicam/?e=acara-uji&k=abcdef', '503', 'Sinyalnya putus', True, False),
+  ('digicam putus', P + 'qr-digicam/?e=acara-uji&k=abcdef', 'putus', 'Kameranya belum terbuka', True, False),
+  ('digicam server galat', P + 'qr-digicam/?e=acara-uji&k=abcdef', '503', 'Kameranya belum terbuka', True, False),
   ('tamu QR salah', P + 'tamu/?e=acara-uji', 'kosong', 'Acaranya tidak ditemukan', False, False),
-  ('nota tautan salah', P + 'pesanan/#t=x', None, 'Tautannya tidak lengkap', False, True),
+  ('nota tautan salah', P + 'pesanan/#t=x', None, 'Tagihannya belum ketemu', False, True),
   ('nota putus', P + f'pesanan/#t={T}', 'putus', 'Tagihan belum bisa dibuka', True, True),
   ('nota tidak dikenali', P + f'pesanan/#t={T}', 'kosong', 'Tautan tidak dikenali', False, True),
   ('kuis ditolak server', P + 'kuis-pengantin/?e=acara-uji', '400', 'Kuis belum bisa dibuka', True, False),
   ('kuis tidak ada', P + 'kuis-pengantin/?e=acara-uji', 'kosong', 'Kuis tidak ditemukan', False, False),
-  ('tamu putus', P + 'tamu/?e=acara-uji', 'putus', 'Sinyalnya putus', True, False)]
+  ('tamu putus', P + 'tamu/?e=acara-uji', 'putus', 'Kenangannya belum terbuka', True, False)]
 def jawab(jenis):
     def f(r):
         if jenis == 'putus': return r.abort()

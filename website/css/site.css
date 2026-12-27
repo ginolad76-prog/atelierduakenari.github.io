@@ -474,16 +474,18 @@ p,li,summary{text-wrap:pretty}
 @media (max-width:639px){.hero .cta .ghost{display:none}}
 
 /* ---------- 27 Des 2026: nama kalian tertulis di benda kelima layanan. Ukuran mengikuti lebar lukisan (cqw). ---------- */
-.nama-kalian{display:grid;justify-items:start;gap:10px;margin:-14px 0 34px}
+.nama-kalian{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:10px;margin:-14px 0 34px}
 .nama-kalian>p:first-child{color:var(--m);font-weight:500}
 .nk-baris{display:flex;align-items:baseline;gap:12px;width:min(520px,100%)}
 .nk-baris input{flex:1 1 0;min-width:0;min-height:56px;padding:4px 2px;border:0;border-bottom:2px solid var(--g2);border-radius:0;background:none;color:var(--m);caret-color:var(--g2);font:400 clamp(26px,7vw,36px)/1.2 var(--fd);text-align:center}
 .nk-baris input::placeholder{color:#8A7362;opacity:1}
 .nk-baris input:focus-visible{outline-offset:2px}
+.nama-kalian .btn:not(:hover):not(:active){background:none}
 .nk-dan{font:italic 500 32px/1 var(--fi);color:var(--g2)}
 .lukis{display:block;position:relative;container-type:inline-size;overflow:hidden;font-style:normal}
 .nm[hidden],.nm [hidden]{display:none}
 .nm{position:absolute;display:grid;justify-items:center;align-content:center;text-align:center;font:400 calc(var(--u)*1cqw*var(--k,1))/1.02 var(--fd);color:var(--m);white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--r2,0deg));transition:opacity .22s,transform .35s cubic-bezier(.22,1,.36,1)}
+.nm.tumpuk{white-space:pre}
 .nm i{font-style:normal}.nm .dan{font:italic 500 .8em/.9 var(--fi);color:var(--g2)}
 .ganti .nm{opacity:0;transform:translate(-50%,-30%) rotate(var(--r2,0deg))}
 .nm-undangan{--u:4.3;left:49.6%;top:43%;width:19%}
