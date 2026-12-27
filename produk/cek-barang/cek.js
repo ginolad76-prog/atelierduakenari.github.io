@@ -402,10 +402,11 @@
     }
   }
 
-  // Penjelasan panjang disembunyikan di balik tombol "?" di samping judul.
-  function bantu(judul, teks) {
-    const p = el('p', { class: 'samar bantu-isi', hidden: true }, teks);
-    const b = el('button', { type: 'button', class: 'bantu', 'aria-expanded': 'false', 'aria-label': `Penjelasan: ${judul.textContent}`, on: { click: () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); } } }, el('span', { 'aria-hidden': 'true' }, '?'));
+  // Penjelasan disembunyikan di balik tombol "?" di samping judul. g = { src, langkah } mengganti teks dengan ilustrasi; teksnya jadi teks alternatif.
+  function bantu(judul, teks, g, buka = false) {
+    const p = g ? el('figure', { class: 'bantu-isi bantu-gambar', hidden: !buka }, el('img', { src: g.src, alt: teks, width: '780', height: '400' }), el('figcaption', {}, g.langkah.map((l) => el('span', {}, l))))
+      : el('p', { class: 'samar bantu-isi', hidden: !buka }, teks);
+    const b = el('button', { type: 'button', class: 'bantu', 'aria-expanded': String(buka), 'aria-label': `Penjelasan: ${judul.textContent}`, on: { click: () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); } } }, el('span', { 'aria-hidden': 'true' }, '?'));
     return el('div', { class: 'judul-bantu' }, judul, b, p);
   }
 
@@ -460,7 +461,7 @@
       el('span', { class: 'tas-nama' }, t.nama), el('span', { class: 'samar' }, [t.tempat, `${t.cb_barang.filter((b) => !b.arsip).length} barang`, t.foto_patokan ? '' : 'belum ada foto'].filter(Boolean).join(' · ')),
       el('span', { class: 'panah', 'aria-hidden': 'true' }, ikon('kanan'))));
     ganti($('#isi'), 
-      bantu(el('h1', {}, 'Atur tas'), 'Satu tas = satu kelompok barang yang dicek bersama, boleh juga kotak atau rak. Isi barangnya, lalu ambil satu foto patokan saat isinya lengkap.'),
+      bantu(el('h1', {}, 'Atur tas'), 'Satu tas = satu kelompok barang yang dicek bersama, boleh juga kotak atau rak. Isi barangnya, lalu ambil satu foto patokan saat isinya lengkap. Foto cek kru dibandingkan dengan foto itu.', C.gambarAtur, !aktif.length),
       aktif.length ? el('ul', { class: 'daftar-tas' }, aktif.map(kartu)) : el('p', { class: 'kosong-teks' }, 'Belum ada tas'),
       el('form', { class: 'kartu form-tambah', on: { submit: async (e) => { e.preventDefault(); await simpan(e.submitter, async () => { const [t] = await rest('cb_tas', 'POST', { nama: nama.value.trim(), tempat: tempat.value.trim(), urut: semua.length }); location.hash = `#atur/${t.id}`; }); } } },
         el('h2', {}, 'Tambah tas'), el('label', {}, 'Nama tas / kotak / tempat', nama), el('label', {}, 'Disimpan di mana (boleh kosong)', tempat), el('button', { class: 'tombol utama' }, 'Tambah tas')),

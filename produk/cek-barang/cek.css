@@ -197,3 +197,5 @@ dialog.lihat form { text-align: center; }
 .atur-nama { flex: 1; min-width: 0; font-weight: 600; } .atur-nama small { display: block; font-weight: 400; } .atur-jumlah { font-variant-numeric: tabular-nums; }
 .atur-barang summary .ikon { color: var(--samar); transition: transform .15s; } .atur-barang details[open] summary .ikon { transform: rotate(90deg); }
 .atur-barang form { padding: .25rem 0 .75rem; }
+.bantu-gambar { margin: .25rem 0 1rem; } .bantu-gambar img { display: block; width: 100%; height: auto; border-radius: var(--r); }
+.bantu-gambar figcaption { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .5rem; font-weight: 600; font-size: .95rem; line-height: 1.25; text-align: center; overflow-wrap: normal; }
