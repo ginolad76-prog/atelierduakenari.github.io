@@ -479,3 +479,8 @@ input::-webkit-date-and-time-value { text-align: left; }
 /* Pilihan tambahan baru tampil setelah layanannya dipakai */
 .satu-layanan:has(select > option[value=""]:checked) > label:not(:first-child) { display: none; }
 .daftar + .tombol, .daftar + .tombol-baris { margin-top: .75rem; }
+
+/* Gambar yang menjelaskan layar kosong */
+.gambar-jelas { margin: 1rem auto 0; max-width: 420px; }
+.gambar-jelas img { display: block; width: 100%; height: auto; border-radius: 18px; }
+.gambar-jelas figcaption { margin-top: .75rem; text-align: center; font-family: 'DM Serif Display', Georgia, serif; font-size: 1.25rem; color: var(--marun); }

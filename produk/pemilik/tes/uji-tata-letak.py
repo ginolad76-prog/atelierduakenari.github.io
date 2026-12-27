@@ -137,7 +137,8 @@ with sync_playwright() as p:
     EVS[0]['config']['names'] = ['Rina', 'Budi']
     pg = buka(b, 393, 852, '#acara/rina-budi/pantau')
     n = pg.locator('#pantau p >> visible=true').filter(has_text='Belum ada').count(); cek(f'Pantau: tidak ada deretan "Belum ada" ({n})', n == 0)
-    cek('Pantau: satu baris pengganti bagian kosong', terlihat(pg, '#pantau-belum'))
+    cek('Pantau: bagian kosong diganti satu baris atau satu gambar', terlihat(pg, '#pantau-belum') or terlihat(pg, '#pantau-contoh'))
+    if terlihat(pg, '#pantau-contoh'): cek('Pantau: gambar penjelas termuat dan punya keterangan', pg.locator('#pantau-contoh img').evaluate('async e=>{await e.decode();return e.naturalWidth>0&&e.alt.length>20}'))
     pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/tema'); pg.wait_for_timeout(1200)
     j = pg.locator('#tema-acara .jelas'); ada = j.count() > 0
     cek('Penjelasan tertutup sampai "?" diketuk', ada and not j.locator('p').first.is_visible())

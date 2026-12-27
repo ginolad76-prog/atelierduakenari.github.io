@@ -442,8 +442,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       if (id === 'foto') $('#foto-saring').hidden = kosong;
       if (kosong) p.hidden = true; else berisi++;
     }
-    $('#pantau-belum').hidden = berisi === 9;
-    $('#pantau-belum').textContent = berisi ? 'Bagian lain masih kosong.' : 'Foto, pesan suara, dan ucapan muncul di sini saat acara berjalan.';
+    $('#pantau-belum').hidden = !berisi || berisi === 9;
+    $('#pantau-contoh').hidden = !!berisi;
   }
   async function pantau(a) {
     $('#pantau-status').textContent = 'Memuat…';
