@@ -399,6 +399,13 @@ returns boolean language sql stable security definer set search_path = kenari as
 $$;
 revoke all on function kenari.undangan__kunci(uuid) from public, anon, authenticated;
 
+-- Kode bersama yang berlaku (tanpa spasi/tanda, huruf besar); null bila bukan kode buatan dasbor (minimal 10, ada huruf dan angka).
+create or replace function kenari.pintu_kode(p text)
+returns text language sql immutable set search_path = kenari as $$
+  select case when length(k) >= 10 and k ~ '[0-9]' and k ~ '[A-Z]' then k end
+  from (select regexp_replace(upper(coalesce(p, '')), '[^A-Z0-9]', '', 'g') as k) x;
+$$;
+
 -- Tamu (undangan): sampul saja kalau terkunci; isi lengkap tanpa config.pintu kalau kode tamu cocok atau pintu mati.
 create or replace function kenari.get_event(p_slug text, p_code text default null)
 returns jsonb language sql stable security definer set search_path = kenari as $$
@@ -412,7 +419,7 @@ returns jsonb language sql stable security definer set search_path = kenari as $
       || jsonb_strip_nulls(jsonb_build_object(
         'photos', jsonb_strip_nulls(jsonb_build_object('cover', coalesce(e.config->'photos'->'cover', e.config->'photos'->'hero'))),
         'style', e.style, 'pintu_terkunci', true, 'hp_kunci', case when k.kunci and g.id is not null then true end, 'guest_name', case when k.kunci then g.name end,
-        'pintu_bersama', coalesce(e.config->'pintu'->>'kode', '') <> '',
+        'pintu_bersama', kenari.pintu_kode(e.config->'pintu'->>'kode') is not null,
         'pintu_wa', nullif(regexp_replace(coalesce(e.config->'pintu'->>'wa', ''), '[^0-9]', '', 'g'), '')))
     else kenari.jadwal_untuk(e.config - 'pintu', g.grp) || jsonb_build_object(
            'style', e.style,
@@ -568,10 +575,10 @@ declare v_event uuid; v_cfg jsonb; v_nama text := btrim(coalesce(p_nama, '')); v
 begin
   select id, config into v_event, v_cfg from events where slug = p_slug and status = 'live';
   if v_event is null then raise exception 'Undangan tidak ditemukan'; end if;
-  if coalesce(v_cfg->'pintu'->>'aktif', 'false') <> 'true' or coalesce(v_cfg->'pintu'->>'kode', '') = '' then raise exception 'Undangan ini tidak memakai kode bersama'; end if;
+  if coalesce(v_cfg->'pintu'->>'aktif', 'false') <> 'true' or kenari.pintu_kode(v_cfg->'pintu'->>'kode') is null then raise exception 'Undangan ini tidak memakai kode bersama'; end if;
   -- KEAMANAN: the right code is checked first, so a flood of wrong guesses cannot lock invited guests out;
   -- only wrong guesses count toward the cap (100 per 10 minutes per event).
-  if upper(btrim(coalesce(p_kode, ''))) <> upper(btrim(v_cfg->'pintu'->>'kode')) then
+  if kenari.pintu_kode(p_kode) is distinct from kenari.pintu_kode(v_cfg->'pintu'->>'kode') then
     if (select count(*) from pintu_coba where event_id = v_event and created_at > now() - interval '10 minutes') >= 100 then
       raise exception 'Terlalu banyak percobaan. Coba lagi 10 menit lagi, atau minta izin ke pengantin.';
     end if;
@@ -652,7 +659,7 @@ create trigger pintu_jaga before insert on kenari.wishes for each row execute fu
 drop trigger if exists pintu_jaga on kenari.gift_confirms;
 create trigger pintu_jaga before insert on kenari.gift_confirms for each row execute function kenari.pintu_jaga();
 
-revoke all on function kenari.pintu_masuk(text,text,text), kenari.pintu_minta_izin(text,text,text,text,text),
+revoke all on function kenari.pintu_kode(text), kenari.pintu_masuk(text,text,text), kenari.pintu_minta_izin(text,text,text,text,text),
   kenari.pintu_setujui(uuid), kenari.pintu_tolak(uuid), kenari.pintu_hp(text), kenari.pintu_jaga() from public, anon;
 grant execute on function kenari.get_event(text,text), kenari.pintu_masuk(text,text,text), kenari.pintu_minta_izin(text,text,text,text,text) to anon, authenticated;
 grant execute on function kenari.pintu_setujui(uuid), kenari.pintu_tolak(uuid) to authenticated;
