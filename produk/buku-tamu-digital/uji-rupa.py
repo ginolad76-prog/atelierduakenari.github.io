@@ -16,6 +16,10 @@ UKUR = """() => { const w = innerWidth, o = [], t = [], c = document.querySelect
     if (![...e.childNodes].some(x => x.nodeType == 3 && x.textContent.trim())) continue; const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect();
     if (q.width && q.left < 12) t.push([n, Math.round(q.left)]); if (c && /^H1/.test(n) && q.right > c.left && q.top < c.bottom && q.bottom > c.top) t.push([n, 'tertutup CONTOH']); }
   return { lebih: document.documentElement.scrollWidth - w, o: o.slice(0, 5), t: t.slice(0, 5) } }"""
+DEKAT = """() => { const s = document.querySelector('.bt-bisu'); if (!s?.checkVisibility()) return null; const o = new Set();
+  for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight + 20; y += 20) { scrollTo({ top: y, behavior: 'instant' }); const a = s.getBoundingClientRect();
+    for (const e of document.querySelectorAll('button,a,input,select')) { if (e === s || !e.checkVisibility()) continue; const r = e.getBoundingClientRect(); if (r.left < a.right + 8 && r.right > a.left - 8 && r.top < a.bottom && r.bottom > a.top) o.add(e.id || e.textContent.trim().slice(0, 20)); } }
+  scrollTo({ top: 0, behavior: 'instant' }); return [...o] }"""
 BESAR = "() => { const a = [...document.querySelectorAll('body *')].map(e => [e, parseFloat(getComputedStyle(e).fontSize)]); for (const [e, f] of a) e.style.fontSize = f * 1.3 + 'px'; }"
 with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
@@ -25,6 +29,8 @@ with sync_playwright() as p:
         c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-jawa&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
         if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
         u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat and not g.hilang, (u, g.galat, g.hilang))
+        d = g.evaluate(DEKAT)
+        if d is not None: cek(f'{n} 360: tombol suara tidak menempel tombol lain saat digulir', not d, d)
         g.evaluate(BESAR); g.wait_for_timeout(150); u = g.evaluate(UKUR); cek(f'{n} 360 huruf 130%', u['lebih'] <= 0 and not u['o'], u)
         if FOTO: g.screenshot(path=FOTO / f'{n}-130.png', full_page=n != 'coba')
         c.close()

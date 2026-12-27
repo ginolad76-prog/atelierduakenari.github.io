@@ -20,6 +20,7 @@
   $('#names').textContent = BT.names();
   $('#contoh').hidden = !ev.is_sample;
   $('#minta-hapus').href = BT.url('hapus');
+  const bisu = $('.bt-bisu'); if (bisu) $('#undo').before(bisu);   // tombol suara ikut baris alat: tidak menimpa kertas atau tombol lain
   $('#loading').hidden = true; $('#main').hidden = false;
   BT.kiosk();
 
