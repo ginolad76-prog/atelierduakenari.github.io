@@ -232,13 +232,17 @@ function pasang() {
   });
 }
 
+function gagal(judul, ket, ulang) {
+  $('#app').hidden = true; $('#gagal').hidden = false;
+  DK_GAGAL($('#gagal'), { judul, ket, ulang, taman: true, ke: [['Buka dasbor pemilik', '../../pemilik/']] });
+}
 async function mulai() {
-  if (!siap || !slug) { $('#masuk').hidden = false; $('#masuk-judul').textContent = 'Alamat belum lengkap'; $('#masuk-ket').textContent = 'Buka halaman ini dari dasbor pemilik, dengan ?acara=<alamat acara>.'; return; }
+  if (!siap || !slug) return gagal('Acaranya belum dipilih', 'Buka dasbor pemilik, pilih acaranya, lalu ketuk Lagu Acara.');
   token = await tokenPemilik();
-  if (!token) { $('#masuk').hidden = false; return; }
+  if (!token) return gagal('Masuk dulu', 'Login-nya sama dengan dasbor pemilik Dua Kenari.');
   try {
     await muatAcara(); $('#app').hidden = false; render(); siapkanWorker(); pasang();
     await muatLagu(); await muatRuang(); setInterval(() => muatRuang(), 5000);
-  } catch (e) { $('#masuk').hidden = false; $('#masuk-judul').textContent = 'Acara tidak bisa dibuka'; $('#masuk-ket').textContent = e.message; }
+  } catch (e) { gagal('Acara belum bisa dibuka', e.message, true); }
 }
 mulai();
