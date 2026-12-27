@@ -3,7 +3,7 @@ Booth asli dengan kamera uji browser -> foto yang diunggah -> halaman hasil tamu
 import functools,http.server,json,re,sys,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-A=Path(__file__).resolve().parents[2];OUT=Path(sys.argv[1]) if len(sys.argv)>1 else None;KANAL="msedge" if sys.platform=="win32" else None
+A=Path(__file__).resolve().parents[2];OUT=Path(sys.argv[1]) if len(sys.argv)>1 else None;KANAL="msedge" if sys.platform=="win32" else "chrome"
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(H,directory=str(A)));threading.Thread(target=sv.serve_forever,daemon=True).start();U=f"http://127.0.0.1:{sv.server_port}"
