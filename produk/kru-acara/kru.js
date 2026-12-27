@@ -105,7 +105,7 @@
   const lukisan = (t) => el('img', { class: 'lukisan', src: `../../website/assets/img/lay-${GAMBAR[t.peran] || 'undangan'}.webp`, alt: '', width: '900', height: '473', decoding: 'async' });
   // Jam kerja ditulis menurun: jam di kiri, kegiatan di kanan, supaya terbaca sekali lirik saat acara ramai.
   function liniMasa(t, b) {
-    const isi = [[t.kumpul, 'Kumpul'], [b.jam_masuk, 'Masuk gedung, pasang alat'], [b.jam_mulai, 'Acara mulai, alat sudah siap'], [b.jam_bongkar, 'Bongkar alat']].filter(([j]) => j);
+    const isi = [[t.kumpul, 'Kumpul'], [b.jam_masuk, 'Masuk, pasang alat'], [b.jam_mulai, 'Mulai, alat siap'], [b.jam_bongkar, 'Bongkar alat']].filter(([j]) => j);
     return isi.length ? el('ol', { class: 'lini', 'aria-label': 'Jam kerja, waktu WITA' }, isi.map(([j, k]) => el('li', {}, el('b', {}, j), el('span', {}, k)))) : null;
   }
 
@@ -146,7 +146,7 @@
     const hasil = b.sampai ? el('p', { class: 'hasil', role: 'status' }, `Tercatat ${jam(b.sampai_hp || b.sampai)} · ${jarakTeks(b.jarak)}`)
       : menunggu ? el('p', { class: 'hasil antre', role: 'status' }, 'Tercatat di HP. Terkirim sendiri saat ada sinyal.') : tombolSampai;
     return el('section', { class: 'kartu', 'aria-labelledby': judulId },
-      lukisan(t), el('h2', { id: judulId }, b.acara), detail(t, true), liniMasa(t, b),
+      lukisan(t), el('h2', { id: judulId }, b.acara), detail(t, true), liniMasa(t, b), hasil,
       b.pakaian ? el('dl', {}, el('dt', {}, 'Pakaian'), el('dd', {}, b.pakaian)) : null,
       (b.posisi || b.colokan || b.sinyal) ? el('dl', {}, b.posisi ? [el('dt', {}, 'Posisi alat'), el('dd', {}, b.posisi)] : null, b.colokan ? [el('dt', {}, 'Colokan'), el('dd', {}, b.colokan)] : null,
         b.sinyal ? [el('dt', {}, 'Sinyal'), el('dd', {}, { bagus: 'Bagus', lemah: 'Lemah: nyalakan MiFi/hotspot', tidak_ada: 'Tidak ada: pakai mode tanpa sinyal' }[b.sinyal])] : null) : null,
@@ -155,7 +155,6 @@
         b.pj_wa ? el('a', { class: 'tombol', href: waLink(b.pj_wa, `Halo ${b.pj_nama || ''}, saya ${data.nama} (kru ${b.acara}).`), target: '_blank', rel: 'noopener noreferrer' }, b.pj_nama ? `WA ${b.pj_nama}` : 'WA penanggung jawab') : null),
       b.catatan ? el('p', { class: 'catatan' }, b.catatan) : null,
       b.tas.length ? el('div', {}, el('p', { class: 'kecil' }, 'Bawa dan cek tas ini:'), b.tas.map((s) => el('div', { class: 'tas' }, el('span', {}, s.nama), el('a', { href: '../cek-barang/' }, 'Cek tas ini')))) : null,
-      hasil,
       b.sampai ? laporan(t, b) : null,
       el('a', { class: 'kecil', href: 'rusak.html' }, 'Ada masalah? Lihat lembar "kalau rusak"'));
   }

@@ -24,7 +24,7 @@ main:focus { outline: none; }
 .kartu { background: var(--putih); border: 1px solid var(--garis); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
 .kartu.selesai { opacity: .85; }
 .sapa h1 { font-size: 2rem; margin: 0; } .sapa p { margin: .2rem 0 0; color: var(--pudar); }
-.lukisan { display: block; width: calc(100% + 32px); height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 40%; margin: -16px -16px 0; border-radius: 15px 15px 0 0; }
+.lukisan { display: block; width: calc(100% + 32px); height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 12%; margin: -16px -16px 0; border-radius: 15px 15px 0 0; }
 .lini { list-style: none; margin: 0; padding: 12px 14px; display: grid; background: var(--kertas); border-radius: 12px; }
 .lini li { display: grid; grid-template-columns: 3.6rem 1fr; gap: 26px; position: relative; padding: 5px 0; }
 .lini b { font-weight: 600; font-variant-numeric: tabular-nums; }
