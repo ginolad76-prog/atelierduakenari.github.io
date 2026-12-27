@@ -107,6 +107,12 @@ addEventListener("scroll",gulir,{passive:true});
   r.forEach(function(e){io.observe(e)});
 })();
 
+// Nyala lilin berhenti saat mejanya di luar layar
+if("IntersectionObserver" in window){
+  var lilin=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("diam",!e.isIntersecting)})});
+  document.querySelectorAll(".meja").forEach(function(e){lilin.observe(e)});
+}
+
 // Berkunjung ke rumah: menggulir di pembuka = berjalan ke pintu (--p 0..1), dan kenari terbang menyusuri jalan taman.
 // Tidak dipasang saat "kurangi gerakan" atau di HP ringan: pembuka jadi satu gambar diam.
 (function(){
