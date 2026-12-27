@@ -89,7 +89,7 @@ async function muatSemua() {
   while (perlu.length) try { const { urls } = await r2p({ op: 'get', files: perlu.splice(0, 200) }); for (const [f, u] of Object.entries(urls)) urlCache.set(f, { u, exp: Date.now() + 5.5 * 3600e3 }); } catch { break; }
   if (!lagu.some((t) => t.path === kini)) kini = lagu[0]?.path || null;
   $('#putar').disabled = !lagu.length;
-  $('#petunjuk').textContent = lagu.length ? 'Ketuk piringan untuk memutar' : '';
+  $('#petunjuk').textContent = '';
   render();
   await tampilkan();
 }
@@ -397,7 +397,7 @@ async function muatLirik() {
   const baris = await cariLirik(t);
   if (laguDari(kini) !== t) return; // lagu sudah berganti
   lirik = baris;
-  $('#lirik-info').textContent = baris.length ? '' : 'Lirik bertanda waktu untuk lagu ini belum ditemukan. Pastikan nama file "Artis - Judul" sudah benar.';
+  $('#lirik-info').textContent = baris.length ? '' : 'Liriknya belum ditemukan. Cek judul dan artisnya.';
   $('#lirik-baris').innerHTML = baris.map((b) => `<li class="${b.teks ? '' : 'jeda'}">${esc(b.teks)}</li>`).join('');
 }
 function jalanLirik(pos) {
@@ -597,7 +597,7 @@ function gagalTampil(judul, pesan, masuk = false) {
 async function muat() {
   if (!contoh && !C.SUPABASE_URL) return gagalTampil('Belum tersambung', 'Layanan belum tersambung.');
   token = await tokenPemilik();
-  if (!token) return gagalTampil('Masuk dulu', 'Piringan Pribadi memakai login dasbor pemilik. Masuk di sana, lalu buka halaman ini lagi.', true);
+  if (!token) return gagalTampil('Masuk dulu', 'Masuk di dasbor pemilik, lalu buka halaman ini lagi.', true);
   try {
     $('#gagal').hidden = true; document.querySelector('.sampul').hidden = false;
     $('#contoh').hidden = !contoh;

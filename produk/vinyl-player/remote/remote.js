@@ -31,7 +31,7 @@ async function terapkan(p) {
   const c = $('#pemutar'); c.className = `chip ${p.host_online ? 'ok' : 'warn'}`; c.textContent = st.locked ? 'Dikunci pemilik' : p.host_online ? 'Pemutar aktif' : 'Pemutar offline';
   $('#remote').classList.toggle('offline', !p.host_online);
   const s = $('#sinkron'); const ok = ackMaks >= st.version;
-  s.dataset.s = p.host_online && ok ? 'ok' : 'tunggu'; s.textContent = !p.host_online ? 'pemutar offline' : ok ? 'tersinkron' : 'mengirim…';
+  s.dataset.s = p.host_online && ok ? 'ok' : 'tunggu'; s.textContent = !p.host_online ? 'pemutar offline' : ok ? '' : 'mengirim…';
   const sidik = p.playlist.map((t) => t.id + t.title + (t.moment || '')).join();
   if (sidik !== daftarSidik) { daftarSidik = sidik; renderDaftar(); }
   for (const li of document.querySelectorAll('#antre li')) li.classList.toggle('aktif', li.dataset.id === tr?.id);
@@ -75,7 +75,7 @@ $('#pasang').addEventListener('submit', async (e) => {
   e.preventDefault();
   const k = $('#kode').value.trim().toLowerCase();
   try {
-    if (!(await proses(e.submitter, () => rpc('vinyl_device_ok', { p_slug: slug, p_code: k }).then((ok) => { if (!ok) throw new Error('kode'); return ok; })).catch(() => false))) throw new Error('Kode salah, acara belum tayang, atau Lagu Acara belum aktif untuk acara ini.');
+    if (!(await proses(e.submitter, () => rpc('vinyl_device_ok', { p_slug: slug, p_code: k }).then((ok) => { if (!ok) throw new Error('kode'); return ok; })).catch(() => false))) throw new Error('Kode salah atau acaranya belum siap.');
     label = $('#label').value.trim() || 'Remote';
     try { localStorage.setItem(`vinyl-label-${slug}`, label); } catch {}
     simpanKode('remote', k); kode = k; $('#pasang').hidden = true; awal();
@@ -91,6 +91,6 @@ geser.addEventListener('change', () => { menggeser = false; perintah('SEEK', { m
 $('#volume').addEventListener('input', (e) => { $('#vol-angka').textContent = e.target.value; });
 $('#volume').addEventListener('change', (e) => perintah('VOLUME', { volume: Number(e.target.value) }));
 // Kode hanya tampil sekali: tanya dulu supaya ponsel tidak terlepas karena salah ketuk.
-$('#lepas').addEventListener('click', () => { if (!confirm('Lepas ponsel ini dari acara? Perlu kode perangkat baru dari pemilik untuk memasang lagi.')) return; simpanKode('remote', ''); location.reload(); });
+$('#lepas').addEventListener('click', () => { if (!confirm('Lepas ponsel ini? Memasang lagi butuh kode baru dari pemilik.')) return; simpanKode('remote', ''); location.reload(); });
 requestAnimationFrame(detak);
 awal();

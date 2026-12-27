@@ -251,7 +251,11 @@ input.geser:focus-visible { outline: none; } /* fokus bilah waktu ditandai cahay
 .daftar li.berputar .sampul-kecil::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 16px; height: 16px; border-radius: 50%;
   background: radial-gradient(circle, #F2B544 0 26%, #121212 30% 100%); box-shadow: 0 0 0 2px #17120F; animation: fb-putar 1.8s linear infinite; }
 .daftar .t small .label-jenis { letter-spacing: .08em; }
-.catatan { font-size: 12px; line-height: 1.55; }
+.catatan { font-size: 14px; line-height: 1.5; }
+.catatan summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+.catatan summary::-webkit-details-marker { display: none; }
+.catatan p { margin: 0; }
+.petunjuk:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .daftar li.berputar .sampul-kecil::after { animation: none; } }
 /* layar sempit / teks 200% (setara 188 px): tombol boleh menyusut dan teks boleh turun baris */
 .alat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
