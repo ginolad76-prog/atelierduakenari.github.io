@@ -40,6 +40,7 @@
   function statusTagihan(t) {
     if (sisaTagihan(t) === 0) return ['Lunas', 'ok'];
     if (menunggu(t)) return ['Bukti sedang dicek', 'tunggu'];
+    if (d.status === 'batal') return ['Dibatalkan', '']; // tidak menagih pesanan yang sudah batal
     if (t.masuk > 0) return [`Kurang ${rp(sisaTagihan(t))}`, 'telat'];
     const lewat = new Date(`${t.jatuh_tempo}T23:59:59+08:00`) < new Date();
     return [lewat ? `Lewat jatuh tempo ${tgl(t.jatuh_tempo)}` : `Bayar sebelum ${tgl(t.jatuh_tempo)}`, lewat ? 'telat' : ''];
@@ -212,7 +213,7 @@
         t.masuk > 0 && el('div', { class: 'kemajuan', 'aria-hidden': 'true' }, el('i', { style: `width:${Math.min(100, (t.masuk / t.jumlah) * 100)}%` })),
         el('dl', { class: 'rincian-t' },
           el('dt', {}, 'Nomor'), el('dd', {}, t.nomor),
-          el('dt', {}, 'Jatuh tempo'), el('dd', {}, tgl(t.jatuh_tempo)),
+          d.status !== 'batal' && [el('dt', {}, 'Jatuh tempo'), el('dd', {}, tgl(t.jatuh_tempo))],
           t.masuk ? [el('dt', {}, 'Sudah masuk'), el('dd', {}, rp(t.masuk))] : null),
         ditolak > 0 && sisaTagihan(t) > 0 && !menunggu(t) && el('p', { class: 'kecil telat-teks' }, 'Bukti sebelumnya belum cocok dengan mutasi kami. Kirim ulang, atau hubungi kami kalau bingung.'),
         el('div', { class: 'tombol-baris' },
