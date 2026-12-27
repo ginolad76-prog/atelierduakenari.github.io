@@ -65,5 +65,37 @@ with sync_playwright() as p:
     s = pg.evaluate("({ isi: [...document.querySelectorAll('#wish-list li')].map((x) => x.innerText.slice(0, 90)), kosong: !document.querySelector('#wish-empty').hidden })")
     lapor(any('Uji sinyal putus' in x for x in s['isi']) and len(s['isi']) > 1 and not s['kosong'], 'ucapan tetap tampil', s)
 
+    lapor('tidak ketemu' in semua[-1][1].inner_text('#failed'), 'tautan salah punya penjelasan sendiri')
+
+    # basis data tiruan: tanpa sinyal, jawaban tersimpan lalu terkirim SATU kali sendiri; daftar ucapan bisa dimuat lagi
+    import json, time
+    acara = json.load(open(os.path.join(SINI, f'events/contoh-{TEMA}.json'), encoding='utf-8')); acara.pop('demo_guests', None); acara['guest_name'] = 'Ibu Uji'
+    kirim, putus_ucapan = [], [True]
+    pg = buka(b)
+    pg.unroute('**/undangan-digital/config.js')
+    pg.route('**/undangan-digital/config.js', lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://tiruan.invalid',SUPABASE_ANON_KEY:'x'};", content_type='text/javascript'))
+    def rpc(r):
+        fn = r.request.url.split('/')[-1]
+        if fn == 'get_wishes' and putus_ucapan[0]: return r.abort()
+        if fn.startswith('submit_rsvp'): kirim.append(fn)
+        r.fulfill(body=json.dumps(acara if fn == 'get_event' else [] if fn == 'get_wishes' else None), content_type='application/json', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
+    pg.route('https://tiruan.invalid/**', rpc)
+    pg.goto(ALAMAT % TEMA); pg.wait_for_selector('#open:visible', timeout=20000)
+    ambil = lambda q: pg.evaluate("(q) => { const e = document.querySelector(q); return e.hidden ? '' : e.textContent; }", q)
+    lapor('belum sampai' in ambil('#wish-empty'), 'ucapan gagal dimuat: ada penjelasan')
+    putus_ucapan[0] = False; pg.evaluate("document.querySelector('#wish-empty button').click()"); pg.wait_for_timeout(800)
+    lapor('Muat' not in ambil('#wish-empty') and ambil('#wish-empty'), 'muat ucapan lagi berhasil')
+    pg.context.set_offline(True)
+    pg.evaluate("() => { const f = document.querySelector('#rsvp-form'); f.attend.value = 'yes'; f.requestSubmit(); f.requestSubmit(); }"); pg.wait_for_timeout(600)
+    lapor('terkirim sendiri' in ambil('#rsvp-err') and not kirim, 'tanpa sinyal: jawaban disimpan', ambil('#rsvp-btn'))
+    pg.context.set_offline(False); pg.wait_for_timeout(3000)
+    lapor(len(kirim) == 1 and ambil('#rsvp-ok') and not ambil('#rsvp-err'), 'sinyal kembali: terkirim sendiri satu kali', kirim)
+
+    # hari-H dan sesudahnya
+    for nama, geser, kata in (('hari-H', -1, 'sudah tiba'), ('sudah lewat', -72, 'sudah lewat')):
+        a = dict(acara); a['date'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + geser * 3600)); a['schedule'] = [{'title': 'Akad', 'start': a['date'], 'place': 'x'}]
+        pg = buka(b); pg.route('**/events/*.json', lambda r: r.fulfill(json=a)); pg.goto(ALAMAT % TEMA); pg.wait_for_selector('#open:visible', timeout=20000)
+        t = pg.evaluate("document.querySelector('#cd-done').textContent"); lapor(kata in t, nama, t)
+
 print(f'GAGAL {gagal}' if gagal else 'OK semua', flush=True)
 os._exit(1 if gagal else 0)

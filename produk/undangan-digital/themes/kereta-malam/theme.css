@@ -238,3 +238,6 @@ body:has(.theme-kereta-malam) .credit,body.theme-kereta-malam .credit,.theme-ker
 .theme-kereta-malam .choice:has(input[type=radio]:checked){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .theme-kereta-malam .choice input[type=radio]:checked{border-color:var(--on-accent);background-color:transparent}
 .theme-kereta-malam .choice:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}
+/* small states (loading, RSVP sent, empty wishes): luggage shaken by the train */
+.theme-kereta-malam .benda{display:block;background-image:url(a/koper.webp);--l:170px;--t:170px;--miring:.7deg;--naik:-2px;--lama:.9s}
+.theme-kereta-malam #loading{background:url(a/untai.webp) 50% 0/min(100%,560px) auto,radial-gradient(90% 40% at 50% 60%,rgba(247,176,140,.4),transparent),var(--bg);background-repeat:no-repeat}
