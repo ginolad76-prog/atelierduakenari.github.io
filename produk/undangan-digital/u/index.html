@@ -10,6 +10,16 @@
 <meta name="color-scheme" content="only light">
 <link rel="stylesheet" href="../engine/engine.css">
 <link rel="stylesheet" href="../../bersama/sentuh.css">
+<script>
+// Penjaga layar memuat. Sengaja di sini, bukan di berkas lain: ia harus jalan justru saat berkas mesin tidak sampai (uji-gagal-muat.py).
+(() => {
+  const el = (id) => document.getElementById(id), masih = () => el('loading') && !el('loading').hidden;
+  addEventListener('error', (e) => {
+    if (e.target.tagName === 'SCRIPT' && /\/(config|jadwal|engine)\.js/.test(e.target.src) && masih()) { el('loading').hidden = true; el('failed').hidden = false; }
+  }, true);
+  setTimeout(() => { if (masih()) el('lambat').hidden = false; }, 12000);
+})();
+</script>
 <script src="../config.js" defer></script>
 <script src="../../bersama/tema.js" defer></script>
 <script src="../../bersama/sentuh.js" defer></script>
@@ -24,7 +34,10 @@
 <body>
 <a class="skip" href="#main">Lewati ke isi undangan</a>
 
-<div id="loading" class="state" role="status">Memuat undangan…</div>
+<div id="loading" class="state">
+  <p role="status">Memuat undangan…</p>
+  <div id="lambat" role="status" hidden><p>Sinyalnya sedang lambat. Kalau belum terbuka juga, coba muat lagi.</p><button type="button" class="btn" onclick="location.reload()">Coba lagi</button></div>
+</div>
 <div id="failed" class="state" role="alert" hidden>
   <p>Undangan tidak ditemukan atau sinyal sedang putus.</p>
   <button type="button" class="btn" onclick="location.reload()">Coba lagi</button>

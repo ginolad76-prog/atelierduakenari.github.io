@@ -468,7 +468,9 @@
 
   async function wishes() {
     const list = $('#wish-list'), empty = $('#wish-empty');
+    let tampil = []; // what is on screen now
     const render = (arr) => {
+      tampil = arr;
       // attend: 'yes'|'no' dari RSVP, reply: balasan pengantin, likes: jumlah suka (kolom get_wishes, opsional)
       const suka = !live || ev.suka_ucapan === true, liked = new Set(store.get(`suka:${slug}`, []).map(String));
       const pengantin = ev.names.join(' & ');
@@ -504,9 +506,10 @@
       if (text.length < 2) { err.textContent = 'Ucapan masih kosong.'; err.hidden = false; ta.focus(); return; }
       btn.disabled = true; btn.textContent = 'Mengirim…';
       try {
-        await api.wish({ name, text, anon: $('#wish-anon').checked, trap: $('#wish-web').value });
+        const anon = $('#wish-anon').checked;
+        await api.wish({ name, text, anon, trap: $('#wish-web').value });
         ta.value = ''; $('#wish-left').textContent = 280; draf.set('wish-text');
-        render(await api.wishes().catch(() => []));
+        render(await api.wishes().catch(() => [{ name: anon ? null : name, text }, ...tampil])); // sent, but the list did not come back: still show it
         window.DK_SENTUH?.sukses(list.firstElementChild); segel('terkirim');
       } catch { err.textContent = 'Gagal terkirim. Tulisan Anda masih tersimpan, periksa sinyal lalu coba lagi.'; err.hidden = false; }
       btn.disabled = false; btn.textContent = 'Kirim ucapan';
@@ -904,6 +907,7 @@
   }
 
   async function boot() {
+    if (!$('#failed').hidden) return; // a needed file did not arrive (guard in u/index.html): "Coba lagi" is already on screen
     try {
       if (!slug) throw new Error('no slug');
       ev = await api.event();
