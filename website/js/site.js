@@ -124,9 +124,23 @@ if("IntersectionObserver" in window){
   var HP=[.5,.5,.49,.424,.332,.274,.247,.233,.26,.341,.444,.538,.641,.734,.766,.755,.728,.661,.556,.454,.362,.275,.234,.243,.27,.33,.442,.555,.644,.725,.765,.756,.725,.679,.6,.532,.514,.508,.504,.502,.5],
       LB=[.302,.306,.312,.321,.33,.351,.39,.44,.495,.549,.595,.628,.64,.627,.592,.542,.485,.428,.378,.343,.33,.343,.378,.428,.485,.542,.592,.627,.64,.628,.595,.549,.495,.44,.39,.351,.33,.321,.312,.306,.302];
   function baca(a,t){t=Math.max(0,Math.min(.9999,t))*40;var i=t|0;return a[i]+(a[i+1]-a[i])*(t-i)}
+  // jalan ke rumah (0..,42) -> muka pintu -> daun membuka (..,70) -> menembus pintu ke ruang hijau (..1)
+  var pg=hero.querySelector(".panggung"),ad=pg.querySelector(".adegan"),lp=[].slice.call(ad.children),pt=pg.querySelector(".pintu"),rg=pg.querySelector(".ruang"),kr=pt.querySelector(".kiri"),kn=pt.querySelector(".kanan"),tx=pg.querySelector(".hero-txt");
+  function halus(p,a,b){p=Math.max(0,Math.min(1,(p-a)/(b-a)));return p*p*(3-2*p)}
+  function masuk(p){
+    var W=pg.clientWidth,H=pg.clientHeight,g=halus(p,0,.44),muncul=halus(p,.24,.29),lb=halus(p,.24,.45),d=halus(p,.46,.72),z=halus(p,.64,1),S=pt.offsetHeight,aw=ad.offsetWidth,ah=ad.offsetHeight,
+        dx=W/2-(ad.offsetLeft),dy=H*.52-(H-ah+ah*(aw>ah?.395:.454)),akhir=Math.max(W/(.26*S),1.04*H/(.52*S))*1.08,sk=p<.45?.5+.5*halus(p,.16,.44):1+(akhir-1)*z*z;
+    ad.style.transform="translate("+(dx*g).toFixed(1)+"px,"+(dy*g).toFixed(1)+"px) translateX(-50%)";
+    [.7,2.4,3.4,4].forEach(function(k,i){lp[i].style.transform="scale("+(1+k*g).toFixed(4)+")"});
+    pt.style.visibility=muncul>0&&p<1?"visible":"hidden";pt.style.opacity=muncul;pt.style.transform="scale("+sk.toFixed(4)+")";
+    var t=p<.45?"radial-gradient(circle,#000 "+(3+75*lb).toFixed(1)+"%,transparent "+(11+95*lb).toFixed(1)+"%)":"none";pt.style.webkitMaskImage=pt.style.maskImage=t;
+    kr.style.transform="rotateY("+(d*104).toFixed(2)+"deg)";kn.style.transform="rotateY("+(-d*104).toFixed(2)+"deg)";
+    rg.style.visibility=p>=.45?"visible":"hidden";rg.style.transform="scale("+(.74+.26*halus(p,.46,1)).toFixed(4)+")";rg.style.setProperty("--akhir",halus(p,.86,1));
+    tx.style.opacity=Math.max(0,1-p*5);tx.style.translate="0 "+(-p*240).toFixed(1)+"px";hero.style.setProperty("--teduh",Math.max(0,1-p*4));hero.classList.toggle("lewat",p>.2);
+  }
   function hitung(){
     antre=false;var h=innerHeight,r=hero.getBoundingClientRect(),q=st.getBoundingClientRect(),diam=akar.classList.contains("jeda-gerak");
-    if(r.bottom>-50){var p=diam?0:Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-Math.min(h,r.height))));hero.style.setProperty("--p",p.toFixed(4));hero.classList.toggle("lewat",p>.4)}
+    if(r.bottom>-50){masuk(diam?0:Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-pg.offsetHeight))))}
     if(q.top<h&&q.bottom>0){
       var L=lebar.matches,x,y,t;
       if(L){t=(h*.92-q.top)/(h*.75+q.height*.5);t=Math.max(0,Math.min(1,t));x=t*q.width;y=q.height/2+(baca(LB,t)-.5)*q.width/2.4}
