@@ -566,7 +566,7 @@ body.hk-kertas .sec:not(.hero):not(.pita-gelap):not(.quote):not(.countdown):not(
 .dg-segel{--dg-aksen:var(--accent);--dg-kertas:var(--on-accent);--tema-huruf-judul:var(--font-display);--tema-huruf-teks:var(--font-body)}
 /* small phones (320 px and less): the four countdown boxes and the Instagram pill always fit their column */
 .cd>div{min-width:0}
-@media (max-width:359px){.cd{gap:6px}.cd div>span{font-size:12px}.mempelai .ig{padding:0 10px;font-size:12.5px;white-space:nowrap;max-width:100%}}
+@media (max-width:359px){.cd{gap:6px}.sec.countdown .cd b{font-size:34px}.cd div>span{font-size:12px}.mempelai .ig{padding:0 10px;font-size:12.5px;white-space:nowrap;max-width:100%}}
 /* sound on/off (bersama/bunyi.js: soft tick on taps, chime on RSVP/wish sent, low tone on errors; remembered per phone).
    Top-left, only once the invitation is open; the motion pause button, when the theme has one, sits right of it. */
 .bunyi-u{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));z-index:20;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;

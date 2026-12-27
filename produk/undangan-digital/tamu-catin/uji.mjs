@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const out = process.argv[2] || join(tmpdir(), 'uji-tamu-catin'); mkdirSync(out, { recursive: true });
 const akar = fileURLToPath(new URL('..', import.meta.url)), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const JENIS = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
-const srv = createServer((q, s) => { try { const p = new URL(q.url, 'http://x').pathname.replace(/\/$/, '/index.html'); if (p === '/config.js') { s.setHeader('Content-Type', 'text/javascript'); s.end(''); return; } if (p.includes('..')) throw 0; const b = readFileSync(join(akar, p)); s.setHeader('Content-Type', JENIS[extname(p)] || 'text/plain'); s.end(b); } catch { s.statusCode = 404; s.end(); } });
+const srv = createServer((q, s) => { try { const p = new URL(q.url, 'http://x').pathname.replace(/\/$/, '/index.html'); if (p === '/config.js') { s.setHeader('Content-Type', 'text/javascript'); s.end(''); return; } if (p.includes('..')) throw 0; const b = readFileSync(join(p.startsWith('/bersama/') ? join(akar, '..') : akar, p)); s.setHeader('Content-Type', JENIS[extname(p)] || 'text/plain'); s.end(b); } catch { s.statusCode = 404; s.end(); } });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
 const port = 9300 + Math.floor(Math.random() * 600);
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'tc-'))}`, 'about:blank'], { stdio: 'ignore' });
