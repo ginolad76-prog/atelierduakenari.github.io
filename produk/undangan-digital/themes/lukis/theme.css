@@ -158,3 +158,10 @@ body.lk-gaya-dayak{background:#1B1A18;color:#F3EBDD}
 .lk-gaya-bugis .sec.quote,.lk-gaya-bugis .sec.rsvp,.lk-gaya-bugis .sec.gift{background-size:auto 18px !important}
 .lk-gaya-banjar .sec.quote,.lk-gaya-banjar .sec.rsvp,.lk-gaya-banjar .sec.gift{background-size:40px 16px !important;background-position:0 10px !important}
 .lk-gaya-joglo .sec.quote,.lk-gaya-joglo .sec.rsvp,.lk-gaya-joglo .sec.gift{background-size:auto 14px !important}
+
+/* cover: greeting and button sit at the foot, clear of the painted house; the button is solid whatever button style was chosen */
+body.theme-lukis .cover .cover-inner{display:flex;flex-direction:column;align-items:center;padding-top:13vh}
+body.theme-lukis .cover #open{background:var(--pita,#1F3A2E);color:#FFF7E8;border:0}
+body.theme-lukis .cover .cover-to{background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--fg)}
+body.theme-lukis .cover :is(.cover-names,.lk-tgl){text-shadow:0 0 14px var(--lembut,var(--bg)),0 0 5px var(--lembut,var(--bg))}
+body.theme-lukis .cover .lk-tgl{font-weight:700}

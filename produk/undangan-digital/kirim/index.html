@@ -6,6 +6,8 @@
 <title>Kirim undangan ke tamu</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="../../bersama/gagal.css?v=2">
+<script src="../../bersama/gagal.js?v=2"></script>
 <style>
   /* Alat untuk yang punya acara: tulis nama tamu, lalu kirim pesan + link pribadi lewat WhatsApp satu per satu.
      Link berisi ?kepada=<nama>, jadi sampul undangan langsung menyapa tamu itu. Tidak ada data yang dikirim ke server. */
@@ -37,7 +39,6 @@
   .lihat{grid-column:1/-1;font-size:14px;color:var(--redup);overflow-wrap:anywhere}
   .lihat a{color:var(--marun)}
   .kosong{color:var(--redup);margin:0}
-  .gagal{background:#fff;border:1px solid var(--marun);border-radius:12px;padding:16px;color:var(--marun)}
   @media (max-width:420px){li{grid-template-columns:1fr}.aksi .btn{flex:1}}
 </style>
 </head>
@@ -45,8 +46,6 @@
 <main>
   <h1>Kirim undangan ke tamu</h1>
   <p class="sub">Tulis nama tamu, lalu kirim satu per satu lewat WhatsApp. Nama tamu langsung muncul di sampul undangannya.</p>
-
-  <div class="gagal" id="gagal" hidden>Link alat ini belum lengkap. Minta link yang benar ke Atelier Dua Kenari.</div>
 
   <div id="isi" hidden>
     <section class="kotak">
@@ -78,7 +77,7 @@
   const qs = new URLSearchParams(location.search);
   const slug = (qs.get('e') || '').replace(/[^a-z0-9-]/gi, '');
   const gaya = (qs.get('g') || '').replace(/[^a-z0-9-]/gi, '');
-  if (!slug) { $('#gagal').hidden = false; return; }
+  if (!slug) return DK_GAGAL($('main'), { judul: 'Acaranya belum terbaca', ket: 'Link ini kehilangan nama acara kalian di ujungnya. Buka lagi dari pesan kami, atau minta kami kirim ulang.', wa: 'Halo Atelier Dua Kenari, link untuk mengirim undangan ke tamu belum lengkap. Boleh dikirim ulang?', taman: true });
   $('#isi').hidden = false;
 
   const TEMPLAT = {
