@@ -211,7 +211,7 @@
     if (u.id === undianId) return;
     undianId = u.id;
     $('#undian-hadiah').textContent = u.hadiah;
-    const n = $('#undian-nama'); n.textContent = u.nama; n.style.fontSize = u.nama.length > 24 ? '10vh' : ''; // nama panjang tetap di atas tepi bawah
+    const n = $('#undian-nama'); n.textContent = u.nama; n.style.fontSize = u.nama.length > 24 ? 'min(10vh, 5.2vw)' : ''; // nama panjang tetap di atas tepi bawah
     n.classList.remove('baru'); void n.offsetWidth; n.classList.add('baru');
   }
   // Ikuti remote: baca keadaan layar tiap 2 detik (10 detik saat tab tersembunyi). Sinyal putus = tetap di mode terakhir.
