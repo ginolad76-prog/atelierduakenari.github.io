@@ -249,6 +249,12 @@ if (gl) {
 window.KP = { rute, titik, aku, JALUR, T, terdekat, keLantai, keLayar, get kam() { return kam; }, get tinggi() { return tinggi; } }; // dibaca uji-kampung.mjs
 
 return {
+    // this style's own words after answering and while there are no wishes yet (engine.js KATA)
+    kata: {
+      hadir: ['Asyik, {nama} ikut pesta!', 'Lentera untuk {jumlah} orang menyala {tanggal}. Kalau jumlahnya berubah, tinggal ganti.'],
+      tidak: ['Yah, belum bisa ikut, ya', 'Makasih sudah bilang, {nama}. Kalau mendadak bisa, ganti jawabannya, kami senang sekali.'],
+      kosong: ['Pohonnya belum berbuah ucapan', 'Gantungkan satu untuk {pengantin}. Bebas, lucu juga boleh.'],
+    },
   openLabel: 'Masuk ke kampung',
   // QR check-in = kartu tamu bergantung; kotak gelapnya jadi papan dermaga dilihat dari atas, matanya satu warna gelap supaya selalu terbaca iPad
   qr: window.DK_QR && {
