@@ -19,6 +19,14 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
     pg = b.new_page(viewport={'width': 360, 'height': 780}); pg.goto(f'{BASE}/'); pg.wait_for_url('**/website/', timeout=8000)
     cek('akar tetap mengalihkan ke website/', pg.locator('h1').first.is_visible())
+    # -- nama kalian: diketik sekali, tampil di lima layanan; kode jahat jadi tulisan biasa; tidak dikirim ke mana pun --
+    pg = b.new_page(viewport={'width': 1280, 'height': 800}); kirim = []; pg.on('request', lambda r: kirim.append(r.url) if r.method != 'GET' or 'Rina' in r.url else None); pg.goto(f'{BASE}/website/')
+    pg.fill('#n1', 'Rina<img src=x onerror=window.JAHAT=1>'); pg.fill('#n2', 'Fajar'); pg.wait_for_timeout(600)
+    kartu = pg.evaluate("[...document.querySelectorAll('.lay')].map(d => /Rina<img/.test(d.querySelector('.lukis')?.textContent || ''))")
+    cek('nama kalian: tampil di lima layanan', len(kartu) == 5 and all(kartu))
+    cek('nama kalian: kode jahat hanya jadi tulisan, tidak terkirim', not pg.evaluate("window.JAHAT || document.querySelectorAll('.nm img').length") and not kirim)
+    pg.fill('#n1', ''); pg.fill('#n2', ''); pg.wait_for_timeout(600)
+    cek('nama kalian: dikosongkan kembali ke contoh', 'Laras' in pg.locator('.nm').first.text_content())
     # -- layar: tidak melebar, tombol WA di layar pertama, kelopak tidak melewati tulisan, tanpa galat --
     for w, h in ((320, 640), (360, 780), (768, 1024), (859, 1100), (1280, 800)):
         pg = b.new_page(viewport={'width': w, 'height': h}); err = []; pg.on('pageerror', lambda e: err.append(str(e)))

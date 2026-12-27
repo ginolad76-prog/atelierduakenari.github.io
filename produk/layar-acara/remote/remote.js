@@ -89,7 +89,7 @@
   function mulai() { $('#masuk').hidden = true; $('#kendali').hidden = false; gambar(); baca(); }
 
   (async () => {
-    if (!slug || !C.SUPABASE_URL) { $('#acara').textContent = 'Alamat remote belum lengkap (?e=<kode acara>).'; return; }
+    if (!slug || !C.SUPABASE_URL) { $('#acara').textContent = 'Belum tersambung ke acara'; return window.DK_GAGAL($('#isi'), { taman: true, judul: 'Remotenya belum tahu acaranya', ket: 'Minta tautan remote ke pemilik. Tiap acara punya tautannya sendiri.' }); }
     try {
       const a = await rpc('get_event', { p_slug: slug });
       if (!a) throw new Error('x');

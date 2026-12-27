@@ -90,6 +90,7 @@ jobs:
             jalan python produk/pemilik/tes/uji-kode.py $B $O
             jalan python produk/pemilik/tes/uji-google.py $B $O
             jalan python produk/pemilik/tes/uji-uang-null.py $B
+            jalan python produk/pemilik/tes/uji-putus.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-tema.py $B $O
             jalan python produk/pemilik/tes/uji-ikon.py
@@ -111,6 +112,7 @@ jobs:
             jalan python produk/bersama/tes/uji-tema-layar.py $B $O
             jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
             jalan python produk/vinyl-player/uji-album-layar.py pribadi
+            jalan python produk/vinyl-player/uji-layar.py $O/lagu
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-ekosistem.mjs $B/produk $O/lagu-ajakan.jpg
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-kru.mjs $B/produk
             jalan python produk/serah-terima/tes/uji-cerita.py $B

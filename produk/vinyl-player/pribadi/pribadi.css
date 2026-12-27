@@ -130,6 +130,7 @@ body.layar .sampul { display: none; }
 .tv-geser:focus::-webkit-slider-thumb { transform: scale(1.5); box-shadow: 0 0 0 .5vh #E0A93B, 0 0 4vh rgba(224, 169, 59, .8); }
 .tv-waktu { margin: 0; display: flex; justify-content: space-between; font-size: 1.35vw; color: rgba(243, 233, 218, .7); font-variant-numeric: tabular-nums; }
 .tv-berikut { display: flex; align-items: center; margin-top: 5vh; padding: 1.4vh; padding-right: 3vh; border-radius: 1.6vh; background: rgba(0, 0, 0, .28); max-width: 100%; }
+.tv-berikut > :last-child { min-width: 0; }
 .tv-berikut[hidden] { display: none; }
 .tv-berikut-cover { flex: none; width: 9vh; height: 9vh; margin-right: 2vh; border-radius: 1vh; background: #2a1f17 center / cover no-repeat; }
 .tv-berikut small { display: block; font-size: 1.6vh; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #E0A93B; }
@@ -144,6 +145,7 @@ body.layar .sampul { display: none; }
 .tv-kendali button { margin: 0 1vw; width: 10vh; height: 10vh; border-radius: 99px; border: .25vh solid rgba(255, 255, 255, .2); background: rgba(20, 15, 12, .45);
   color: #F3E9DA; display: flex; align-items: center; justify-content: center; font: 600 2.4vh var(--tema-huruf-teks); cursor: pointer;
   transition: transform .15s, box-shadow .15s, background .15s; }
+.tv-kendali button { flex: none; min-width: 48px; min-height: 48px; } /* HP: jangan tergencet */
 .tv-kendali svg { width: 4.4vh; height: 4.4vh; fill: currentColor; }
 .tv-kendali .tv-utama { width: 13vh; height: 13vh; background: #E0A93B; border-color: #E0A93B; color: #1a120c; }
 .tv-kendali .tv-utama svg { width: 5.6vh; height: 5.6vh; }
@@ -165,7 +167,9 @@ body.layar.diam { cursor: none; }
   .tv-geser { margin-top: 2.4vh; } .tv-berikut { margin-top: 3vh; }
   .tv-berikut { display: inline-flex; text-align: left; }
   .tv-kendali button { margin: 0 .8vw; width: 7vh; height: 7vh; } .tv-kendali .tv-utama { width: 9vh; height: 9vh; }
-  .tv-kendali .tv-teks { padding: 0 2vh; font-size: 1.8vh; }
+  .tv-kendali { flex-wrap: wrap; padding: 1vh 2vw 3vh; } .tv-kendali button { margin: .7vh 1.2vw; }
+  .tv-kendali .tv-teks { padding: 0 1.8vh; font-size: max(14px, 1.8vh); }
+  @media (max-width: 500px) { .tv-panggung { padding-top: 3vh; } .tv-sampul { width: 24vh; height: 24vh; margin: 0 12vh 2vh 0; } .tv-berikut { margin-top: 1.6vh; } .tv-berikut b { font-size: 2.4vh; } .tv-kendali .tv-utama { margin: .7vh 3vw; } }
 }
 @media (prefers-reduced-motion: reduce) { .tv.main .tv-label, .tv.main .tv-piring::after { animation: none; } .tv-piring { transition: none; } }
 input.geser:focus-visible { outline: none; } /* fokus bilah waktu ditandai cahaya pada bulatannya */

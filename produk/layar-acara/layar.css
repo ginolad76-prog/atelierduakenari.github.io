@@ -75,7 +75,7 @@ body.mouse { cursor: default; }
 .ringan .diam .diam-kiri > *, .ringan .diam .kartu-qr, .ringan .diam .garis { animation: none !important; }
 
 /* ---------- undian doorprize: hadiah di atas, nama pemenang sangat besar ---------- */
-.undian { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 3vh; padding: var(--aman) calc(var(--aman) * 2);
+.undian { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 3vh; padding: var(--aman) max(calc(var(--aman) * 2), 20vw); /* 20vw: nama tidak menyentuh rumpun bunga di tepi */
   background: radial-gradient(90vh 70vh at 50% 45%, color-mix(in srgb, var(--aksen) 22%, transparent), transparent 70%), var(--bg); }
 .undian-judul { margin: 0; font: 600 4.4vh/1.2 var(--teks); color: var(--aksen); }
 .undian-hadiah { margin: 0; font: 500 5vh/1.2 var(--teks); text-wrap: balance; }

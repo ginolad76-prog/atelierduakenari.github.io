@@ -227,7 +227,7 @@
   }
   function formKode(pesan = '') {
     const inp = el('input', { id: 'kode', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: 'text', maxlength: '40', required: true, 'aria-describedby': 'kode-ket' });
-    ganti($('#isi'), el('section', { class: 'kartu sempit' },
+    ganti($('#isi'), el('section', { class: 'kartu sempit dk-pintu' },
       el('h1', {}, 'Masukkan kode kru'),
       el('p', { id: 'kode-ket', class: 'samar' }, 'Kode diberikan pemilik. Cukup sekali di HP ini.'),
       el('form', { on: { submit: (e) => { e.preventDefault(); lokal.tulis('cb-kode', inp.value.trim().toLowerCase()); muatData(); } } },
@@ -235,7 +235,7 @@
       pesan && el('p', { class: 'kabar gagal', role: 'alert' }, pesan)));
     inp.focus();
   }
-  const kosong = (judul, teks, ...aksi) => el('section', { class: 'kartu sempit kosong' }, el('h1', {}, judul), el('p', { class: 'samar' }, teks), el('div', { class: 'baris-tombol' }, ...aksi));
+  const kosong = (judul, teks, ...aksi) => el('section', { class: 'kartu sempit kosong dk-pintu' }, el('h1', {}, judul), el('p', { class: 'samar' }, teks), el('div', { class: 'baris-tombol' }, ...aksi));
 
   function gambarKru() {
     if (!data) return;
