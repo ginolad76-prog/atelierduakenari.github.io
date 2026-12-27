@@ -14,7 +14,7 @@ window.UNDANGAN_TUNGGU = new Promise((ok, gagal) => {
   window.UNDANGAN_THEME = DK_FILM({
     // this style's own words after answering and while there are no wishes yet (engine.js KATA)
     kata: {
-      hadir: ['Selamat naik, {nama}!', '{jumlah} penumpang tercatat, berangkat {tanggal}. Jadwal bergeser? Ubah sebelum hari keberangkatan.'],
+      hadir: ['Selamat naik,\n{nama}!', '{jumlah} penumpang tercatat, berangkat {tanggal}. Jadwal bergeser? Ubah sebelum hari keberangkatan.'],
       tidak: ['Keretanya berangkat dulu,\n{nama}', 'Terima kasih kabarnya. Kalau jadi menyusul, ubah jawaban ini dan kursinya kami siapkan.'],
       kosong: ['Gerbong ucapan masih kosong', 'Tempelkan label pertama di koper {pengantin}.'],
     },
