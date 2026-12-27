@@ -38,7 +38,7 @@
 .theme-dermaga-senja :is(input,select,textarea){background:#22133A;color:var(--fg);border-color:rgba(243,198,126,.5)}
 .theme-dermaga-senja ::placeholder{color:#BDA9BD;opacity:1}
 .theme-dermaga-senja .wish-list li{background:rgba(58,36,86,.84)}
-.theme-dermaga-senja .err{color:#FFB9A8}
+.theme-dermaga-senja .err{color:#7E1717}
 /* hero: on the lamming cloth, between its curtains, above the bench */
 .theme-dermaga-senja .sec.hero{padding:19svh 16% 33svh}
 .theme-dermaga-senja .hero-foto{height:30svh}

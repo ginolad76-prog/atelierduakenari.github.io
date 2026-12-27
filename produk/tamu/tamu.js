@@ -8,8 +8,8 @@
   const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY) && q.get('uji') !== '1';
   let putus = false;
   const gagal = () => { $('#muat').hidden = true; $('#gagal').hidden = false; window.DK_GAGAL($('#gagal'), putus
-    ? { judul: 'Sinyalnya putus', ket: 'Kenangan kalian tetap aman. Periksa internet, lalu coba lagi.', ulang: true }
-    : { judul: 'Acaranya tidak ditemukan', ket: 'Pindai lagi QR di meja, di layar TV, atau di hasil foto booth.' }); };
+    ? { judul: 'Kenangannya belum terbuka', ket: 'Kenangan kalian tetap aman. Periksa internet, lalu coba lagi.', ulang: true, taman: true }
+    : { judul: 'Acaranya tidak ditemukan', ket: 'Pindai lagi QR di meja, di layar TV, atau di hasil foto booth.', taman: true }); };
   if (!/^[a-z0-9-]{3,60}$/.test(slug)) return gagal();
 
   let ev = null;

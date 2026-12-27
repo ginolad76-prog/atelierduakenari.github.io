@@ -23,7 +23,7 @@
     const f = el('form', { class: 'kartu', on: { submit: async (e) => {
       e.preventDefault();
       const nm = inp.value.trim();
-      if (!nm) { galat.textContent = 'Tulis nama dulu, supaya skormu muncul di TV.'; inp.focus(); return; }
+      if (!nm) { galat.textContent = 'Tulis nama dulu, supaya skor kalian muncul di TV.'; inp.focus(); return; }
       const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Masuk…';
       try {
         const r = await K.rpc('kuis_gabung', { p_sesi: sesi, p_nama: nm });
@@ -43,7 +43,7 @@
 
   // ---------- tampilan per tahap ----------
   const tombolGanti = () => el('button', { class: 'teks', type: 'button', on: { click: () => { ubahNama = true; formNama(); } } }, 'Ganti nama');
-  const tandaSaya = () => el('p', { class: 'saya' }, 'Kamu: ', el('b', {}, st.saya.nama), ' · ', tombolGanti());
+  const tandaSaya = () => el('p', { class: 'saya' }, 'Kalian: ', el('b', {}, st.saya.nama), ' · ', tombolGanti());
 
   function tampil() {
     if (ubahNama) return;
@@ -54,22 +54,22 @@
     if (st.tahap !== 'soal') { $('#skor').hidden = !s.skor; $('#skor').textContent = `${s.skor.toLocaleString('id-ID')} poin`; }
     if (kunci === kunciTampil) return;
     kunciTampil = kunci;
-    if (st.tahap === 'tutup') return pesan('Kamu sudah terdaftar', 'Kuis belum dimulai. Saat MC memanggil, soal muncul di layar TV dan tombol jawaban muncul di sini.', tandaSaya());
+    if (st.tahap === 'tutup') return pesan('Kalian sudah terdaftar', 'Kuis belum dimulai. Saat MC memanggil, soal muncul di layar TV dan tombol jawaban muncul di sini.', tandaSaya());
     if (st.tahap === 'tunggu') return pesan('Siap-siap!', `Soal pertama segera tampil di TV. ${st.peserta} tamu sudah ikut.`, tandaSaya());
     if (st.tahap === 'soal') return soal();
     if (st.tahap === 'kunci') {
       const b = s.benar;
       return layar(el('section', { class: `kartu tengah hasil ${b ? 'benar' : 'salah'}` },
         el('p', { class: 'besar' }, b ? 'Benar!' : s.pilih == null ? 'Tidak menjawab' : 'Belum tepat'),
-        el('p', {}, b ? 'Jawabanmu tepat.' : `Jawaban yang benar: ${BENTUK[st.benar].ikon} ${st.soal.pilihan[st.benar]}`),
-        el('p', { class: 'peringkat' }, `Peringkatmu: ${s.peringkat} dari ${st.peserta}`),
+        el('p', {}, b ? 'Jawaban kalian tepat.' : `Jawaban yang benar: ${BENTUK[st.benar].ikon} ${st.soal.pilihan[st.benar]}`),
+        el('p', { class: 'peringkat' }, `Peringkat kalian: ${s.peringkat} dari ${st.peserta}`),
         el('p', { class: 'kecil' }, 'Soal berikutnya tampil di TV.')));
     }
     // juara / selesai
     const juara = (st.juara || []).length && s.peringkat <= st.juara.length && s.skor > 0;
     return layar(el('section', { class: `kartu tengah hasil ${juara ? 'juara' : ''}` },
-      gambar(), el('h1', {}, juara ? `Kamu juara ${s.peringkat}!` : 'Kuis selesai'),
-      juara ? el('p', {}, 'Tunjukkan layar ini ke kru Dua Kenari untuk mengambil hadiah.') : el('p', {}, `Peringkat akhirmu: ${s.peringkat} dari ${st.peserta}. Terima kasih sudah ikut!`),
+      gambar(), el('h1', {}, juara ? `Kalian juara ${s.peringkat}!` : 'Kuis selesai'),
+      juara ? el('p', {}, 'Tunjukkan layar ini ke kru Dua Kenari untuk mengambil hadiah.') : el('p', {}, `Peringkat akhir kalian: ${s.peringkat} dari ${st.peserta}. Terima kasih sudah ikut!`),
       juara && el('p', { class: 'kode', 'aria-label': `Kode juara ${s.kode.split('').join(' ')}` }, s.kode),
       el('p', { class: 'kecil' }, `${s.nama} · ${s.skor.toLocaleString('id-ID')} poin`)));
   }
@@ -118,7 +118,7 @@
     if (jam) jam.textContent = w.baca > 0 ? '' : w.sisa > 0 ? `${Math.ceil(w.sisa)} detik lagi` : 'Waktu habis';
     if (baca) {
       const buka = w.baca <= 0 && w.sisa > -2;
-      baca.textContent = w.baca > 0 ? `Baca soalnya di layar TV… ${Math.ceil(w.baca)}` : buka ? 'Pilih jawabanmu' : 'Waktu habis';
+      baca.textContent = w.baca > 0 ? `Baca soalnya di layar TV… ${Math.ceil(w.baca)}` : buka ? 'Pilih jawaban kalian' : 'Waktu habis';
       for (const b of document.querySelectorAll('.jawab')) b.disabled = !buka;
     }
   }

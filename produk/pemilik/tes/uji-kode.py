@@ -83,7 +83,7 @@ with sync_playwright() as p:
     pg = buka(tunggu='#v-beranda:not([hidden])', staf=True, faktor=[]); cek('staf tanpa authenticator masuk seperti biasa', pg.locator('#v-kode').is_hidden()); tutup(pg)
     pg = buka(tunggu='#v-kode:not([hidden])', staf=True); cek('staf yang memasang authenticator diminta kode', True); tutup(pg)
 
-    pg = buka(putus=True); pg.wait_for_function("/internet|tersambung/i.test(document.querySelector('#status').textContent)", timeout=25000)
+    pg = buka(putus=True); pg.wait_for_function("/internet|tersambung/i.test(document.querySelector('.dk-gagal')?.textContent)", timeout=25000)
     cek('sinyal putus saat memeriksa: tidak terbuka, ada pesan', pg.locator('#nav').is_hidden() and pg.locator('#v-beranda').is_hidden()); tutup(pg)
     pg = buka(tunggu='#v-kode:not([hidden])'); S['putus'] = True; isi(pg, '123456'); pg.wait_for_function("/internet/i.test(document.querySelector('#pesan-kode').textContent)", timeout=25000)
     S['putus'] = False; isi(pg, '123456'); beranda(pg); cek('sinyal putus saat mengirim kode: bisa dicoba lagi', True); tutup(pg)

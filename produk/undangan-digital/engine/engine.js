@@ -115,6 +115,15 @@
     kosong: ['Ucapan pertama, dari Anda?', 'Belum ada yang menulis. Doa Anda akan jadi yang pertama dibaca {pengantin}.'],
   };
   const kata = (apa, isi) => balas(...(theme.kata?.[apa] || KATA[apa]).map((t) => t.replace(/\{(\w+)\}/g, (_, x) => isi[x])));
+  // A wrong or missing answer: say it, mark the field, and go there; the mark leaves with the first change.
+  const salah = (err, teks, el) => {
+    err.textContent = teks; err.hidden = false; if (!el) return;
+    const kotak = el.type === 'radio' ? el.closest('fieldset, .field, .choices') || el.parentElement : el;
+    kotak.classList.add('isi-salah'); el.setAttribute('aria-invalid', 'true');
+    const beres = () => { kotak.classList.remove('isi-salah'); el.removeAttribute('aria-invalid'); err.hidden = true; };
+    (el.type === 'radio' ? kotak : el).addEventListener(el.type === 'radio' ? 'change' : 'input', beres, { once: true });
+    el.focus();
+  };
   const balas = (judul, isi) => `<i class="benda" aria-hidden="true"></i><b>${esc(judul)}</b><span>${esc(isi)}</span>`;
   let ev, guest, theme;
   // config.jenis decides the words and which sections show; the theme never does. No value = wedding.
@@ -244,9 +253,14 @@
     $('#gift').innerHTML = cards.join('');
     $('#gift').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-copy]'); if (!b) return;
-      const txt = $(`#acct-${b.dataset.copy}`).textContent;
-      try { await navigator.clipboard.writeText(txt); b.textContent = 'Tersalin'; window.DK_SENTUH?.sukses(b); toast(b.dataset.copy === 'alamat' ? 'Alamat tersalin' : 'Nomor rekening tersalin'); } catch { b.textContent = 'Salin manual: ' + txt; }
-      setTimeout(() => { b.textContent = b.dataset.label; }, 2500);
+      const no = $(`#acct-${b.dataset.copy}`), alamat = b.dataset.copy === 'alamat';
+      // banks refuse spaces and dots, so an account number is copied as digits only
+      const txt = !alamat && /^[\d\s.-]+$/.test(no.textContent) ? no.textContent.replace(/\D/g, '') : no.textContent;
+      try {
+        await navigator.clipboard.writeText(txt); b.textContent = 'Tersalin'; no.classList.add('tersalin'); window.DK_SENTUH?.sukses(b);
+        toast(alamat ? 'Alamat tersalin' : 'Nomor tersalin, tinggal tempel di aplikasi bank');
+      } catch { getSelection().selectAllChildren(no); b.textContent = 'Tekan lama yang diblok, lalu Salin'; }
+      clearTimeout(b.jam); b.jam = setTimeout(() => { b.textContent = b.dataset.label; no.classList.remove('tersalin'); }, 5000);
     });
     // "Sudah kirim hadiah": demo = disimpan di HP; live hanya bila RPC submit_gift sudah dipasang (ev.konfirmasi_hadiah === true).
     if (live && ev.konfirmasi_hadiah !== true) return;
@@ -262,7 +276,7 @@
     f.addEventListener('submit', sekali(async () => {
       err.hidden = true; ok.hidden = true;
       const name = (ev.guest_name || $('#gift-name').value).trim();
-      if (!name) { err.textContent = 'Tulis nama Anda dulu.'; err.hidden = false; $('#gift-name').focus(); return; }
+      if (!name) { salah(err, 'Tulis nama Anda dulu, supaya pengantin tahu dari siapa.', $('#gift-name')); return; }
       btn.disabled = true; btn.textContent = 'Mengirim…';
       try {
         await api.giftConfirm({ name, via: f.via.value, note: f.note.value.trim(), trap: $('#gift-web').value });
@@ -303,12 +317,12 @@
     f.addEventListener('submit', sekali(async () => {
       err.hidden = true; ok.hidden = true;
       const name = (ev.guest_name || $('#rsvp-name').value).trim();
-      if (!name) { err.textContent = 'Tulis nama Anda dulu.'; err.hidden = false; $('#rsvp-name').focus(); return; }
-      if (!f.attend.value) { err.textContent = 'Pilih apakah Anda bisa hadir.'; err.hidden = false; return; }
+      if (!name) { salah(err, 'Tulis nama Anda dulu.', $('#rsvp-name')); return; }
+      if (!f.attend.value) { salah(err, 'Pilih dulu, Anda bisa hadir atau tidak.', f.querySelector('[name=attend]')); return; }
       const answers = {};
       if (f.attend.value === 'yes') for (const el of isian()) {
         const q = tanya.find((t) => t.id === el.dataset.tanya), v = el.value.trim();
-        if (!v && q.wajib) { err.textContent = `Isi dulu: ${q.label}.`; err.hidden = false; el.focus(); return; }
+        if (!v && q.wajib) { salah(err, `Isi dulu: ${q.label}.`, el); return; }
         if (v) answers[q.id] = q.tipe === 'angka' ? Math.max(0, Math.min(999, parseInt(v, 10) || 0)) : v;
       }
       btn.disabled = true; btn.textContent = 'Mengirim…';
@@ -532,8 +546,8 @@
     f.addEventListener('submit', sekali(async () => {
       err.hidden = true;
       const name = (ev.guest_name || $('#wish-name').value).trim(), text = ta.value.trim();
-      if (!name) { err.textContent = 'Tulis nama Anda dulu.'; err.hidden = false; $('#wish-name').focus(); return; }
-      if (text.length < 2) { err.textContent = 'Ucapan masih kosong.'; err.hidden = false; ta.focus(); return; }
+      if (!name) { salah(err, 'Tulis nama Anda dulu. Kalau mau, namanya bisa disembunyikan.', $('#wish-name')); return; }
+      if (text.length < 2) { salah(err, 'Ucapannya masih kosong. Satu kalimat saja sudah cukup.', ta); return; }
       btn.disabled = true; btn.textContent = 'Mengirim…';
       try {
         const anon = $('#wish-anon').checked;

@@ -12,7 +12,7 @@ body { margin: 0; min-height: 100dvh; background: var(--tema-bg); color: var(--t
 
 .sampul { max-width: 560px; margin: 0 auto; padding: 40px max(20px, env(safe-area-inset-right, 0px)) 32px max(20px, env(safe-area-inset-left, 0px)); display: grid; gap: 28px; }
 .kepala { text-align: center; display: grid; gap: 10px; }
-.fase { margin: 0; font: 600 12px/1.4 var(--tema-huruf-teks); letter-spacing: .24em; text-transform: uppercase; color: var(--tema-aksen); }
+.fase { margin: 0; font: 600 14px/1.4 var(--tema-huruf-teks); letter-spacing: .18em; text-transform: uppercase; color: var(--tema-aksen); }
 h1 { margin: 0; font: 400 clamp(34px, 9vw, 54px)/1.05 var(--tema-huruf-judul); text-wrap: balance; }
 h1 .dan { display: block; font-size: .5em; line-height: 1.6; color: var(--tema-aksen); }
 .pesan { margin: 0 auto; max-width: 34ch; color: var(--redup); text-wrap: pretty; }
@@ -28,9 +28,9 @@ h1 .dan { display: block; font-size: .5em; line-height: 1.6; color: var(--tema-a
 .tombol-putar.main .ik-pause { display: inline; }
 .tombol-putar[aria-busy="true"] { opacity: .7; }
 .sekarang { min-width: 0; }
-.judul { margin: 0; font: 400 21px/1.25 var(--tema-huruf-judul); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.waktu { margin: 2px 0 0; font-size: 13px; color: var(--redup); letter-spacing: .04em; }
-.petunjuk { margin: 0; text-align: center; font-size: 13px; letter-spacing: .02em; color: var(--redup); transition: opacity .4s; }
+.judul { margin: 0; font: 400 21px/1.25 var(--tema-huruf-judul); overflow-wrap: anywhere; text-wrap: pretty; }
+.waktu { margin: 2px 0 0; font-size: 14px; color: var(--redup); letter-spacing: .04em; }
+.petunjuk { margin: 0; text-align: center; font-size: 14px; letter-spacing: .02em; color: var(--redup); transition: opacity .4s; }
 .petunjuk.hilang { opacity: 0; }
 .venue { margin: 0; text-align: center; font-size: 14px; color: var(--redup); }
 .venue b { color: var(--tema-fg); font-weight: 600; }
@@ -39,24 +39,24 @@ h1 .dan { display: block; font-size: .5em; line-height: 1.6; color: var(--tema-a
 
 /* back of the sleeve: tracklist as liner notes */
 .liner { border-top: 1px solid var(--garis); padding-top: 18px; }
-.liner h2 { margin: 0 0 10px; font: 600 12px/1.4 var(--tema-huruf-teks); letter-spacing: .24em; text-transform: uppercase; color: var(--redup); }
+.liner h2 { margin: 0 0 10px; font: 600 14px/1.4 var(--tema-huruf-teks); letter-spacing: .18em; text-transform: uppercase; color: var(--redup); }
 .daftar { list-style: none; margin: 0; padding: 0; display: grid; }
 .daftar li { border-bottom: 1px solid var(--garis); }
 .daftar li.skeleton { height: 48px; margin: 6px 0; border: 0; }
 .daftar button { width: 100%; min-height: 52px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.daftar .no { font-size: 12px; letter-spacing: .1em; color: var(--tema-aksen); font-variant-numeric: tabular-nums; }
+.daftar .no { font-size: 14px; letter-spacing: .1em; color: var(--tema-aksen); font-variant-numeric: tabular-nums; }
 .daftar .t { min-width: 0; }
-.daftar .t strong { display: block; font: 400 17px/1.3 var(--tema-huruf-judul); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.daftar .t small { display: block; font-size: 12.5px; color: var(--redup); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.daftar .d { font-size: 13px; color: var(--redup); font-variant-numeric: tabular-nums; }
+.daftar .t strong { display: block; font: 400 17px/1.3 var(--tema-huruf-judul); overflow-wrap: anywhere; text-wrap: pretty; }
+.daftar .t small { display: block; font-size: 14px; line-height: 1.4; color: var(--redup); overflow-wrap: anywhere; }
+.daftar .d { font-size: 14px; color: var(--redup); font-variant-numeric: tabular-nums; }
 .daftar li.aktif .t strong { color: var(--tema-aksen); }
 .daftar li.aktif .no::after { content: " ●"; }
-.daftar .momen { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--tema-aksen); vertical-align: 2px; }
+.daftar .momen { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--tema-aksen); }
 .liner .kosong { margin: 0; padding: 18px 0; color: var(--redup); text-align: center; }
 
 .kaki { display: flex; justify-content: center; align-items: center; gap: 12px; padding-top: 8px; }
-.kredit { font-size: 12px; letter-spacing: .04em; color: var(--redup); }
-.contoh { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--tema-aksen); color: var(--tema-aksen); border-radius: 2px; }
+.kredit { font-size: 14px; letter-spacing: .04em; color: var(--redup); }
+.contoh { font-size: 14px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--tema-aksen); color: var(--tema-aksen); border-radius: 2px; }
 
 /* layar gagal: belum ada tema acara, jadi memakai taman Dua Kenari (isi kartu dari ../bersama/gagal.js) */
 .pintu { --tema-kartu: #FBF6EC; --tema-fg: #2A1A1C; --tema-aksen: #5E1C26; --tema-bg: #FBF6EC; --tema-huruf-judul: 'DM Serif Display', 'DM Cadangan', Georgia, serif; --tema-huruf-teks: 'Jost', 'Jost Cadangan', system-ui, sans-serif;

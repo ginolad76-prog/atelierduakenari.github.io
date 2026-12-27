@@ -43,7 +43,7 @@
     s.append(p, t); return s;
   }
   const AJAK = 'Pinjam kamera jadul kami';
-  const LANGKAH = tv ? 'Pindai, jepret, lalu lihat fotomu muncul di TV.' : 'Pindai, jepret, dan fotomu masuk album pengantin.';
+  const LANGKAH = tv ? 'Pindai, jepret, lalu lihat foto kalian muncul di TV.' : 'Pindai, jepret, dan foto kalian masuk album pengantin.';
   function bawah(meja) {
     const b = el('div', 'bawah'); b.append(el('span', '', typeof meja === 'number' && meja ? `Meja ${meja}` : 'Tanpa aplikasi'), el('span', '', kredit ? 'kenari.dkandco.id' : ''));
     return b;

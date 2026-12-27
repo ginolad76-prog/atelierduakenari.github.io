@@ -23,3 +23,9 @@
 .ca-names{margin:0;padding:0 24px;text-align:center;font:400 clamp(44px,13vw,70px)/1.05 'Italiana',serif;color:#3E4F3A;opacity:0;animation:ca-fade 1s .9s ease forwards}
 @keyframes ca-bloom{60%{transform:scale(1.06)}to{transform:scale(1)}}
 @keyframes ca-fade{to{opacity:1}}
+
+/* cover: thin letters need a calm sheet and deeper green */
+body.theme-cat-air .cover .cover-inner{background:rgba(253,251,246,.93);padding:26px 22px;border-radius:16px}
+body.theme-cat-air .cover .cover-names{color:#24351F;-webkit-text-stroke:.5px currentColor}
+body.theme-cat-air .cover .cover-kicker{color:#4A6444}
+body.theme-cat-air .cover #open{background:#4F6B49;color:#fff}
