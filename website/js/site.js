@@ -124,19 +124,21 @@ if("IntersectionObserver" in window){
   var HP=[.5,.5,.49,.424,.332,.274,.247,.233,.26,.341,.444,.538,.641,.734,.766,.755,.728,.661,.556,.454,.362,.275,.234,.243,.27,.33,.442,.555,.644,.725,.765,.756,.725,.679,.6,.532,.514,.508,.504,.502,.5],
       LB=[.302,.306,.312,.321,.33,.351,.39,.44,.495,.549,.595,.628,.64,.627,.592,.542,.485,.428,.378,.343,.33,.343,.378,.428,.485,.542,.592,.627,.64,.628,.595,.549,.495,.44,.39,.351,.33,.321,.312,.306,.302];
   function baca(a,t){t=Math.max(0,Math.min(.9999,t))*40;var i=t|0;return a[i]+(a[i+1]-a[i])*(t-i)}
-  // jalan ke rumah (0..,42) -> muka pintu -> daun membuka (..,70) -> menembus pintu ke ruang hijau (..1)
+  // mendekat ke pintu rumah (0..,46), pintu kecil di gambar rumah = pintu besar yang sama -> daun membuka (..,72) -> masuk ke ruang hijau (..1)
   var pg=hero.querySelector(".panggung"),ad=pg.querySelector(".adegan"),lp=[].slice.call(ad.children),pt=pg.querySelector(".pintu"),rg=pg.querySelector(".ruang"),kr=pt.querySelector(".kiri"),kn=pt.querySelector(".kanan"),tx=pg.querySelector(".hero-txt");
   function halus(p,a,b){p=Math.max(0,Math.min(1,(p-a)/(b-a)));return p*p*(3-2*p)}
   function masuk(p){
-    var W=pg.clientWidth,H=pg.clientHeight,g=halus(p,0,.44),muncul=halus(p,.24,.29),lb=halus(p,.24,.45),d=halus(p,.46,.72),z=halus(p,.64,1),S=pt.offsetHeight,aw=ad.offsetWidth,ah=ad.offsetHeight,
-        dx=W/2-(ad.offsetLeft),dy=H*.52-(H-ah+ah*(aw>ah?.395:.454)),akhir=Math.max(W/(.26*S),1.04*H/(.52*S))*1.08,sk=p<.45?.5+.5*halus(p,.16,.44):1+(akhir-1)*z*z;
-    ad.style.transform="translate("+(dx*g).toFixed(1)+"px,"+(dy*g).toFixed(1)+"px) translateX(-50%)";
-    [.7,2.4,3.4,4].forEach(function(k,i){lp[i].style.transform="scale("+(1+k*g).toFixed(4)+")"});
-    pt.style.visibility=muncul>0&&p<1?"visible":"hidden";pt.style.opacity=muncul;pt.style.transform="scale("+sk.toFixed(4)+")";
-    var t=p<.45?"radial-gradient(circle,#000 "+(3+75*lb).toFixed(1)+"%,transparent "+(11+95*lb).toFixed(1)+"%)":"none";pt.style.webkitMaskImage=pt.style.maskImage=t;
+    var W=pg.clientWidth,H=pg.clientHeight,S=pt.offsetHeight,aw=ad.offsetWidth,ah=ad.offsetHeight,luas=aw>ah,
+        awal=(luas?.01667:.0556)*aw/(.52*S),l=Math.min(1,p/.46),e=.25*l+.75*l*l*(3-2*l),Z=Math.pow(1/awal,e),geser=halus(p,0,.3),d=halus(p,.48,.74),z=halus(p,.66,1),
+        dx=W/2-ad.offsetLeft,dy=H*.52-(H-ah+ah*(luas?.395:.454)),akhir=Math.max(W/(.26*S),1.04*H/(.52*S))*1.08,sk=p<.46?awal*Z:1+(akhir-1)*z*z,muncul=halus(sk,.17,.3);
+    ad.style.transform="translate("+(dx*geser).toFixed(1)+"px,"+(dy*geser).toFixed(1)+"px) translateX(-50%)";ad.style.visibility=p<.46?"":"hidden";
+    // langit, rumah, pagar, air mancur, bunga: makin dekat makin cepat lewat; dua yang terdepan juga turun keluar layar
+    [.8,1,1.12,1.1,1.25].forEach(function(k,i){var turun=i>2?(i>3?.5:.62)*H*(1-Math.pow(Z,-.9)):0;lp[i].style.transform="translateY("+turun.toFixed(1)+"px) scale("+Math.pow(Z,k).toFixed(4)+")"});
+    pt.style.visibility=muncul>0&&p<.998?"visible":"hidden";pt.style.opacity=muncul;pt.style.transform="scale("+sk.toFixed(4)+")";
+    var lb=halus(sk,.17,.95),t=p<.46&&muncul>0?"radial-gradient("+(26+60*lb).toFixed(1)+"% "+(48+75*lb).toFixed(1)+"%,#000 62%,transparent)":"none";pt.style.webkitMaskImage=pt.style.maskImage=t;
     kr.style.transform="rotateY("+(d*104).toFixed(2)+"deg)";kn.style.transform="rotateY("+(-d*104).toFixed(2)+"deg)";
-    rg.style.visibility=p>=.45?"visible":"hidden";rg.style.transform="scale("+(.74+.26*halus(p,.46,1)).toFixed(4)+")";rg.style.setProperty("--akhir",halus(p,.86,1));
-    tx.style.opacity=Math.max(0,1-p*5);tx.style.translate="0 "+(-p*240).toFixed(1)+"px";hero.style.setProperty("--teduh",Math.max(0,1-p*4));hero.classList.toggle("lewat",p>.2);
+    rg.style.visibility=p>=.46?"visible":"hidden";rg.style.transform="scale("+(.74+.26*halus(p,.48,1)).toFixed(4)+")";rg.style.setProperty("--akhir",halus(p,.88,1));
+    tx.style.opacity=Math.max(0,1-p*7);tx.style.translate="0 "+(-p*260).toFixed(1)+"px";hero.style.setProperty("--teduh",Math.max(0,1-p*5));hero.classList.toggle("lewat",p>.15);hero.classList.toggle("mendekat",Z>2.2);document.body.classList.toggle("siang",p<.42);
   }
   function hitung(){
     antre=false;var h=innerHeight,r=hero.getBoundingClientRect(),q=st.getBoundingClientRect(),diam=akar.classList.contains("jeda-gerak");

@@ -8,3 +8,6 @@
 | bunga | Redouté | domain publik |
 | pohon di hp-*, lebar-* | Jacob George Strutt, Wellcome Collection, diubah | CC BY 4.0 (kredit di kaki halaman, jangan dihapus) |
 | telepon, amplop, iPad, buku tamu, kotak di meja*; damas; jalan; langit; rumah | buatan sendiri | milik sendiri |
+
+## Versi siang (27 Des 2026)
+Lapisan taman, rumah, air mancur, dan bunga: susunan yang sama, tanpa rona senja. `rumah-dekat.webp` = bagian tengah gambar rumah yang garisnya ditajamkan. `pintu-muka-lebar.webp`, `pintu-kiri.webp`, `pintu-kanan.webp` = render sendiri (Blender) dengan garis tinta dan hamparan bunga dari lapisan taman. `damas-hijau.webp` = motif `damas.webp` diwarnai hijau.
