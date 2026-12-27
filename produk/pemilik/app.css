@@ -438,3 +438,5 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
 .papan:has(#minggu-ini-kosong:not([hidden])):has(#tagihan-beranda-kosong:not([hidden])):has(#agenda-kosong:not([hidden])):has(#tindakan-kosong:not([hidden])) > div { display: none; }
 .papan:has(#minggu-ini-kosong:not([hidden])):has(#tagihan-beranda-kosong:not([hidden])):has(#agenda-kosong:not([hidden])):has(#tindakan-kosong:not([hidden])) > .lega { display: grid; justify-items: center; gap: .6rem; padding: 2rem 1.25rem min(42vw, 230px); border: 1px solid var(--garis); border-radius: 18px; text-align: center; background: #fff url(../bersama/gambar/taman-antik.webp) 50% 100% / auto min(40vw, 215px) no-repeat; }
 .lega h2, .lega p { margin: 0; }
+@media (min-width: 700px) { .papan > .lega { background-size: 100% auto !important; padding-bottom: 21% !important; } }
+.dk-taman body > footer, body:has(.dk-pintu:not([hidden])) > footer { display: none; } /* tulisan kaki tidak menimpa bunga */
