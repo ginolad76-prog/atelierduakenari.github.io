@@ -132,7 +132,7 @@ with sync_playwright() as p:
         pg.close()
     awal(); pg = buka(b, 1280, 860, '#acara/rina-budi/riwayat'); tunggu(pg, '#riwayat-acara', 'Rani')
     pg.click('[data-riwayat="3"] .riwayat-kembali')
-    cek('Kembalikan: dikirim ke server lalu daftar dimuat ulang', panggil('riwayat_kembalikan') == [{'p_id': 3}] and tunggu(pg, '#riwayat-acara', 'Dikembalikan'))
+    cek('Kembalikan: dikirim ke server lalu daftar dimuat ulang', tunggu(pg, '#riwayat-acara', 'Dikembalikan') and panggil('riwayat_kembalikan') == [{'p_id': 3}])
     cek('baris hasil Kembalikan ditandai', 'Dikembalikan' in pg.locator('[data-riwayat="9"]').inner_text())
     pg.close()
     # ---- irisan 3: beranda + bersih otomatis ----
