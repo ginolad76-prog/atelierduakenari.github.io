@@ -3,7 +3,7 @@ name: Foto keadaan
 on:
   workflow_dispatch:
   push:
-    branches: ["claude/nama-kalian"]
+    branches: ["claude/nama-kalian", "claude/kru-hangat"]
 permissions:
   contents: read
 concurrency:
