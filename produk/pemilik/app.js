@@ -527,8 +527,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     li.append(balasan, tombol);
     return li;
   }
-  // Berkas yang gagal tampil diganti tulisan, bukan ikon gambar rusak. Galat R2 tidak bisa dibaca halaman (tanpa CORS), jadi yang dibedakan:
-  // server menjawab = berkasnya tidak ada; tidak menjawab = sinyal. shortcut: R2 yang sedang gangguan ikut terbaca "tidak tersimpan" sampai dimuat ulang.
+  // Berkas yang gagal tampil diganti tulisan, bukan ikon gambar rusak. Galat R2 tidak bisa dibaca halaman (tanpa CORS), berkas yang ada bisa. Jadi:
+  // terbaca = ada (mis. format video tak didukung HP); dijawab tapi tak terbaca = tidak ada; tak dijawab = sinyal. shortcut: R2 yang sedang gangguan ikut terbaca "tidak tersimpan" sampai dimuat ulang.
   const hilang = new Set();
   function jaga(media, f) {
     const benda = f.video ? 'Video' : 'Foto';
@@ -536,7 +536,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     if (f.url && hilang.has(f.url.split('?')[0])) return kotak();
     media.onerror = async () => {
       const segar = f.url && Date.now() - f.sejak < 50 * 60e3; // alamat berlaku 1 jam; yang basi ditolak walau berkasnya ada
-      if (segar && await fetch(f.url, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false)) hilang.add(f.url.split('?')[0]);
+      const jawab = (mode) => fetch(f.url, { mode, cache: 'no-store' }).then((r) => { r.body?.cancel(); return mode === 'no-cors' || r.ok; }, () => false);
+      if (segar && !await jawab('cors') && await jawab('no-cors')) hilang.add(f.url.split('?')[0]);
       const tombol = media.closest('button'), k = kotak();
       if (tombol) tombol.ariaLabel += `. ${k.textContent}`;
       media.replaceWith(k);
