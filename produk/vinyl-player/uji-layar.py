@@ -7,7 +7,8 @@ OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 AKAR = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path(__file__).resolve().parents[2]
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(AKAR)))
+class S(http.server.ThreadingHTTPServer): request_queue_size = 128  # bawaan 5: sambungan ditolak saat ramai, halaman jadi kosong
+srv = S(('127.0.0.1', 0), functools.partial(H, directory=str(AKAR)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f'http://127.0.0.1:{srv.server_port}/produk/vinyl-player/'
 gagal = []
