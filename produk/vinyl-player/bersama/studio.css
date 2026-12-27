@@ -1,18 +1,18 @@
-/* "Ruang Kendali" — the operator side (dashboard, remote, pairing). Hi-fi hardware panel: warm grey body, one signal orange,
-   mono read-outs for anything that is a number or a code. */
+/* "Ruang Kendali" — the operator side (dashboard, remote, pairing). Hi-fi hardware panel: warm grey body, one signal colour,
+   mono read-outs for anything that is a number or a code. Aksen = marun Kenari (emas di mode gelap). */
 :root {
   --bg: #ECEBE6; --panel: #F6F5F1; --surface: #FFFFFF; --ink: #18191B; --ink-2: #56585D; --ink-3: #6B6D72; --line: #D8D7D0; --line-2: #C8C7BF;
-  --accent: #C24A16; --accent-soft: #F6E3D8; --on-accent: #FFFFFF; --ok: #2C6A43; --ok-soft: #DDEEE2; --warn: #8C5F06; --warn-soft: #F5EAD0; --bad: #A2291D; --bad-soft: #F6DEDA;
+  --accent: #5E1C26; --accent-soft: #F3E4E3; --on-accent: #FBF6EC; --ok: #2C6A43; --ok-soft: #DDEEE2; --warn: #8C5F06; --warn-soft: #F5EAD0; --bad: #A2291D; --bad-soft: #F6DEDA;
   --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif; --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --r: 6px; --shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(20,20,20,.06), 0 6px 18px -10px rgba(20,20,20,.18);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #111213; --panel: #17181A; --surface: #1E1F22; --ink: #ECECE7; --ink-2: #A6A8AD; --ink-3: #8F9197; --line: #2B2D31; --line-2: #3A3C41;
-  --accent: #F07B3F; --accent-soft: #3A2316; --on-accent: #1A0E07; --ok: #7CC290; --ok-soft: #18301F; --warn: #E2B455; --warn-soft: #33290F; --bad: #F0877A; --bad-soft: #3A1915;
+  --accent: #D2A955; --accent-soft: #33290F; --on-accent: #1A0E07; --ok: #7CC290; --ok-soft: #18301F; --warn: #E2B455; --warn-soft: #33290F; --bad: #F0877A; --bad-soft: #3A1915;
   --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px -12px rgba(0,0,0,.6); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #111213; --panel: #17181A; --surface: #1E1F22; --ink: #ECECE7; --ink-2: #A6A8AD; --ink-3: #8F9197; --line: #2B2D31; --line-2: #3A3C41;
-  --accent: #F07B3F; --accent-soft: #3A2316; --on-accent: #1A0E07; --ok: #7CC290; --ok-soft: #18301F; --warn: #E2B455; --warn-soft: #33290F; --bad: #F0877A; --bad-soft: #3A1915;
+  --accent: #D2A955; --accent-soft: #33290F; --on-accent: #1A0E07; --ok: #7CC290; --ok-soft: #18301F; --warn: #E2B455; --warn-soft: #33290F; --bad: #F0877A; --bad-soft: #3A1915;
   --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px -12px rgba(0,0,0,.6); color-scheme: dark }
 
 * { box-sizing: border-box; }
@@ -22,9 +22,9 @@ h1, h2, h3 { font-family: var(--f-display); font-stretch: 112%; letter-spacing: 
 p { margin: 0; }
 a { color: var(--accent); text-underline-offset: 2px; }
 .mono, code, kbd { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.eyebrow { font: 600 11px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.eyebrow { font: 600 14px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .muted { color: var(--ink-2); }
-.small { font-size: 13px; }
+.small { font-size: 14px; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -38,11 +38,11 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .btn.utama { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.hapus { color: var(--bad); }
-.btn.kecil { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.btn.kecil { min-height: 44px; padding: 0 12px; font-size: 14px; }
 .btn.ikon { width: 44px; padding: 0; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .field { display: grid; gap: 6px; align-content: start; }
-.field > span { font: 600 12px/1.3 var(--f-body); color: var(--ink-2); }
+.field > span { font: 600 14px/1.3 var(--f-body); color: var(--ink-2); }
 input[type=text], input[type=search], input[type=datetime-local], input[type=number], textarea, select {
   width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: 15px/1.4 var(--f-body); }
 textarea { min-height: 84px; resize: vertical; }
@@ -50,7 +50,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 .cek { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); }
 .cek input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--accent); flex: none; }
 
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 3px; font: 600 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase;
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 3px; font: 600 14px/1 var(--f-mono);
   border: 1px solid var(--line-2); color: var(--ink-2); background: var(--surface); white-space: nowrap; }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chip.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: var(--ok-soft); }
@@ -69,9 +69,10 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 #kabar[data-jenis="galat"] { background: var(--bad); color: #fff; }
 #kabar[data-jenis="ok"] { background: var(--ok); color: #fff; }
 
+#gagal { padding-top: max(24px, env(safe-area-inset-top, 0px)); } /* layar gagal bersama (../../bersama/gagal.js) */
 .kosong { display: grid; place-items: center; gap: 10px; text-align: center; padding: 36px 20px; color: var(--ink-2); border: 1px dashed var(--line-2); border-radius: 8px; }
 .kosong strong { color: var(--ink); font-family: var(--f-display); font-stretch: 112%; font-size: 17px; }
 
-.credit { font: 500 12px/1.4 var(--f-mono); letter-spacing: .04em; text-transform: lowercase; color: var(--ink-3); }
+.credit { font: 500 14px/1.4 var(--f-mono); letter-spacing: .04em; text-transform: lowercase; color: var(--ink-3); }
 :root { --fb-spin: var(--ink); --fb-ok: var(--ok); --fb-salah: var(--bad); --fb-label: var(--accent); }
 .btn.utama { --fb-spin: var(--on-accent); }

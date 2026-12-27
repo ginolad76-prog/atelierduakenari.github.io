@@ -12,7 +12,7 @@
     L = await BT.look(true);
     if (!BT.paket().aktif) return BT.blocked('Buku tamunya belum aktif', 'Tanyakan ke penerima tamu di meja depan.');
   } catch (e) {
-    return BT.gagal(e, 'Acaranya tidak ditemukan', 'Pindai lagi QR di meja tamu atau di layar TV.');
+    return BT.gagal(e, 'Buku tamu ini tidak ditemukan', 'Pindai lagi QR di meja tamu atau di layar TV.');
   }
   document.title = `Ucapan untuk ${BT.names()}`;
   $('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#111';

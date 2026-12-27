@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Kartu meja QR Digicam</title>
+<link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
 <style>
   /* Kartu QR meja siap cetak (dibuka dari dasbor pemilik): kartu?e=<slug>&k=<kode khusus digicam>. Ukuran nyata dalam mm. */
   :root { --bg: var(--tema-bg, #FBF6EC); --fg: var(--tema-fg, #2A1A1C); --accent: var(--tema-aksen, #5E1C26); --card: var(--tema-kartu, #F4F0E2);
-    --judul: var(--tema-huruf-judul, Georgia, serif); --teks: var(--tema-huruf-teks, system-ui, sans-serif); }
+    --judul: var(--tema-huruf-judul, 'DM Serif Display', Georgia, serif); --teks: var(--tema-huruf-teks, Jost, system-ui, sans-serif); }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 var(--teks); background: #e9e5dc; color: #222; }
   [hidden] { display: none !important; }
   .alat { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #ddd; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
-  .alat h1 { margin: 0; font: 600 18px/1.3 system-ui; width: 100%; }
-  .alat label { display: grid; gap: 4px; font: 500 14px system-ui; }
+  .alat h1 { margin: 0; font: 600 18px/1.3 Jost, system-ui; width: 100%; }
+  .alat label { display: grid; gap: 4px; font: 500 14px Jost, system-ui; }
   .alat label, .alat select { min-width: 0; max-width: 100%; }   /* pilihan terpanjang tidak melebarkan layar 320 px */
-  .alat select, .alat input { font: 16px system-ui; min-height: 44px; padding: 8px; border: 1px solid #bbb; border-radius: 8px; background: #fff; }
+  .alat select, .alat input { font: 16px Jost, system-ui; min-height: 44px; padding: 8px; border: 1px solid #bbb; border-radius: 8px; background: #fff; }
   .alat input { width: 96px; }
-  .alat button { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 999px; background: #5E1C26; color: #fff; font: 600 16px system-ui; cursor: pointer; }
+  .alat button { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 999px; background: #5E1C26; color: #fff; font: 600 16px Jost, system-ui; cursor: pointer; }
   .alat button:focus-visible, .alat select:focus-visible, .alat input:focus-visible { outline: 3px solid #c79a3e; outline-offset: 2px; }
-  .alat .ket { margin: 0; width: 100%; font: 14px/1.45 system-ui; color: #555; }
-  .contoh-tanda { background: #c0392b; color: #fff; font: 700 12px/1 system-ui; letter-spacing: .1em; padding: 6px 8px; border-radius: 4px; }
+  .alat .ket { margin: 0; width: 100%; font: 14px/1.45 Jost, system-ui; color: #555; }
+  .contoh-tanda { background: #c0392b; color: #fff; font: 700 12px/1 Jost, system-ui; letter-spacing: .1em; padding: 6px 8px; border-radius: 4px; }
   #lembar { display: grid; gap: 24px; justify-content: center; padding: 24px 0 48px; }
 
   /* Lembar A4 tegak (flat) atau mendatar (tenda). */
@@ -31,23 +32,26 @@
   .a4.tenda { width: 297mm; height: 210mm; grid-auto-flow: column; }
 
   /* Satu muka kartu = A6 tegak 105 x 148 mm. Garis potong tipis abu-abu. */
-  .muka { width: 105mm; height: 148mm; background: var(--card); color: var(--fg); padding: 9mm 8mm 7mm; display: grid; grid-template-rows: auto auto 1fr auto auto;
+  .muka { width: 105mm; height: 148mm; background: var(--card); color: var(--fg); padding: 9mm 8mm 7mm; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     justify-items: center; text-align: center; outline: .2mm dashed #c8c8c8; outline-offset: -.1mm; position: relative; }
   .muka::before { content: ''; position: absolute; inset: 4mm; border: .5mm solid var(--accent); border-radius: 3mm; pointer-events: none; }
   .mono { width: 12mm; height: 14mm; color: var(--accent); }
   .nama { margin: 1.5mm 0 0; font: 400 7.5mm/1.1 var(--judul); max-width: 82mm; text-wrap: balance; overflow-wrap: anywhere; }
-  .qr { align-self: center; width: 64mm; height: 64mm; background: #fff; border-radius: 2mm; } /* margin putih = quiet zone dari svg */
+  .qr { align-self: center; width: 64mm; height: 64mm; } /* margin putih = quiet zone dari svg */
   .qr svg { display: block; width: 100%; height: 100%; }
+  .muka .qr.benda { width: 88mm; height: 100%; min-height: 0; } /* sulaman bulat: mengisi sisa tinggi kartu */
   .ajak { margin: 0; font: 600 5mm/1.25 var(--teks); max-width: 80mm; text-wrap: balance; }
   .langkah { margin: 1.5mm 0 0; font: 400 3.4mm/1.3 var(--teks); opacity: .85; text-wrap: pretty; }
   .bawah { display: flex; justify-content: space-between; width: 100%; margin-top: 2mm; font: 400 2.6mm/1 var(--teks); opacity: .7; }
 
   /* Tenda: A5 tegak 148 x 210 mm dilipat di tengah = dua muka 148 x 105 mm; muka atas diputar 180° supaya terbaca dari dua sisi meja. */
   .tenda-kartu { width: 148mm; height: 210mm; display: grid; grid-template-rows: 105mm 105mm; outline: .2mm dashed #c8c8c8; position: relative; }
-  .tenda-kartu::after { content: 'lipat'; position: absolute; left: 0; right: 0; top: 105mm; border-top: .2mm dashed #999; font: 2.4mm system-ui; color: #999; text-align: right; padding-right: 2mm; }
+  .tenda-kartu::after { content: 'lipat'; position: absolute; left: 0; right: 0; top: 105mm; border-top: .2mm dashed #999; font: 2.4mm Jost, system-ui; color: #999; text-align: right; padding-right: 2mm; }
   .tenda-kartu .muka { width: 148mm; height: 105mm; padding: 7mm 9mm; grid-template-columns: 52mm 1fr; grid-template-rows: 1fr auto; column-gap: 7mm; text-align: left; justify-items: start; outline: 0; }
   .tenda-kartu .muka:first-child { transform: rotate(180deg); }
   .tenda-kartu .qr { grid-row: 1 / 3; width: 52mm; height: 52mm; align-self: center; }
+  .tenda-kartu .muka:not(.a7) { grid-template-columns: 78mm 1fr; column-gap: 4mm; }
+  .tenda-kartu .qr.benda { width: 78mm; height: 84mm; }
   .tenda-kartu .kanan { align-self: center; display: grid; gap: 2mm; }
   .tenda-kartu .nama { margin: 0; font-size: 6.5mm; }
   .tenda-kartu .bawah { grid-column: 2; }
@@ -83,6 +87,7 @@
     .muka, .a4 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
   @media screen and (max-width: 860px) { #lembar { zoom: .42; } }
+  @media screen and (max-width: 350px) { #lembar { zoom: .38; } }
 </style>
 <style id="halaman">@page { size: A4 portrait; margin: 0; }</style>
 </head>
@@ -108,6 +113,8 @@
 <main id="lembar" aria-label="Pratinjau lembar cetak"></main>
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js"></script>
+<script src="../../bersama/qr-hias.js?v=1"></script>
+<script src="../../bersama/qr-benda.js?v=1"></script>
 <script src="../../telepon-pesan-suara/vendor/qrcode-generator-1.4.4.js"></script>
 <script src="kartu.js"></script>
 </body>

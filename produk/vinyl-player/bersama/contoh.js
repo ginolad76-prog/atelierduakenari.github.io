@@ -10,7 +10,7 @@ const LAGU = [
 const EVENT = {
   slug: 'contoh', title: 'Siti Rahmah & Ahmad Fauzi', names: ['Siti Rahmah', 'Ahmad Fauzi'], is_sample: true, kredit: true,
   theme: { bg: '#F6F1E7', fg: '#21312A', accent: '#1F5E4A', card: '#ECE4D3', font_display: 'Prata', font_body: 'Jost', motif: 'banjar' },
-  vinyl: { pesan_sambut: 'Terima kasih sudah datang. Lagu ini kami pilih untuk menyambut Anda.', pesan_tutup: 'Terima kasih telah merayakan bersama kami.', gaya: 'acara', crossfade_ms: 3000, lagu_tema: 't1' },
+  vinyl: { pesan_sambut: 'Terima kasih sudah datang. Lagu ini kami pilih untuk menyambut kalian.', pesan_tutup: 'Terima kasih telah merayakan bersama kami.', gaya: 'acara', crossfade_ms: 3000, lagu_tema: 't1' },
 };
 const KUNCI = 'vinyl-contoh-ruang';
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || null; } catch { return null; } };

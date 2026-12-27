@@ -33,7 +33,7 @@ jobs:
         run: |
           set -o pipefail
           node --test \
-            produk/bersama/supabase/tes/uji-r2-sign.mjs produk/bersama/uji-produk.mjs produk/bersama/uji-tema.mjs \
+            produk/bersama/supabase/tes/uji-r2-sign.mjs produk/bersama/uji-produk.mjs produk/bersama/uji-tema.mjs produk/bersama/uji-sw-tetangga.mjs \
             produk/buku-tamu-digital/supabase/tes/uji.mjs produk/buku-tamu-digital/uji-sw.mjs \
             produk/calon-klien/supabase/uji.mjs produk/cek-barang/supabase/uji.mjs \
             produk/ipadbooth-acara/uji-tema-bingkai.mjs produk/ipadbooth-acara/supabase/tes/uji.mjs produk/ipadbooth-acara/supabase/tes/uji-podcast.mjs produk/ipadbooth-acara/supabase/tes/uji-wawancara.mjs \
@@ -73,7 +73,7 @@ jobs:
           python-version: "3.12"
       - name: Pasang Playwright (Chrome + WebKit), ffmpeg untuk Serah Terima
         run: |
-          pip install --quiet playwright==1.65.3
+          pip install --quiet playwright==1.65.3 zxing-cpp pillow
           python -m playwright install --with-deps chrome webkit
           if [ "${{ matrix.bagian }}" = alat ]; then sudo apt-get install -y -q ffmpeg; fi
       - name: Server lokal (menyajikan repo, config.js di-stub di dalam tiap uji)
@@ -90,6 +90,7 @@ jobs:
             jalan python produk/pemilik/tes/uji-kode.py $B $O
             jalan python produk/pemilik/tes/uji-google.py $B $O
             jalan python produk/pemilik/tes/uji-uang-null.py $B
+            jalan python produk/pemilik/tes/uji-putus.py $B
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-tema.py $B $O
             jalan python produk/pemilik/tes/uji-ikon.py
@@ -103,15 +104,20 @@ jobs:
           elif [ "${{ matrix.bagian }}" = bukutamu ]; then
             for u in antre bagi ekosistem foto pos; do jalan node produk/buku-tamu-digital/uji-$u.mjs $B/produk/ $O; done
             jalan python produk/buku-tamu-digital/uji-gagal.py $B/produk $O/gagal
+            jalan python produk/buku-tamu-digital/uji-luring.py
+            jalan python produk/buku-tamu-digital/uji-rupa.py $B/produk $O/rupa
           else
             jalan python produk/bersama/tes/uji-sentuh.py $B $O
             jalan python produk/bersama/tes/uji-ketuk.py
+            jalan python produk/bersama/tes/uji-offline.py
             jalan python produk/bersama/tes/uji-tema-layar.py $B $O
             jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
             jalan python produk/vinyl-player/uji-album-layar.py pribadi
+            jalan python produk/vinyl-player/uji-layar.py $O/lagu
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-ekosistem.mjs $B/produk $O/lagu-ajakan.jpg
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-kru.mjs $B/produk
             jalan python produk/serah-terima/tes/uji-cerita.py $B
+            jalan python produk/bersama/tes/uji-qr.py
             jalan python produk/serah-terima/skrip/uji_acara.py
             # DILEWATI: serah-terima/skrip/uji_film.py (olah video ffmpeg >10 menit di laptop). Alasan & tiket: RANCANGAN/kenari/UJI-OTOMATIS.md
           fi

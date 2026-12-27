@@ -36,8 +36,6 @@ body.tv.idle{cursor:none}
 
 .tv-qr{position:fixed;right:3vw;bottom:4vh;z-index:2;display:flex;gap:1.6vh;align-items:center;
   background:#FFFFFF;color:#141414;border-radius:1.4vh;padding:1.4vh 2vh 1.4vh 1.4vh;box-shadow:0 1vh 4vh rgba(0,0,0,.25)}
-.tv-qr-code{width:15vh;height:15vh}
-.tv-qr-code svg{width:100%;height:100%;display:block}
 .tv-qr p{margin:0;font:600 2.3vh/1.25 var(--font-body)}
 .tv-count{position:fixed;left:4vw;bottom:9vh;margin:0;z-index:2;font:600 2.1vh var(--font-body);color:var(--fg);opacity:.85}
 .tv-credit{position:fixed;left:4vw;bottom:4vh;margin:0;z-index:2;display:flex;gap:.8vh;align-items:center;font:1.7vh var(--font-body);color:var(--fg);opacity:.7}
@@ -121,14 +119,24 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 
 /* kotak QR sekeluarga dengan kartu; bidang di belakang kode tetap putih dengan ruang kosong 4 kotak */
 .tv-qr{background:var(--card);color:var(--fg);border-radius:.6vh;padding:2vh 3vh 2vh 2vh;border:2px solid color-mix(in srgb,var(--accent) 62%,#E3BE62);outline:1px solid color-mix(in srgb,var(--accent) 62%,#E3BE62);outline-offset:-7px;box-shadow:0 1vh 2.4vh rgba(0,0,0,.22)}
-.tv-qr-code{flex:none;width:21vh;height:21vh;padding:.9vh;background:#fff;color:#141414}
+/* QR ucapan = perangko di amplop: tepi berlubang, bingkai marun, kenari hinggap. Ruang kosong 4 kotak sudah di dalam gambar QR. */
+.tv-perangko{--u:1vh;--g:calc(var(--u)*.62);flex:none;width:calc(var(--u)*29);padding:calc(var(--u)*2);background:#FFFDF6;rotate:-2deg;
+  -webkit-mask:radial-gradient(var(--g),#0000 98%,#000) round calc(var(--g)*-1.5) calc(var(--g)*-1.5)/calc(var(--g)*3) calc(var(--g)*3),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - var(--g)*3) calc(100% - var(--g)*3);
+  mask:radial-gradient(var(--g),#0000 98%,#000) round calc(var(--g)*-1.5) calc(var(--g)*-1.5)/calc(var(--g)*3) calc(var(--g)*3),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - var(--g)*3) calc(100% - var(--g)*3)}
+.tv-perangko>*{background:#5E1C26}
+.tv-qr .tv-perangko p{display:flex;justify-content:space-between;align-items:end;max-width:none;padding:calc(var(--u)*.7) calc(var(--u)*1.2) 0;color:#F3DD9C;font:400 calc(var(--u)*2.3)/1.2 var(--font-display)}
+.tv-perangko img{height:calc(var(--u)*3.6);width:auto;margin-bottom:calc(var(--u)*-.35);filter:drop-shadow(0 0 .4vh #0006)}
+.tv-perangko #qr-code{padding:0 calc(var(--u)*.8) calc(var(--u)*.8)}
+.tv-perangko .qr-fallback{display:block;padding:calc(var(--u)*1);color:#FFFDF6}   /* pustaka QR gagal dimuat: alamatnya tetap terbaca */
+.tv-qr svg{display:block;width:100%;height:auto}
+.tv-qr-benda{flex:none;width:34vh}
 .tv-qr p{font-size:3.2vh;max-width:9em;text-wrap:balance}
 [data-mode="kenari"] .tv-qr{border-radius:0}
 [data-mode="kenari"] .tv-credit{color:#FFFBF0;opacity:1}   /* di atas rumput hijau */
 @media (orientation:portrait){
   .tv-card,[data-mode] .tv-card{width:auto}
   .tv-from{font-size:min(3.9vh,5vw)}
-  .tv-qr-code{width:min(21vh,38vw);height:min(21vh,38vw)}
+  .tv-perangko{--u:min(1vh,1.5vw)}
   .tv-qr p{font-size:min(3.2vh,5.2vw)}
   .tv-text,.tv-text.long{font-size:min(6.5vh,7.6vw)}
   .tv-text.short{font-size:min(8vh,9.4vw)}

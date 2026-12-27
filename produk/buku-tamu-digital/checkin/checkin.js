@@ -15,7 +15,7 @@
     return;
   }
   try { ev = await BT.event(); await BT.look(true); }
-  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
+  catch (e) { return BT.gagal(e, 'Daftar tamunya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
   if (!BT.paket().checkin) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk check-in avatar pixel.');
   document.title = `Check-in · ${BT.names()}`;
   $('#names').textContent = BT.names();
@@ -56,7 +56,7 @@
     const [a] = BT_AVATAR.sprites(r.name), c = $('#avatar').getContext('2d');
     c.clearRect(0, 0, 10, 14); c.drawImage(a, 0, 0);
     $('#hello').textContent = `Selamat datang, ${r.name}!`;
-    $('#hello-sub').textContent = r.first ? 'Avatar Anda sedang berjalan masuk ke layar TV.' : 'Tamu ini sudah check-in sebelumnya.';
+    $('#hello-sub').textContent = r.first ? 'Avatar kalian sedang berjalan masuk ke layar TV.' : 'Tamu ini sudah check-in sebelumnya.';
     $('#main').hidden = true; $('#welcome').hidden = false; $('#welcome').focus();
     setTimeout(() => {
       $('#welcome').hidden = true; $('#main').hidden = false;

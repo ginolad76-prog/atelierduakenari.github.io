@@ -23,7 +23,14 @@ main:focus { outline: none; }
 .sinyal { margin: 0; padding: .6rem 16px; background: var(--kuning-bg); color: var(--emas-tua); font-size: 1rem; text-align: center; }
 .kartu { background: var(--putih); border: 1px solid var(--garis); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
 .kartu.selesai { opacity: .85; }
-dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+.sapa h1 { font-size: 2rem; margin: 0; } .sapa p { margin: .2rem 0 0; color: var(--pudar); }
+.lukisan { display: block; width: calc(100% + 32px); height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 12%; margin: -16px -16px 0; border-radius: 15px 15px 0 0; }
+.lini { list-style: none; margin: 0; padding: 12px 14px; display: grid; background: var(--kertas); border-radius: 12px; }
+.lini li { display: grid; grid-template-columns: 3.6rem 1fr; gap: 26px; position: relative; padding: 5px 0; }
+.lini b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lini li::before { content: ''; position: absolute; left: calc(3.6rem + 8px); top: .95em; width: 10px; height: 10px; border-radius: 50%; background: var(--emas); z-index: 1; }
+.lini li:not(:last-child)::after { content: ''; position: absolute; left: calc(3.6rem + 12px); top: 1.2em; bottom: -.9em; width: 2px; background: var(--garis); }
+dl { margin: 0; display: grid; grid-template-columns: 5.4rem 1fr; gap: 6px 14px; }
 dt { color: var(--pudar); font-size: 1rem; } dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .honor { font-variant-numeric: tabular-nums; }
 .catatan, .kecil { font-size: 1rem; color: var(--pudar); margin: 0; }
@@ -46,7 +53,7 @@ dt { color: var(--pudar); font-size: 1rem; } dd { margin: 0; font-weight: 500; o
 label { font-weight: 500; }
 input { width: 100%; min-height: 56px; font: 500 1.3rem Jost, sans-serif; letter-spacing: .12em; border: 1.5px solid var(--garis); border-radius: 14px; padding: 0 14px; background: var(--putih); color: var(--tinta); }
 .salah { color: var(--merah); background: var(--merah-bg); border-radius: 10px; padding: .5rem .75rem; margin: 0; font-size: 1rem; }
-.hasil { border-radius: 12px; padding: 12px; background: var(--hijau-bg); color: var(--hijau); font-weight: 600; }
+.hasil { margin: 0; border-radius: 12px; padding: 12px; background: var(--hijau-bg); color: var(--hijau); font-weight: 600; }
 .hasil.antre { background: var(--kuning-bg); color: var(--emas-tua); }
 .riwayat li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--garis); font-size: 1rem; }
 .riwayat ul { list-style: none; margin: 0; padding: 0; }

@@ -6,6 +6,7 @@
   const C = window.UNDANGAN_CONFIG || {};
   const WITA = 'Asia/Makassar';
   const PERAN = { booth: 'Operator booth', buku_tamu: 'Buku tamu', checkin: 'Check-in tamu', digicam: 'QR Digicam / foto', telepon: 'Telepon pesan suara', koordinator: 'Koordinator lapangan', lain: 'Kru acara' };
+  const GAMBAR = { booth: 'booth', buku_tamu: 'bukutamu', checkin: 'bukutamu', digicam: 'digicam', telepon: 'telepon' }; // lukisan layanan yang sama dengan halaman depan
   const $ = (s) => document.querySelector(s);
   const el = (tag, at = {}, ...anak) => {
     const e = document.createElement(tag);
@@ -57,7 +58,7 @@
     $('#keluar').hidden = true;
     const inp = el('input', { id: 'kode', name: 'kode', inputmode: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: '40', required: true, 'aria-describedby': 'kode-ket' });
     const tombol = el('button', { type: 'submit', class: 'tombol utama' }, 'Masuk');
-    const form = el('form', { class: 'kartu', on: { submit: async (e) => {
+    const form = el('form', { class: 'kartu dk-pintu', on: { submit: async (e) => {
       e.preventDefault();
       const v = inp.value.trim().toLowerCase();
       if (v.length < 6) { inp.focus(); return; }
@@ -78,7 +79,7 @@
     if (!kode()) return layarKode();
     $('#keluar').hidden = false;
     if (!data) {
-      const coba = el('button', { type: 'button', class: 'tombol utama' }, 'Coba lagi');
+      const coba = el('button', { type: 'button', class: 'tombol utama dk-pintu' }, 'Coba lagi');
       coba.onclick = () => { coba.disabled = true; segarkan(); };
       return $('#isi').replaceChildren(el('h1', {}, 'Butuh sinyal sebentar'), el('p', { class: 'catatan' }, 'Tugasmu dimuat sekali saat ada sinyal. Setelah itu tetap bisa dibaca tanpa sinyal.'), coba);
     }
@@ -87,17 +88,32 @@
     const riw = data.riwayat?.length ? el('section', { class: 'kartu riwayat', 'aria-labelledby': 'h-riw' }, el('h2', { id: 'h-riw' }, 'Honor acara lalu'),
       el('ul', {}, data.riwayat.map((r) => el('li', {}, el('span', {}, `${tanggal(r.tanggal)} · ${PERAN[r.peran] || 'Kru'}`), el('span', { class: 'honor' }, `${rupiah(r.honor)} · ${r.dibayar ? 'sudah dibayar' : 'belum dibayar'}`))))) : null;
     $('#isi').replaceChildren(
-      el('p', { class: 'kecil' }, `Halo, ${data.nama}`),
-      el('h1', {}, kartu.length ? 'Tugas acaramu' : 'Belum ada tugas'),
-      ...(kartu.length ? kartu : [el('p', { class: 'catatan' }, 'Kalau pemilik menawarkan acara, tawarannya muncul di sini. Buka lagi halaman ini nanti.')]),
+      el('div', { class: 'sapa' }, el('h1', {}, `Halo, ${data.nama}`), el('p', {}, sapaan(data.tugas))),
+      ...(kartu.length ? kartu : [el('p', { class: 'catatan dk-pintu' }, 'Tawaran acara berikutnya muncul di sini. Buka lagi halaman ini nanti.')]),
       riw || '');
   }
 
-  function detail(t) {
+  // Satu kalimat sesuai keadaan tugas terdekat; hiasan hanya di sini dan di kepala kartu, bukan di antara data kerja.
+  function sapaan([t]) {
+    if (!t) return 'Belum ada tugas. Istirahat dulu ya.';
+    if (t.status === 'ditawarkan') return 'Kami mau mengajak kamu ke acara ini.';
+    if (!t.brief) return 'Terima kasih sudah mau ikut. Sampai ketemu di acara!';
+    if (t.brief.laporan_waktu) return `Acara ${t.brief.acara} beres. Terima kasih sudah membantu!`;
+    if (t.brief.sampai) return 'Kamu sudah di lokasi. Selamat bertugas!';
+    return 'Ini semua yang kamu perlu untuk acara nanti.';
+  }
+  const lukisan = (t) => el('img', { class: 'lukisan', src: `../../website/assets/img/lay-${GAMBAR[t.peran] || 'undangan'}.webp`, alt: '', width: '900', height: '473', decoding: 'async' });
+  // Jam kerja ditulis menurun: jam di kiri, kegiatan di kanan, supaya terbaca sekali lirik saat acara ramai.
+  function liniMasa(t, b) {
+    const isi = [[t.kumpul, 'Kumpul'], [b.jam_masuk, 'Masuk, pasang alat'], [b.jam_mulai, 'Mulai, alat siap'], [b.jam_bongkar, 'Bongkar alat']].filter(([j]) => j);
+    return isi.length ? el('ol', { class: 'lini', 'aria-label': 'Jam kerja, waktu WITA' }, isi.map(([j, k]) => el('li', {}, el('b', {}, j), el('span', {}, k)))) : null;
+  }
+
+  function detail(t, brief) {
     return el('dl', {}, el('dt', {}, 'Tanggal'), el('dd', {}, tanggal(t.tanggal)),
       t.tempat ? [el('dt', {}, 'Tempat'), el('dd', {}, t.tempat)] : null,
       el('dt', {}, 'Peran'), el('dd', {}, PERAN[t.peran] || 'Kru acara'),
-      t.kumpul ? [el('dt', {}, 'Kumpul'), el('dd', {}, `${t.kumpul} WITA`)] : null,
+      t.kumpul && !brief ? [el('dt', {}, 'Kumpul'), el('dd', {}, `${t.kumpul} WITA`)] : null,
       el('dt', {}, 'Honor'), el('dd', { class: 'honor' }, rupiah(t.honor)));
   }
 
@@ -114,13 +130,13 @@
       const tolak = el('button', { type: 'button', class: 'tombol' }, 'Tolak');
       const terima = el('button', { type: 'button', class: 'tombol utama' }, 'Terima');
       tolak.onclick = () => jawab(t, false, tolak); terima.onclick = () => jawab(t, true, terima);
-      return el('section', { class: 'kartu', 'aria-labelledby': judulId }, el('h2', { id: judulId }, 'Tawaran acara'), detail(t), el('div', { class: 'dua' }, tolak, terima),
+      return el('section', { class: 'kartu', 'aria-labelledby': judulId }, lukisan(t), el('h2', { id: judulId }, 'Tawaran acara'), detail(t), el('div', { class: 'dua' }, tolak, terima),
         el('p', { class: 'kecil' }, t.bisa_ubah ? 'Jawaban masih bisa diubah sampai 2 hari sebelum acara.' : 'Jawab sekarang ya, acaranya sudah dekat.'));
     }
     if (!t.brief) {
       const batal = t.bisa_ubah ? el('button', { type: 'button', class: 'teks' }, 'Batal datang') : null;
       if (batal) batal.onclick = () => jawab(t, false, batal);
-      return el('section', { class: 'kartu', 'aria-labelledby': judulId }, el('h2', { id: judulId }, 'Kamu ikut acara ini'), el('span', { class: 'label ok' }, 'Diterima'), detail(t),
+      return el('section', { class: 'kartu', 'aria-labelledby': judulId }, lukisan(t), el('h2', { id: judulId }, 'Kamu ikut acara ini'), el('span', { class: 'label ok' }, 'Diterima'), detail(t),
         el('p', { class: 'kecil' }, `Brief lengkap terbuka ${tanggal(t.buka)}.`), batal);
     }
     const b = t.brief;
@@ -130,9 +146,8 @@
     const hasil = b.sampai ? el('p', { class: 'hasil', role: 'status' }, `Tercatat ${jam(b.sampai_hp || b.sampai)} · ${jarakTeks(b.jarak)}`)
       : menunggu ? el('p', { class: 'hasil antre', role: 'status' }, 'Tercatat di HP. Terkirim sendiri saat ada sinyal.') : tombolSampai;
     return el('section', { class: 'kartu', 'aria-labelledby': judulId },
-      el('h2', { id: judulId }, b.acara), detail(t),
+      lukisan(t), el('h2', { id: judulId }, b.acara), detail(t, true), liniMasa(t, b), hasil,
       b.pakaian ? el('dl', {}, el('dt', {}, 'Pakaian'), el('dd', {}, b.pakaian)) : null,
-      (b.jam_masuk || b.jam_mulai || b.jam_bongkar) ? el('dl', {}, el('dt', {}, 'Lini masa'), el('dd', {}, [t.kumpul && `kumpul ${t.kumpul}`, b.jam_masuk && `masuk gedung ${b.jam_masuk}`, b.jam_mulai && `acara mulai ${b.jam_mulai} (alat sudah siap)`, b.jam_bongkar && `bongkar ${b.jam_bongkar}`].filter(Boolean).join(' → '))) : null,
       (b.posisi || b.colokan || b.sinyal) ? el('dl', {}, b.posisi ? [el('dt', {}, 'Posisi alat'), el('dd', {}, b.posisi)] : null, b.colokan ? [el('dt', {}, 'Colokan'), el('dd', {}, b.colokan)] : null,
         b.sinyal ? [el('dt', {}, 'Sinyal'), el('dd', {}, { bagus: 'Bagus', lemah: 'Lemah: nyalakan MiFi/hotspot', tidak_ada: 'Tidak ada: pakai mode tanpa sinyal' }[b.sinyal])] : null) : null,
       el('div', { class: 'dua' },
@@ -140,7 +155,6 @@
         b.pj_wa ? el('a', { class: 'tombol', href: waLink(b.pj_wa, `Halo ${b.pj_nama || ''}, saya ${data.nama} (kru ${b.acara}).`), target: '_blank', rel: 'noopener noreferrer' }, b.pj_nama ? `WA ${b.pj_nama}` : 'WA penanggung jawab') : null),
       b.catatan ? el('p', { class: 'catatan' }, b.catatan) : null,
       b.tas.length ? el('div', {}, el('p', { class: 'kecil' }, 'Bawa dan cek tas ini:'), b.tas.map((s) => el('div', { class: 'tas' }, el('span', {}, s.nama), el('a', { href: '../cek-barang/' }, 'Cek tas ini')))) : null,
-      hasil,
       b.sampai ? laporan(t, b) : null,
       el('a', { class: 'kecil', href: 'rusak.html' }, 'Ada masalah? Lihat lembar "kalau rusak"'));
   }

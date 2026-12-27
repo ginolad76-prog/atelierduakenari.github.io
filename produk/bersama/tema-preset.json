@@ -221,6 +221,39 @@
       }
     ]
   },
+  "kereta-malam": {
+    "nama": "Kereta Malam",
+    "bg": "#FCEEE7",
+    "fg": "#1B2547",
+    "accent": "#22356F",
+    "card": "#FFFAF3",
+    "font_display": "Federo",
+    "font_body": "Cabin",
+    "motif": "kereta-malam",
+    "bingkai": "jendela",
+    "warna": [
+      {
+        "id": "",
+        "nama": "Biru Malam",
+        "accent": "#22356F"
+      },
+      {
+        "id": "marun",
+        "nama": "Marun Beludru",
+        "accent": "#7E2642"
+      },
+      {
+        "id": "hijau",
+        "nama": "Hijau Gerbong",
+        "accent": "#1F5247"
+      },
+      {
+        "id": "ungu",
+        "nama": "Ungu Senja",
+        "accent": "#5A2F6E"
+      }
+    ]
+  },
   "bugis": {
     "nama": "Bugis Makassar",
     "bg": "#F3E7CF",

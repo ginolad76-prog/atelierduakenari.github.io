@@ -18,7 +18,7 @@
   // QR ke kamera tamu (kode yang sama dengan QR meja). Tanpa pustaka QR (CDN gagal) kotaknya disembunyikan.
   const kamera = new URL('../index.html', location.href);
   kamera.search = new URLSearchParams(key ? { e: D.slug, k: key } : { e: D.slug }).toString();
-  if (window.qrcode) { const qr = window.qrcode(0, 'M'); qr.addData(kamera.href); qr.make(); $('#qr-code').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+  if (window.qrcode) { const qr = window.qrcode(0, 'M'); qr.addData(kamera.href); qr.make(); $('#qr-code').innerHTML = window.QR_BENDA.kamera((r, k) => qr.isDark(r, k), qr.getModuleCount(), { label: 'Kode QR' }); }
   else $('#qr').hidden = true;
 
   // Kuis Pengantin (paket kuis-pengantin): saat kru membuka kuis, layar kuis menutup slideshow; kuis selesai = kembali sendiri.
@@ -40,6 +40,17 @@
     document.addEventListener('keydown', (e) => { if (bingkai && ['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); bingkai.contentWindow?.kuisMaju?.(); } });
   }
 
+  // Nama panjang mengecil sampai QR tetap utuh di layar; kalau masih tidak muat, foto kecil disembunyikan.
+  function muat() {
+    const n = $('#names'), s = $('.side'), tegak = innerWidth <= innerHeight, batas = innerHeight * (tegak ? .36 : .9), kecil = innerHeight * (tegak ? .022 : .045);
+    s.classList.remove('padat'); n.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(n).fontSize);
+    const lebih = () => s.offsetHeight > batas || n.scrollWidth > n.clientWidth;
+    while (lebih() && px > kecil) n.style.fontSize = `${px -= 2}px`;
+    if (lebih()) s.classList.add('padat');
+  }
+  addEventListener('resize', muat); document.fonts?.ready.then(muat);
+
   // Dinding "Baru tiba": hanya 4 <img> kecil, dipakai ulang, supaya TV tetap ringan berjam-jam.
   const WALL = 4;
   function tiba(x) {
@@ -48,7 +59,7 @@
     img.src = x.url; img.alt = ''; img.decoding = 'async';
     li.style.setProperty('--r', `${(Math.random() * 6 - 3).toFixed(1)}deg`); li.append(img);
     const w = $('#wall'); w.prepend(li); while (w.children.length > WALL) w.lastElementChild.remove();
-    $('#wall-t').hidden = false;
+    $('#wall-t').hidden = false; muat();
     const b = $('#bocor'); b.classList.remove('lewat'); void b.offsetWidth; b.classList.add('lewat'); // cahaya bocor tiap foto baru
   }
 
@@ -129,7 +140,7 @@
       el.classList.add('on'); lama.classList.remove('on'); aktif = nx;
       const v0 = lama.querySelector('video'); if (v0 && v0 !== vid && v0.src) { v0.pause(); setTimeout(() => { if (!lama.classList.contains('on')) { v0.removeAttribute('src'); v0.load(); } }, 1500); }
       if (segar) tiba(x);
-      $('#empty').hidden = true; $('#stage').hidden = false;
+      if ($('#stage').hidden) { $('#empty').hidden = true; $('#stage').hidden = false; muat(); }
       if (selesai) { await selesai; setTimeout(putar, 300); return; }
     }
     setTimeout(putar, GANTI);

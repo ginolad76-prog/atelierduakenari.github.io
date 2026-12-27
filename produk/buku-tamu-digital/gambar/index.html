@@ -7,13 +7,16 @@
 <title>Gambar Tamu</title>
 <link rel="stylesheet" href="../bersama/dasar.css">
 <style>
-  .gb{max-width:860px;margin:0 auto;padding:20px 16px 32px;display:grid;gap:14px;justify-items:center;text-align:center}
+  .gb{max-width:860px;margin:0 auto;padding:20px 16px 32px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;text-align:center}
+  section.gb{width:100%;padding:0}
   .gb h1{margin:0;font:400 clamp(30px,6vw,46px)/1.1 var(--font-display)}
-  .papan{width:min(92vw,62vh,620px);aspect-ratio:1;background:#FFFFFF;border-radius:var(--radius);border:2px dashed var(--line);touch-action:none;display:block}
+  .papan{width:min(100%,62vh,620px);aspect-ratio:1;background:#FFFFFF;border-radius:var(--radius);border:2px dashed var(--line);touch-action:none;display:block}
   .alat{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
   .alat button{min-width:48px;min-height:48px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:600 15px var(--font-body);cursor:pointer;padding:6px 12px}
   .alat button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
   .alat .warna{padding:0;width:48px}
+  .alat .bt-bisu{position:static;box-shadow:none;padding:0;width:48px;margin-right:12px}
+  body.ada-bisu .credit{padding-bottom:32px}
   .alat svg{width:26px;height:26px;display:block;margin:auto}
   .gb .field{width:min(100%,420px);text-align:left}
   #hasil-wrap img{width:min(70vw,46vh,380px);box-shadow:0 12px 40px rgba(0,0,0,.25);transform:rotate(1.5deg)}
@@ -49,7 +52,7 @@
     <div class="alat" role="group" aria-label="Stiker" id="stiker"></div>
     <canvas class="papan" id="papan" width="1080" height="1080" aria-label="Kertas gambar. Gambar dengan jari, atau pilih stiker lalu ketuk kertas."></canvas>
     <div class="alat"><button type="button" id="undo">Urungkan</button><button type="button" id="bersih">Hapus semua</button></div>
-    <div class="field"><label for="name">Nama Anda</label><input id="name" maxlength="40" autocomplete="off" required></div>
+    <div class="field"><label for="name">Nama kalian</label><input id="name" maxlength="40" autocomplete="off" required></div>
     <p class="err" id="err" role="alert" hidden></p>
     <button type="button" class="btn btn-primary" id="save" style="min-height:60px;font-size:19px;padding:14px 32px">Simpan ke buku tamu</button>
   </section>

@@ -16,7 +16,7 @@
     return;
   }
   try { ev = await BT.event(); L = await BT.look(true); }
-  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
+  catch (e) { return BT.gagal(e, 'Album polaroidnya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
   if (!BT.paket().polaroid) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk polaroid + tanda tangan.');
   document.title = `Polaroid · ${BT.names()}`;
   $('#names').textContent = BT.names();
@@ -140,10 +140,10 @@
 
   $('#save').onclick = async () => {
     const name = $('#name').value.trim(), err = $('#sign-err');
-    if (!name) { err.textContent = 'Tulis nama Anda dulu.'; err.hidden = false; $('#name').focus(); return; }
+    if (!name) { err.textContent = 'Tulis nama kalian dulu.'; err.hidden = false; $('#name').focus(); return; }
     err.hidden = true; $('#save').disabled = true;
     const blob = await compose(name);
-    let msg = 'Polaroid Anda sudah masuk ke buku tamu pengantin.';
+    let msg = 'Polaroid kalian sudah masuk ke buku tamu pengantin.';
     try { await BT.photo.add(blob, name); }
     catch (x) {
       if (x instanceof TypeError || !navigator.onLine) { await BT.photo.queue.add({ blob, name }); msg = 'Sinyal sedang lemah. Polaroid disimpan di tablet dan terkirim otomatis.'; }

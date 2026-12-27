@@ -16,19 +16,19 @@
 // 8. Tamu meminta ucapan/polaroid/kapsulnya dihapus (UU PDP). Permintaan masuk ke halaman moderasi pengantin & tim.
 addEventListener('DOMContentLoaded', async () => {
   const $ = (s) => document.querySelector(s);
-  try { await BT.event(); await BT.look(true); } catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Buka lagi halaman ini dari buku tamu acaranya.'); }
+  try { await BT.event(); await BT.look(true); } catch (e) { return BT.gagal(e, 'Buku tamunya tidak ditemukan', 'Buka lagi halaman ini dari buku tamu acaranya.'); }
   $('#names').textContent = BT.names();
   $('#loading').hidden = true; $('#main').hidden = false;
   $('#form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = $('#name').value.trim(), err = $('#err');
-    if (!name) { err.textContent = 'Tulis nama yang Anda pakai saat mengirim.'; err.hidden = false; $('#name').focus(); return; }
+    if (!name) { err.textContent = 'Tulis nama yang kalian pakai saat mengirim.'; err.hidden = false; $('#name').focus(); return; }
     err.hidden = true; $('#send').disabled = true;
     try {
       await BT.deleteRequest({ name, what: $('#what').value, note: $('#note').value.trim(), trap: $('#web').value });
       $('#form').hidden = true; $('#done').hidden = false; $('#done').focus();
     } catch (x) {
-      err.textContent = /Terlalu banyak/.test(x.message) ? 'Permintaan Anda sudah kami terima. Coba lagi beberapa menit lagi.' : 'Permintaan belum terkirim. Periksa sinyal lalu coba lagi.';
+      err.textContent = /Terlalu banyak/.test(x.message) ? 'Permintaan kalian sudah kami terima. Coba lagi beberapa menit lagi.' : 'Permintaan belum terkirim. Periksa sinyal lalu coba lagi.';
       err.hidden = false;
     } finally { $('#send').disabled = false; }
   });
@@ -46,9 +46,9 @@ addEventListener('DOMContentLoaded', async () => {
 <main id="main" class="sec tulis" hidden>
   <p class="kicker">Buku tamu</p>
   <h1 class="tulis-names" id="names"></h1>
-  <p class="muted">Ingin ucapan, polaroid, atau pesan kapsul waktu Anda dihapus? Isi formulir ini. Tim Dua Kenari dan pengantin akan menghapusnya, biasanya dalam 1×24 jam.</p>
+  <p class="muted">Ingin ucapan, polaroid, atau pesan kapsul waktu kalian dihapus? Isi formulir ini. Tim Dua Kenari dan pengantin akan menghapusnya, biasanya dalam 1×24 jam.</p>
   <form id="form" class="form" novalidate>
-    <div class="field"><label for="name">Nama yang Anda pakai saat mengirim</label><input id="name" maxlength="60" autocomplete="name" required></div>
+    <div class="field"><label for="name">Nama yang kalian pakai saat mengirim</label><input id="name" maxlength="60" autocomplete="name" required></div>
     <div class="field"><label for="what">Yang ingin dihapus</label>
       <select id="what"><option value="ucapan">Ucapan</option><option value="polaroid">Foto polaroid</option><option value="kapsul">Pesan kapsul waktu</option><option value="semua">Semuanya</option></select></div>
     <div class="field"><label for="note">Keterangan (opsional)</label><textarea id="note" rows="3" maxlength="300" placeholder="mis. ucapan jam 8 malam, foto berdua dengan adik"></textarea></div>
@@ -56,7 +56,7 @@ addEventListener('DOMContentLoaded', async () => {
     <p class="err" id="err" role="alert" hidden></p>
     <button class="btn btn-primary" id="send" type="submit">Kirim permintaan</button>
   </form>
-  <section class="done" id="done" hidden tabindex="-1"><p class="done-mark" aria-hidden="true">✓</p><h2>Permintaan diterima</h2><p>Data Anda akan dihapus. Terima kasih sudah memberi tahu kami.</p></section>
+  <section class="done" id="done" hidden tabindex="-1"><p class="done-mark" aria-hidden="true">✓</p><h2>Permintaan diterima</h2><p>Data kalian akan dihapus. Terima kasih sudah memberi tahu kami.</p></section>
   <footer class="credit"><span class="dk">dk</span> dibuat oleh dua kenari</footer>
 </main>
 </body>

@@ -272,7 +272,7 @@
   if (contoh) {
     data = contoh.awal; $('#pasangan').textContent = data.names.join(' & '); gambarTanggal(); data = null;
     contoh.mulai({ el, segar, lunasi, kabar });
-  } else if (!/^[0-9a-f]{36}$/.test(token)) $('#layar-pin').replaceChildren(el('h2', { textContent: 'Link belum lengkap' }), el('p', { textContent: 'Buka lagi link yang dikirim Atelier Dua Kenari lewat WhatsApp.' }));
+  } else if (!/^[0-9a-f]{36}$/.test(token)) DK_GAGAL($('#layar-pin'), { judul: 'Buku tamunya belum terbuka', ket: 'Link kalian terpotong di tengah jalan. Buka lagi dari pesan kami, daftar tamunya tetap aman.', wa: 'Halo Atelier Dua Kenari, link daftar tamu kami belum lengkap. Boleh dikirim ulang?' });
   else {
     const p = $('#ke-tagihan'); p.hidden = false; p.firstElementChild.href = `../../pesanan/#t=${token}`;
     if (/^\d{4}$/.test(ingatPin.baca())) masuk(ingatPin.baca()); // kembali dari WhatsApp: HP kadang memuat ulang halaman

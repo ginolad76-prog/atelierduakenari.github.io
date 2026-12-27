@@ -54,7 +54,9 @@
   async function token() { if (sesi && sesi.exp - Date.now() < 60000) await segarkan(); return sesi?.access_token; }
   function keluarPaksa() { hapusSesi(); location.hash = ''; location.reload(); }
   async function api(path, opt = {}, coba = true) {
-    const r = await fetch(`${C.SUPABASE_URL}${path}`, { ...opt, headers: { ...(path.startsWith('/rest/v1/') ? C.SKEMA : null), apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+    const r = await fetch(`${C.SUPABASE_URL}${path}`, { ...opt, headers: { ...(path.startsWith('/rest/v1/') ? C.SKEMA : null), apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json', ...(opt.headers || {}) } })
+      .catch(() => { throw Object.assign(new Error('sinyal putus. Periksa internet, lalu coba lagi.'), { putus: true }); });
+    if (r.status >= 500) throw Object.assign(new Error('server sedang sibuk. Coba lagi sebentar lagi.'), { putus: true });
     if (r.status === 401 && coba && await segarkan()) return api(path, opt, false);
     if (r.status === 401) { keluarPaksa(); throw new Error('Sesi habis'); }
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`);
@@ -79,10 +81,12 @@
     if (faktor) return halamanKode(faktor);
     // Not the owner yet? While nobody holds the owner role, the first account to log in takes it (klaim_pemilik_pertama).
     // Peran diperiksa server (peran_saya): pemilik, manajer, admin, atau tidak ada. Staf tidak pernah ikut klaim pemilik.
-    let p = await api('/rest/v1/rpc/peran_saya', { method: 'POST', body: '{}' }).catch(() => undefined);
+    // Server tidak menjawab = belum tahu perannya: tampilkan layar putus, JANGAN menyebut akun ini bukan pemilik.
+    const tanya = (f, kalauGagal) => api(`/rest/v1/rpc/${f}`, { method: 'POST', body: '{}' }).catch((e) => { if (e.putus) throw e; return kalauGagal; });
+    let p = await tanya('peran_saya', undefined);
     if (p !== undefined && p !== null && !['pemilik', 'manajer', 'admin'].includes(p)) p = undefined; // jawaban aneh: pakai jalur lama
-    if (p === undefined) p = (await api('/rest/v1/rpc/is_pemilik', { method: 'POST', body: '{}' }).catch(() => false)) ? 'pemilik' : null; // fungsi peran belum terpasang
-    if (!p && await api('/rest/v1/rpc/klaim_pemilik_pertama', { method: 'POST', body: '{}' }).catch(() => false)) p = 'pemilik';
+    if (p === undefined) p = (await tanya('is_pemilik', false)) ? 'pemilik' : null; // fungsi peran belum terpasang
+    if (!p && await tanya('klaim_pemilik_pertama', false)) p = 'pemilik';
     if (!p) return halamanIzin();
     peran = p;
     let lihat = null; try { lihat = sessionStorage.getItem('dk-lihat-sebagai'); } catch {}
@@ -313,7 +317,7 @@
       const qr = el('button', { type: 'button', className: 'tombol kecil', textContent: 'QR' });
       const kotak = el('div', { className: 'qr', hidden: true });
       qr.onclick = () => {
-        if (!kotak.firstChild) kotak.innerHTML = window.DK_QR ? DK_QR.svg(h, { dark: '#2A1A1C', light: '#ffffff', label: 'Kode QR' }) : '';
+        if (!kotak.firstChild) kotak.innerHTML = window.DK_QR ? window.QR_HIAS.dari(h, 'Kode QR') : '';
         kotak.hidden = !kotak.hidden; qr.setAttribute('aria-expanded', String(!kotak.hidden));
       };
       qr.setAttribute('aria-expanded', 'false');
@@ -852,5 +856,9 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       return hasil;
     },
   };
-  mulai().catch((err) => { $('#status').hidden = false; $('#status').textContent = `Gagal memuat: ${err.message}`; });
+  mulai().catch((err) => {
+    for (const v of VIEW) $(v).hidden = true;
+    $('#status').hidden = true; $('#putus').hidden = false;
+    window.DK_GAGAL($('#putus'), { taman: true, judul: 'Dasbornya belum terbuka', ket: `${err.message[0].toUpperCase()}${err.message.slice(1)}${/[.!]$/.test(err.message) ? '' : '.'} Data acara tetap aman.`, ulang: true });
+  });
 })();

@@ -58,7 +58,7 @@ with sync_playwright() as p:
     pg = buka(server_lama=True, catat='bukan'); pg.click('#google-masuk'); muncul(pg, '#v-kode'); cek('server belum kenal Google: tertutup, minta kode', True); pg.context.close()
     pg = buka(sesi=L, tercatat=True); muncul(pg, '#v-kode'); cek('sesi password biasa tetap minta kode', True); pg.context.close()
     for n, k in (('dibatalkan', {'batal': True}), ('state palsu', {'state_palsu': True}), ('ditolak server', {'ditolak': True})):
-        pg = buka(**k); pg.click('#google-masuk'); pg.wait_for_function("/Google/.test(document.querySelector('#pesan-masuk').textContent) && !/Membuka/.test(document.querySelector('#pesan-masuk').textContent)", timeout=25000)
+        pg = buka(**k); pg.click('#google-masuk'); pg.wait_for_function("/Google/.test(document.querySelector('#pesan-masuk')?.textContent) && !/Membuka/.test(document.querySelector('#pesan-masuk')?.textContent)", timeout=25000)
         cek(f'{n}: kembali ke layar masuk dengan pesan, tanpa sesi', pg.is_visible('#v-masuk') and not pg.evaluate("localStorage.getItem('dk-owner-sesi')") and (n == 'ditolak server' or not S['tukar'])); pg.context.close()
     pg = buka(alamat='#state=abc&id_token=CURIAN'); muncul(pg, '#v-masuk'); pg.wait_for_timeout(500); cek('tautan berisi bukti orang lain ditolak', not S['tukar'] and 'CURIAN' not in pg.url); pg.context.close()
     pg = buka(klien=''); muncul(pg, '#v-masuk'); cek('Client ID kosong: tombol tidak ada (keadaan website sekarang)', not pg.is_visible('#google')); pg.context.close()

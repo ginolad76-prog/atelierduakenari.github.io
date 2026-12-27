@@ -6,10 +6,16 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1].rstrip('/'); FOTO = Path(sys.argv[2]) if len(sys.argv) > 2 else None; hasil = []
 def cek(nama, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + nama + (f'  ({info})' if not ok else ''), flush=True)
 TAMU, KRU, NGANTIN = ('tulis', 'hapus'), ('meja', 'checkin', 'gambar', 'polaroid'), ('kapsul', 'moderasi', 'rekap', 'buku', 'poster')
-SALAH = {'kapsul': 'Kapsulnya belum bisa dibuka', 'buku': 'Bukunya belum bisa dibuka', 'poster': 'Posternya belum bisa dibuka'}
-PUTUS, ACARA = 'Sinyalnya putus', {'slug': 'x', 'names': ['Sekar', 'Wisnu'], 'style': 'jawa', 'date': '2027-05-01', 'guestbook': {}}
-KASUS = [(h, 'putus', PUTUS) for h in TAMU + KRU + NGANTIN] + [(h, 'kosong', SALAH.get(h, 'Acaranya tidak ditemukan')) for h in TAMU + KRU + NGANTIN] + [
-  ('tulis', '503', PUTUS), ('kapsul', '503', PUTUS), ('tulis', 'acara', 'Buku tamunya belum aktif'), ('meja', 'acara', 'Belum termasuk paket'), ('kapsul', 'kode', SALAH['kapsul'])]
+SALAH = {'tulis': 'Buku tamu ini tidak ditemukan', 'hapus': 'Buku tamunya tidak ditemukan', 'meja': 'Meja tamunya tidak ditemukan', 'checkin': 'Daftar tamunya tidak ditemukan',
+  'gambar': 'Buku gambarnya tidak ditemukan', 'polaroid': 'Album polaroidnya tidak ditemukan', 'kapsul': 'Kapsulnya belum bisa dibuka', 'moderasi': 'Halaman ucapannya tidak ditemukan',
+  'rekap': 'Rekapnya tidak ditemukan', 'buku': 'Bukunya belum bisa dibuka', 'poster': 'Posternya belum bisa dibuka'}
+PUTUS = {'tulis': 'Ucapannya belum bisa ditulis', 'hapus': 'Formulirnya belum terbuka', 'meja': 'Meja tamu belum tersambung', 'checkin': 'Pintu check-in belum siap',
+  'gambar': 'Kertas gambarnya belum siap', 'polaroid': 'Kameranya belum siap', 'kapsul': 'Kapsulnya belum terjangkau', 'moderasi': 'Ucapan tamu belum termuat',
+  'rekap': 'Rekapnya belum termuat', 'buku': 'Bukunya belum bisa dibaca', 'poster': 'Pohonnya belum bisa digambar'}
+ACARA = {'slug': 'x', 'names': ['Sekar', 'Wisnu'], 'style': 'jawa', 'date': '2027-05-01', 'guestbook': {}}
+cek('tiap halaman punya kalimat gagal sendiri', len({*SALAH.values(), *PUTUS.values()}) == 22)
+KASUS = [(h, 'putus', PUTUS[h]) for h in TAMU + KRU + NGANTIN] + [(h, 'kosong', SALAH[h]) for h in TAMU + KRU + NGANTIN] + [
+  ('tulis', '503', PUTUS['tulis']), ('kapsul', '503', PUTUS['kapsul']), ('tulis', 'acara', 'Buku tamunya belum aktif'), ('meja', 'acara', 'Belum termasuk paket'), ('kapsul', 'kode', SALAH['kapsul'])]
 def jawab(jenis):
     def f(r):
         if jenis == 'putus': return r.abort()
@@ -32,7 +38,7 @@ with sync_playwright() as p:
             u = pg.evaluate("""() => { const k = document.querySelector('.dk-gagal'), r = k.getBoundingClientRect(), t = [...k.querySelectorAll('a,button')]; return { judul: k.querySelector('h1').textContent,
               lebih: document.documentElement.scrollWidth - innerWidth, lebar: r.width, muat: r.top >= 0 && r.bottom <= innerHeight, tombol: Math.min(99, ...t.map(x => x.getBoundingClientRect().height)),
               sendiri: document.querySelector('#loading').hidden, ulang: t.some(x => x.textContent == 'Coba lagi'), wa: t.some(x => (x.href || '').startsWith('https://wa.me/6285609299888')) } }""")
-            cek(f'{nama}: "{judul}"', u['judul'] == judul and u['ulang'] == (judul == PUTUS) and u['wa'] == (h in NGANTIN) and u['lebih'] <= 0 and u['lebar'] >= lebar - 40 and u['muat'] and u['tombol'] >= 44 and u['sendiri'] and not galat, (u, galat))
+            cek(f'{nama}: "{judul}"', u['judul'] == judul and u['ulang'] == (j in ('putus', '503')) and u['wa'] == (h in NGANTIN) and u['lebih'] <= 0 and u['lebar'] >= lebar - 40 and u['muat'] and u['tombol'] >= 44 and u['sendiri'] and not galat, (u, galat))
             if FOTO: FOTO.mkdir(parents=True, exist_ok=True); pg.screenshot(path=str(FOTO / f'{h}-{j}-{lebar}.png'))
             c.close()
     # Kartu ucapan TV tegak dengan "kurangi gerakan": ukuran huruf pernah terbaca telat, tulisannya mengecil sampai 27 px dan kartunya menutup nama.

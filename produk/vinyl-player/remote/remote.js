@@ -20,7 +20,7 @@ async function terapkan(p) {
   const st = p.state, tr = p.track;
   $('#acara').textContent = p.event.title || slug;
   ganti($('#judul'), tr ? tr.title : 'Belum ada lagu');
-  ganti($('#artis'), tr ? tr.artist : 'Pilih lagu dari daftar di bawah');
+  ganti($('#artis'), tr ? tr.artist : 'Pilih lagu dari daftar putar');
   $('#status-kini').textContent = { playing: 'Sedang diputar', paused: 'Dijeda', stopped: 'Berhenti' }[st.status];
   $('#tg').classList.toggle('main', st.status === 'playing'); $('#tg').setAttribute('aria-label', st.status === 'playing' ? 'Jeda' : 'Putar');
   $('#sampul').classList.toggle('main', st.status === 'playing');
@@ -55,14 +55,19 @@ function detak() {
 async function tarikSekali() { try { await terapkan(await keadaan(kode)); } catch (e) { $('#pemutar').className = 'chip bad'; $('#pemutar').textContent = 'Remote terputus'; } }
 async function tarik() { await tarikSekali(); setTimeout(tarik, document.hidden ? 5000 : 1000); }
 
+// Layar gagal bersama; pesan yang sama tidak dibacakan ulang saat halaman mencoba lagi sendiri.
+function gagal(judul, ket, lain) {
+  const g = $('#gagal'); if (!g.hidden && g.dataset.ket === ket) return;
+  g.hidden = false; g.dataset.ket = ket; DK_GAGAL(g, { judul, ket, taman: true, ...lain });
+}
 async function awal() {
-  if (!siap || !slug) { kabar('Alamat remote tidak lengkap (?e=...).', 'galat'); return; }
+  if (!siap || !slug) return gagal('Tautan remote belum lengkap', 'Minta tautan remote ke pemilik acara, lalu buka lagi di sini.', { ke: [['Coba remote contoh', '?contoh=1'], ['Buka dasbor pemilik', '../../pemilik/']] });
   if (!kode) { $('#pasang-acara').textContent = slug; $('#pasang').hidden = false; return; }
-  try { await terapkan(await keadaan(kode)); $('#nama-hp').textContent = label; $('#remote').hidden = false; $('#remote').removeAttribute('aria-busy'); tarik(); }
+  try { await terapkan(await keadaan(kode)); $('#nama-hp').textContent = label; $('#gagal').hidden = true; document.documentElement.classList.remove('dk-taman'); $('#remote').hidden = false; $('#remote').removeAttribute('aria-busy'); tarik(); }
   catch (e) {
     // Hanya kode yang ditolak server yang dihapus; sinyal putus saat dibuka tidak melepas ponsel.
-    if (!/Kode perangkat/i.test(e.message)) { kabar(e.message, 'galat'); return setTimeout(awal, 3000); }
-    simpanKode('remote', ''); kode = ''; $('#pasang-acara').textContent = slug; $('#pasang').hidden = false; $('#pasang-galat').textContent = e.message;
+    if (!/Kode perangkat/i.test(e.message)) { gagal('Remote belum tersambung', `${e.message} Halaman ini juga mencoba sendiri.`, { ulang: true }); return setTimeout(awal, 3000); }
+    $('#gagal').hidden = true; document.documentElement.classList.remove('dk-taman'); simpanKode('remote', ''); kode = ''; $('#pasang-acara').textContent = slug; $('#pasang').hidden = false; $('#pasang-galat').textContent = e.message;
   }
 }
 

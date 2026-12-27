@@ -13,7 +13,7 @@
 .mj-top h1{margin:0;font:400 clamp(28px,5vw,40px)/1.1 var(--font-display)}
 .mj-stat{display:flex;gap:8px;margin:0}
 .mj-stat div{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:8px 14px;min-width:76px;text-align:center}
-.mj-stat dt{font:600 12px/1.2 var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mj-stat dt{font:600 14px/1.2 var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .mj-stat dd{margin:2px 0 0;font:700 24px/1.1 var(--font-body);font-variant-numeric:tabular-nums}
 .mj-antre{margin:0;background:color-mix(in srgb,var(--accent) 14%,var(--card));border-radius:12px;padding:10px 14px;font:600 15px/1.4 var(--font-body)}
 .mj-antre.gagal{background:#FBE4E2;color:#8C1D18}
@@ -32,7 +32,7 @@ body.bt-page .mj-antre.gagal .btn{background:#fff;color:#8C1D18;border-color:#8C
 .mj-hasil button,.mj-baru button{width:100%;min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;
   background:var(--card);color:var(--fg);border:1.5px solid var(--line);border-radius:var(--radius);padding:10px 16px;font:600 19px var(--font-body);cursor:pointer}
 .mj-hasil button:hover,.mj-baru button:hover{border-color:var(--accent)}
-.mj-hasil .tag,.mj-baru .tag{font:600 13px var(--font-body);color:var(--muted);white-space:nowrap}
+.mj-hasil .tag,.mj-baru .tag{font:600 14px var(--font-body);color:var(--muted);white-space:nowrap}
 .mj-aksi{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mj-kode{display:flex;gap:8px;flex:1 1 260px}
 .mj-kode input{flex:1;min-height:48px;min-width:0}
