@@ -62,6 +62,7 @@ if K=='kru':
     a=lambda x:(lambda q:J(q,x))
     t('kru-tawaran','kru-acara/',STUB,a(data(tg())),KK); t('kru-diterima','kru-acara/',STUB,a(data(tg(status='diterima'))),KK)
     t('kru-brief','kru-acara/',STUB,a(data(tg(status='diterima',brief=br))),KK,uk=('hp','ipad','lebar')); t('kru-sampai','kru-acara/',STUB,a(data(tg(status='diterima',brief={**br,'sampai':iso,'sampai_hp':iso,'jarak':40}))),KK,uk=('hp',))
+    t('kru-beres','kru-acara/',STUB,a(data(tg(status='diterima',peran='telepon',brief={**br,'sampai':iso,'sampai_hp':iso,'jarak':40,'laporan_waktu':iso,'alat_ok':True}))),KK,uk=('hp',))
     t('kru-kosong','kru-acara/',STUB,a({**data(),'riwayat':[]}),KK); t('kru-putus','kru-acara/',STUB,None,KK); t('kru-kode-salah','kru-acara/',STUB,lambda q:J(q,{'message':'Kode kru salah'},400),'',klik(('#kode','salah99'),'button[type=submit]'))
     t('kru-rusak','kru-acara/rusak.html')
     U='00000000-0000-4000-8000-00000000000'
