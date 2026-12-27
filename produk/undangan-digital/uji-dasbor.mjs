@@ -108,6 +108,12 @@ try {
   const wa = await ev(`[...document.querySelectorAll('#tamu-undangan a[href*="wa.me"]')].map(a=>decodeURIComponent(a.href))`); cek(wa.some((w) => /Dimas/.test(w) && /15 Agustus/.test(w)) && wa.some((w) => /Bapak Tamu/.test(w) && /14 Agustus/.test(w)), 'pesan WA memakai tanggal acara yang boleh dilihat tamu', JSON.stringify(wa).slice(0, 300));
   await ev(`{const b=document.querySelector('#blok-catin');b.open=true;b.querySelector('.tombol.utama').click()}`); await sampai(`!!document.querySelector('.pin-catin')`);
   const pc = await ev(`document.querySelector('#blok-catin a[href*="wa.me"]')?.href || ''`), pw = decodeURIComponent(pc); cek(pc.startsWith('https://wa.me/6281234567890?') && /PIN: 0412/.test(pw) && pw.includes('/undangan-digital/tamu-catin/#t=' + 'f'.repeat(36)), 'Buat PIN: pesan WA untuk pengantin', pw);
+  // kode bersama hanya dari tombol, tidak bisa diketik
+  const pintu = `document.querySelector('.pintu-tamu')`, tombol = (t) => ev(`[...${pintu}.querySelectorAll('button')].find((b) => b.textContent === '${t}').click()`), isiKode = () => ev(`${pintu}.querySelector('[name=pintu_kode]').value`);
+  await ev(`${pintu}.open = true; ${pintu}.querySelector('[type=checkbox]').checked = true`); await tombol('Buat kode baru'); const k1 = await isiKode(); await tombol('Buat kode baru'); const k2 = await isiKode();
+  await ev(`${pintu}.scrollIntoView()`); await sleep(400); await shot('1b-kode-bersama'); await tombol('Simpan pengaturan pintu'); await sleep(900);
+  cek(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/.test(k2) && k1 !== k2 && await ev(`${pintu}.querySelector('[name=pintu_kode]').readOnly`) && db.acara[0].config.pintu?.kode === k2, 'kode bersama dibuat tombol dan tersimpan', JSON.stringify(db.acara[0].config.pintu));
+  await tombol('Tanpa kode'); await ev(`${pintu}.querySelector('[type=checkbox]').checked = false`); await tombol('Simpan pengaturan pintu'); await sleep(900); cek(db.acara[0].config.pintu?.kode === '' && db.acara[0].config.pintu.aktif === false, 'tanpa kode tersimpan');
   cek(wa.some((w) => /Bapak Tamu/.test(w) && /14 Agustus 2027 \(Akad\) dan .*15 Agustus 2027 \(Resepsi\)/.test(w)), 'pesan WA menyebut dua tanggal kalau akad dan resepsi beda hari', JSON.stringify(wa));
   await ev(`document.querySelector('#blok-catin').scrollIntoView()`); await sleep(400); await shot('1d-dasbor-pin');
   await ev(`location.hash='#acara/ratri-galih/atur'`); await sleep(700);
