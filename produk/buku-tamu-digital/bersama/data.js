@@ -57,6 +57,18 @@ window.BT = (() => {
     return r.status === 204 ? null : r.json();
   }
 
+  // Perangkat kru: jawaban terakhir server diingat, supaya halaman tetap terbuka saat sinyal putus. Penolakan (HP dicabut) ikut diingat.
+  async function rpcIngat(kunci, fn, args) {
+    if (!device) return rpc(fn, args);
+    try { const r = await rpc(fn, args); store.set(kunci, { r }); return r; }
+    catch (e) {
+      if (e.status && e.status < 500) { store.set(kunci, { tolak: e.message }); throw e; }
+      const s = store.get(kunci, null); if (!s) throw e;
+      if (s.tolak) throw new Error(s.tolak);
+      return s.r;
+    }
+  }
+
   // Edge Function bersama r2-sign (produk/bersama/supabase/functions/r2-sign): URL unggah/lihat R2 sementara.
   async function edge(body) {
     const r = await fetch(`${cfg.SUPABASE_URL}/functions/v1/r2-sign`, {
@@ -102,7 +114,7 @@ window.BT = (() => {
   let ev;
   async function event() {
     if (!slug) throw new Error('no slug');
-    if (live) { ev = await rpc('get_event', { p_slug: slug, p_code: tamuKode }); if (!ev) throw new Error('not found'); }
+    if (live) { ev = await rpcIngat(`acara:${slug}`, 'get_event', { p_slug: slug, p_code: tamuKode }); if (!ev) throw new Error('not found'); }
     else {
       // Dengan server: file JSON undangan. Dibuka klik dua kali (file://): salinan contoh di contoh.js.
       ev = await fetch(`${U}events/${slug}.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -142,10 +154,17 @@ window.BT = (() => {
     document.documentElement.lang = lang;
     offlineBadge();
     // 18. PWA: bisa dipasang ke layar utama tablet (ikon "dk") dan tetap terbuka saat offline.
-    if (location.protocol.startsWith('http') && !document.querySelector('link[rel=manifest]')) {
-      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: '../manifest.webmanifest' }));
-      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'apple-touch-icon', href: '../ikon-dk-192.png' }));
-      navigator.serviceWorker?.register('../sw.js').catch(() => {});
+    if (location.protocol.startsWith('http')) {
+      if (!document.querySelector('link[rel=manifest]')) {
+        document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: '../manifest.webmanifest' }));
+        document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'apple-touch-icon', href: '../ikon-dk-192.png' }));
+      }
+      const sw = navigator.serviceWorker;
+      // Kunjungan pertama: berkas halaman ini dimuat sebelum sw.js aktif, jadi diambil sekali lagi supaya ikut tersimpan.
+      if (sw && !sw.controller) sw.addEventListener('controllerchange', () => {
+        for (const u of new Set([location.href, ...performance.getEntriesByType('resource').map((r) => r.name)])) if (u.startsWith(location.origin) && !u.includes('/v1/')) fetch(u).catch(() => {});
+      }, { once: true });
+      sw?.register('../sw.js').catch(() => {});
     }
     const cs = getComputedStyle(document.body), v = (n, d) => cs.getPropertyValue(n).trim() || d;
     const L = {
@@ -409,7 +428,7 @@ window.BT = (() => {
       nominal() { return ev?.guestbook?.catat_nominal === true || (!live && !!ev?.is_sample); },
       // Pos HP usher (dari label perangkat "Pos A"), mode tamu Santai/Private, nomor hadiah terbesar pos ini. CONTOH: ?pos=A&mode=private
       async info() {
-        if (live) return rpc('gb_meja_info', { p_slug: slug, p_device: device, p_hp: hpKunci() });
+        if (live) return rpcIngat(`meja-info:${slug}:${device}`, 'gb_meja_info', { p_slug: slug, p_device: device, p_hp: hpKunci() });
         const hpDemo = store.get(`meja-hp-demo:${slug}`, qs.get('hp'));   // CONTOH: ?hp=belum|menunggu|dicabut|luar
         if (hpDemo === 'belum') throw new Error('HP belum terdaftar');
         if (hpDemo === 'menunggu') throw new Error('HP menunggu persetujuan pemilik');
