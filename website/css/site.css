@@ -101,12 +101,15 @@ body.siang:not(.buka) .top.lekat{color:var(--m);background:rgba(247,239,222,.94)
   .l2 img{left:37.5%;width:25%;bottom:50%}.l2 .dekat-rumah{left:43.056%;width:13.889%;bottom:50%}.l3 img{bottom:30.14%}.l5 img{left:42%;width:16%;bottom:30.27%}
   .hero h1{font-size:clamp(50px,7.2vw,76px)}.hero h1 em{display:inline;font-size:1.2em}.hero-txt{padding-top:calc(var(--hh) + 4vh);padding-inline:40px}.lead{font-size:20px;max-width:30em}.cta .btn{flex:0 0 auto}.cta{margin-top:22px}
 }
-@media (min-width:1000px) and (orientation:landscape){ /* laptop: tulisan di kiri, rumah di kanan */
+@media (min-width:700px) and (orientation:landscape){ /* laptop dan HP miring: tulisan di kiri, rumah di kanan */
   .adegan{height:max(100%,58vw);left:67%}
   .panggung::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(247,239,222,.95) 0,rgba(247,239,222,.84) 30%,transparent 62%);opacity:var(--teduh,1)}
   .gugur{left:52%}
   .hero-txt{position:absolute;left:max(24px,calc((100% - 1240px)/2));top:50%;width:min(46%,600px);padding:0;text-align:left;transform:translateY(-54%)}
-  .hero h1{font-size:clamp(48px,5.2vw,82px)}.hero h1 em{display:block}.lead{margin:18px 0 0;font-size:21px}.cta{justify-content:flex-start;margin-top:28px}
+  .hero h1{font-size:clamp(48px,5.2vw,82px)}.hero h1 em{display:block}.lead{margin:18px 0 0;font-size:21px;max-width:19em}.cta{justify-content:flex-start;margin-top:28px}
+}
+@media (min-width:700px) and (max-height:500px) and (orientation:landscape){
+  .hero-txt{top:calc(var(--hh) + 14px);transform:none;width:52%}.hero h1{font-size:36px}.lead{font-size:16px;margin-top:8px}.cta{margin-top:14px}.hero .cta .ghost{display:none}
 }
 
 /* lis kayu dan emas antar-ruang */

@@ -142,7 +142,7 @@ if("IntersectionObserver" in window){
   }
   function hitung(){
     antre=false;var h=innerHeight,r=hero.getBoundingClientRect(),q=st.getBoundingClientRect(),diam=akar.classList.contains("jeda-gerak");
-    if(r.bottom>-50){masuk(diam?0:Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-pg.offsetHeight))))}
+    if(r.bottom>-50){masuk(diam?0:Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-pg.offsetHeight))))}else document.body.classList.remove("siang");
     if(q.top<h&&q.bottom>0){
       var L=lebar.matches,x,y,t;
       if(L){t=(h*.92-q.top)/(h*.75+q.height*.5);t=Math.max(0,Math.min(1,t));x=t*q.width;y=q.height/2+(baca(LB,t)-.5)*q.width/2.4}

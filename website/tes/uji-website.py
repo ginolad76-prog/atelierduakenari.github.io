@@ -49,8 +49,8 @@ with sync_playwright() as p:
     # -- rumah di tengah layar (laptop: di kanan, tidak tertimpa judul), diam maupun digulir; tombol WA tidak menutupi kartu undangan --
     for w, h in ((320, 640), (393, 852), (430, 932), (768, 1024), (900, 700), (1280, 800), (1920, 1000)):
         pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/website/', wait_until='domcontentloaded'); pg.wait_for_timeout(1300)
-        U = "(()=>{const k=s=>document.querySelector(s).getBoundingClientRect(),r=k('.l2 img');return innerWidth>=1000&&innerWidth>innerHeight?Math.max(0,k('.hero h1 em').left+k('.hero h1 em').width*.6-r.left):Math.abs(r.left+r.width/2-innerWidth/2)})()"
-        d = pg.evaluate(U); pg.evaluate("scrollTo({top:120,behavior:'instant'})"); pg.wait_for_timeout(200); d2 = pg.evaluate(U) if w < 1000 else d
+        U = "(()=>{const k=s=>document.querySelector(s).getBoundingClientRect(),r=k('.l2 img');return innerWidth>=700&&innerWidth>innerHeight?Math.max(0,k('.hero h1 em').left+k('.hero h1 em').width*.6-r.left):Math.abs(r.left+r.width/2-innerWidth/2)})()"
+        d = pg.evaluate(U); pg.evaluate("scrollTo({top:120,behavior:'instant'})"); pg.wait_for_timeout(200); d2 = pg.evaluate(U) if w < h else d
         cek(f'{w}: rumah di tempatnya, bebas dari judul ({d:.1f} px, digulir {d2:.1f} px)', max(d, d2) <= 2)
         if w in (393, 430):
             pg.locator('#undangan .inv').scroll_into_view_if_needed(); pg.wait_for_timeout(700); cek(f'{w}: tombol WA mengambang tersembunyi di atas kartu undangan', not pg.locator('.wa-float').is_visible())
@@ -79,6 +79,7 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#jeda').click()"); pg.wait_for_timeout(250); cek('digulir: rumah mendekat, tombol jeda menghentikannya', z > a * 1.2 and t > 300 and abs(pg.evaluate(R) - a) < 1)
             pg.evaluate("document.querySelector('#jeda').click()"); isi = pg.evaluate("""async () => { const k = [], h = document.querySelector('.hero'), T = h.offsetHeight - innerHeight; for (const p of [.5, .75, 1]) { scrollTo({ top: p * T, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 200)); k.push([getComputedStyle(document.querySelector('.pintu')).visibility, getComputedStyle(document.querySelector('.ruang')).visibility]); } return k.flat().join() }""")
             cek('masuk rumah: pintu tampil, ruang hijau di baliknya, lalu tinggal ruangnya', isi == 'visible,visible,visible,visible,hidden,visible')
+            pg.evaluate("scrollTo({top:0,behavior:'instant'})"); pg.wait_for_timeout(200); pg.evaluate("scrollTo({top:7000,behavior:'instant'})"); pg.wait_for_timeout(300); cek('melompat jauh ke bawah: bilah atas memakai warna gelap', not pg.evaluate("document.body.classList.contains('siang')"))
             geser = pg.evaluate("""async () => { const h = document.querySelector('.hero'), T = h.offsetHeight - innerHeight, k = []; for (const p of [.26, .36]) { scrollTo({ top: p * T, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 200)); const a = document.querySelector('.l2 img').getBoundingClientRect(), b = document.querySelector('.pintu').getBoundingClientRect(); k.push(Math.abs(a.left + a.width * .5 - b.left - b.width / 2), Math.abs(a.top + a.height * .6556 - b.top - b.height / 2), Math.abs(a.height * .1311 / (b.height * .52) - 1)); } return k }""")
             cek('pintu kecil di rumah = pintu besar: titik tengah dan besarnya sama selama mendekat', all(x < 6 for x in geser[0:2] + geser[3:5]) and geser[2] < .12 and geser[5] < .12)
         pg.close()
