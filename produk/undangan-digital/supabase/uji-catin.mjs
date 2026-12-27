@@ -183,4 +183,15 @@ await ok('BATAL-catin.sql: undangan kembali seperti semula, tamu dan RSVP tetap 
   assert.deepEqual([await nilai('select count(*)::int from guests'), await nilai('select count(*)::int from rsvps')], [n, r]);
   await db.exec(bundel); // bisa dipasang lagi
 });
+await ok('kode bersama: kode lemah tidak berlaku, kode dasbor berlaku, batas salah tidak mengunci tamu asli', async () => {
+  const pasang = (kode) => db.query(`update events set config = config || jsonb_build_object('pintu', jsonb_build_object('aktif', true, 'kode', $2::text)) where id = $1`, [B, kode]);
+  const masuk = (kode, nama = 'Tante Lia') => anon(`select pintu_masuk('acara-b',$1,$2)`, [kode, nama]), bersama = async () => (await anon(`select get_event('acara-b',null)`)).pintu_bersama;
+  for (const k of ['', 'MELATI25', '1234567890', 'MELATIINDAH', 'A1-------------']) { await pasang(k); assert.equal(await bersama(), false, k); await assert.rejects(masuk(k), /tidak memakai kode bersama/, k); }
+  await pasang('K7MQ2-R3XWT'); assert.equal(await bersama(), true);
+  for (const k of ['k7mq2r3xwt', ' K7MQ2 R3XWT ']) assert.match(await masuk(k), /^[0-9a-f]{12}$/);
+  for (const k of [null, '', 'MELATI25', 'K7MQ2-R3XWA']) assert.equal(await masuk(k), null);
+  await db.query(`insert into pintu_coba(event_id) select $1 from generate_series(1, 100)`, [B]);
+  await assert.rejects(masuk('K7MQ2-R3XWA'), /Terlalu banyak percobaan/); assert.match(await masuk('K7MQ2-R3XWT', 'Om Budi'), /^[0-9a-f]{12}$/);
+  await assert.rejects(anon(`select pintu_kode('x')`), /permission denied/);
+});
 console.log(`SEMUA OK (${lulus})`);

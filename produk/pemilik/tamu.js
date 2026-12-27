@@ -106,16 +106,25 @@
 
   // Pintu Tamu (undangan-digital/supabase/pintu.sql): lock the invitation to the guests on this list, an optional shared code,
   // and the guests' requests for access, approved here (a personal code is made and sent by WhatsApp) or declined.
+  // Shared code: always made here, never typed; same rule as pintu_kode in pintu.sql.
+  function kodeBaru() {
+    const H = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let k;
+    do k = [...crypto.getRandomValues(new Uint32Array(10))].map((n) => H[n % H.length]).join(''); while (!/\d/.test(k) || !/[A-Z]/.test(k));
+    return `${k.slice(0, 5)}-${k.slice(5)}`;
+  }
+  const kodeKuat = (k) => { const x = String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return x.length >= 10 && /\d/.test(x) && /[A-Z]/.test(x); };
   async function pintuBlok(status) {
     const p = { aktif: false, kode: '', wa: '', ...(a.config?.pintu || {}) };
     const aktif = el('input', { type: 'checkbox', checked: p.aktif === true });
-    const kode = el('input', { name: 'pintu_kode', maxLength: 30, value: p.kode || '', placeholder: 'Misalnya MELATI25', autocomplete: 'off' });
+    const kode = el('input', { name: 'pintu_kode', maxLength: 30, value: kodeKuat(p.kode) ? p.kode : '', placeholder: 'Belum ada kode', readOnly: true });
+    const buatKode = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Buat kode baru', onclick: () => { kode.value = kodeBaru(); } });
+    const tanpaKode = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Tanpa kode', onclick: () => { kode.value = ''; } });
     const wa = el('input', { name: 'pintu_wa', type: 'tel', value: p.wa || '', placeholder: '0812xxxxxxx' });
     const simpan = el('button', { type: 'submit', className: 'tombol utama', textContent: 'Simpan pengaturan pintu' });
     const form = el('form', {}, el('label', { className: 'centang' }, aktif, ' Kunci undangan: hanya tamu di daftar ini yang bisa membuka'),
       el('p', { className: 'catatan', textContent: 'Link pribadi tiap tamu tetap langsung terbuka. Orang yang membuka link umum atau link yang diteruskan hanya melihat sampul (nama dan tanggal), lalu bisa memasukkan kode bersama atau minta izin ke Anda. Alamat, rekening, galeri, dan RSVP tidak tampil untuk mereka.' }),
-      el('label', {}, 'Kode bersama (opsional)', kode),
-      el('p', { className: 'catatan', textContent: 'Untuk grup yang dikirimi satu link umum. Tamu mengetik kode ini + namanya, lalu otomatis masuk daftar tamu dengan grup "Kode bersama". Kosongkan kalau semua tamu harus minta izin.' }),
+      el('label', {}, 'Kode bersama (opsional)', kode), el('div', { className: 'tombol-baris' }, buatKode, tanpaKode),
+      el('p', { className: 'catatan', textContent: 'Untuk grup yang dikirimi satu link umum. Tamu mengetik kode ini + namanya, lalu otomatis masuk daftar tamu dengan grup "Kode bersama". Pilih "Tanpa kode" kalau semua tamu harus minta izin. Kode baru berlaku setelah disimpan, dan kode lama langsung mati.' }),
       el('label', {}, 'WhatsApp pengantin untuk permintaan izin (opsional)', wa), simpan);
     form.onsubmit = async (e) => {
       e.preventDefault();
