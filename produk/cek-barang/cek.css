@@ -105,6 +105,7 @@ section .kabar, .kartu .kabar { position: static; transform: none; width: auto; 
 .segmen .status-ada[aria-checked="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
 .segmen .status-rusak[aria-checked="true"] { background: var(--waspada); border-color: var(--waspada); color: #fff; }
 .segmen .status-hilang[aria-checked="true"] { background: var(--buruk); border-color: var(--buruk); color: #fff; }
+@media (max-width: 320px) { .kaki-kirim { margin-inline: -.6rem !important; } }
 @media (max-width: 340px) { .segmen button { padding: 0 .2rem; font-size: .875rem; } }
 @media (prefers-color-scheme: dark) { .segmen [aria-checked="true"] { color: #111 !important; } }
 .jumlah { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; }
