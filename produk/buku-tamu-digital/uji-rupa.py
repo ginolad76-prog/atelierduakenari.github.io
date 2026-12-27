@@ -31,10 +31,11 @@ with sync_playwright() as p:
         if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
         u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat and not g.hilang, (u, g.galat, g.hilang))
         x = g.evaluate(PANJANG); cek(f'{n} 360: tidak ada penjelasan lebih dari 15 kata', not x, x)
+        y = g.evaluate("() => [...document.querySelectorAll('.bt-tanya')].filter(e => e.checkVisibility() && Math.abs((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) - (e.previousElementSibling.getBoundingClientRect().top + e.previousElementSibling.getBoundingClientRect().bottom)) > 24).length"); cek(f'{n} 360: tombol ? sebaris dengan judulnya', y == 0, y)
         for q in g.query_selector_all('.bt-tanya'):
             if not q.is_visible(): continue
-            i = q.get_attribute('popovertarget'); q.click(); t = g.locator('#' + i); buka_ = t.is_visible(); r = t.bounding_box() or {}
-            if FOTO and i == 'j-hapus': g.screenshot(path=FOTO / 'tanya.png')
+            i = q.get_attribute('popovertarget'); q.click(); t = g.locator('#' + i); g.wait_for_timeout(400); buka_ = t.is_visible() and t.evaluate("e => [...e.querySelectorAll('img')].every(x => x.naturalWidth) && e.scrollHeight <= e.clientHeight + 1"); r = t.bounding_box() or {}
+            if FOTO: g.screenshot(path=FOTO / f'{i}.png')
             t.locator('.btn').click(); cek(f'{n} 360: tombol ? {i} membuka dan menutup', buka_ and r['x'] >= 8 and r['x'] + r['width'] <= 352 and not t.is_visible() and q.bounding_box()['width'] >= 44, r)
         if n == 'tulis':
             lead, cerita = g.locator('#lead'), g.locator('#capsule-note'); g.click('[data-kind=capsule]'); g.wait_for_timeout(400)
