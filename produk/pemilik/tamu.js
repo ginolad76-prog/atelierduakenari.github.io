@@ -107,7 +107,7 @@
   // Pintu Tamu (undangan-digital/supabase/pintu.sql): lock the invitation to the guests on this list, an optional shared code,
   // and the guests' requests for access, approved here (a personal code is made and sent by WhatsApp) or declined.
   // Shared code: always made here, never typed; same rule as pintu_kode in pintu.sql.
-  function kodeBaru() {
+  function kodeBersama() {
     const H = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let k;
     do k = [...crypto.getRandomValues(new Uint32Array(10))].map((n) => H[n % H.length]).join(''); while (!/\d/.test(k) || !/[A-Z]/.test(k));
     return `${k.slice(0, 5)}-${k.slice(5)}`;
@@ -117,7 +117,7 @@
     const p = { aktif: false, kode: '', wa: '', ...(a.config?.pintu || {}) };
     const aktif = el('input', { type: 'checkbox', checked: p.aktif === true });
     const kode = el('input', { name: 'pintu_kode', maxLength: 30, value: kodeKuat(p.kode) ? p.kode : '', placeholder: 'Belum ada kode', readOnly: true });
-    const buatKode = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Buat kode baru', onclick: () => { kode.value = kodeBaru(); } });
+    const buatKode = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Buat kode baru', onclick: () => { kode.value = kodeBersama(); } });
     const tanpaKode = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Tanpa kode', onclick: () => { kode.value = ''; } });
     const wa = el('input', { name: 'pintu_wa', type: 'tel', value: p.wa || '', placeholder: '0812xxxxxxx' });
     const simpan = el('button', { type: 'submit', className: 'tombol utama', textContent: 'Simpan pengaturan pintu' });
