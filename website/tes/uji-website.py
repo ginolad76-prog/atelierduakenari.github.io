@@ -41,24 +41,24 @@ with sync_playwright() as p:
         if w == 360:
             for l in pg.locator('.lay').all(): l.locator('summary').click()
             cek('360: kelima penjelasan layanan muncul setelah diketuk', all(l.locator('div p').last.is_visible() for l in pg.locator('.lay').all()))
-            cek('360: gambar layanan yang dibuka selebar kartunya', pg.evaluate("[...document.querySelectorAll('.lay')].every(d=>d.clientWidth-d.querySelector('img').clientWidth<=1)"))
+            cek('360: gambar layanan yang dibuka selebar kartunya', pg.evaluate("[...document.querySelectorAll('.lay')].every(d=>d.clientWidth-d.querySelector('.bk-l').clientWidth<=1)"))
             pg.locator('.faq-lain > summary').click(); cek('360: 9 pertanyaan terjangkau', sum(x.is_visible() for x in pg.locator('.faq details:not(.faq-lain) summary').all()) == 9)
             cek('360: tema lama tidak dipromosikan', not any(t in pg.locator('main').inner_text() for t in ('Modern Minimal', 'Keraton Jawa', 'Pixel Kenangan')) and pg.locator('img[src*="p7.webp"]').count() == 0)
             pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
         pg.close()
-    # -- HP contoh, rumah, dan kenari satu sumbu, diam maupun digulir; tombol WA tidak menutupi kartu undangan --
+    # -- rumah di tengah layar (laptop: di kanan, tidak tertimpa judul), diam maupun digulir; tombol WA tidak menutupi kartu undangan --
     for w, h in ((320, 640), (393, 852), (430, 932), (768, 1024), (900, 700), (1280, 800), (1920, 1000)):
         pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/website/', wait_until='domcontentloaded'); pg.wait_for_timeout(1300)
-        U = "(()=>{const t=s=>{const r=document.querySelector(s).getBoundingClientRect();return r.left+r.width/2},a=t('.adegan-taman');return Math.max(Math.abs(t('.h-phone')-a),Math.abs(t('.adegan-kenari')-a))})()"
-        d = pg.evaluate(U); pg.evaluate('scrollTo(0,260)'); pg.wait_for_timeout(150); d2 = pg.evaluate(U)
-        cek(f'{w}: HP, rumah, dan kenari satu sumbu ({d:.1f} px, digulir {d2:.1f} px)', max(d, d2) <= 2)
+        U = "(()=>{const k=s=>document.querySelector(s).getBoundingClientRect(),r=k('.l2 img');return innerWidth>=700&&innerWidth>innerHeight?Math.max(0,k('.hero h1 em').left+k('.hero h1 em').width*.6-r.left):Math.abs(r.left+r.width/2-innerWidth/2)})()"
+        d = pg.evaluate(U); pg.evaluate("scrollTo({top:120,behavior:'instant'})"); pg.wait_for_timeout(200); d2 = pg.evaluate(U) if w < h else d
+        cek(f'{w}: rumah di tempatnya, bebas dari judul ({d:.1f} px, digulir {d2:.1f} px)', max(d, d2) <= 2)
         if w in (393, 430):
             pg.locator('#undangan .inv').scroll_into_view_if_needed(); pg.wait_for_timeout(700); cek(f'{w}: tombol WA mengambang tersembunyi di atas kartu undangan', not pg.locator('.wa-float').is_visible())
         pg.close()
     # -- layar lebar (pelajaran iPadBooth 26 Des): tablet tegak punya tepi lega dan gambar layanan besar; ikon kepala halaman berdekatan --
     for w, h in ((390, 844), (820, 1180), (1180, 820), (1440, 900)):
         pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)
-        r = pg.evaluate("()=>{const k=s=>document.querySelector(s).getBoundingClientRect(),a=k('.top [data-bunyi]'),j=k('#jeda'),n=k('#nav');return{tepi:k('#layanan .wrap').left,gbr:k('.lay img').width,sela:j.left-a.right,menu:a.left-n.right}}")
+        r = pg.evaluate("()=>{const k=s=>document.querySelector(s).getBoundingClientRect(),a=k('.top [data-bunyi]'),j=k('#jeda'),n=k('#nav');return{tepi:k('#layanan .wrap').left,gbr:k('.lay .bk-l').width,sela:j.left-a.right,menu:a.left-n.right}}")
         if w >= 820: cek(f'{w}: tepi isi lega ({r["tepi"]:.0f} px)', r['tepi'] >= 28)
         if w == 820:
             t = pg.evaluate("()=>({isi:[...document.querySelectorAll('.lipat,.lay')].every(d=>d.open),k:[...document.querySelectorAll('.pc')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width)]})})")
@@ -69,6 +69,30 @@ with sync_playwright() as p:
         cek(f'{w}: ikon suara dan jeda berdekatan ({r["sela"]:.0f} px)', 0 <= r['sela'] <= 16)
         if w >= 860: cek(f'{w}: ikon suara dekat menu ({r["menu"]:.0f} px)', 0 <= r['menu'] <= 24)
         pg.close()
+    # -- berjalan ke rumah: menggulir mendekatkan rumah; kurangi gerakan dan tombol jeda = gambar diam, tanpa jarak gulir tambahan untuk yang pertama --
+    for diam in (False, True):
+        pg = b.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce' if diam else 'no-preference'); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(700)
+        R = "(()=>document.querySelector('.l2 img').getBoundingClientRect().width)()"; T = "document.querySelector('.hero').offsetHeight-document.querySelector('.panggung').offsetHeight"
+        a = pg.evaluate(R); pg.evaluate("scrollTo({top:300,behavior:'instant'})"); pg.wait_for_timeout(250); z = pg.evaluate(R); t = pg.evaluate(T)
+        if diam: cek('kurangi gerakan: rumah diam, tanpa jarak gulir tambahan', z == a and t == 0)
+        elif pg.evaluate("document.documentElement.classList.contains('jalan-masuk')"):
+            pg.evaluate("document.querySelector('#jeda').click()"); pg.wait_for_timeout(250); cek('digulir: rumah mendekat, tombol jeda menghentikannya', z > a * 1.2 and t > 300 and abs(pg.evaluate(R) - a) < 1)
+            pg.evaluate("document.querySelector('#jeda').click()"); isi = pg.evaluate("""async () => { const k = [], h = document.querySelector('.hero'), T = h.offsetHeight - innerHeight; for (const p of [.5, .75, 1]) { scrollTo({ top: p * T, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 200)); k.push([getComputedStyle(document.querySelector('.pintu')).visibility, getComputedStyle(document.querySelector('.ruang')).visibility]); } return k.flat().join() }""")
+            cek('masuk rumah: pintu tampil, ruang hijau di baliknya, lalu tinggal ruangnya', isi == 'visible,visible,visible,visible,hidden,visible')
+            pg.evaluate("scrollTo({top:0,behavior:'instant'})"); pg.wait_for_timeout(200); pg.evaluate("scrollTo({top:7000,behavior:'instant'})"); pg.wait_for_timeout(300); cek('melompat jauh ke bawah: bilah atas memakai warna gelap', not pg.evaluate("document.body.classList.contains('siang')"))
+            for w, h in ((393, 852), (1440, 900)):
+                pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(200)
+                geser = pg.evaluate("""async () => { const h = document.querySelector('.hero'), T = h.offsetHeight - document.querySelector('.panggung').offsetHeight, k = []; for (const p of [.18, .22, .26, .36]) { scrollTo({ top: p * T, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 200)); const a = document.querySelector('.l2 img').getBoundingClientRect(), b = document.querySelector('.pintu').getBoundingClientRect(); k.push([Math.abs(a.left + a.width * .5 - b.left - b.width / 2), Math.abs(a.top + a.height * .7409 - b.top - b.height / 2), 300 * Math.abs(a.height * .1182 / (b.height * .52) - 1)]); } return k }""")
+                cek(f'{w}: pintu kecil di rumah = pintu besar, titik dan besarnya sama selama mendekat ({max(map(max, geser)):.1f})', max(map(max, geser)) < 5)
+        pg.close()
+    # -- kotak sejenis sama tinggi dan setangkup kiri-kanan (pemilik 27 Des: "kurang simetris beberapa kotak teks") --
+    for w, h in ((390, 844), (820, 1180), (1440, 900)):
+        pg = b.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(700)
+        r = pg.evaluate('''() => { const k = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()), beda = (a) => a.length ? Math.max(...a) - Math.min(...a) : 0, j = {};
+          for (const s of ['.lay:not(:first-child) .plat', '.ic .plat', '.meja', '.steps>li>div', '.faq summary']) { const r = k(s); j[s] = innerWidth >= 700 && innerWidth < 1000 && s == '.meja' ? beda([r[0].height, r[2].height]) : beda(r.map((x) => x.height)); }
+          if (innerWidth >= 1000) j.paket = beda(k('.menu-paket').map((x) => x.height));
+          j.papan = Math.max(...k('.sh,.tanya,.svc,.nama-kalian').map((x) => Math.abs(x.left - (innerWidth - x.right)))); return j; }''')
+        cek(f'{w}: kotak sejenis sama tinggi dan setangkup {({a: round(c) for a, c in r.items() if c > 2}) or ""}', all(c <= 2 for c in r.values())); pg.close()
     # -- bagian berhias tidak bisa tergulir ke samping di dalamnya (25 Des: formulir pernah tergeser 30 px sesudah Kirim) --
     pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)
     for s in ('.hero', '.kontak'):
@@ -80,7 +104,7 @@ with sync_playwright() as p:
     for hari, tg, bl, th in re.findall(r'(SENIN|SELASA|RABU|KAMIS|JUMAT|SABTU|MINGGU) · (\d\d) · (\d\d) · (\d{4})', Path('mockups/produk.html').read_text(encoding='utf-8')):
         cek(f'sumber gambar: {tg}-{bl}-{th} memang hari {hari.title()}', HARI[T.date(int(th), int(bl), int(tg)).weekday()] == hari.title())
     # -- huruf: dari situs sendiri, termuat, dan halaman tidak bergeser walau huruf datang terlambat --
-    for hal, wajib in (('/website/', {'DM Serif Display', 'Jost', 'Alex Brush'}), ('/produk/undangan-digital/', {'DM Serif Display', 'Jost'})):
+    for hal, wajib in (('/website/', {'DM Serif Display', 'Jost', 'Cormorant Garamond'}), ('/produk/undangan-digital/', {'DM Serif Display', 'Jost'})):
         pg = b.new_page(viewport={'width': 360, 'height': 780}); luar = []; pg.on('request', lambda r: 'fonts.g' in r.url and luar.append(r.url))
         pg.route('**/*.woff2', lambda r: (pg.wait_for_timeout(350), r.continue_())); pg.route('**/*.mp4', lambda r: r.abort())
         pg.add_init_script("window.geser=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)geser+=e.value}).observe({type:'layout-shift',buffered:true})")
@@ -113,7 +137,7 @@ with sync_playwright() as p:
     # -- tujuh contoh undangan: 4 + 3 di tablet tegak, sebaris di layar lebar --
     for w, mau in ((820, [4, 3]), (1180, [7])):
         pg = b.new_page(viewport={'width': w, 'height': 900}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(500)
-        L = pg.evaluate("Object.values([...document.querySelectorAll('.ic')].reduce((o,e)=>{const y=e.offsetTop;o[y]=(o[y]||0)+1;return o},{}))")
+        L = pg.evaluate("Object.values([...document.querySelectorAll('.ic')].reduce((o,e)=>{const y=Math.round(e.offsetTop/90);o[y]=(o[y]||0)+1;return o},{}))")
         cek(f'website {w}: contoh undangan tersusun {mau}', L == mau); pg.close()
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)
