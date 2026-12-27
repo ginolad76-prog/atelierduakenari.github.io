@@ -213,3 +213,6 @@ body:has(.theme-rumah-peranakan) .credit,body.theme-rumah-peranakan .credit,.the
 .qb-muncul.qb-kertas .qb-kenari{animation:qb-tumbuh .8s ease-out .9s both}
 @keyframes qb-buka{0%{transform:scaleX(.03)}45%,52%{transform:scaleX(.52)}100%{transform:none}}
 @keyframes qb-tumbuh{from{opacity:0;transform:translateY(12px)}}
+/* small states (loading, RSVP sent, empty wishes): the tea tray */
+.theme-rumah-peranakan .benda{display:block;background-image:url(a/teh.webp);--l:240px;--t:104px;--miring:.5deg;--naik:-3px}
+.theme-rumah-peranakan #loading{background:url(a/rumpun.webp) 0 100%/min(46%,300px) auto,url(a/rumpun-ka.webp) 100% 100%/min(46%,300px) auto,var(--bg);background-repeat:no-repeat}
