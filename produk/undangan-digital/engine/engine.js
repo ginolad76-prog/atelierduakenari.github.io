@@ -108,6 +108,13 @@
 
   // ---------- helpers ----------
   // Small states share one look: the theme's own object (.benda in its theme.css), a title, one sentence. Used by RSVP sent and empty wishes.
+  // Every style speaks in its own words: theme.kata = { hadir, tidak, kosong }, each [title, sentence] with {nama} {jumlah} {tanggal} {pengantin}.
+  const KATA = {
+    hadir: ['Sampai bertemu,\n{nama}!', 'Kami catat {jumlah} orang untuk {tanggal}. Kalau rencananya berubah, ubah saja jawabannya di sini.'],
+    tidak: ['Terima kasih kabarnya,\n{nama}', 'Doa dari jauh juga sampai ke kami. Kalau ternyata bisa datang, ubah saja jawabannya di sini.'],
+    kosong: ['Ucapan pertama, dari Anda?', 'Belum ada yang menulis. Doa Anda akan jadi yang pertama dibaca {pengantin}.'],
+  };
+  const kata = (apa, isi) => balas(...(theme.kata?.[apa] || KATA[apa]).map((t) => t.replace(/\{(\w+)\}/g, (_, x) => isi[x])));
   const balas = (judul, isi) => `<i class="benda" aria-hidden="true"></i><b>${esc(judul)}</b><span>${esc(isi)}</span>`;
   let ev, guest, theme;
   // config.jenis decides the words and which sections show; the theme never does. No value = wedding.
@@ -307,9 +314,7 @@
       btn.disabled = true; btn.textContent = 'Mengirim…';
       try {
         await api.rsvp({ name, attend: f.attend.value, count: f.attend.value === 'yes' ? +f.count.value : 0, answers });
-        ok.innerHTML = f.attend.value === 'yes'
-          ? balas(`Sampai bertemu,\n${name}!`, `Kami catat ${f.count.value} orang untuk ${fmtDate(ev.date, { weekday: 'long', day: 'numeric', month: 'long' })}. Kalau rencananya berubah, ubah saja jawabannya di sini.`)
-          : balas(`Terima kasih kabarnya,\n${name}`, 'Doa dari jauh juga sampai ke kami. Kalau ternyata bisa datang, ubah saja jawabannya di sini.');
+        ok.innerHTML = kata(f.attend.value === 'yes' ? 'hadir' : 'tidak', { nama: name, jumlah: f.count.value, tanggal: fmtDate(ev.date, { weekday: 'long', day: 'numeric', month: 'long' }) });
         ok.hidden = false; btn.textContent = 'Ubah konfirmasi'; draf.set('rsvp'); segel('terkirim');
       } catch {
         // offline: a guest with a personal link is answered for automatically once the signal is back (their answer is replaced, never doubled)
@@ -494,7 +499,7 @@
       list.innerHTML = arr.map((w) => `<li><div class="wish-head"><b>${esc(w.name || 'Tamu')}</b>${w.attend === 'yes' ? '<span class="hadir">Hadir</span>' : w.attend === 'no' ? '<span class="hadir tidak">Tidak hadir</span>' : ''}</div>
         <p>${esc(w.text)}</p>${w.reply ? `<div class="balasan"><b>Balasan ${esc(pengantin)}</b><p>${esc(w.reply)}</p></div>` : ''}
         ${suka && w.id ? `<button type="button" class="suka" data-id="${esc(w.id)}" aria-pressed="${liked.has(String(w.id))}" aria-label="Suka ucapan dari ${esc(w.name || 'Tamu')}"><span aria-hidden="true">♥</span> <span class="n">${(+w.likes || 0) + (liked.has(String(w.id)) ? 1 : 0) || ''}</span></button>` : ''}</li>`).join('');
-      if (!arr.length) empty.innerHTML = balas('Ucapan pertama, dari Anda?', `Belum ada yang menulis. Doa Anda akan jadi yang pertama dibaca ${pengantin}.`);
+      if (!arr.length) empty.innerHTML = kata('kosong', { pengantin });
       empty.hidden = arr.length > 0;
     };
     const muatUcapan = async () => {

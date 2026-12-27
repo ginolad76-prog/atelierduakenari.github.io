@@ -50,6 +50,12 @@
   const tanggal = (ev) => { try { return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: ev.timezone || undefined }).format(new Date(ev.date)); } catch { return ''; } };
 
   window.UNDANGAN_THEME = {
+    // this style's own words after answering and while there are no wishes yet (engine.js KATA)
+    kata: {
+      hadir: ['Sugeng rawuh,\n{nama}', 'Kursi untuk {jumlah} orang sudah disiapkan, {tanggal}. Rencananya berganti? Jawaban ini masih bisa diubah.'],
+      tidak: ['Matur nuwun, {nama}', 'Kabarnya sudah kami terima. Pintu gebyoknya tetap terbuka kalau nanti bisa rawuh.'],
+      kosong: ['Telaganya masih tenang', 'Satu doa dari Anda jadi riak pertama untuk {pengantin}.'],
+    },
     fonts: 'https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap',
     openLabel: 'Buka Gebyok',
     navBawah: false,

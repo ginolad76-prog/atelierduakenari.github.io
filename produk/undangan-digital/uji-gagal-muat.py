@@ -84,12 +84,12 @@ with sync_playwright() as p:
     ambil = lambda q: pg.evaluate("(q) => { const e = document.querySelector(q); return e.hidden ? '' : e.textContent; }", q)
     lapor('belum sampai' in ambil('#wish-empty'), 'ucapan gagal dimuat: ada penjelasan')
     putus_ucapan[0] = False; pg.evaluate("document.querySelector('#wish-empty button').click()"); pg.wait_for_timeout(800)
-    lapor('Ucapan pertama' in ambil('#wish-empty'), 'muat ucapan lagi berhasil')
+    lapor('Muat' not in ambil('#wish-empty') and ambil('#wish-empty'), 'muat ucapan lagi berhasil')
     pg.context.set_offline(True)
     pg.evaluate("() => { const f = document.querySelector('#rsvp-form'); f.attend.value = 'yes'; f.requestSubmit(); f.requestSubmit(); }"); pg.wait_for_timeout(600)
     lapor('terkirim sendiri' in ambil('#rsvp-err') and not kirim, 'tanpa sinyal: jawaban disimpan', ambil('#rsvp-btn'))
     pg.context.set_offline(False); pg.wait_for_timeout(3000)
-    lapor(len(kirim) == 1 and 'Sampai bertemu' in ambil('#rsvp-ok') and not ambil('#rsvp-err'), 'sinyal kembali: terkirim sendiri satu kali', kirim)
+    lapor(len(kirim) == 1 and ambil('#rsvp-ok') and not ambil('#rsvp-err'), 'sinyal kembali: terkirim sendiri satu kali', kirim)
 
     # hari-H dan sesudahnya
     for nama, geser, kata in (('hari-H', -1, 'sudah tiba'), ('sudah lewat', -72, 'sudah lewat')):
