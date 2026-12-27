@@ -15,7 +15,7 @@
     return;
   }
   try { ev = await BT.event(); await BT.look(true); }
-  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
+  catch (e) { return BT.gagal(e, 'Meja tamunya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
   if (!BT.paket().meja) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk Meja Penerima Tamu.');
   document.title = `Meja Tamu · ${BT.names()}`;
   $('#names').textContent = BT.names();

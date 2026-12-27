@@ -36,7 +36,7 @@ body.bt-page .btn:not(.btn-primary){color:var(--fg)}
 .mod-item p{margin:0;overflow-wrap:anywhere}
 .mod-item .acts{display:flex;flex-wrap:wrap;gap:8px}
 .mod-item .acts .btn{min-height:44px;padding:8px 16px;font-size:15px}
-.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.tag{font-size:14px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .tag.warn{border-color:#B3261E;color:#B3261E}
 .switch{display:flex;gap:12px;align-items:center;min-height:44px;background:var(--card);border-radius:var(--radius);padding:12px 16px;cursor:pointer}
 .switch input{width:24px;height:24px;min-height:0;accent-color:var(--accent);margin:0;flex:none}
@@ -128,7 +128,7 @@ body.bt-page .bt-foto .btn,.bt-foto .btn{justify-self:center;margin-bottom:16px;
 .mod-lipat nav{display:grid;gap:12px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.mod-lipat>summary::after{transition:none}}
 /* CONTOH badge (demo events) sits top-right: on phones push rekap and the book toolbar below it */
-@media (max-width:599px){body.bt-page:has(#contoh:not([hidden])) .rk,body.buku:has(#contoh:not([hidden])) .toolbar{margin-top:44px}}
+@media (max-width:599px){body.bt-page:has(#contoh:not([hidden])) :is(.rk,.poster),body.buku:has(#contoh:not([hidden])) .toolbar{margin-top:44px}}
 body.bt-page{margin:0}
 /* polaroid: photo looks (Asli / Hangat / Pudar / Hitam putih) under the review shot */
 .gaya{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 4px}
@@ -155,6 +155,15 @@ body.bt-page{margin:0}
 .mj-hp-form{display:grid;gap:12px}
 .mj-hp-tunggu{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--card)}
 .mj-hp-tunggu .dk-kuncup{color:var(--accent);flex:none}
+
+/* Taman Rumah Kenari di dasar halaman tamu dan kru (kapsul, polaroid, check-in, gerbang HP pos). Menempel di dasar halaman, bukan layar,
+   jadi tulisan tidak pernah lewat di atas bunga. Tema yang dunianya bukan taman tetap bersih (taman-tv.css). */
+body.bt-page:has(>.bt-taman){position:relative;isolation:isolate}
+.bt-taman{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none;--t:clamp(130px,22vh,240px)}
+.bt-taman.tm-sudut::before{background-image:var(--a),var(--b),var(--c);background-size:auto var(--t),auto calc(var(--t)*.8),auto 110px;
+  background-position:-14px calc(100% + 10px),calc(100% + 14px) calc(100% + 8px),calc(100% + 207px) -8px}
+.bt-taman~main{padding-bottom:calc(clamp(130px,22vh,240px) + 12px)}
+.bt-benda{width:min(46vw,24vh,220px);height:auto;aspect-ratio:1;border-radius:50% 50% 14px 14px;box-shadow:0 0 0 5px var(--card),0 0 0 6.5px color-mix(in srgb,var(--accent) 45%,#D2A955)}
 
 /* ---------- poles 22 Des 2026 (semua layar Buku Tamu) ---------- */
 /* Kicker: jarak huruf dari tema undangan (.28em) terlalu renggang untuk layar kerja; tetap huruf kapital. */

@@ -4,7 +4,7 @@
   let ev, data = { approval: false, items: [] }, filter = 'all';
 
   try { ev = await BT.event(); await BT.look(true); }
-  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Buka lagi link yang kami kirim lewat WhatsApp.', 'Halo Dua Kenari, link moderasi buku tamu kami tidak bisa dibuka.'); }
+  catch (e) { return BT.gagal(e, 'Halaman ucapannya tidak ditemukan', 'Buka lagi link yang kami kirim lewat WhatsApp.', 'Halo Dua Kenari, link moderasi buku tamu kami tidak bisa dibuka.'); }
   if (!BT.paket().aktif) return BT.blocked('Buku tamunya belum aktif', 'Layanan ini belum aktif untuk acara kalian.', 'Halo Dua Kenari, link moderasi buku tamu kami tidak bisa dibuka.');
   $('#loading').hidden = true;
   $('#contoh').hidden = !ev.is_sample;

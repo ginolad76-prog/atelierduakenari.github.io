@@ -1,0 +1,45 @@
+# Halaman Buku Tamu di HP 360: tidak melebar (huruf biasa dan 130%), judul tidak tertutup tanda CONTOH; QR di TV terbaca. Data contoh saja, database asli tidak disentuh.
+# Dari akar repo: python produk/buku-tamu-digital/uji-rupa.py http://127.0.0.1:<port>/produk [folder-foto]
+import io, os, sys
+from pathlib import Path
+import zxingcpp
+from PIL import Image, ImageFilter
+from playwright.sync_api import sync_playwright
+B, FOTO, hasil = sys.argv[1].rstrip('/') + '/buku-tamu-digital', Path(sys.argv[2]) if len(sys.argv) > 2 else None, []
+if FOTO: FOTO.mkdir(parents=True, exist_ok=True)
+def cek(nama, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + nama + (f'  ({info})' if not ok else ''), flush=True)
+HAL = {'gambar': 'd=demo', 'poster': 'k=demo', 'hp': 'k=demo', 'coba': '', 'kapsul': 'k=demo', 'kapsul-buka': 'k=demo&buka=1', 'polaroid': 'd=demo', 'checkin': 'd=demo', 'hapus': '', 'moderasi': 'k=demo', 'tulis': '', 'meja': 'd=demo', 'rekap': 'k=demo'}
+UKUR = """() => { const w = innerWidth, o = [], t = [], c = document.querySelector('#contoh:not([hidden])')?.getBoundingClientRect();
+  const gulir = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(p).overflowX)) return true; };
+  for (const e of document.querySelectorAll('body *')) { if (e.closest('svg,.hp,.contoh') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || gulir(e)) continue; const r = e.getBoundingClientRect(), n = e.tagName + '#' + e.id + '.' + e.className;
+    if (r.width && (r.right > w + 1 || r.left < -1)) o.push([n, Math.round(r.left), Math.round(r.right)]);
+    if (![...e.childNodes].some(x => x.nodeType == 3 && x.textContent.trim())) continue; const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect();
+    if (q.width && q.left < 12) t.push([n, Math.round(q.left)]); if (c && /^H1/.test(n) && q.right > c.left && q.top < c.bottom && q.bottom > c.top) t.push([n, 'tertutup CONTOH']); }
+  return { lebih: document.documentElement.scrollWidth - w, o: o.slice(0, 5), t: t.slice(0, 5) } }"""
+BESAR = "() => { const a = [...document.querySelectorAll('body *')].map(e => [e, parseFloat(getComputedStyle(e).fontSize)]); for (const [e, f] of a) e.style.fontSize = f * 1.3 + 'px'; }"
+with sync_playwright() as p:
+    b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
+    def buka(url, **k):
+        c = b.new_context(service_workers='block', reduced_motion='reduce', **k); c.route('**/*supabase.co/**', lambda r: r.abort()); g = c.new_page(); g.galat = []; g.on('pageerror', lambda e: g.galat.append(str(e)[:150])); g.goto(url); return c, g
+    for n, q in HAL.items():
+        c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-jawa&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
+        if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
+        u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat, (u, g.galat))
+        g.evaluate(BESAR); g.wait_for_timeout(150); u = g.evaluate(UKUR); cek(f'{n} 360 huruf 130%', u['lebih'] <= 0 and not u['o'], u)
+        if FOTO: g.screenshot(path=FOTO / f'{n}-130.png', full_page=n != 'coba')
+        c.close()
+    # QR TV: 1280x720 dan tegak; dibaca utuh, lalu dikecilkan sampai setengahnya + kabur (tamu berdiri jauh)
+    for lebar, tinggi in ((1280, 720), (1080, 1920)):
+        for mode in ('lampion', 'pohon', 'kenari'):
+            for dc in ('', '&dc=Ab3dEf6hIj9kLm2nOp5q'):
+                if dc and tinggi > lebar: continue   # TV tegak tidak memajang QR kamera
+                c, g = buka(f'{B}/tv/?e=contoh-jawa&demo=1&sim=0&mode={mode}{dc}', viewport={'width': lebar, 'height': tinggi})
+                g.click('#go'); g.wait_for_selector('.tv-card:not(.out)'); g.wait_for_timeout(1800); png = g.screenshot(); m = Image.open(io.BytesIO(png)).convert('RGB')
+                kecil = m.resize((m.width // 2 + m.width // 8, m.height // 2 + m.height // 8), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.6)); cari = 'qr-digicam/' if dc else '/tulis/'
+                isi = [[r.text for r in zxingcpp.read_barcodes(x)] for x in (m, kecil)]
+                k = g.evaluate("""() => { const a = document.querySelector('#card').getBoundingClientRect(), q = [...document.querySelectorAll('.tv-qr')].find(e => e.checkVisibility()).getBoundingClientRect(); return { luar: q.left < 0 || q.right > innerWidth || q.bottom > innerHeight, tindih: !(a.right <= q.left || a.left >= q.right || a.bottom <= q.top || a.top >= q.bottom) } }""")
+                nm = f"tv {mode} {lebar}x{tinggi}{' kamera' if dc else ''}"
+                if FOTO: (FOTO / f"{nm.replace(' ', '-')}.png").write_bytes(png)
+                cek(f'{nm}: QR terbaca, juga dari jauh; tidak menutupi kartu', all(any(cari in t for t in i) for i in isi) and not k['luar'] and not k['tindih'] and not g.galat, (isi, k, g.galat)); c.close()
+    b.close()
+print(f'\n{sum(hasil)}/{len(hasil)} lolos'); sys.exit(0 if all(hasil) else 1)

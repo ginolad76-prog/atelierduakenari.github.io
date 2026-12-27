@@ -40,9 +40,10 @@
   const sambut = window.TV_SAMBUT && BT.paket().checkin ? TV_SAMBUT(L) : null;   // check-in tamu: avatar pixel disambut di jalur bawah
   const greeted = new Set();
   const formUrl = BT.url('tulis');
-  $('#qr-code').innerHTML = BT.qr(formUrl);
+  const benda = (alat, teks) => { if (!window.qrcode) return BT.qr(teks); const q = window.qrcode(0, 'M'); q.addData(teks); q.make(); return alat((r, k) => q.isDark(r, k), q.getModuleCount(), { label: 'Kode QR' }); };
+  $('#qr-code').innerHTML = benda(window.QR_HIAS, formUrl);   // perangko (tv.css .tv-perangko)
   const kamera = BT.kamera(); // QR Digicam acara (?dc=): tamu juga bisa langsung memotret
-  if (kamera) { $('#qr-kamera-code').innerHTML = BT.qr(kamera); $('#qr-kamera').hidden = false; } // Peta QR: one QR on the TV, the camera
+  if (kamera) { $('#qr-kamera-code').innerHTML = benda(window.QR_BENDA.kamera, kamera); $('#qr-kamera').hidden = false; } // Peta QR: one QR on the TV, the camera
   for (const id of kamera ? ['#head', '#card'] : ['#head', '#qr', '#card']) $(id).hidden = false;
   $('#card').classList.add('out');
 

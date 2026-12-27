@@ -19,3 +19,6 @@
 #result{width:min(70vw,48vh,420px);box-shadow:0 12px 40px rgba(0,0,0,.25);transform:rotate(-2deg)}
 .pol-queue{position:fixed;left:16px;bottom:16px;margin:0;z-index:5}
 .pol .credit{padding-top:16px}
+/* taman hanya di layar awal, izin, dan selesai: saat memotret dan tanda tangan layarnya dipakai penuh */
+body.pol:not(:has(#app:not([hidden]) :is(#s-start,#s-consent,#s-done):not([hidden]))) .bt-taman{display:none}
+body.pol:has(:is(#s-camera,#s-sign):not([hidden])) #app{padding-bottom:16px}

@@ -32,7 +32,7 @@ window.BT = (() => {
       'Pindai, lalu tulis ucapan': 'Scan, then write your wish', 'Pindai & foto pakai kamera acara': 'Scan & use the event camera', 'Ucapan & doa untuk': 'Wishes for', 'ucapan': 'wishes', 'tamu hadir': 'guests arrived',
       'Pilihan pengantin': "Couple's pick", 'Tamu undangan': 'Guest', 'Selamat datang': 'Welcome',
       'Minta hapus data saya': 'Ask to delete my data', 'offline': 'Offline · will send automatically when the signal is back',
-      'Ambil polaroid': 'Take a polaroid', 'Boleh kami memotret Anda?': 'May we take your photo?', 'Ya, saya setuju': 'Yes, I agree', 'Tidak, kembali': 'No, go back',
+      'Ambil polaroid': 'Take a polaroid', 'Boleh kami memotret kalian?': 'May we take your photo?', 'Ya, saya setuju': 'Yes, I agree', 'Tidak, kembali': 'No, go back',
       'Tulis nama & tanda tangan': 'Write your name & sign', 'Simpan ke buku tamu': 'Save to guest book', 'Hapus': 'Clear', 'Kembali': 'Back',
       'Pakai foto ini': 'Use this photo', 'Ulangi': 'Retake', 'Jepret (3 detik)': 'Snap (3 seconds)', 'Batal': 'Cancel',
     },
@@ -222,6 +222,19 @@ window.BT = (() => {
   const demoApproval = () => store.get(K.appr, !!ev.guestbook.approval);
 
   // ---------- API ----------
+  const PUTUS = {
+    tulis: ['Ucapannya belum bisa ditulis', 'Sinyal di sini sedang hilang. Coba lagi sebentar lagi, ya.'],
+    hapus: ['Formulirnya belum terbuka', 'Internetnya terputus. Sambungkan lagi supaya permintaan kalian bisa terkirim.'],
+    meja: ['Meja tamu belum tersambung', 'Cek Wi-Fi tablet ini, lalu coba lagi.'],
+    checkin: ['Pintu check-in belum siap', 'Tablet ini belum mendapat internet. Cek Wi-Fi-nya, lalu coba lagi.'],
+    gambar: ['Kertas gambarnya belum siap', 'Sambungkan tablet ke internet dulu, lalu coba lagi.'],
+    polaroid: ['Kameranya belum siap', 'Tablet ini sedang tanpa internet. Sambungkan, lalu coba lagi.'],
+    kapsul: ['Kapsulnya belum terjangkau', 'Pesannya tetap tersimpan. Cek internet kalian, lalu coba lagi.'],
+    moderasi: ['Ucapan tamu belum termuat', 'Internet kalian sedang terputus. Sambungkan, lalu coba lagi.'],
+    rekap: ['Rekapnya belum termuat', 'Catatan tamu tetap tersimpan. Cek internet kalian, lalu coba lagi.'],
+    buku: ['Bukunya belum bisa dibaca', 'Halamannya tertahan karena internet putus. Coba lagi sebentar lagi.'],
+    poster: ['Pohonnya belum bisa digambar', 'Nama tamu diambil lewat internet. Cek sambungan kalian, lalu coba lagi.'],
+  };
   const api = {
     live, slug, key, device, tamuKode, kameraKode, ingat, reduce, esc, wait, store, rpc, event, look, T,
     get lang() { return lang; },
@@ -243,10 +256,10 @@ window.BT = (() => {
     },
     // Layar gagal bersama (bersama/gagal.js) di #failed. wa = teks chat, hanya untuk halaman pengantin.
     blocked(judul, ket, wa, ulang) { const f = document.querySelector('#failed'); document.querySelector('#loading').hidden = true; f.hidden = false; window.DK_GAGAL(f, { judul, ket, wa, ulang }); },
-    // Sinyal putus atau server galat (bisa dicoba lagi) dibedakan dari tautan/kode yang salah (judul & ket).
+    // Sinyal putus atau server galat (bisa dicoba lagi) dibedakan dari tautan/kode yang salah (judul & ket). Tiap halaman punya kalimat putusnya sendiri.
     gagal(e, judul, ket, wa) {
       console.warn(e);
-      if (e instanceof TypeError || e.status >= 500) api.blocked('Sinyalnya putus', 'Periksa internet, lalu coba lagi.', wa, true);
+      if (e instanceof TypeError || e.status >= 500) api.blocked(...(PUTUS[location.pathname.split('/').at(-2)] || PUTUS.tulis), wa, true);
       else api.blocked(judul, ket, wa);
     },
 

@@ -15,6 +15,7 @@
 <script src="../bersama/rasa.js" defer></script>
 <script src="polaroid.js" defer></script>
 <link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
+<link rel="stylesheet" href="../../bersama/taman-tv.css?v=2">
 <link rel="stylesheet" href="../../bersama/gagal.css">
 <script src="../../bersama/gagal.js" defer></script>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
@@ -31,8 +32,10 @@
   <button class="btn btn-primary" type="submit">Mulai</button>
 </form>
 
+<div class="bt-taman tm-sudut" aria-hidden="true"></div>
 <main id="app" hidden>
   <section class="scr" id="s-start">
+    <img class="bt-benda tm-kenari" src="../../bersama/gambar/kamera.webp" alt="" width="264" height="264">
     <p class="kicker">Buku tamu</p>
     <h1 id="names"></h1>
     <p class="lead">Abadikan dirimu dalam polaroid, lalu bubuhkan tanda tangan untuk buku tamu pengantin.</p>
@@ -40,8 +43,8 @@
   </section>
 
   <section class="scr" id="s-consent" hidden>
-    <h2 data-t>Boleh kami memotret Anda?</h2>
-    <p class="lead">Foto dan tanda tangan Anda masuk ke <b>buku tamu digital</b> milik pengantin dan disimpan sesuai masa simpan acara. Anda bisa meminta foto dihapus kapan saja lewat tim Dua Kenari.</p>
+    <h2 data-t>Boleh kami memotret kalian?</h2>
+    <p class="lead">Foto dan tanda tangan kalian masuk ke <b>buku tamu digital</b> milik pengantin dan disimpan sesuai masa simpan acara. Kalian bisa meminta foto dihapus kapan saja lewat tim Dua Kenari.</p>
     <div class="row"><button type="button" class="btn" data-back data-t>Tidak, kembali</button><button type="button" class="btn btn-primary" id="agree" data-t>Ya, saya setuju</button></div>
   </section>
 
@@ -67,7 +70,7 @@
 
   <section class="scr" id="s-sign" hidden>
     <h2 data-t="Tulis nama & tanda tangan">Tulis nama &amp; tanda tangan</h2>
-    <div class="field"><label for="name" data-t>Nama Anda</label><input id="name" maxlength="40" autocomplete="off" required></div>
+    <div class="field"><label for="name" data-t>Nama kalian</label><input id="name" maxlength="40" autocomplete="off" required></div>
     <div class="sign-wrap">
       <canvas id="sign" aria-label="Kotak tanda tangan. Tanda tangan dengan jari."></canvas>
       <button type="button" class="btn small" id="clear">Hapus</button>

@@ -14,7 +14,7 @@
     return;
   }
   try { ev = await BT.event(); L = await BT.look(true); }
-  catch (e) { return BT.gagal(e, 'Acaranya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
+  catch (e) { return BT.gagal(e, 'Buku gambarnya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
   if (!BT.paket().polaroid) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk tablet polaroid & gambar.');
   document.title = `Gambar · ${BT.names()}`;
   $('#names').textContent = BT.names();
@@ -84,10 +84,10 @@
   $('#save').onclick = async () => {
     const name = $('#name').value.trim(), err = $('#err');
     if (!langkah.length) { err.textContent = 'Kertasnya masih kosong. Gambar sesuatu dulu, ya.'; err.hidden = false; return; }
-    if (!name) { err.textContent = 'Tulis nama Anda dulu.'; err.hidden = false; $('#name').focus(); return; }
+    if (!name) { err.textContent = 'Tulis nama kalian dulu.'; err.hidden = false; $('#name').focus(); return; }
     err.hidden = true; $('#save').disabled = true;
     const blob = await kartu(name);
-    let msg = 'Gambar Anda sudah masuk ke buku tamu pengantin.';
+    let msg = 'Gambar kalian sudah masuk ke buku tamu pengantin.';
     try { await BT.photo.add(blob, name, 'gambar'); }
     catch (x) {
       if (x instanceof TypeError || !navigator.onLine) { await BT.photo.queue.add({ blob, name, kind: 'gambar' }); msg = 'Sinyal sedang lemah. Gambar disimpan di tablet dan terkirim otomatis.'; }

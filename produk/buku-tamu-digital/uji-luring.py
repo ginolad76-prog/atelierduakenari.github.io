@@ -43,7 +43,7 @@ with sync_playwright() as p:
     cek('kode perangkat tidak ikut tersimpan', not any('rahasia' in k for k in kunci))
     g.close(); mati(h); d = coba(c, f'{U}/meja/?e=x&d=rahasia')
     cek('sinyal putus: meja tetap terbuka dengan nama, pos, mode, dan tema yang sama', d == a, (d, a))
-    e = coba(c, f'{U}/tulis/?e=x'); cek('sinyal putus: halaman tamu tidak memakai simpanan kru', e.get('gagal') == 'Sinyalnya putus', e)
+    e = coba(c, f'{U}/tulis/?e=x'); cek('sinyal putus: halaman tamu tidak memakai simpanan kru', e.get('gagal') == 'Ucapannya belum bisa ditulis', e)
     h = nyala(port); info['tolak'] = 'HP ini sudah dicabut'
     f = coba(c, f'{U}/meja/?e=x&d=rahasia'); mati(h); i = coba(c, f'{U}/meja/?e=x&d=rahasia')
     cek('HP yang dicabut tetap tertutup walau sinyal putus', 'dicabut' in f.get('gerbang', '') and 'dicabut' in i.get('gerbang', ''), (f, i))
