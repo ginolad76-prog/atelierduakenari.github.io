@@ -49,7 +49,7 @@ addEventListener("scroll",gulir,{passive:true});
 // Animasi hero dihentikan saat hero di luar layar (hemat baterai HP).
 (function(){
   if(!("IntersectionObserver" in window))return;
-  var f=document.querySelector(".wa-float"),hero=document.querySelector(".hero"),t=[hero,document.querySelector(".kontak .btn"),document.querySelector("#undangan .inv")].filter(Boolean),lihat=new Set();
+  var f=document.querySelector(".wa-float"),hero=document.querySelector(".hero"),t=[hero,document.querySelector(".kontak .btn"),document.querySelector("#undangan .inv"),document.querySelector("#form-tanya")].filter(Boolean),lihat=new Set();
   if(f&&t.length){var io2=new IntersectionObserver(function(es){
     es.forEach(function(e){e.isIntersecting?lihat.add(e.target):lihat.delete(e.target)});
     var tutup=lihat.size>0;f.classList.toggle("sembunyi",tutup);tutup?f.setAttribute("tabindex","-1"):f.removeAttribute("tabindex");
@@ -57,14 +57,14 @@ addEventListener("scroll",gulir,{passive:true});
   if(hero)new IntersectionObserver(function(es){hero.classList.toggle("diam",!es[0].isIntersecting)}).observe(hero);
 })();
 
-// Kuntum mawar gugur pelan di beranda dan kontak (lukisan Redouté). Tidak dipasang saat "kurangi gerakan"
+// Kuntum mawar gugur pelan di beranda (lukisan Redouté). Tidak dipasang saat "kurangi gerakan"
 // atau di HP ringan (RAM <=3 GB / <=4 inti), dan berhenti saat bagiannya di luar layar.
 (function(){
   var ringan=(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
   if(ringan)document.documentElement.classList.add("ringan");
   if(ringan||matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
   var warna=["jambon","merah","putih"];
-  document.querySelectorAll(".hero,.kontak").forEach(function(sec){
+  document.querySelectorAll(".hero").forEach(function(hero){var sec=hero.querySelector(".panggung");
     var g=document.createElement("div");g.className="gugur";g.setAttribute("aria-hidden","true");
     for(var i=0;i<7;i++){
       var s=document.createElement("span"),im=document.createElement("img");
@@ -76,7 +76,7 @@ addEventListener("scroll",gulir,{passive:true});
       s.style.setProperty("--s",(.7+(i%3)*.18).toFixed(2));
       s.appendChild(im);g.appendChild(s);
     }
-    sec.insertBefore(g,sec.firstChild);
+    sec.insertBefore(g,sec.querySelector(".hero-txt"));
     new IntersectionObserver(function(es){sec.classList.toggle("diam",!es[0].isIntersecting)}).observe(sec);
   });
 })();
@@ -87,7 +87,7 @@ addEventListener("scroll",gulir,{passive:true});
   function atur(d){document.documentElement.classList.toggle("jeda-gerak",d);b.setAttribute("aria-pressed",String(d));b.setAttribute("aria-label",d?"Jalankan lagi gerak hiasan":"Hentikan gerak hiasan")}
   var simpan=null;try{simpan=localStorage.getItem("dk-jeda")}catch(e){}
   atur(simpan==="1");
-  b.addEventListener("click",function(){var d=b.getAttribute("aria-pressed")!=="true";atur(d);try{localStorage.setItem("dk-jeda",d?"1":"0")}catch(e){}});
+  b.addEventListener("click",function(){var d=b.getAttribute("aria-pressed")!=="true";atur(d);dispatchEvent(new Event("scroll"));try{localStorage.setItem("dk-jeda",d?"1":"0")}catch(e){}});
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("ringan"))b.hidden=true;
 })();
 
@@ -97,4 +97,46 @@ addEventListener("scroll",gulir,{passive:true});
   function atur(){semua.forEach(function(d){d.open=lebar.matches;var s=d.querySelector("summary");lebar.matches?s.setAttribute("tabindex","-1"):s.removeAttribute("tabindex")})}
   semua.forEach(function(d){d.querySelector("summary").addEventListener("click",function(e){if(lebar.matches)e.preventDefault()})});
   atur();lebar.addEventListener("change",atur);
+})();
+
+// Latar ruang yang jauh di bawah baru diambil saat hampir sampai
+(function(){
+  var r=document.querySelectorAll(".damas,.taman,.pustaka");
+  if(!("IntersectionObserver" in window)){r.forEach(function(e){e.classList.add("dekat")});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("dekat");io.unobserve(e.target)}})},{rootMargin:"1400px 0px"});
+  r.forEach(function(e){io.observe(e)});
+})();
+
+// Berkunjung ke rumah: menggulir di pembuka = berjalan ke pintu (--p 0..1), dan kenari terbang menyusuri jalan taman.
+// Tidak dipasang saat "kurangi gerakan" atau di HP ringan: pembuka jadi satu gambar diam.
+(function(){
+  var akar=document.documentElement;
+  if(akar.classList.contains("ringan")||matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
+  akar.classList.add("jalan-masuk");
+  var hero=document.querySelector(".hero"),st=document.querySelector(".steps"),k=st.querySelector(".terbang"),henti=[].slice.call(st.children,1),lebar=matchMedia("(min-width:1000px)"),antre=false,arah=1,xl=0;
+  // sumbu jalan pada gambar, tiap 1/40 panjangnya: hp-jalan.webp (x per y), lebar-jalan.webp (y per x)
+  var HP=[.5,.5,.49,.424,.332,.274,.247,.233,.26,.341,.444,.538,.641,.734,.766,.755,.728,.661,.556,.454,.362,.275,.234,.243,.27,.33,.442,.555,.644,.725,.765,.756,.725,.679,.6,.532,.514,.508,.504,.502,.5],
+      LB=[.302,.306,.312,.321,.33,.351,.39,.44,.495,.549,.595,.628,.64,.627,.592,.542,.485,.428,.378,.343,.33,.343,.378,.428,.485,.542,.592,.627,.64,.628,.595,.549,.495,.44,.39,.351,.33,.321,.312,.306,.302];
+  function baca(a,t){t=Math.max(0,Math.min(.9999,t))*40;var i=t|0;return a[i]+(a[i+1]-a[i])*(t-i)}
+  function hitung(){
+    antre=false;var h=innerHeight,r=hero.getBoundingClientRect(),q=st.getBoundingClientRect(),diam=akar.classList.contains("jeda-gerak");
+    if(r.bottom>-50){var p=diam?0:Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-Math.min(h,r.height))));hero.style.setProperty("--p",p.toFixed(4));hero.classList.toggle("lewat",p>.4)}
+    if(q.top<h&&q.bottom>0){
+      var L=lebar.matches,x,y,t;
+      if(L){t=(h*.92-q.top)/(h*.75+q.height*.5);t=Math.max(0,Math.min(1,t));x=t*q.width;y=q.height/2+(baca(LB,t)-.5)*q.width/2.4}
+      else{y=Math.max(0,Math.min(q.height*.97,h*.52-q.top));x=baca(HP,y/(q.width*3560/1080))*q.width}
+      if(Math.abs(x-xl)>1.5){arah=x>xl?1:-1;xl=x}
+      var w=k.offsetWidth;k.style.transform="translate("+(x-w/2).toFixed(1)+"px,"+(y-w).toFixed(1)+"px) scaleX("+arah+")";
+      henti.forEach(function(li){var b=li.getBoundingClientRect();li.classList.toggle("sampai",L?x>=b.left-q.left+b.width/2-20:y>=b.top-q.top-10)});
+    }
+  }
+  function gulir(){if(!antre){antre=true;requestAnimationFrame(hitung)}}
+  addEventListener("scroll",gulir,{passive:true});addEventListener("resize",gulir);hitung();
+  // bingkai undangan berayun sekali saat pertama terlihat
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("gantung");io.unobserve(e.target)}})},{threshold:.35});
+  document.querySelectorAll(".ic").forEach(function(e){io.observe(e)});
+  // kunang-kunang di taman malam
+  var a=document.querySelector(".akhir");
+  for(var i=0;i<9;i++){var s=document.createElement("i");s.className="kunang";s.setAttribute("aria-hidden","true");s.style.cssText="left:"+(8+i*10.4)+"%;top:"+(56+(i*17)%30)+"%;animation-delay:"+(-i*1.3)+"s;animation-duration:"+(6+i%4)+"s;--kx:"+((i%2?1:-1)*(18+i*5))+"px";a.appendChild(s)}
+  new IntersectionObserver(function(es){a.classList.toggle("diam",!es[0].isIntersecting)}).observe(a);
 })();
