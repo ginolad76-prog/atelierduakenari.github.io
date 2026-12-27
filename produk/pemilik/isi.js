@@ -14,7 +14,7 @@
   ];
   let isi = {}, slug = '';
   // Guest groups (guests.grp) known for this event: { name, count }. Filled after the guest list loads; pickers redraw through segarKelompok.
-  let kelompok = [], segarKelompok = [], segarRingkas = () => {};
+  let kelompok = [], segarKelompok = [], segarRingkas = () => {}, segarLaci = () => {};
   const samaKelompok = (x, y) => String(x).trim().toLowerCase() === String(y).trim().toLowerCase();
   const tambahKelompok = (nama, n = 0) => { nama = String(nama || '').trim(); if (!nama) return; const k = kelompok.find((x) => samaKelompok(x.nama, nama)); if (k) k.n += n; else kelompok.push({ nama, n }); };
   function pilihKelompok(row) {
@@ -32,7 +32,8 @@
     segarKelompok.push(gambar); gambar();
     return el('div', { className: 'pilih-kelompok' }, el('label', {}, 'Siapa yang melihat', s), chip, isiBaru);
   }
-  const segarkan = () => { segarKelompok.forEach((f) => f()); segarRingkas(); };
+  const segarkan = () => { segarKelompok.forEach((f) => f()); segarRingkas(); segarLaci(); };
+  const segarHasil = () => { segarRingkas(); segarLaci(); };
   // What each group will actually see, so a wrong tick is noticed before the invitation goes out.
   function ringkasKelompok() {
     const kotak = el('div', { className: 'ringkas-kelompok', role: 'status' });
@@ -96,7 +97,7 @@
     pilih.onchange = async () => {
       const f = pilih.files[0]; if (!f) return;
       tombol.disabled = true; status.textContent = 'Mengunggah…';
-      try { const x = await unggah(f); set({ src: x.src, alt, w: x.w, h: x.h }); status.textContent = 'Terunggah. Jangan lupa tekan Simpan.'; gambar(); }
+      try { const x = await unggah(f); set({ src: x.src, alt, w: x.w, h: x.h }); status.textContent = 'Terunggah. Jangan lupa tekan Simpan.'; gambar(); segarkan(); }
       catch (err) { status.textContent = err.message; } finally { tombol.disabled = false; pilih.value = ''; }
     };
     hapus.onclick = () => { set(null); gambar(); status.textContent = 'Foto dilepas. Tekan Simpan.'; };
@@ -131,6 +132,15 @@
     return wadah;
   }
   const bagian = (judul, ...isiBagian) => el('fieldset', { className: 'bagian-isi' }, el('legend', { textContent: judul }), ...isiBagian);
+  // Satu laci = beberapa bagian yang dicari bersamaan. cek() memberi [nama bagian, terisi?] untuk keterangan di kepala laci.
+  function laci(judul, cek, ...isiLaci) {
+    const hitung = el('span', { className: 'laci-hitung' }), ket = el('small', {});
+    const d = el('details', { className: 'laci' }, el('summary', {}, el('span', { className: 'laci-judul' }, el('b', { textContent: judul }), ket), hitung), ...isiLaci);
+    d.segar = () => { const semua = cek(), kosong = semua.filter(([, ada]) => !ada).map(([n]) => n);
+      hitung.textContent = `${semua.length - kosong.length} dari ${semua.length}`; hitung.classList.toggle('penuh', !kosong.length);
+      ket.textContent = kosong.length ? `Belum diisi: ${kosong.join(', ')}` : 'Semua terisi'; };
+    return d;
+  }
   const kolomTeks = (label, get, set, tipe = 'text', bantu = '') => { const i = tipe === 'area' ? el('textarea', { value: get() || '', rows: 3 }) : el('input', { type: tipe, value: get() || '' }); i.oninput = () => set(i.value); return el('label', {}, label, i, bantu ? el('span', { className: 'catatan', textContent: bantu }) : ''); };
 
   // config.rsvp_tanya (bentuk dari chat Undangan): [{ id /^[a-z0-9_]{1,30}$/, label, tipe angka|pilihan|teks, pilihan?, wajib? }], maks 12.
@@ -236,7 +246,7 @@
         try { const x = await unggah(f); isi.gallery.push({ src: x.src, alt: `Foto ${nama.join(' & ')}`, w: x.w, h: x.h }); gambarGaleri(); }
         catch (err) { galeriStatus.textContent = err.message; galeriPilih.value = ''; return; }
       }
-      galeriStatus.textContent = 'Terunggah. Jangan lupa tekan Simpan.'; galeriPilih.value = '';
+      galeriStatus.textContent = 'Terunggah. Jangan lupa tekan Simpan.'; galeriPilih.value = ''; segarkan();
     };
     gambarGaleri();
 
@@ -281,7 +291,7 @@
     musikPilih.onchange = async () => {
       const f = musikPilih.files[0]; const g = isi.musik.lagu[slotUnggah]; if (!f || !g) return;
       musikStatus.textContent = 'Mengunggah lagu…';
-      try { g.src = (await unggah(f, 'musik')).src; if (!g.judul) g.judul = f.name.replace(/\.[^.]+$/, '').slice(0, 60); musikStatus.textContent = 'Terunggah. Jangan lupa tekan Simpan.'; gambarMusik(); }
+      try { g.src = (await unggah(f, 'musik')).src; if (!g.judul) g.judul = f.name.replace(/\.[^.]+$/, '').slice(0, 60); musikStatus.textContent = 'Terunggah. Jangan lupa tekan Simpan.'; gambarMusik(); segarkan(); }
       catch (err) { musikStatus.textContent = err.message; } finally { musikPilih.value = ''; }
     };
     gambarMusik();
@@ -289,26 +299,44 @@
     const simpanTombol = el('button', { type: 'submit', className: 'tombol utama lebar', textContent: 'Simpan isi undangan' });
     const pesan = el('p', { className: 'catatan', role: 'status' });
     const ringkasJadwal = ringkasKelompok();
-    const form = el('form', { className: 'kartu isi-form' },
-      bagian('Foto',
-        el('label', { className: 'centang' }, tanpaFoto, 'Undangan tanpa foto (ornamen dan monogram menggantikan foto)'),
-        slotFoto('Foto sampul', () => isi.photos.cover, (v) => { isi.photos.cover = v || undefined; }, `Foto ${nama.join(' & ')}`),
-        slotFoto('Foto pasangan (di halaman dalam)', () => isi.photos.hero, (v) => { isi.photos.hero = v || undefined; }, `Foto ${nama.join(' & ')}`)),
-      sampulKhusus,
+    const laciSemua = [
+      laci('Mempelai & foto', () => [['nama lengkap', isi.couple.some((m) => m.full_name)], ['foto', isi.tanpa_foto || isi.photos.cover || isi.photos.hero || isi.gambar_tema.sampul], ['kutipan', isi.quote.text]],
       bagian('Mempelai', ...isi.couple.map((m, i) => el('div', { className: 'mempelai' },
         el('p', { className: 'label', textContent: nama[i] ? `Mempelai: ${nama[i]}` : `Mempelai ${i + 1}` }),
         kolomTeks('Nama lengkap (boleh dengan gelar)', () => m.full_name, (v) => { m.full_name = v; }),
         kolomTeks('Orang tua', () => m.parents, (v) => { m.parents = v; }, 'text', 'Contoh: Putri kedua Bapak Hadi & Ibu Ratna'),
         kolomTeks('Instagram (opsional)', () => m.instagram, (v) => { m.instagram = v; }, 'text', 'Tanpa @, misalnya sekarayu'),
         slotFoto('Foto', () => m.photo, (v) => { m.photo = v || undefined; }, m.full_name || `Mempelai ${i + 1}`)))),
-      bagian('Kutipan atau ayat', kutipanPilih, el('label', {}, 'Teks', kutipanTeks), el('label', {}, 'Sumber', kutipanSumber)),
+      bagian('Foto',
+        el('label', { className: 'centang' }, tanpaFoto, 'Undangan tanpa foto (ornamen dan monogram menggantikan foto)'),
+        slotFoto('Foto sampul', () => isi.photos.cover, (v) => { isi.photos.cover = v || undefined; }, `Foto ${nama.join(' & ')}`),
+        slotFoto('Foto pasangan (di halaman dalam)', () => isi.photos.hero, (v) => { isi.photos.hero = v || undefined; }, `Foto ${nama.join(' & ')}`)),
+      sampulKhusus,
+      bagian('Kutipan atau ayat', kutipanPilih, el('label', {}, 'Teks', kutipanTeks), el('label', {}, 'Sumber', kutipanSumber))),
+      laci('Jadwal & tempat', () => [['jadwal', isi.schedule.some((x) => x.title)], ['susunan acara', isi.rundown.some((x) => x.title)], ['siaran langsung', isi.livestream.url]],
       bagian('Jadwal acara', daftarIsi(isi.schedule, [['title', 'Nama acara (Akad, Resepsi…)'], ['start', 'Mulai (WITA)', 'datetime-local'], ['end', 'Selesai (WITA)', 'datetime-local'], ['place', 'Tempat'], ['maps_query', 'Alamat untuk Google Maps'], ['notes', 'Petunjuk parkir/arah (opsional)', 'area'], ['groups', '', 'kelompok']], 'Belum ada jadwal.', '+ Tambah acara'), ringkasJadwal),
       bagian('Susunan acara', el('p', { className: 'catatan', textContent: 'Urutan kegiatan di hari H, tampil sebagai garis waktu di bawah jadwal. Kosongkan kalau tidak perlu.' }),
         daftarIsi(isi.rundown, [['time', 'Jam (misalnya 09.00)'], ['title', 'Kegiatan (Akad nikah, Panggih…)'], ['note', 'Keterangan singkat (opsional)'], ['groups', '', 'kelompok']], 'Belum ada susunan acara.', '+ Tambah kegiatan')),
-      bagian('Pertanyaan RSVP tambahan', el('p', { className: 'catatan', textContent: 'Ditanyakan hanya kepada tamu yang hadir, misalnya pilihan menu, alergi, atau ukuran kaos. Paling banyak 12 pertanyaan.' }),
-        daftarIsi(isi.rsvp_tanya, [['label', 'Pertanyaan'], ['tipe', 'Jenis jawaban', 'pilih', [['pilihan', 'Pilih salah satu'], ['angka', 'Angka'], ['teks', 'Isian bebas']]], ['pilihan', 'Pilihan jawaban, pisahkan dengan koma (untuk "Pilih salah satu")'], ['wajib', 'Wajib dijawab', 'centang']], 'Belum ada pertanyaan tambahan.', '+ Tambah pertanyaan')),
+      bagian('Siaran langsung',
+        kolomTeks('Link (YouTube atau Instagram Live)', () => isi.livestream.url, (v) => { isi.livestream.url = v; }, 'url'),
+        kolomTeks('Tulisan tombol', () => isi.livestream.label, (v) => { isi.livestream.label = v; }, 'text', 'Misalnya: Tonton akad secara langsung'),
+        kolomTeks('Catatan', () => isi.livestream.note, (v) => { isi.livestream.note = v; }))),
+      laci('Cerita, galeri & musik', () => [['cerita', isi.story.some((x) => x.title || x.text)], ['galeri', isi.gallery.length], ['musik', isi.musik.lagu.some((x) => x.src)]],
       bagian('Cerita cinta', isiTemplateCerita, ceritaWadah),
       bagian('Galeri', galeri, el('button', { type: 'button', className: 'tombol kecil', textContent: '+ Tambah foto', onclick: () => galeriPilih.click() }), galeriStatus, galeriPilih),
+      bagian('Musik', el('p', { className: 'catatan', textContent: 'Sampai 3 lagu. Lagu diputar bergantian, lalu kembali ke lagu pertama.' }), musikDaftar,
+        el('label', {}, 'Lagu pertama', laguPertama),
+        el('label', {}, 'Volume awal ', volumeTeks, volume),
+        el('label', { className: 'centang' }, otomatis, ' Putar otomatis setelah tamu membuka undangan'),
+        musikStatus, musikPilih)),
+      laci('Pesan untuk tamu', () => [['pertanyaan RSVP', isi.rsvp_tanya.some((x) => x.label)], ['dress code', isi.dress_code.text || isi.dress_code.colors.length], ['aturan', isi.rules.some((x) => x.t)], ['turut mengundang', isi.turut.some((x) => x.t)]],
+      bagian('Pertanyaan RSVP tambahan', el('p', { className: 'catatan', textContent: 'Ditanyakan hanya kepada tamu yang hadir, misalnya pilihan menu, alergi, atau ukuran kaos. Paling banyak 12 pertanyaan.' }),
+        daftarIsi(isi.rsvp_tanya, [['label', 'Pertanyaan'], ['tipe', 'Jenis jawaban', 'pilih', [['pilihan', 'Pilih salah satu'], ['angka', 'Angka'], ['teks', 'Isian bebas']]], ['pilihan', 'Pilihan jawaban, pisahkan dengan koma (untuk "Pilih salah satu")'], ['wajib', 'Wajib dijawab', 'centang']], 'Belum ada pertanyaan tambahan.', '+ Tambah pertanyaan')),
+      bagian('Dress code', kolomTeks('Keterangan', () => isi.dress_code.text, (v) => { isi.dress_code.text = v; }, 'area'), el('p', { className: 'label', textContent: 'Contoh warna (centang yang dipakai)' }), warnaDress),
+      bagian('Mohon diperhatikan', daftarIsi(isi.rules, [['t', 'Aturan']], 'Belum ada aturan.', '+ Tambah aturan')),
+      bagian('Turut mengundang', el('p', { className: 'catatan', textContent: 'Keluarga besar yang ikut mengundang, tampil di bagian penutup. Satu baris satu nama, maksimal 30.' }),
+        daftarIsi(isi.turut, [['t', 'Nama']], 'Belum ada nama.', '+ Tambah nama'))),
+      laci('Amplop & kado', () => [['rekening', isi.gift.some((x) => x.number)], ['alamat kado', isi.gift_address.address], ['QRIS', isi.qris]],
       bagian('Amplop digital & kado',
         el('label', {}, 'Tampilkan amplop', (() => { const s = el('select', {}, new Option('Ikuti jenis acara', ''), new Option('Tampilkan', 'ya'), new Option('Sembunyikan', 'tidak')); s.value = isi.amplop; s.onchange = () => { isi.amplop = s.value; }; return s; })(),
           el('span', { className: 'catatan', textContent: 'Bawaannya amplop tampil, kecuali acara perusahaan dan komunitas.' })),
@@ -317,28 +345,21 @@
         kolomTeks('Nama penerima', () => isi.gift_address.name, (v) => { isi.gift_address.name = v; }),
         kolomTeks('Telepon penerima', () => isi.gift_address.phone, (v) => { isi.gift_address.phone = v; }, 'tel'),
         kolomTeks('Alamat lengkap', () => isi.gift_address.address, (v) => { isi.gift_address.address = v; }, 'area'),
-        slotFoto('Gambar QRIS (opsional)', () => isi.qris, (v) => { isi.qris = v; }, 'Kode QRIS untuk tanda kasih')),
-      bagian('Dress code', kolomTeks('Keterangan', () => isi.dress_code.text, (v) => { isi.dress_code.text = v; }, 'area'), el('p', { className: 'label', textContent: 'Contoh warna (centang yang dipakai)' }), warnaDress),
-      bagian('Mohon diperhatikan', daftarIsi(isi.rules, [['t', 'Aturan']], 'Belum ada aturan.', '+ Tambah aturan')),
-      bagian('Turut mengundang', el('p', { className: 'catatan', textContent: 'Keluarga besar yang ikut mengundang, tampil di bagian penutup. Satu baris satu nama, maksimal 30.' }),
-        daftarIsi(isi.turut, [['t', 'Nama']], 'Belum ada nama.', '+ Tambah nama')),
-      bagian('Siaran langsung',
-        kolomTeks('Link (YouTube atau Instagram Live)', () => isi.livestream.url, (v) => { isi.livestream.url = v; }, 'url'),
-        kolomTeks('Tulisan tombol', () => isi.livestream.label, (v) => { isi.livestream.label = v; }, 'text', 'Misalnya: Tonton akad secara langsung'),
-        kolomTeks('Catatan', () => isi.livestream.note, (v) => { isi.livestream.note = v; })),
-      bagian('Musik', el('p', { className: 'catatan', textContent: 'Sampai 3 lagu. Lagu diputar bergantian, lalu kembali ke lagu pertama.' }), musikDaftar,
-        el('label', {}, 'Lagu pertama', laguPertama),
-        el('label', {}, 'Volume awal ', volumeTeks, volume),
-        el('label', { className: 'centang' }, otomatis, ' Putar otomatis setelah tamu membuka undangan'),
-        musikStatus, musikPilih),
-      simpanTombol, pesan);
-    form.addEventListener('input', segarRingkas); form.addEventListener('click', () => setTimeout(segarRingkas)); segarkan();
+        slotFoto('Gambar QRIS (opsional)', () => isi.qris, (v) => { isi.qris = v; }, 'Kode QRIS untuk tanda kasih'))),
+    ];
+    const form = el('form', { className: 'isi-form' }, ...laciSemua, el('div', { className: 'bilah-simpan' }, pesan, simpanTombol));
+    let tersimpan = JSON.stringify(isi);
+    segarLaci = () => { laciSemua.forEach((d) => d.segar()); const berubah = JSON.stringify(isi) !== tersimpan; form.classList.toggle('berubah', berubah); if (berubah) pesan.textContent = 'Ada ubahan yang belum disimpan.'; };
+    form.addEventListener('input', segarHasil); form.addEventListener('change', segarHasil); form.addEventListener('click', () => setTimeout(segarHasil));
+    // Isian salah di laci tertutup tidak bisa difokus browser: buka dulu lacinya.
+    form.addEventListener('invalid', (e) => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
+    segarkan();
     form.onsubmit = async (e) => {
       e.preventDefault();
       // "certain groups" with nothing ticked would otherwise be saved as "everyone"
       const kosong = [...isi.schedule, ...isi.rundown].find((x) => Array.isArray(x.groups) && !x.groups.length && (x.title || x.start));
       if (kosong) { pesan.textContent = `Belum tersimpan: centang dulu kelompok yang boleh melihat "${kosong.title || 'acara ini'}", atau pilih "Semua tamu".`; return; }
-      simpanTombol.disabled = true; pesan.textContent = 'Menyimpan…';
+      const dikirim = JSON.stringify(isi); simpanTombol.disabled = true; pesan.textContent = 'Menyimpan…';
       try {
         const bersih = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
         const live = bersih(isi.livestream), alamat = bersih(isi.gift_address), dress = bersih(isi.dress_code);
@@ -364,7 +385,7 @@
           musik: musikBersih(isi.musik),
           music: undefined,
         });
-        pesan.textContent = 'Tersimpan. Buka undangan untuk melihat hasilnya.';
+        tersimpan = dikirim; segarLaci(); if (!form.classList.contains('berubah')) pesan.textContent = 'Tersimpan. Buka undangan untuk melihat hasilnya.';
       } catch (err) { pesan.textContent = `Gagal menyimpan: ${err.message}`; } finally { simpanTombol.disabled = false; }
     };
     $('#isi-undangan').replaceChildren(el('div', { className: 'baris-judul' }, el('h2', { textContent: 'Isi undangan' }),
