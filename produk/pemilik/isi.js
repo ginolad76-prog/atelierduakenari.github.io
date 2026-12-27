@@ -185,7 +185,7 @@
       } catch (err) { status.textContent = err.message; tombol.disabled = false; }
     };
     return bagian('Penyimpanan',
-      el('p', { className: 'catatan', textContent: 'Foto dan musik acara ini masih di penyimpanan lama (Supabase, gratis 1 GB). Pindahkan ke R2 (gratis 10 GB). File lama tidak dihapus.' }),
+      window.DK_JELAS('Foto dan musik masih di penyimpanan lama', 'Pindahkan dari Supabase (gratis 1 GB) ke R2 (gratis 10 GB). File lama tidak dihapus.'),
       tombol, status);
   }
 
@@ -219,7 +219,7 @@
     // Sampul khusus klien (skill 4A): satu gambar utuh dari Canva, hanya untuk tema yang mendukungnya.
     const tema = a.style || c.theme?.style || '';
     const sampulKhusus = ['jawa', 'bugis', 'komik'].includes(tema) ? bagian('Sampul khusus pasangan',
-      el('p', { className: 'catatan', textContent: 'Desain sampul dari Canva yang dibuat khusus untuk pasangan ini. Ekspor sebagai satu gambar utuh (PNG atau JPG, tegak 9:16). Kosongkan untuk memakai lukisan bawaan tema.' }),
+      window.DK_JELAS('Satu gambar tegak 9:16, PNG atau JPG', 'Desain sampul dari Canva khusus untuk pasangan ini, diekspor sebagai satu gambar utuh. Kosongkan untuk memakai lukisan bawaan tema.'),
       slotFoto('Gambar sampul', () => (isi.gambar_tema.sampul ? { src: isi.gambar_tema.sampul } : null), (v) => { isi.gambar_tema.sampul = v?.src || undefined; }, `Sampul ${nama.join(' & ')}`),
       el('label', { className: 'centang' }, el('input', { type: 'checkbox', checked: isi.gambar_tema.sampul_ada_nama === true, onchange: (e) => { isi.gambar_tema.sampul_ada_nama = e.target.checked || undefined; } }), 'Nama pasangan sudah tertulis di gambar (nama tidak ditulis ulang di atasnya)')) : '';
     const tanpaFoto = el('input', { type: 'checkbox', checked: isi.tanpa_foto, onchange: (e) => { isi.tanpa_foto = e.target.checked; } });
@@ -282,7 +282,7 @@
         kolomTeks('Penyanyi', () => g.penyanyi, (v) => { g.penyanyi = v; }),
         kolomTeks('Mulai dari detik ke-', () => g.mulai, (v) => { g.mulai = v; }, 'number', 'Kosongkan untuk mulai dari awal'),
         el('div', { className: 'tombol-baris' }, el('button', { type: 'button', className: 'tombol kecil bahaya', textContent: 'Hapus lagu', onclick: () => { L.splice(i, 1); gambarMusik(); } })))));
-      if (!L.length) musikDaftar.append(el('p', { className: 'catatan', textContent: 'Belum ada lagu. Tanpa lagu, undangan memakai musik bawaan gaya (kalau ada).' }));
+      if (!L.length) musikDaftar.append(el('p', { className: 'catatan', textContent: 'Belum ada lagu, jadi memakai musik bawaan tema.' }));
       if (L.length < 3) musikDaftar.append(el('button', { type: 'button', className: 'tombol kecil', textContent: '+ Tambah lagu', onclick: () => { L.push({ src: '', judul: '', penyanyi: '', mulai: '' }); gambarMusik(); } }));
       if (isi.musik.pertama >= L.length) isi.musik.pertama = 0;
       laguPertama.replaceChildren(...L.map((g, i) => new Option(g.judul || `Lagu ${i + 1}`, i)));
@@ -315,7 +315,7 @@
       bagian('Kutipan atau ayat', kutipanPilih, el('label', {}, 'Teks', kutipanTeks), el('label', {}, 'Sumber', kutipanSumber))),
       laci('Jadwal & tempat', () => [['jadwal', isi.schedule.some((x) => x.title)], ['susunan acara', isi.rundown.some((x) => x.title)], ['siaran langsung', isi.livestream.url]],
       bagian('Jadwal acara', daftarIsi(isi.schedule, [['title', 'Nama acara (Akad, Resepsi…)'], ['start', 'Mulai (WITA)', 'datetime-local'], ['end', 'Selesai (WITA)', 'datetime-local'], ['place', 'Tempat'], ['maps_query', 'Alamat untuk Google Maps'], ['notes', 'Petunjuk parkir/arah (opsional)', 'area'], ['groups', '', 'kelompok']], 'Belum ada jadwal.', '+ Tambah acara'), ringkasJadwal),
-      bagian('Susunan acara', el('p', { className: 'catatan', textContent: 'Urutan kegiatan di hari H, tampil sebagai garis waktu di bawah jadwal. Kosongkan kalau tidak perlu.' }),
+      bagian('Susunan acara', el('p', { className: 'catatan', textContent: 'Urutan kegiatan di hari H. Boleh kosong.' }),
         daftarIsi(isi.rundown, [['time', 'Jam (misalnya 09.00)'], ['title', 'Kegiatan (Akad nikah, Panggih…)'], ['note', 'Keterangan singkat (opsional)'], ['groups', '', 'kelompok']], 'Belum ada susunan acara.', '+ Tambah kegiatan')),
       bagian('Siaran langsung',
         kolomTeks('Link (YouTube atau Instagram Live)', () => isi.livestream.url, (v) => { isi.livestream.url = v; }, 'url'),
@@ -324,22 +324,22 @@
       laci('Cerita, galeri & musik', () => [['cerita', isi.story.some((x) => x.title || x.text)], ['galeri', isi.gallery.length], ['musik', isi.musik.lagu.some((x) => x.src)]],
       bagian('Cerita cinta', isiTemplateCerita, ceritaWadah),
       bagian('Galeri', galeri, el('button', { type: 'button', className: 'tombol kecil', textContent: '+ Tambah foto', onclick: () => galeriPilih.click() }), galeriStatus, galeriPilih),
-      bagian('Musik', el('p', { className: 'catatan', textContent: 'Sampai 3 lagu. Lagu diputar bergantian, lalu kembali ke lagu pertama.' }), musikDaftar,
+      bagian('Musik', el('p', { className: 'catatan', textContent: 'Paling banyak 3 lagu, diputar bergantian.' }), musikDaftar,
         el('label', {}, 'Lagu pertama', laguPertama),
         el('label', {}, 'Volume awal ', volumeTeks, volume),
         el('label', { className: 'centang' }, otomatis, ' Putar otomatis setelah tamu membuka undangan'),
         musikStatus, musikPilih)),
       laci('Pesan untuk tamu', () => [['pertanyaan RSVP', isi.rsvp_tanya.some((x) => x.label)], ['dress code', isi.dress_code.text || isi.dress_code.colors.length], ['aturan', isi.rules.some((x) => x.t)], ['turut mengundang', isi.turut.some((x) => x.t)]],
-      bagian('Pertanyaan RSVP tambahan', el('p', { className: 'catatan', textContent: 'Ditanyakan hanya kepada tamu yang hadir, misalnya pilihan menu, alergi, atau ukuran kaos. Paling banyak 12 pertanyaan.' }),
+      bagian('Pertanyaan RSVP tambahan', el('p', { className: 'catatan', textContent: 'Untuk tamu yang hadir, misalnya alergi atau menu. Paling banyak 12.' }),
         daftarIsi(isi.rsvp_tanya, [['label', 'Pertanyaan'], ['tipe', 'Jenis jawaban', 'pilih', [['pilihan', 'Pilih salah satu'], ['angka', 'Angka'], ['teks', 'Isian bebas']]], ['pilihan', 'Pilihan jawaban, pisahkan dengan koma (untuk "Pilih salah satu")'], ['wajib', 'Wajib dijawab', 'centang']], 'Belum ada pertanyaan tambahan.', '+ Tambah pertanyaan')),
       bagian('Dress code', kolomTeks('Keterangan', () => isi.dress_code.text, (v) => { isi.dress_code.text = v; }, 'area'), el('p', { className: 'label', textContent: 'Contoh warna (centang yang dipakai)' }), warnaDress),
       bagian('Mohon diperhatikan', daftarIsi(isi.rules, [['t', 'Aturan']], 'Belum ada aturan.', '+ Tambah aturan')),
-      bagian('Turut mengundang', el('p', { className: 'catatan', textContent: 'Keluarga besar yang ikut mengundang, tampil di bagian penutup. Satu baris satu nama, maksimal 30.' }),
+      bagian('Turut mengundang', el('p', { className: 'catatan', textContent: 'Satu baris satu nama, paling banyak 30.' }),
         daftarIsi(isi.turut, [['t', 'Nama']], 'Belum ada nama.', '+ Tambah nama'))),
       laci('Amplop & kado', () => [['rekening', isi.gift.some((x) => x.number)], ['alamat kado', isi.gift_address.address], ['QRIS', isi.qris]],
       bagian('Amplop digital & kado',
         el('label', {}, 'Tampilkan amplop', (() => { const s = el('select', {}, new Option('Ikuti jenis acara', ''), new Option('Tampilkan', 'ya'), new Option('Sembunyikan', 'tidak')); s.value = isi.amplop; s.onchange = () => { isi.amplop = s.value; }; return s; })(),
-          el('span', { className: 'catatan', textContent: 'Bawaannya amplop tampil, kecuali acara perusahaan dan komunitas.' })),
+          el('span', { className: 'catatan', textContent: 'Acara kantor dan komunitas: mati dari awal.' })),
         daftarIsi(isi.gift, [['bank', 'Bank / e-wallet'], ['holder', 'Atas nama'], ['number', 'Nomor rekening']], 'Belum ada rekening. Bagian amplop tidak tampil.', '+ Tambah rekening'),
         el('p', { className: 'label', textContent: 'Alamat kirim kado (opsional)' }),
         kolomTeks('Nama penerima', () => isi.gift_address.name, (v) => { isi.gift_address.name = v; }),

@@ -466,3 +466,16 @@ fieldset + fieldset, fieldset + .tombol { margin-top: 1rem; }
 /* Safari iPhone memberi kotak tanggal lebar sendiri sehingga keluar dari kartu */
 input:is([type=date], [type=time], [type=datetime-local]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
 input::-webkit-date-and-time-value { text-align: left; }
+
+/* Satu baris bertanda "?" yang membuka penjelasan lengkap */
+.jelas { margin: .35rem 0; color: var(--pudar); font-size: .9rem; }
+.jelas > summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; list-style: none; border-radius: 8px; }
+.jelas > summary::-webkit-details-marker { display: none; }
+.jelas > summary::after { content: '?'; flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1.5px solid currentColor; border-radius: 50%; color: var(--marun); font-weight: 600; font-size: .9rem; line-height: 1; }
+.jelas[open] > summary::after { content: '\00d7'; background: var(--marun); color: #fff; border-color: var(--marun); }
+.jelas > summary:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.jelas > p { margin: 0 0 .75rem; max-width: 60ch; }
+
+/* Pilihan tambahan baru tampil setelah layanannya dipakai */
+.satu-layanan:has(select > option[value=""]:checked) > label:not(:first-child) { display: none; }
+.daftar + .tombol, .daftar + .tombol-baris { margin-top: .75rem; }

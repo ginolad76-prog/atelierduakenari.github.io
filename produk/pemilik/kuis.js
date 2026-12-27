@@ -30,7 +30,7 @@
   async function muat(acara) {
     a = acara; kodeBaru = '';
     const wadah = $('#kuis-acara');
-    if (!aktif()) { wadah.replaceChildren(el('section', { className: 'kartu' }, el('h2', { textContent: 'Kuis Pengantin' }), el('p', { className: 'catatan', textContent: 'Kuis belum termasuk paket acara ini. Buka tab "Atur acara", pilih "Kuis Pengantin Live" di bagian layanan, lalu simpan.' }))); return; }
+    if (!aktif()) { wadah.replaceChildren(el('section', { className: 'kartu' }, el('h2', { textContent: 'Kuis Pengantin' }), el('p', { className: 'catatan', textContent: 'Kuis belum masuk paket acara ini.' }), el('a', { className: 'tombol', href: `#acara/${acara.slug}/atur`, textContent: 'Nyalakan di Atur acara' }))); return; }
     wadah.replaceChildren(el('p', { className: 'catatan', textContent: 'Memuat kuis…' }));
     try {
       [soal, [sesi = null], st] = await Promise.all([
@@ -85,7 +85,7 @@
       el('p', { className: 'catatan' }, 'Layar TV: ', el('a', { href: link(`tv/?e=${a.slug}`), target: '_blank', textContent: 'buka' }),
         ' · HP kru: ', el('a', { href: link(`kru/?e=${a.slug}`), target: '_blank', textContent: 'buka' }),
         ' · HP tamu: ', el('a', { href: link(`?e=${a.slug}`), target: '_blank', textContent: 'buka' })),
-      el('p', { className: 'catatan', textContent: 'Uji 10 menit sebelum acara dengan 2 HP, lalu tekan "Mulai ulang dari awal" di HP kru supaya skor uji terhapus.' }));
+      window.DK_JELAS('Uji dengan 2 HP sebelum acara', 'Sekitar 10 menit sebelum acara. Sesudahnya tekan "Mulai ulang dari awal" di HP kru supaya skor uji terhapus.'));
   }
 
   // ---------- soal ----------
@@ -134,7 +134,7 @@
       simpan.disabled = false;
     };
     const k = el('section', { className: 'kartu' }, el('h2', { textContent: 'Soal kuis' }),
-      el('p', { className: 'catatan', textContent: 'Isi 5–10 soal tentang pengantin. Tiap soal 2–4 pilihan; soal dibaca tamu di TV, jadi tulis singkat.' }),
+      el('p', { className: 'catatan', textContent: 'Isi 5–10 soal singkat, tiap soal 2–4 pilihan.' }),
       daftar, el('div', { className: 'tombol-baris' }, tambah, isiContoh), galat, simpan);
     gambarSoal();
     return k;

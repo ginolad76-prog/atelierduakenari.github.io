@@ -133,6 +133,21 @@ with sync_playwright() as p:
     cek(f'320: nama acara di kepala halaman cukup sekali ({n})', n == 1)
     cek('320: petunjuk posisi tetap menyebut tab', 'Pantau' in pg.locator('.remah >> visible=true').inner_text())
     pg.close()
+    # ---- ringkas teks (pemilik 28 Des): yang kosong satu baris, penjelasan di tombol "?", pilihan tambahan ikut layanannya ----
+    EVS[0]['config']['names'] = ['Rina', 'Budi']
+    pg = buka(b, 393, 852, '#acara/rina-budi/pantau')
+    n = pg.locator('#pantau p >> visible=true').filter(has_text='Belum ada').count(); cek(f'Pantau: tidak ada deretan "Belum ada" ({n})', n == 0)
+    cek('Pantau: satu baris pengganti bagian kosong', terlihat(pg, '#pantau-belum'))
+    pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/tema'); pg.wait_for_timeout(1200)
+    j = pg.locator('#tema-acara .jelas'); ada = j.count() > 0
+    cek('Penjelasan tertutup sampai "?" diketuk', ada and not j.locator('p').first.is_visible())
+    if ada: j.locator('summary').first.click()
+    cek('Ketuk "?": penjelasan lengkap terbuka', ada and j.locator('p').first.is_visible())
+    pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/atur'); pg.wait_for_timeout(1200)
+    s = pg.locator('[name="paket:telepon-pesan-suara"]'); x = pg.locator('[name="tambahan:telepon-pesan-suara"]').first
+    s.select_option(''); cek('Atur acara: pilihan tambahan sembunyi bila layanan tidak dipakai', not x.is_visible())
+    s.select_option(index=1); cek('Atur acara: pilihan tambahan tampil setelah layanan dipilih', x.is_visible())
+    cek(f'ringkas: tanpa error JS {pg.err[:1]}', not pg.err); pg.close()
     # ---- layar lebar (pelajaran iPadBooth 26 Des): empat daftar beranda dua kolom, semuanya di layar pertama; tablet tegak & HP tetap satu kolom ----
     KOLOM = "()=>['minggu-ini','tagihan-beranda','agenda','tindakan'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[Math.round(r.left),Math.round(r.top+scrollY)]})"
     for w, h, n in ((390, 844, 1), (820, 1180, 1), (1180, 820, 2), (1440, 900, 2)):

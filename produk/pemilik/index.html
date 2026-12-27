@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=29"><link rel="stylesheet" href="../bersama/gagal.css"><link rel="stylesheet" href="../bersama/pintu.css?v=1"><script src="../bersama/gagal.js?v=3"></script>
+<link rel="stylesheet" href="app.css?v=30"><link rel="stylesheet" href="../bersama/gagal.css"><link rel="stylesheet" href="../bersama/pintu.css?v=1"><script src="../bersama/gagal.js?v=3"></script>
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -38,7 +38,7 @@
 
   <section id="v-masuk" class="kartu sempit dk-pintu" hidden>
     <h1>Dasbor pemilik</h1>
-    <p id="masuk-ket">Masuk dengan email dan password akun pemilik. Akun baru dibuat oleh admin, tidak bisa mendaftar sendiri di sini.</p>
+    <p id="masuk-ket">Masuk dengan email dan password.</p>
     <div id="google" class="google" hidden>
       <button id="google-masuk" type="button" class="tombol"><span>Lanjutkan dengan Google</span></button>
       <p id="google-ket" class="catatan">Untuk pemilik, di HP atau laptop sendiri.</p>
@@ -74,7 +74,7 @@
         <button id="kode-keluar" type="button" class="tombol">Keluar</button>
       </div>
     </form>
-    <p class="catatan">Kode terus ditolak? Nyalakan jam otomatis di HP. HP authenticator hilang? Ikuti Panduan Darurat Kenari bagian D.</p>
+    <details class="jelas"><summary>Kode ditolak atau HP hilang</summary><p>Kode terus ditolak: nyalakan jam otomatis di HP. HP authenticator hilang: ikuti Panduan Darurat Kenari bagian D.</p></details>
   </section>
 
   <section id="v-izin" class="kartu sempit" hidden aria-labelledby="h-izin">
@@ -91,7 +91,7 @@
       <button id="izin-muat" type="button" class="tombol">Muat ulang</button>
       <button id="izin-keluar" type="button" class="tombol">Keluar</button>
     </div>
-    <p class="catatan">Kode ini menjadikan akun di atas satu-satunya pemilik, dan semua acara pindah ke akun ini.</p>
+    <p class="catatan">Akun ini jadi satu-satunya pemilik, dan semua acara pindah ke sini.</p>
   </section>
 
   <section id="v-beranda" hidden aria-labelledby="h-beranda">
@@ -118,7 +118,7 @@
     <div data-hanya="pemilik">
     <h2 data-hanya="pemilik">Agenda persiapan 7 hari</h2>
     <ul data-hanya="pemilik" id="agenda" class="agenda"></ul>
-    <p data-hanya="pemilik" id="agenda-kosong" class="catatan" hidden>Tidak ada item persiapan dalam 7 hari. Checklist dibuat di tab Kru tiap acara.</p>
+    <p data-hanya="pemilik" id="agenda-kosong" class="catatan" hidden>Tidak ada persiapan 7 hari ini.</p>
     <p data-hanya="pemilik" id="agenda-lebih" class="catatan" hidden></p>
     </div>
     <div data-hanya="pemilik">
@@ -158,17 +158,17 @@
       <button type="button" class="chip" data-status="archived" aria-pressed="false">Arsip</button>
     </div>
     <div id="acara" class="grid"></div>
-    <p id="kosong" class="catatan" hidden>Belum ada acara klien yang cocok. Tekan "Acara baru" untuk mulai.</p>
+    <p id="kosong" class="catatan" hidden>Belum ada acara yang cocok.</p>
     <div id="grup-contoh" hidden>
       <h2 class="sub-judul">Acara contoh</h2>
-      <p class="catatan">Hasil tes di link contoh (booth, digicam, suara, buku tamu) masuk ke sini.</p>
+      <p class="catatan">Hasil tes di link contoh masuk ke sini.</p>
       <div id="contoh-acara" class="grid"></div>
     </div>
   </section>
 
   <section id="v-produk" hidden aria-labelledby="h-produk">
     <h1 id="h-produk">Produk</h1>
-    <p class="catatan">Semua layanan dan alat kerja Dua Kenari. Pengaturan dibuka di sini; layar kru dan pengantin butuh kode acara, jadi bukanya dari <a href="#acara">Acara</a> → Kode &amp; link.</p>
+    <p class="catatan">Layar kru dan pengantin dibuka dari <a href="#acara">Acara</a> → Kode &amp; link.</p>
     <h2>Layanan acara</h2>
     <ul id="produk-layanan" class="produk-daftar"></ul>
     <h2>Alat kerja</h2>
@@ -176,7 +176,7 @@
   </section>
   <section id="v-uji" hidden aria-labelledby="h-uji">
     <h1 id="h-uji">Uji coba</h1>
-    <p>Satu ketukan membuat acara uji lengkap dengan semua layanan menyala, kode perangkat, dan semua link. Semua hasil tes langsung terlihat di Pantau.</p>
+    <details class="jelas"><summary>Satu ketukan, satu acara uji lengkap</summary><p>Semua layanan menyala, dengan kode perangkat dan semua link. Hasil tes langsung terlihat di Pantau.</p></details>
     <button id="buat-uji" type="button" class="tombol utama">Mulai uji coba baru</button>
     <p id="uji-status" class="catatan" role="status"></p>
     <div id="uji-daftar"></div>
@@ -189,7 +189,7 @@
     <div class="kartu">
       <p>Masuk sebagai <b id="akun-email">pemilik</b>.</p>
       <label data-hanya="pemilik">Lihat dasbor sebagai <select id="lihat-sebagai"><option value="pemilik">Pemilik (semua menu)</option><option value="manajer">Manajer</option><option value="admin">Admin</option></select></label>
-      <p class="catatan">Pasang dasbor di layar utama HP: buka menu browser, lalu pilih "Tambahkan ke Layar Utama".</p>
+      <details class="jelas"><summary>Pasang di layar utama HP</summary><p>Buka menu browser, lalu pilih "Tambahkan ke Layar Utama".</p></details>
       <div class="tombol-baris">
         <button id="keluar" type="button" class="tombol">Keluar</button>
         <button id="keluar-semua" type="button" class="tombol">Keluar dari semua perangkat</button>
@@ -206,7 +206,7 @@
     </section>
     <div class="kartu" data-hanya="pemilik">
       <h2>Staf</h2>
-      <p class="catatan">Manajer melihat semua acara. Admin hanya melihat acara yang kamu centang. Laporan uang hanya untukmu, kecuali kamu menyalakan "Boleh lihat uang" untuk manajer.</p>
+      <details class="jelas"><summary>Siapa bisa melihat apa</summary><p>Manajer melihat semua acara. Admin hanya melihat acara yang kamu centang. Laporan uang hanya untukmu, kecuali kamu menyalakan "Boleh lihat uang" untuk manajer.</p></details>
       <ul id="akun-staf" class="staf-daftar"></ul>
       <form id="staf-tambah" class="staf-tambah">
         <label>Email akun staf <input id="staf-email" type="email" autocomplete="off" required></label>
@@ -214,7 +214,7 @@
         <label>Peran <select id="staf-peran"><option value="admin">Admin (acara tertentu)</option><option value="manajer">Manajer (semua acara)</option></select></label>
         <p id="staf-pesan" class="pesan" role="alert"></p>
         <button type="submit" class="tombol utama">Tambah staf</button>
-        <p class="catatan">Akun staf harus sudah dibuat dulu (Supabase → Authentication → Add user), baru ditambahkan di sini.</p>
+        <details class="jelas"><summary>Akunnya harus sudah dibuat dulu</summary><p>Buat di Supabase → Authentication → Add user, baru tambahkan di sini.</p></details>
       </form>
     </div>
   </section>
@@ -242,7 +242,7 @@
       </div>
       <div id="pantau-angka" class="ringkas"></div>
       <h2>Foto &amp; video</h2>
-      <div class="chip-baris" role="group" aria-label="Saring foto">
+      <div id="foto-saring" class="chip-baris" role="group" aria-label="Saring foto">
         <button type="button" class="chip" data-asal="" aria-pressed="true">Semua</button>
         <button type="button" class="chip" data-asal="Booth" aria-pressed="false">Booth</button>
         <button type="button" class="chip" data-asal="Digicam" aria-pressed="false">Digicam</button>
@@ -268,12 +268,12 @@
       <ul id="tamu" class="daftar"></ul>
       <div id="konfirmasi-blok" hidden>
         <h2>Konfirmasi kirim hadiah</h2>
-        <p id="konfirmasi-kosong" class="catatan" hidden>Belum ada tamu yang mengonfirmasi kiriman hadiah dari undangan.</p>
+        <p id="konfirmasi-kosong" class="catatan" hidden>Belum ada konfirmasi.</p>
         <ul id="konfirmasi" class="daftar"></ul>
       </div>
       <div id="hadiah-blok" hidden>
         <h2>Hadiah</h2>
-        <p id="hadiah-kosong" class="catatan" hidden>Belum ada hadiah yang dicatat di meja penerima tamu.</p>
+        <p id="hadiah-kosong" class="catatan" hidden>Belum ada hadiah.</p>
         <ul id="hadiah" class="daftar"></ul>
       </div>
       <h2>RSVP</h2>
@@ -282,6 +282,7 @@
       <h2>Ucapan</h2>
       <p id="ucapan-kosong" class="catatan" hidden>Belum ada ucapan.</p>
       <ul id="ucapan" class="daftar"></ul>
+      <p id="pantau-belum" class="catatan" hidden></p>
     </section>
 
     <section id="tamu-undangan" role="tabpanel" aria-labelledby="t-tamu" hidden></section>
@@ -314,13 +315,13 @@
           <label>Kota <input name="kota" value="Samarinda" maxlength="40"></label>
         </div>
         <label>Alamat link <input name="slug" required pattern="[a-z0-9-]{3,60}" title="huruf kecil, angka, tanda hubung"></label>
-        <p class="catatan">Contoh: sekar-wisnu. Dipakai di semua link acara, jadi tidak bisa diganti setelah disimpan.</p>
+        <p class="catatan">Contoh: sekar-wisnu. Tidak bisa diganti setelah disimpan.</p>
       </fieldset>
 
       <fieldset>
         <legend>Tema (satu untuk semua layanan)</legend>
         <label>Gaya <select name="gaya" id="gaya"></select></label>
-        <fieldset id="palet" class="palet" hidden><legend>Warna undangan</legend><div id="palet-isi"></div><p class="catatan">Semua pilihan sudah dicocokkan dengan lukisan temanya. Yang berubah: tulisan, tombol, dan ruang gelap.</p></fieldset>
+        <fieldset id="palet" class="palet" hidden><legend>Warna undangan</legend><div id="palet-isi"></div><p class="catatan">Mengubah warna tulisan, tombol, dan ruang gelap.</p></fieldset>
         <div class="warna" id="warna-bebas">
           <label>Latar <input type="color" name="bg"></label>
           <label>Teks <input type="color" name="fg"></label>
@@ -363,7 +364,7 @@
 
     <section id="alat" class="kartu" role="tabpanel" aria-labelledby="t-alat" hidden>
       <h2>Kode &amp; link acara</h2>
-      <p class="catatan">Kode hanya tampil sekali. Simpan atau langsung kirim ke kru dan pengantin.</p>
+      <p class="catatan">Kode hanya tampil sekali. Langsung simpan atau kirim.</p>
       <div class="tombol-baris">
         <button type="button" data-buat="device_new" class="tombol">Kode perangkat (tablet/QR meja)</button>
         <button type="button" data-buat="digicam_new_key" class="tombol">Kode moderasi Digicam</button>
@@ -379,7 +380,7 @@
   </section>
 </main>
 
-<footer class="kaki"><p>Dasbor pemilik Atelier Dua Kenari · data acara hanya terlihat oleh pemilik dan staf yang diberi akses</p></footer>
+<footer class="kaki"><p>Atelier Dua Kenari · hanya untuk pemilik dan staf</p></footer>
 
 <dialog id="layar" class="layar" aria-label="Foto layar penuh" data-pegas="foto">
   <div class="layar-isi" id="layar-isi"></div>
@@ -399,17 +400,17 @@
 <script src="../bersama/qr-hias.js?v=1"></script>
 <script src="../bersama/produk.js?v=1"></script>
 <script src="google.js?v=1"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
-<script src="isi.js?v=8"></script>
-<script src="tamu.js?v=9"></script>
-<script src="kru.js?v=3"></script>
-<script src="uang.js?v=7"></script>
-<script src="calon.js?v=4"></script>
-<script src="kuis.js?v=1"></script>
+<script src="isi.js?v=9"></script>
+<script src="tamu.js?v=10"></script>
+<script src="kru.js?v=4"></script>
+<script src="uang.js?v=8"></script>
+<script src="calon.js?v=5"></script>
+<script src="kuis.js?v=2"></script>
 <script src="../bersama/tema.js"></script>
-<script src="tema-acara.js?v=1"></script>
-<script src="agenda.js?v=5"></script>
-<script src="staf.js?v=2"></script>
+<script src="tema-acara.js?v=2"></script>
+<script src="agenda.js?v=6"></script>
+<script src="staf.js?v=3"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@
   function gambarStaf() {
     const klien = D().daftarAcara().filter((a) => D().jenis(a) === 'klien' && a.status !== 'archived');
     const ul = $('#akun-staf');
-    if (!staf.length) { ul.replaceChildren(el('li', { className: 'catatan', textContent: 'Belum ada staf. Semua acara hanya bisa dibuka olehmu.' })); return; }
+    if (!staf.length) { ul.replaceChildren(el('li', { className: 'catatan', textContent: 'Belum ada staf.' })); return; }
     ul.replaceChildren(...staf.map((s) => {
       const li = el('li', { className: `staf${s.dicabut ? ' dicabut' : ''}` }); li.dataset.staf = s.user_id;
       li.append(el('p', { className: 'staf-nama' }, el('b', { textContent: s.nama || s.email }), el('span', { className: 'meta', textContent: ` ${PERAN[s.peran] || s.peran}${s.nama ? ` · ${s.email}` : ''}` })));
@@ -91,7 +91,7 @@
     kotak.replaceChildren(el('p', { className: 'catatan', textContent: 'Memuat riwayat…' }));
     let isi;
     try { isi = await rpc('riwayat_daftar', { p_event: a.id }); } catch (e) { kotak.replaceChildren(el('p', { className: 'catatan', role: 'alert', textContent: `Riwayat belum bisa dimuat: ${e.message}` })); return; }
-    const kepala = el('p', { className: 'catatan', textContent: 'Semua ubahan isi acara dan daftar tamu, oleh siapa pun. Kembalikan = pakai isi sebelumnya; ikut tercatat, jadi bisa dibatalkan lagi.' });
+    const kepala = window.DK_JELAS('Kembalikan = pakai isi sebelumnya', 'Semua ubahan isi acara dan daftar tamu tercatat di sini, oleh siapa pun. Mengembalikan juga tercatat, jadi bisa dibatalkan lagi.');
     if (!isi.length) { kotak.replaceChildren(kepala, el('p', { className: 'catatan', textContent: 'Belum ada ubahan.' })); return; }
     kotak.replaceChildren(kepala, el('ol', { className: 'riwayat' }, isi.map((r) => {
       const li = el('li'); li.dataset.riwayat = r.id;

@@ -376,7 +376,7 @@
     const isi = $('#isi');
     const t = await token();
     if (!t || (KENARI && klaim(t).aal !== 'aal2' && !(klaim(t).amr || []).some((a) => a.method === 'oauth'))) return ganti(isi, kosong('Masuk dulu', KENARI ? 'Masuk di Dasbor Pemilik, lalu buka lagi halaman ini.' : (C.teksMasukPemilik || 'Masuk di Kasir sebagai pemilik (dengan kode 2 langkah), lalu buka lagi halaman ini.'), el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, KENARI ? 'Buka Dasbor Pemilik' : (C.tombolMasukPemilik || 'Buka Kasir'))));
-    if (!KENARI && klaim(t).aal !== 'aal2') return ganti(isi, kosong('Perlu kode 2 langkah', C.teksMasukPemilik || 'Buka Kasir, masuk ke menu Pemilik dan masukkan kode 2 langkah. Setelah itu buka lagi halaman ini.', el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, C.tombolMasukPemilik || 'Buka Kasir')));
+    if (!KENARI && klaim(t).aal !== 'aal2') return ganti(isi, kosong('Perlu kode 2 langkah', C.teksMasukPemilik || 'Buka Kasir → Pemilik, masukkan kode 2 langkah, lalu kembali ke sini.', el('a', { class: 'tombol utama', href: C.masukPemilik || C.masuk }, C.tombolMasukPemilik || 'Buka Kasir')));
     addEventListener('hashchange', gambarPemilik);
     gambarPemilik();
   }
@@ -488,7 +488,7 @@
       el('div', { class: 'kepala-cek' }, el('a', { class: 'kembali', href: '#atur', 'aria-label': 'Kembali ke daftar tas' }, ikon('kiri')), el('h1', {}, t.nama)),
       el('form', { class: 'kartu', on: { submit: async (e) => { e.preventDefault(); await simpan(e.submitter, () => rest(`cb_tas?id=eq.${t.id}`, 'PATCH', { nama: f.nama.value.trim(), tempat: f.tempat.value.trim() })); } } },
         el('label', {}, 'Nama', f.nama), el('label', {}, 'Disimpan di mana', f.tempat), el('button', { class: 'tombol' }, 'Simpan nama')),
-      el('section', { class: 'kartu' }, el('h2', {}, 'Foto patokan'), el('p', { class: 'samar' }, 'Foto isi tas saat lengkap dan tersusun rapi. Foto cek karyawan akan ditaruh di sampingnya.'),
+      el('section', { class: 'kartu' }, el('h2', {}, 'Foto patokan'), el('p', { class: 'samar' }, 'Foto isi tas saat lengkap dan rapi.'),
         t.foto_patokan && u(t.foto_patokan) ? el('button', { type: 'button', class: 'foto-btn besar', on: { click: () => perbesar(u(t.foto_patokan), 'Foto patokan') } }, el('img', { src: u(t.foto_patokan), alt: `Foto patokan ${t.nama}` })) : el('div', { class: 'foto-kosong' }, 'Belum ada foto patokan'),
         el('div', { class: 'baris-tombol' }, el('button', { type: 'button', class: 'tombol utama', on: { click: (e) => ambilPatokan(true, e.currentTarget) } }, ikon('kamera'), 'Ambil foto'), el('button', { type: 'button', class: 'tombol', on: { click: (e) => ambilPatokan(false, e.currentTarget) } }, 'Pilih dari galeri'))),
       el('section', { class: 'kartu' }, el('h2', {}, `Barang di ${t.nama}`),
@@ -523,7 +523,7 @@
     const hasil = el('div', { 'aria-live': 'polite' });
     const link = new URL('./', location.href).href;
     ganti($('#isi'), el('h1', {}, 'Kode kru'),
-      el('p', { class: 'samar' }, 'Satu kode untuk satu orang. Kode hanya tampil sekali. Kalau kru keluar, tekan Cabut.'),
+      el('p', { class: 'samar' }, 'Satu kode satu orang, tampil sekali. Kru keluar? Tekan Cabut.'),
       hasil,
       k.length ? el('ul', { class: 'daftar-belum' }, k.map((x) => el('li', {}, el('b', {}, x.nama), el('span', { class: 'samar' }, x.aktif ? 'aktif' : 'dicabut'),
         el('button', { type: 'button', class: 'tombol kecil teks', on: { click: async (e) => { if (x.aktif && !confirm(`Cabut kode ${x.nama}? HP-nya tidak bisa mengirim cek lagi.`)) return; if (await simpan(e.currentTarget, () => rest(`cb_kru?id=eq.${x.id}`, 'PATCH', { aktif: !x.aktif }))) gambarKru2(); } } }, x.aktif ? 'Cabut' : 'Aktifkan')))) : el('p', { class: 'kosong-teks' }, 'Belum ada kru.'),

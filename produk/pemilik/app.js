@@ -238,7 +238,7 @@
         const ket = alat ? '' : dipakai.length ? `Dipakai di ${dipakai.length} acara mendatang` : 'Belum ada acara mendatang';
         return el('li', { className: 'produk', id: `produk-${p.id}` },
           el('div', { className: 'produk-kepala' }, ikon(p.ikon), el('div', {}, el('h2', { textContent: p.nama }), el('p', { className: 'catatan', textContent: p.ringkas }), ket ? el('p', { className: 'produk-pakai', textContent: ket }) : '')),
-          kelompok('Pengaturan', p.pemilik, true), kelompok('Layar kru di acara', p.kru, false), kelompok('Layar pengantin', p.pengantin, false),
+          kelompok('Pengaturan', p.pemilik, true), p.kru?.length || p.pengantin?.length ? el('details', { className: 'jelas' }, el('summary', { textContent: 'Layar di hari acara' }), kelompok('Layar kru', p.kru, false), kelompok('Layar pengantin', p.pengantin, false)) : '',
           dipakai.length ? el('div', { className: 'produk-layar' }, el('h3', { textContent: 'Acara mendatang' }), el('ul', {}, ...dipakai.slice(0, 3).map((a) => el('li', {}, el('a', { href: `#acara/${a.slug}/alat`, textContent: nama(a) }))))) : '');
       }));
     }
@@ -433,6 +433,18 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     return urls;
   }
   function isiDaftar(id, rows, baris) { $(`#${id}-kosong`).hidden = !!rows?.length; $(`#${id}`).replaceChildren(...(rows || []).map(baris)); }
+  // Judul yang isinya masih kosong disembunyikan; satu baris di bawah menggantikan semua "Belum ada ...".
+  function lipatKosong(jumlahFoto) {
+    let berisi = 0;
+    for (const id of ['foto', 'perangkat', 'wawancara', 'suara', 'tamu', 'konfirmasi', 'hadiah', 'rsvp', 'ucapan']) {
+      const p = $(`#${id}-kosong`), kosong = id === 'foto' ? !jumlahFoto : id === 'wawancara' ? !klipTampil.length : !p.hidden;
+      (id === 'foto' ? $('#foto-saring') : p).previousElementSibling.hidden = kosong;
+      if (id === 'foto') $('#foto-saring').hidden = kosong;
+      if (kosong) p.hidden = true; else berisi++;
+    }
+    $('#pantau-belum').hidden = berisi === 9;
+    $('#pantau-belum').textContent = berisi ? 'Bagian lain masih kosong.' : 'Foto, pesan suara, dan ucapan muncul di sini saat acara berjalan.';
+  }
   async function pantau(a) {
     $('#pantau-status').textContent = 'Memuat…';
     const q = `event_id=eq.${a.id}`;
@@ -499,6 +511,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       h.r2_key && urls[h.r2_key] ? el('a', { href: urls[h.r2_key], target: '_blank' }, el('img', { className: 'wajah kotak', src: urls[h.r2_key], alt: `Foto hadiah dari ${namaTamu[h.checkin_id] || 'tamu'}`, width: 56, height: 56, loading: 'lazy' })) : '',
       el('b', { textContent: namaTamu[h.checkin_id] || 'Tamu' }), ` · ${h.jenis}${h.nominal != null ? ` · Rp${Number(h.nominal).toLocaleString('id-ID')}` : ''} `,
       el('span', { className: 'waktu', textContent: jam(h.created_at) }), h.catatan ? el('div', { textContent: h.catatan }) : ''));
+    lipatKosong(foto.length);
     $('#pantau-status').textContent = pesan;
   }
   // A wish with its likes and the couple's reply; the owner replies here (reply_wish checks the event is theirs).
@@ -820,7 +833,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   // reaches team addresses); with an older r2-sign, or for later accounts, it falls back to normal sign-up.
   if (window.DK_GOOGLE && C.GOOGLE_CLIENT_ID) {
     const tombol = $('#google-masuk');
-    $('#google').hidden = false; $('#masuk-ket').textContent = 'Pilih cara masuk. Akun baru hanya dibuat oleh admin.'; tombol.insertAdjacentHTML('afterbegin', DK_GOOGLE.LOGO);
+    $('#google').hidden = false; $('#masuk-ket').textContent = 'Pilih cara masuk.'; tombol.insertAdjacentHTML('afterbegin', DK_GOOGLE.LOGO);
     if (DK_GOOGLE.dalamAplikasi()) { tombol.hidden = true; $('#google-ket').textContent = 'Untuk masuk dengan Google, buka menu ⋯ lalu pilih Buka di browser.'; }
     tombol.onclick = async () => {
       tombol.disabled = true; $('#pesan-masuk').textContent = 'Membuka Google…';
@@ -865,6 +878,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   };
   for (const b of $$('[data-buat]')) b.onclick = () => buatKode(b.dataset.buat);
   // isi.js (tab "Isi undangan") saves through here, so the same merge rules and the list refresh apply.
+  // Satu baris yang bisa diketuk ("?") untuk membuka penjelasan lengkapnya. Dipakai semua tab.
+  window.DK_JELAS = (pendek, lengkap) => el('details', { className: 'jelas' }, el('summary', { textContent: pendek }), el('p', { textContent: lengkap }));
   window.DK_DASBOR = {
     C, api, token, nama: (a) => nama(a), jenis: (a) => jenis(a), daftarAcara: () => acara,
     segarkanAcara: () => { window.DK_AGENDA?.segarkan(); return muatAcara(); },

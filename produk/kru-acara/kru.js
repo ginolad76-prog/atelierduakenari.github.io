@@ -81,7 +81,7 @@
     if (!data) {
       const coba = el('button', { type: 'button', class: 'tombol utama dk-pintu' }, 'Coba lagi');
       coba.onclick = () => { coba.disabled = true; segarkan(); };
-      return $('#isi').replaceChildren(el('h1', {}, 'Butuh sinyal sebentar'), el('p', { class: 'catatan' }, 'Tugasmu dimuat sekali saat ada sinyal. Setelah itu tetap bisa dibaca tanpa sinyal.'), coba);
+      return $('#isi').replaceChildren(el('h1', {}, 'Butuh sinyal sebentar'), el('p', { class: 'catatan' }, 'Cukup sekali. Setelah itu bisa dibaca tanpa sinyal.'), coba);
     }
     const tunggu = new Set(antre().map((a) => a.tugas));
     const kartu = data.tugas.map((t) => kartuTugas(t, tunggu.has(t.id)));
