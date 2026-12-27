@@ -472,3 +472,31 @@ p,li,summary{text-wrap:pretty}
 @media (min-width:860px){.kontak .gugur{--t:linear-gradient(to right,#000 calc(50% - 410px),transparent calc(50% - 364px),transparent calc(50% + 364px),#000 calc(50% + 410px));-webkit-mask:var(--t);mask:var(--t)}}
 /* HP: bagian layanan tepat di bawah pembuka, jadi satu tombol cukup dan rumahnya terlihat lebih tinggi */
 @media (max-width:639px){.hero .cta .ghost{display:none}}
+
+/* ---------- 27 Des 2026: nama kalian tertulis di benda kelima layanan. Ukuran mengikuti lebar lukisan (cqw). ---------- */
+.nama-kalian{display:grid;justify-items:start;gap:10px;margin:-14px 0 34px}
+.nama-kalian>p:first-child{color:var(--m);font-weight:500}
+.nk-baris{display:flex;align-items:baseline;gap:12px;width:min(520px,100%)}
+.nk-baris input{flex:1 1 0;min-width:0;min-height:56px;padding:4px 2px;border:0;border-bottom:2px solid var(--g2);border-radius:0;background:none;color:var(--m);caret-color:var(--g2);font:400 clamp(26px,7vw,36px)/1.2 var(--fd);text-align:center}
+.nk-baris input::placeholder{color:#8A7362;opacity:1}
+.nk-baris input:focus-visible{outline-offset:2px}
+.nk-dan{font:italic 500 32px/1 var(--fi);color:var(--g2)}
+.lukis{display:block;position:relative;container-type:inline-size;overflow:hidden;font-style:normal}
+.nm[hidden],.nm [hidden]{display:none}
+.nm{position:absolute;display:grid;justify-items:center;align-content:center;text-align:center;font:400 calc(var(--u)*1cqw*var(--k,1))/1.02 var(--fd);color:var(--m);white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--r2,0deg));transition:opacity .22s,transform .35s cubic-bezier(.22,1,.36,1)}
+.nm i{font-style:normal}.nm .dan{font:italic 500 .8em/.9 var(--fi);color:var(--g2)}
+.ganti .nm{opacity:0;transform:translate(-50%,-30%) rotate(var(--r2,0deg))}
+.nm-undangan{--u:4.3;left:49.6%;top:43%;width:19%}
+.nm-telepon{--u:3.6;left:50%;top:32.4%;width:23%;color:#F2D79A}
+.nm-booth{--u:3.2;left:55.8%;top:68%;width:22%;padding:.35em 0 .4em;background:#FBF6EC;box-shadow:0 .1em .4em rgba(42,26,28,.35)}
+.nm-digicam{--u:3.3;--r2:7deg;left:78.5%;top:49%;width:15.5%;padding:1.05em .3em .6em;background:radial-gradient(circle at 50% .55em,#5E1C26 .17em,transparent .19em) #FBF6EC;border:.09em solid #3A1219;border-radius:.35em}
+.nm-buku{--u:4.6;top:44%;width:14.5%;padding:.12em 0 .2em;background:#FBF6EC;box-shadow:0 0 .35em .3em #FBF6EC}
+.nm-buku.kiri{left:39.7%;--r2:-1deg}.nm-buku.kanan{left:60.2%;--r2:1deg}
+@media (min-width:700px){.nama-kalian .btn{display:none}}
+@media (max-width:699px){
+  .nama-kalian{margin-top:-18px;gap:14px;justify-items:stretch}
+  .lay:not([open]) .lukis{width:88px;height:88px;border-radius:14px}
+  .lay:not([open]) .nm{display:none} /* di gambar 88 px nama tidak terbaca */
+  .lay[open] .lukis{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.nm{transition:none}.ganti .nm{opacity:1}}

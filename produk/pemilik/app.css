@@ -23,7 +23,7 @@ main:focus { outline: none; }
 .merek { display: flex; gap: .6rem; align-items: center; font-family: 'DM Serif Display', serif; color: var(--marun); font-size: 1.1rem; text-decoration: none; min-height: 44px; }
 .merek em { font-style: italic; color: var(--emas-tua); }
 .dk { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--marun); color: var(--krem); font-size: 1rem; }
-.nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid var(--garis); padding-bottom: env(safe-area-inset-bottom); }
+.nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #fff; border-top: 1px solid var(--garis); padding-bottom: env(safe-area-inset-bottom); }
 .nav[hidden] { display: none; }
 .nav a { display: grid; justify-items: center; gap: 2px; min-height: var(--nav-h); padding: .55rem .25rem .45rem; font-size: .78rem; font-weight: 500; color: var(--pudar); text-decoration: none; }
 .nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -42,6 +42,7 @@ main:focus { outline: none; }
 
 .status { color: var(--pudar); }
 .kartu { background: #fff; border: 1px solid var(--garis); border-radius: 14px; padding: 1.25rem; margin-top: 1rem; }
+.kartu > :is(p, h2, h3):first-child { margin-top: 0; }
 .sempit { max-width: 440px; margin-inline: auto; }
 .catatan { color: var(--pudar); font-size: .9rem; }
 label { display: block; font-size: .9rem; color: var(--pudar); margin: .5rem 0; }
