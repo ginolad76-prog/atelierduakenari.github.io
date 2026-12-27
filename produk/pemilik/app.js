@@ -479,10 +479,10 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     let urls = {}, pesan = `Diperbarui ${jam(new Date())}. Otomatis setiap 20 detik.`;
     const kunci = [...foto.map((f) => f.k), ...(suara || []).flatMap((s) => [s.r2_key, s.photo_r2_key].filter(Boolean)), ...(hadiah || []).map((h) => h.r2_key).filter(Boolean), ...(klip || []).map((k) => k.r2_key)];
     if (kunci.length) try { urls = await tandatangan(a.slug, kunci); } catch (err) { pesan = err.message; }
-    fotoTampil = foto.map((f) => ({ ...f, url: urls[f.k] || '' }));
+    fotoTampil = foto.map((f) => ({ ...f, url: urls[f.k] || '', sejak: Date.now() }));
     galeri();
     $('#wawancara-blok').hidden = klip === null; // interview table not installed yet
-    klipTampil = (klip || []).map((k) => ({ url: urls[k.r2_key] || '', video: true, t: k.taken_at || k.created_at, asal: 'Wawancara', nama: [k.nama_tamu, k.hubungan].filter(Boolean).join(', '),
+    klipTampil = (klip || []).map((k) => ({ url: urls[k.r2_key] || '', sejak: Date.now(), video: true, t: k.taken_at || k.created_at, asal: 'Wawancara', nama: [k.nama_tamu, k.hubungan].filter(Boolean).join(', '),
       pertanyaan: k.pertanyaan, ig: k.izin_promosi === true, redup: k.status !== 'tampil' || !!k.delete_requested_at,
       ket: [k.izin_promosi ? 'boleh untuk IG' : 'hanya untuk pengantin', k.delete_requested_at ? 'tamu minta hapus' : k.status !== 'tampil' ? 'disembunyikan' : ''].filter(Boolean).join(' · ') }));
     galeriKlip();
@@ -527,12 +527,28 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     li.append(balasan, tombol);
     return li;
   }
+  // Berkas yang gagal tampil diganti tulisan, bukan ikon gambar rusak. Galat R2 tidak bisa dibaca halaman (tanpa CORS), jadi yang dibedakan:
+  // server menjawab = berkasnya tidak ada; tidak menjawab = sinyal. shortcut: R2 yang sedang gangguan ikut terbaca "tidak tersimpan" sampai dimuat ulang.
+  const hilang = new Set();
+  function jaga(media, f) {
+    const benda = f.video ? 'Video' : 'Foto';
+    const kotak = () => el('span', { className: 'foto-hilang', textContent: hilang.has(f.url.split('?')[0]) ? `${benda} ini sudah tidak tersimpan` : `${benda} belum bisa dibuka` });
+    if (f.url && hilang.has(f.url.split('?')[0])) return kotak();
+    media.onerror = async () => {
+      const segar = f.url && Date.now() - f.sejak < 50 * 60e3; // alamat berlaku 1 jam; yang basi ditolak walau berkasnya ada
+      if (segar && await fetch(f.url, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false)) hilang.add(f.url.split('?')[0]);
+      const tombol = media.closest('button'), k = kotak();
+      if (tombol) tombol.ariaLabel += `. ${k.textContent}`;
+      media.replaceWith(k);
+    };
+    return media;
+  }
   function galeri() {
     const rows = fotoTampil.filter((f) => !saringAsal || f.grup === saringAsal);
     isiDaftar('foto', rows, (f) => {
       const ket = f.ket || (f.redup ? 'Disembunyikan' : '');
-      const media = f.video ? el('video', { src: f.url, muted: true, playsInline: true, preload: 'metadata' }) : el('img', { src: f.url, alt: `${f.asal}${f.nama ? `, ${f.nama}` : ''}, ${jam(f.t)}`, loading: 'lazy', width: 300, height: 400 });
-      const b = el('button', { type: 'button', className: `${f.redup ? 'redup' : ''}${f.baru ? ' baru' : ''}`, title: ket, ariaLabel: `Buka ${f.asal}${ket ? `, ${ket}` : ''}, ${jam(f.t)}` }, media,
+      const media = jaga(f.video ? el('video', { src: f.url, muted: true, playsInline: true, preload: 'metadata' }) : el('img', { src: f.url, alt: `${f.asal}${f.nama ? `, ${f.nama}` : ''}, ${jam(f.t)}`, loading: 'lazy', width: 300, height: 400 }), f);
+      const b = el('button', { type: 'button', className: `${f.redup ? 'redup' : ''}${f.baru ? ' baru' : ''}`, title: ket, ariaLabel: `Buka ${f.asal}${ket ? `, ${ket}` : ''}, ${jam(f.t)}${media.className === 'foto-hilang' ? `. ${media.textContent}` : ''}` }, media,
         el('span', { className: 'asal', textContent: ket ? `${f.asal} · ${ket}` : f.asal }), f.baru ? el('span', { className: 'tanda-baru', textContent: 'Baru' }) : '');
       b.onclick = () => bukaLayar(rows.indexOf(f), rows);
       return b;
@@ -543,7 +559,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     const rows = klipTampil.filter((k) => !$('#hanya-ig').checked || (k.ig && !k.redup));
     isiDaftar('wawancara', rows, (k) => {
       const b = el('button', { type: 'button', className: k.redup ? 'redup' : '', ariaLabel: `Putar wawancara: ${k.pertanyaan}${k.nama ? `, ${k.nama}` : ''}` },
-        el('video', { src: k.url, muted: true, playsInline: true, preload: 'metadata' }),
+        jaga(el('video', { src: k.url, muted: true, playsInline: true, preload: 'metadata' }), k),
         el('span', { className: 'asal', textContent: `${k.pertanyaan} · ${k.ket}` }));
       b.onclick = () => bukaLayar(rows.indexOf(k), rows.map((x) => ({ ...x, nama: [x.pertanyaan, x.nama].filter(Boolean).join(' · ') })));
       return b;
@@ -551,13 +567,13 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   }
   $('#hanya-ig').onchange = galeriKlip;
   for (const b of $$('[data-asal]')) b.onclick = () => { saringAsal = b.dataset.asal; for (const x of $$('[data-asal]')) x.setAttribute('aria-pressed', String(x === b)); galeri(); };
-  $('#muat-ulang').onclick = () => pantau(sedang);
+  $('#muat-ulang').onclick = () => { hilang.clear(); pantau(sedang); };
 
   // Full-screen viewer: swipe or arrow keys move, Escape closes (native <dialog>).
   let layarRows = [], layarI = 0;
   function tampilLayar() {
     const f = layarRows[layarI]; if (!f) return;
-    $('#layar-isi').replaceChildren(f.video ? el('video', { src: f.url, controls: true, autoplay: true, playsInline: true }) : el('img', { src: f.url, alt: `${f.asal}${f.nama ? `, ${f.nama}` : ''}` }));
+    $('#layar-isi').replaceChildren(jaga(f.video ? el('video', { src: f.url, controls: true, autoplay: true, playsInline: true }) : el('img', { src: f.url, alt: `${f.asal}${f.nama ? `, ${f.nama}` : ''}` }), f));
     $('#layar-ket').textContent = `${f.asal}${f.nama ? ` · ${f.nama}` : ''} · ${jam(f.t)} · ${layarI + 1}/${layarRows.length}${f.ket ? ` · ${f.ket}` : ''}`;
   }
   function bukaLayar(i, rows) { layarRows = rows; layarI = i; tampilLayar(); $('#layar').showModal(); }
