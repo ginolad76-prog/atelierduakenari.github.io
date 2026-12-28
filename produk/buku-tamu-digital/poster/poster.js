@@ -51,7 +51,7 @@
   c.fillText(`${ev.wishes.length} ucapan · ${names.length} nama`, W / 2, H - 230);
   c.font = font(34, L.fontBody); c.fillText('dibuat oleh dua kenari', W / 2, H - 160);
 
-  $('#info').textContent = `${ev.wishes.length} ucapan, ${names.length} nama tamu. Tamu yang menyembunyikan namanya tetap menjadi daun, tapi namanya tidak ditulis.`;
+  $('#info').textContent = `${ev.wishes.length} ucapan, ${names.length} nama tamu. Tamu tanpa nama tetap jadi daun.`;
   $('#loading').hidden = true; $('#main').hidden = false;
   $('#png').onclick = () => cv.toBlob((b) => {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: 'poster-pohon.png' });

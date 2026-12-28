@@ -73,8 +73,9 @@
     }; });
     return el;
   }
-  const KOSONG = { menunggu: 'Belum ada HP yang minta izin. Kru cukup memindai QR pos di meja, lalu namanya muncul di sini.',
-    disetujui: 'Belum ada HP yang boleh mencatat.', dicabut: 'Belum ada.' };
+  const cerita = document.querySelector('#j-hp .bt-cerita').cloneNode(true);   // satu simpul dipindah-pindah: gambar tidak berkedip tiap 5 detik
+  const KOSONG = { menunggu: 'Belum ada yang minta izin.',
+    disetujui: 'Belum ada.', dicabut: 'Belum ada.' };
   async function muat() {
     try {
       const d = await (demo ? contoh : rpc)('gb_hp_list', { p_slug: slug });
@@ -82,7 +83,7 @@
       Object.values(grup).forEach((g) => { g.innerHTML = ''; });
       for (const h of d.hp) grup[h.status].append(kartu(h));
       pertama = false;
-      for (const [s, g] of Object.entries(grup)) if (!g.children.length) g.innerHTML = `<p class="hp-kosong">${KOSONG[s]}</p>`;
+      for (const [s, g] of Object.entries(grup)) if (!g.children.length) g.innerHTML = `<p class="hp-kosong">${KOSONG[s]}</p>`; if (!grup.menunggu.querySelector('.hp-kartu')) grup.menunggu.append(cerita);
       const hit = (s) => d.hp.filter((h) => h.status === s).length;
       $('#n-tunggu').textContent = hit('menunggu'); $('#n-aktif').textContent = hit('disetujui'); $('#n-cabut').textContent = hit('dicabut');
       $('#ringkas').classList.toggle('ada-tunggu', hit('menunggu') > 0);
