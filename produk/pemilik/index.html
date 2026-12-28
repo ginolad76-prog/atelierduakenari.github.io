@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=31"><link rel="stylesheet" href="../bersama/gagal.css"><link rel="stylesheet" href="../bersama/pintu.css?v=1"><script src="../bersama/gagal.js?v=3"></script>
+<link rel="stylesheet" href="app.css?v=32"><link rel="stylesheet" href="../bersama/gagal.css"><link rel="stylesheet" href="../bersama/pintu.css?v=1"><script src="../bersama/gagal.js?v=3"></script>
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -283,7 +283,15 @@
       <p id="ucapan-kosong" class="catatan" hidden>Belum ada ucapan.</p>
       <ul id="ucapan" class="daftar"></ul>
       <p id="pantau-belum" class="catatan" hidden>Bagian lain masih kosong.</p>
-      <figure id="pantau-contoh" class="gambar-jelas" hidden><img src="../bersama/gambar/jelas/pantau.webp" width="720" height="760" decoding="async" alt="Jepretan kamera, telepon, dan buku ucapan tamu masing-masing mengalir ke satu HP yang menampilkan foto, pesan suara, dan ucapan"><figcaption>Kiriman tamu masuk ke sini</figcaption></figure>
+      <div id="pantau-contoh" class="kiriman-kosong" hidden>
+        <h3>Belum ada kiriman tamu</h3>
+        <p>Begitu tamu mengirim, isinya langsung muncul di halaman ini.</p>
+        <ul>
+          <li><img src="../bersama/gambar/jelas/kamera.webp" width="240" height="210" decoding="async" alt=""><div><strong>Foto tamu</strong><span>Dari booth, Digicam, dan buku tamu</span></div></li>
+          <li><img src="../bersama/gambar/jelas/telepon.webp" width="240" height="210" decoding="async" alt=""><div><strong>Pesan suara</strong><span>Rekaman dari telepon Halo Pengantin</span></div></li>
+          <li><img src="../bersama/gambar/jelas/buku.webp" width="240" height="210" decoding="async" alt=""><div><strong>Ucapan</strong><span>Tulisan tamu untuk pengantin</span></div></li>
+        </ul>
+      </div>
     </section>
 
     <section id="tamu-undangan" role="tabpanel" aria-labelledby="t-tamu" hidden></section>
