@@ -16,7 +16,7 @@ def cek(n, ok, ket=''):
     print(('OK    ' if ok else 'GAGAL ') + n + ('' if ok else f'  {ket}'))
     if not ok: gagal.append(n)
 TAMPAK = "e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'"
-KECIL = "[...document.querySelectorAll('button,select,a.btn,nav a,input[type=text],input[type=range]')].filter(%s).filter(e=>{const r=e.getBoundingClientRect();return r.width<43.5||r.height<43.5}).map(e=>(e.id||e.textContent.trim()||e.className)+' '+JSON.stringify([e.offsetWidth,e.offsetHeight]))" % TAMPAK
+KECIL = "[...document.querySelectorAll('button,summary,select,a.btn,nav a,input[type=text],input[type=range]')].filter(%s).filter(e=>{const r=e.getBoundingClientRect();return r.width<43.5||r.height<43.5}).map(e=>(e.id||e.textContent.trim()||e.className)+' '+JSON.stringify([e.offsetWidth,e.offsetHeight]))" % TAMPAK
 HURUF = "[...document.querySelectorAll('main *,header *,nav *,#gagal *')].filter(%s).filter(e=>!e.closest('#tt,svg,[aria-hidden=true]')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<13.9&&parseFloat(getComputedStyle(e).fontSize)>0).map(e=>e.textContent.trim().slice(0,30)+' '+getComputedStyle(e).fontSize)" % TAMPAK
 POTONG = "s=>[...document.querySelectorAll(s)].filter(%s).filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+3).map(e=>e.textContent.slice(0,40))" % TAMPAK
 JAHAT = '''"><img src=x onerror="window.__kena=1"><script>window.__kena=1</script>'''
@@ -51,6 +51,19 @@ with sync_playwright() as p:
         cek(f'tamu {d}: judul panjang utuh', not pg.evaluate(POTONG, '#judul,#daftar strong,#daftar small'), pg.evaluate(POTONG, '#judul,#daftar strong,#daftar small'))
         cek(f'tamu {d}: tulisan >= 14 px', not pg.evaluate(HURUF), pg.evaluate(HURUF)); cek(f'tamu {d}: tidak meluber', pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); cek(f'tamu {d}: tanpa "Anda"', 'Anda' not in pg.inner_text('body')); pg.context.close()
     for hal in ['remote', 'kelola']: pg = buka(f'{hal}/?contoh=1', gelap=True); foto(pg, f'{hal}-gelap', True); pg.context.close()
+    # ringkas teks: penjelasan di "?", isian lagu di balik "Atur", daftar kosong satu baris
+    for w, d in [(393, 'iphone'), (1280, 'laptop')]:
+        pg = buka('kelola/?contoh=1', w, 852); pg.wait_for_selector('#daftar-lagu li[data-id]')
+        cek(f'ringkas {d}: isian lagu dan penjelasan terlipat', not pg.locator('.atur:visible, .tanya p:visible').count())
+        cek(f'ringkas {d}: tidak ada paragraf di atas 12 kata', not pg.evaluate("[...document.querySelectorAll('main p,main label span')].filter(%s).filter(e=>!e.closest('details:not([open])')).map(e=>e.textContent.trim()).filter(t=>t.split(/\\s+/).length>12)" % TAMPAK))
+        for s in pg.locator('.tanya summary').all(): s.focus(); pg.keyboard.press('Enter')
+        cek(f'ringkas {d}: semua ? terbuka lewat papan ketik', pg.locator('.tanya p:visible').count() == pg.locator('.tanya').count() >= 4)
+        pg.locator('[data-atur]').nth(1).click(); pg.locator('.atur:visible [data-momen]').fill('Potong kue'); pg.keyboard.press('Enter')
+        pg.wait_for_function("[...document.querySelectorAll('.label-lagu')].some(e=>e.textContent.includes('Potong kue'))")
+        cek(f'ringkas {d}: baris tetap terbuka sesudah disimpan', pg.locator('.atur:visible').count() == 1 and pg.locator('[data-atur][aria-expanded=true]').count() == 1)
+        ukur(pg, f'ringkas {d} terbuka'); foto(pg, f'ringkas-{d}', True); pg.context.close()
+    pg = buka('kelola/?contoh=1', 393, 852, {'vinyl_tracks': 'tanpa_lagu'}); cek('kelola kosong: satu baris', pg.locator('#daftar-lagu .kosong').inner_text() == 'Belum ada lagu.' and pg.locator('#daftar-lagu .kosong').bounding_box()['width'] > 300); pg.context.close()
+    pg = buka('remote/?e=uji', 393, 852); cek('pasang remote: isian selebar layar', pg.locator('#kode').bounding_box()['width'] > 300); pg.context.close()
     pg = buka('kelola/?e=uji'); cek('kelola belum masuk: kartu', pg.locator('.dk-gagal').is_visible()); foto(pg, 'kelola-masuk'); pg.context.close()
     pg = buka('remote/?e=uji', kode='vinyl-kode-remote-uji'); cek('remote sinyal putus: kartu + Coba lagi', pg.locator('.dk-gagal button').is_visible())
     pg.wait_for_timeout(3600); cek('remote sinyal putus: tetap satu kartu, kode tidak hilang', pg.locator('.dk-gagal').count() == 1 and pg.evaluate("localStorage.getItem('vinyl-kode-remote-uji')") == 'uji'); foto(pg, 'remote-putus'); pg.context.close()
