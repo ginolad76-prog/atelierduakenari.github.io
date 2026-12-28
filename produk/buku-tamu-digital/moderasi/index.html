@@ -41,14 +41,13 @@
   </div>
 
   <div class="links" id="mode-tamu-wrap" hidden>
-    <label for="mode-tamu"><b>Tamu di meja penerima</b></label>
-    <select id="mode-tamu"><option value="santai">Santai: semua tamu boleh masuk</option><option value="private">Private: hanya tamu yang ada di daftar</option></select>
-    <small class="muted">Private: tamu yang tidak ada di daftar baru dicatat kalau tuan rumah mengizinkan.</small>
-    <label for="hapus-hari"><b>Data tamu & hadiah disimpan</b></label>
+    <div class="bt-judul"><label for="mode-tamu"><b>Tamu di meja penerima</b></label><button type="button" class="bt-tanya" popovertarget="j-tamu" aria-label="Penjelasan: Tamu di meja penerima">?</button><div popover id="j-tamu" class="bt-jelas"><b>Tamu di meja penerima</b><div class="bt-cerita dua"><ol><li><img src="../../bersama/gambar/jelas-santai.webp" width="330" height="390" loading="lazy" alt=""><b>Santai: semua dicatat</b></li><li><img src="../../bersama/gambar/jelas-jaga.webp" width="330" height="390" loading="lazy" alt=""><b>Private: di luar daftar, tanya tuan rumah</b></li></ol></div><button type="button" class="btn" popovertarget="j-tamu" popovertargetaction="hide">Tutup</button></div></div>
+    <select id="mode-tamu"><option value="santai">Santai: semua tamu</option><option value="private">Private: hanya yang di daftar</option></select>
+    <div class="bt-judul"><label for="hapus-hari"><b>Data tamu & hadiah disimpan</b></label><button type="button" class="bt-tanya" popovertarget="j-hapus" aria-label="Penjelasan: Yang terhapus otomatis">?</button><div popover id="j-hapus" class="bt-jelas"><b>Yang terhapus otomatis</b><div class="bt-cerita"><ol><li><img src="../../bersama/gambar/jelas-catat.webp" width="330" height="390" loading="lazy" alt=""><b>Catatan tamu &amp; hadiah</b></li><li><img src="../../bersama/gambar/jelas-waktu.webp" width="330" height="390" loading="lazy" alt=""><b>Batas harinya lewat</b></li><li><img src="../../bersama/gambar/jelas-buang.webp" width="330" height="390" loading="lazy" alt=""><b>Terhapus selamanya</b></li></ol></div><p>Termasuk nominal dan foto hadiah. Ucapan tetap ada.</p><button type="button" class="btn" popovertarget="j-hapus" popovertargetaction="hide">Tutup</button></div></div>
     <select id="hapus-hari"><option value="30">30 hari sesudah acara</option><option value="60">60 hari sesudah acara</option><option value="90">90 hari sesudah acara</option></select>
-    <small class="muted">Setelah itu nama, asal, hadiah, nominal, dan foto hadiah dari meja penerima tamu terhapus otomatis. Unduh rekapnya sebelum batas ini.</small>
+    <small class="muted">Sesudah itu terhapus otomatis. Unduh rekapnya dulu.</small>
   </div>
-  <label class="switch"><input type="checkbox" id="approval"> <span><b>Tampil di TV hanya setelah disetujui</b><br><small class="muted">Kalau mati, ucapan langsung tampil. Ucapan yang disembunyikan selalu hilang dari TV dalam ±5 detik.</small></span></label>
+  <div class="bt-judul bt-sakelar"><label class="switch"><input type="checkbox" id="approval"> <span><b>Tampil di TV sesudah disetujui</b></span></label><button type="button" class="bt-tanya" popovertarget="j-setuju" aria-label="Penjelasan: Persetujuan ucapan">?</button><div popover id="j-setuju" class="bt-jelas"><b>Persetujuan ucapan</b><div class="bt-cerita"><ol><li><img src="../../bersama/gambar/kapsul-tulis.webp" width="330" height="390" loading="lazy" alt=""><b>Ucapan masuk</b></li><li><img src="../../bersama/gambar/jelas-setuju.webp" width="330" height="390" loading="lazy" alt=""><b>Kalian setujui</b></li><li><img src="../../bersama/gambar/jelas-tv.webp" width="330" height="390" loading="lazy" alt=""><b>Tampil di TV</b></li></ol></div><p>Kalau dimatikan, ucapan langsung tampil. Yang disembunyikan hilang dari TV dalam sekitar 5 detik.</p><button type="button" class="btn" popovertarget="j-setuju" popovertargetaction="hide">Tutup</button></div></div>
 
   <details class="links mod-lipat">
   <summary>Link layar TV &amp; tablet</summary>
@@ -74,14 +73,14 @@
       <a class="btn" id="open-meja" target="_blank" rel="noopener">Tablet meja tamu</a>
       <a class="btn btn-primary" id="open-rekap" target="_blank" rel="noopener">Rekap tamu &amp; hadiah</a>
     </div>
-    <p class="muted" style="margin:0;font-size:14px">Tablet minta <b>kode perangkat</b> dari tim Dua Kenari saat pertama dibuka.</p>
+    <p class="muted" style="margin:0;font-size:14px">Tablet perlu <b>kode perangkat</b> dari tim Dua Kenari.</p>
   </nav>
   </details>
 
 
   <section class="links serah" id="serah-card" aria-labelledby="h-serah" hidden>
     <h2 id="h-serah" style="margin:0;font:400 22px/1.2 var(--font-display)">Kenangan lengkap sudah siap</h2>
-    <p style="margin:0">Foto, ucapan, dan pesan suara acara kalian dalam satu halaman. Buka dengan PIN dari tim Dua Kenari.</p>
+    <p style="margin:0">Buka dengan PIN dari tim Dua Kenari.</p>
     <div class="mod-bar"><a class="btn btn-primary" id="serah-link" target="_blank" rel="noopener">Buka Serah Terima</a></div>
   </section>
 
@@ -95,17 +94,16 @@
   <ul class="mod-list" id="list" aria-live="polite"></ul>
   <p class="empty" id="empty" hidden>Belum ada ucapan.</p>
   <section class="links" id="capsule-card" aria-labelledby="h-capsule">
-    <h2 id="h-capsule" style="margin:0;font:400 22px/1.2 var(--font-display)">Kapsul waktu</h2>
+    <div class="bt-judul"><h2 id="h-capsule" style="margin:0;font:400 22px/1.2 var(--font-display)">Kapsul waktu</h2><button type="button" class="bt-tanya" popovertarget="j-kapsul" aria-label="Penjelasan: Kapsul waktu">?</button><div popover id="j-kapsul" class="bt-jelas"><b>Kapsul waktu</b><div class="bt-cerita"><ol><li><img src="../../bersama/gambar/kapsul-tulis.webp" width="330" height="390" loading="lazy" alt=""><b>Tamu menulis</b></li><li><img src="../../bersama/gambar/kapsul-kunci.webp" width="330" height="390" loading="lazy" alt=""><b>Dikunci setahun</b></li><li><img src="../../bersama/gambar/kapsul-buka.webp" width="330" height="390" loading="lazy" alt=""><b>Kalian buka berdua</b></li></ol></div><p>Linknya dikirim tim Dua Kenari lewat WhatsApp.</p><button type="button" class="btn" popovertarget="j-kapsul" popovertargetaction="hide">Tutup</button></div></div>
     <p style="margin:0" id="capsule-info"></p>
     <div class="mod-bar">
       <a class="btn" id="open-capsule" target="_blank" rel="noopener">Lihat kapsul</a>
       <a class="btn" id="wa-capsule" target="_blank" rel="noopener">Siapkan pesan WhatsApp</a>
     </div>
-    <p class="muted" style="margin:0;font-size:14px">Pada ulang tahun pernikahan pertama, tim Dua Kenari mengirim link kapsul ke pengantin lewat WhatsApp. Isi pesan baru bisa dibaca mulai tanggal itu.</p>
   </section>
   <section class="links" id="req-card" aria-labelledby="h-req" hidden>
     <h2 id="h-req" style="margin:0;font:400 22px/1.2 var(--font-display)">Permintaan hapus dari tamu</h2>
-    <p class="muted" style="margin:0;font-size:14px">Cari ucapan/polaroid tamu ini, sembunyikan, lalu tandai selesai.</p>
+    <p class="muted" style="margin:0;font-size:14px">Sembunyikan dulu kirimannya, lalu tandai selesai.</p>
     <ul class="mod-list" id="req-list"></ul>
   </section>
   <details class="links">

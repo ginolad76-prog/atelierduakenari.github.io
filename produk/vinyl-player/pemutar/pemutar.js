@@ -147,12 +147,12 @@ async function nyalakan() {
 
 async function awal() {
   tt ||= new Turntable($('#tt'), { onToggle: () => coba(perintah(paket?.state.status === 'playing' ? 'PAUSE' : 'PLAY')), onSeek: (ms) => coba(perintah('SEEK', { ms })) });
-  if (!siap || !slug) { $('#mulai').hidden = false; $('#mulai-galat').textContent = 'Alamat pemutar tidak lengkap (?e=...).'; $('#nyalakan').disabled = true; return; }
+  if (!siap || !slug) { $('#mulai').hidden = false; $('#mulai-galat').textContent = 'Tautan pemutar belum lengkap. Minta ke pemilik acara.'; $('#nyalakan').disabled = true; return; }
   if (!kode) { $('#pasang-acara').textContent = slug; $('#pasang').hidden = false; $('#kode').focus(); return; }
   try {
     paket = await keadaan(kode, false); terapkanAcara(); await renderInfo();
-    if (layarSaja) $('#mulai-ket').textContent = 'Mode layar: tanpa suara, menampilkan lagu yang sedang diputar.';
-    else if (modeKru) { $('#mulai-ket').textContent = 'Tekan tombol remote atau ketuk di mana saja. Musik langsung jalan.'; $('#nyalakan').textContent = 'Mulai musik'; }
+    if (layarSaja) $('#mulai-ket').textContent = 'Layar ini tanpa suara.';
+    else if (modeKru) { $('#mulai-ket').textContent = 'Ketuk layar atau tekan tombol remote.'; $('#nyalakan').textContent = 'Mulai musik'; }
     $('#mulai').hidden = false;
   } catch (e) {
     // Hanya kode yang ditolak server yang dihapus; sinyal putus saat dibuka tidak melepas pemutar.
@@ -165,7 +165,7 @@ $('#form-pasang').addEventListener('submit', async (e) => {
   e.preventDefault();
   const k = $('#kode').value.trim().toLowerCase();
   try {
-    if (!(await proses(e.submitter, () => rpc('vinyl_device_ok', { p_slug: slug, p_code: k }).then((ok) => { if (!ok) throw new Error('kode'); return ok; })).catch(() => false))) throw new Error('Kode salah, acara belum tayang, atau Lagu Acara belum aktif untuk acara ini.');
+    if (!(await proses(e.submitter, () => rpc('vinyl_device_ok', { p_slug: slug, p_code: k }).then((ok) => { if (!ok) throw new Error('kode'); return ok; })).catch(() => false))) throw new Error('Kode salah atau acaranya belum siap.');
     simpanKode('pemutar', k); kode = k; $('#pasang').hidden = true; awal();
   } catch (err) { $('#pasang-galat').textContent = err.message; goyang($('#kode')); }
 });
@@ -186,10 +186,10 @@ $('#transport').addEventListener('click', (e) => { const b = e.target.closest('b
 $('#hemat').addEventListener('click', (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(on)); tt.setHemat(on); });
 $('#penuh').addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); });
 // Lepas = kode dihapus dari perangkat ini; kode hanya tampil sekali, jadi tanya dulu supaya tidak terlepas di tengah acara.
-$('#lepas').addEventListener('click', () => { if (!confirm('Lepas pemutar ini dari acara? Musik berhenti dan perlu kode perangkat baru dari pemilik untuk memasang lagi.')) return; simpanKode('pemutar', ''); location.reload(); });
+$('#lepas').addEventListener('click', () => { if (!confirm('Lepas pemutar ini? Musik berhenti, dan memasang lagi butuh kode baru dari pemilik.')) return; simpanKode('pemutar', ''); location.reload(); });
 if (pemutar) {
   pemutar.onended = (k) => akhirLagu(k);
-  pemutar.onstate = (s) => { if (s !== 'running') { $('#mulai').hidden = false; $('#mulai-ket').textContent = 'Suara berhenti karena sistem (misalnya panggilan masuk). Ketuk untuk melanjutkan.'; } };
+  pemutar.onstate = (s) => { if (s !== 'running') { $('#mulai').hidden = false; $('#mulai-ket').textContent = 'Suara terhenti. Ketuk untuk melanjutkan.'; } };
 }
 requestAnimationFrame(detak);
 awal();

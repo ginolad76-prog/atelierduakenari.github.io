@@ -20,6 +20,7 @@ DEKAT = """() => { const s = document.querySelector('.bt-bisu'); if (!s?.checkVi
   for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight + 20; y += 20) { scrollTo({ top: y, behavior: 'instant' }); const a = s.getBoundingClientRect();
     for (const e of document.querySelectorAll('button,a,input,select')) { if (e === s || !e.checkVisibility()) continue; const r = e.getBoundingClientRect(); if (r.left < a.right + 8 && r.right > a.left - 8 && r.top < a.bottom && r.bottom > a.top) o.add(e.id || e.textContent.trim().slice(0, 20)); } }
   scrollTo({ top: 0, behavior: 'instant' }); return [...o] }"""
+PANJANG = """() => [...document.querySelectorAll('p,small,.cap,.note')].filter(e => e.checkVisibility({ visibilityProperty: true }) && !e.closest('.mod-list,.contoh,.mj-hasil,.dk-gagal')).map(e => e.innerText.trim()).filter(t => t.split(/\\s+/).length > 15)"""
 BESAR = "() => { const a = [...document.querySelectorAll('body *')].map(e => [e, parseFloat(getComputedStyle(e).fontSize)]); for (const [e, f] of a) e.style.fontSize = f * 1.3 + 'px'; }"
 with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
@@ -29,6 +30,17 @@ with sync_playwright() as p:
         c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-jawa&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
         if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
         u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat and not g.hilang, (u, g.galat, g.hilang))
+        x = g.evaluate(PANJANG); cek(f'{n} 360: tidak ada penjelasan lebih dari 15 kata', not x, x)
+        y = g.evaluate("() => [...document.querySelectorAll('.bt-tanya')].filter(e => e.checkVisibility() && Math.abs((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) - (e.previousElementSibling.getBoundingClientRect().top + e.previousElementSibling.getBoundingClientRect().bottom)) > 24).length"); cek(f'{n} 360: tombol ? sebaris dengan judulnya', y == 0, y)
+        for q in g.query_selector_all('.bt-tanya'):
+            if not q.is_visible(): continue
+            i = q.get_attribute('popovertarget'); q.click(); t = g.locator('#' + i); g.wait_for_timeout(400); buka_ = t.is_visible() and t.evaluate("e => [...e.querySelectorAll('img')].every(x => x.naturalWidth) && e.scrollHeight <= e.clientHeight + 1"); r = t.bounding_box() or {}
+            if FOTO: g.screenshot(path=FOTO / f'{i}.png')
+            t.locator('.btn').click(); cek(f'{n} 360: tombol ? {i} membuka dan menutup', buka_ and r['x'] >= 8 and r['x'] + r['width'] <= 352 and not t.is_visible() and q.bounding_box()['width'] >= 44, r)
+        if n == 'tulis':
+            lead, cerita = g.locator('#lead'), g.locator('#capsule-note'); g.click('[data-kind=capsule]'); g.wait_for_timeout(400)
+            cek('tulis kapsul: tiga gambar termuat, kalimat "muncul di layar acara" hilang', not lead.is_visible() and cerita.is_visible() and g.evaluate("() => { const i = [...document.querySelectorAll('#capsule-note img')]; return i.length === 3 && i.every(x => x.naturalWidth) && document.documentElement.scrollWidth <= innerWidth; }"))
+            g.click('[data-kind=wish]'); cek('tulis ucapan: cerita kapsul tersembunyi lagi', lead.is_visible() and not cerita.is_visible())
         d = g.evaluate(DEKAT)
         if d is not None: cek(f'{n} 360: tombol suara tidak menempel tombol lain saat digulir', not d, d)
         g.evaluate(BESAR); g.wait_for_timeout(150); u = g.evaluate(UKUR); cek(f'{n} 360 huruf 130%', u['lebih'] <= 0 and not u['o'], u)

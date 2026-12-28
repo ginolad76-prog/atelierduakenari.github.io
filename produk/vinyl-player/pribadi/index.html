@@ -9,10 +9,10 @@
 <title>Piringan Pribadi</title>
 <link rel="stylesheet" href="../bersama/vinyl.css">
 <link rel="stylesheet" href="../tamu.css">
-<link rel="stylesheet" href="pribadi.css?v=20">
+<link rel="stylesheet" href="pribadi.css?v=21">
 <link rel="stylesheet" href="../bersama/interaksi.css">
 <script src="../../undangan-digital/config.js"></script>
-<script type="module" src="pribadi.js?v=19"></script>
+<script type="module" src="pribadi.js?v=20"></script>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 <script src="../../bersama/pegas.js" defer></script>
@@ -51,7 +51,7 @@
       <div class="lirik" id="lirik" aria-live="off"><p class="lirik-info" id="lirik-info">Mencari lirik…</p><ol id="lirik-baris"></ol></div>
       <div class="lirik-atur"><button type="button" id="lirik-lambat" aria-label="Lirik lebih lambat 0,5 detik">« Lebih lambat</button><span id="lirik-offset">Waktu lirik pas</span><button type="button" id="lirik-cepat" aria-label="Lirik lebih cepat 0,5 detik">Lebih cepat »</button></div>
     </div>
-    <p class="petunjuk" id="petunjuk">Ketuk piringan untuk memutar</p>
+    <p class="petunjuk" id="petunjuk"></p>
   </section>
   <section class="liner pustaka" aria-labelledby="judul-sisi">
     <div class="kepala-daftar">
@@ -81,7 +81,7 @@
     <ul class="kelompok" id="kelompok" hidden></ul>
     <select id="urutkan" class="urutkan" aria-label="Urutkan lagu"><option value="judul">Urut judul A–Z</option><option value="artis">Urut artis A–Z</option></select>
     <ol class="daftar" id="daftar"><li class="skeleton">Memuat lagu…</li></ol>
-    <p class="catatan">Tersimpan di cloud, cuma kamu yang bisa membukanya. MP3 atau M4A, maks 30 MB. Nama file "Artis - Judul.m4a" jadi judul lagu, dan gambar dengan nama sama jadi sampulnya. Ketuk ⋯ di lagu untuk mengatur jenis dan album.</p>
+    <details class="catatan"><summary>Cara menambah lagu</summary><p>MP3 atau M4A, maks 30 MB. Beri nama file "Artis - Judul.m4a". Gambar dengan nama sama jadi sampulnya. Hanya kamu yang bisa membuka lagu di sini.</p></details>
   </section>
   <dialog class="lembar" id="lembar" aria-labelledby="lembar-judul" data-pegas="lembar">
     <form method="dialog" id="form-lembar">

@@ -96,7 +96,7 @@
     const baru = l.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
     $('#baru').innerHTML = baru.map((r) => `<li><button type="button" data-id="${r.id}"><span>${BT.esc(r.nama)}</span>
       <span class="tag">${r.pax} orang · ${r.n ? `${r.n} hadiah` : 'tanpa hadiah'}</span></button></li>`).join('')
-      || '<li class="muted">Belum ada tamu. Cari nama tamu atau tambah tamu tanpa undangan.</li>';
+      || '<li class="muted">Belum ada tamu.</li>';
     $('#unduh-catatan').hidden = !l.length;
   }
   angka();
@@ -283,8 +283,8 @@
   async function antrean() {
     const l = await BT.meja.antre.list(), gagal = l.filter((v) => v.gagal), tunggu = l.length - gagal.length;
     $('#antre').hidden = !l.length; $('#antre').classList.toggle('gagal', !!gagal.length); $('#antre-aksi').hidden = !l.length;
-    const teks = [tunggu && `${tunggu} catatan menunggu sinyal untuk dikirim. Data aman di HP ini.`,
-      gagal.length && `${gagal.length} catatan ditolak server. ${[...new Set(gagal.map((v) => v.gagal))].filter((a) => !/^Belum tersimpan/.test(a)).join(' ')} Jangan hapus data HP ini. Kalau masih ditolak, unduh catatannya dan hubungi kru Dua Kenari.`].filter(Boolean).join(' ').replace(/ {2,}/g, ' ');
+    const teks = [tunggu && `${tunggu} catatan menunggu sinyal, aman di HP ini.`,
+      gagal.length && `${gagal.length} catatan ditolak server. ${[...new Set(gagal.map((v) => v.gagal))].filter((a) => !/^Belum tersimpan/.test(a)).join(' ')} Jangan hapus data HP ini. Kalau tetap ditolak, unduh catatannya.`].filter(Boolean).join(' ').replace(/ {2,}/g, ' ');
     if ($('#antre-p').textContent !== teks) $('#antre-p').textContent = teks;   // pembaca layar tidak mengulang kalimat yang sama tiap 20 detik
   }
   $('#kirim-lagi').onclick = async () => {
