@@ -169,7 +169,7 @@
   let lock;
   async function wake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-  const full = () => document.documentElement.requestFullscreen?.().catch(() => {});
+  const full = () => { if (top === window) document.documentElement.requestFullscreen?.().catch(() => {}); }; // TV contoh di dalam halaman lain tidak boleh menutup halamannya
   let idle;
   addEventListener('pointermove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3000); });
 
