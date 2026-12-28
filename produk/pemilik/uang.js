@@ -94,7 +94,7 @@
       catch (er) { galat.textContent = `Gagal: ${er.message}`; f.querySelector('button').disabled = false; }
     };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Pesanan & pembayaran' }),
-      el('p', { className: 'catatan', textContent: 'Belum ada pesanan untuk acara ini. Buat pesanan setelah klien setuju harga; klien mendapat tautan invoice dan bisa mengirim bukti transfer.' }), f);
+      window.DK_JELAS('Buat setelah klien setuju harga', 'Klien mendapat tautan invoice dan bisa mengirim bukti transfer dari sana.'), f);
   }
 
   // ---------- ringkasan pesanan + kirim tautan / tagih ----------
@@ -126,7 +126,7 @@
         el('dt', { textContent: 'Sisa' }), el('dd', { className: 'bersih', textContent: rp(totalTagih - totalMasuk) })),
       el('div', { className: 'tombol-baris' },
         el('a', { className: 'tombol kecil utama', href: linkKlien(pes), target: '_blank', rel: 'noopener', textContent: 'Buka invoice klien' }), salin),
-      pes.klien_wa ? null : el('p', { className: 'catatan', textContent: 'Belum ada nomor WA klien: tombol WA membuka WhatsApp tanpa penerima.' }));
+      pes.klien_wa ? null : el('p', { className: 'catatan', textContent: 'Belum ada nomor WA klien, pilih penerimanya sendiri.' }));
   }
 
 
@@ -140,7 +140,7 @@
     if (!kq) {
       const minta = pes.klien_wa ? el('a', { className: 'tombol kecil utama', target: '_blank', rel: 'noopener', textContent: 'Minta isi via WA',
         href: waKe(pes.klien_wa, `Halo ${pes.klien_nama}, supaya kru kami datang tepat waktu dan membawa alat yang pas, mohon isi data acara (tempat, jam, narahubung) di tautan ini. Isinya cuma beberapa menit:\n${linkKlien(pes)}\n\nTerima kasih. Atelier Dua Kenari`) }) : null;
-      return el('section', { className: 'kartu' }, judul, el('p', { className: 'catatan', textContent: 'Klien belum mengisi. Kolom isiannya ada di bawah tagihan pada halaman klien.' }), minta && el('div', { className: 'tombol-baris' }, minta));
+      return el('section', { className: 'kartu' }, judul, el('p', { className: 'catatan', textContent: 'Klien belum mengisi.' }), minta && el('div', { className: 'tombol-baris' }, minta));
     }
     const jam = [kq.jam_masuk && `masuk ${kq.jam_masuk.slice(0, 5)}`, kq.jam_mulai && `mulai ${kq.jam_mulai.slice(0, 5)}`, kq.jam_selesai && `selesai ${kq.jam_selesai.slice(0, 5)}`].filter(Boolean).join(', ');
     const baris = [['Narahubung', [kq.narahubung_nama, kq.narahubung_wa].filter(Boolean).join(' · ')], ['Tempat', kq.gedung], ['Alamat', kq.alamat], ['Jam', jam],
@@ -164,7 +164,7 @@
       el('dl', { className: 'uang' }, baris.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
       kq.peta ? el('p', {}, el('a', { href: kq.peta, target: '_blank', rel: 'noopener noreferrer', textContent: 'Buka peta lokasi' })) : null,
       el('div', { className: 'tombol-baris' }, salin), hasil,
-      el('p', { className: 'catatan', textContent: 'Salin hanya mengisi kolom brief yang masih kosong. Yang sudah Anda isi tidak ditimpa.' }));
+      el('p', { className: 'catatan', textContent: 'Hanya mengisi kolom brief yang masih kosong.' }));
   }
 
   // ---------- bukti transfer menunggu dicek ----------
@@ -172,7 +172,7 @@
     const tunggu = bayar.filter((b) => b.status === 'menunggu');
     if (!tunggu.length) return null;
     return el('section', { className: 'kartu' }, el('h2', { textContent: `Bukti transfer menunggu dicek (${tunggu.length})` }),
-      el('p', { className: 'catatan', textContent: 'Cocokkan dengan mutasi rekening. "Cocok" membuat kuitansi otomatis dan, untuk DP, mengunci tanggal.' }),
+      window.DK_JELAS('Cek dulu uangnya sudah masuk rekening', 'Tombol "Cocok" membuat kuitansi otomatis dan, untuk DP, mengunci tanggal.'),
       el('ul', { className: 'daftar' }, tunggu.map((b) => {
         const t = tagihan.find((x) => x.id === b.tagihan_id);
         const foto = el('img', { alt: `Bukti transfer ${rp(b.jumlah)}`, className: 'bukti-foto', hidden: true });
@@ -253,7 +253,7 @@
     const f = el('form', { className: 'balas-form' });
     const isian = (label, name, at) => el('label', {}, label, el('input', { name, ...at }));
     f.append(...ada([
-      aturan.contoh ? el('p', { className: 'catatan galat-kecil', textContent: 'Angka di bawah masih CONTOH. Ubah sesuai keputusan Anda lalu simpan; invoice klien menampilkan tanda CONTOH sampai disimpan.' }) : null,
+      aturan.contoh ? el('p', { className: 'catatan galat-kecil', textContent: 'Angka ini masih CONTOH, dan tertulis CONTOH di invoice klien sampai kamu simpan.' }) : null,
       isian('DP (% dari total)', 'dp', { type: 'number', min: 0, max: 100, value: aturan.dp_persen, inputMode: 'numeric' }),
       isian('Pelunasan H-berapa sebelum acara', 'lunas', { type: 'number', min: 0, max: 90, value: aturan.lunas_hari, inputMode: 'numeric' }),
       isian('Tanggal ditahan berapa hari menunggu DP', 'tahan', { type: 'number', min: 1, max: 30, value: aturan.tahan_hari, inputMode: 'numeric' }),

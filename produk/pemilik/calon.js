@@ -153,8 +153,8 @@
       return li;
     };
     return el('details', { className: 'kartu' }, el('summary', { textContent: `Ajak teman: ${calon.filter((c) => c.ajak_event).length} calon dari kode · ${voucher.length} jadi DP` }),
-      el('p', { className: 'catatan', textContent: `${nKode} kode sudah dibagikan · ${calon.filter((c) => c.ajak_event).length} calon klien datang dari kode · ${voucher.length} sudah DP (voucher terbit) · ${voucher.filter((v) => v.dipakai).length} voucher dipakai · biaya promo Rp${biaya.toLocaleString('id-ID')}` }),
-      voucher.length ? el('ul', { className: 'daftar-voucher' }, ...voucher.map(baris)) : el('p', { className: 'catatan', textContent: 'Voucher terbit otomatis saat teman yang memakai kode membayar DP.' }));
+      el('p', { className: 'catatan', textContent: `${nKode} kode dibagikan · ${voucher.filter((v) => v.dipakai).length} voucher dipakai · biaya promo Rp${biaya.toLocaleString('id-ID')}` }),
+      voucher.length ? el('ul', { className: 'daftar-voucher' }, ...voucher.map(baris)) : el('p', { className: 'catatan', textContent: 'Voucher terbit otomatis saat temannya membayar DP.' }));
   }
 
   function formTambah() {
@@ -186,7 +186,7 @@
         return b;
       }));
     $('#calon-isi').replaceChildren(angka(), kartuAjak() || '', pilih,
-      urut.length ? el('ul', { className: 'daftar' }, urut.map(kartu)) : el('p', { className: 'catatan', textContent: saring === 'aktif' ? 'Belum ada calon klien yang sedang berjalan. Yang mengisi formulir di website muncul di sini.' : 'Kosong.' }),
+      urut.length ? el('ul', { className: 'daftar' }, urut.map(kartu)) : el('p', { className: 'catatan', textContent: saring === 'aktif' ? 'Belum ada. Yang mengisi formulir website muncul di sini.' : 'Kosong.' }),
       formTambah());
   }
 

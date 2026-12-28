@@ -1,6 +1,6 @@
 // Kru Acara: halaman tetap terbuka tanpa sinyal (gedung). Jaringan dulu (batas 3 detik), cadangan dari cache. Supabase tidak disentuh.
-const CACHE = 'kru-acara-v4';
-const INTI = ['./', 'index.html', 'kru.css?v=4', 'kru.js?v=4', '../bersama/pintu.css?v=1', '../bersama/gambar/taman-antik.webp', 'rusak.html', '../undangan-digital/config.js', 'manifest.webmanifest'];
+const CACHE = 'kru-acara-v5';
+const INTI = ['./', 'index.html', 'kru.css?v=4', 'kru.js?v=5', '../bersama/pintu.css?v=1', '../bersama/gambar/taman-antik.webp', 'rusak.html', '../undangan-digital/config.js', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('kru-acara-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
