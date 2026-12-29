@@ -9,7 +9,7 @@ now = datetime.now(timezone(timedelta(hours=8)))  # WITA, sama dengan dasbor (UT
 d = lambda n: (now + timedelta(days=n)).strftime('%Y-%m-%dT10:00:00+08:00')
 PAKET = {"undangan-digital": {"pilihan": "personal"}}
 def ev(i, slug, nm, hari, st):
-    return {"id": i, "slug": slug, "style": "jawa", "status": st, "created_at": "2026-12-01",
+    return {"id": i, "slug": slug, "style": "gebyok-asri", "status": st, "created_at": "2026-12-01",
             "config": {"names": nm, "date": d(hari), "city": "Samarinda", "label": "Undangan Pernikahan", "paket": PAKET, "schedule": [{"title": "Akad"}]}}
 EVS = [ev("e1", "rina-budi", ["Rina", "Budi"], 3, "live"), ev("e2", "sari-andi", ["Sari", "Andi"], 10, "draft"), ev("e4", "hari-h", ["Dina", "Eko"], 0, "live")]
 ATURAN = {"id": 1, "contoh": False, "dp_persen": 50, "lunas_hari": 7, "tahan_hari": 3, "ajak_teman_persen": 10, "ajak_voucher_persen": 30, "ajak_voucher_hari": 365,

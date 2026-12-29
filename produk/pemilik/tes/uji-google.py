@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]; GBR = sys.argv[2] if len(sys.argv) > 2 else None
 def jwt(aal, *cara): return 'e30.' + base64.urlsafe_b64encode(json.dumps({'sub': 'x', 'aal': aal, 'amr': [{'method': c, 'timestamp': 1} for c in cara]}).encode()).decode().rstrip('=') + '.x'
 G, GK, L = jwt('aal1', 'oauth'), jwt('aal2', 'oauth', 'totp'), jwt('aal1', 'password')
-EV = {"id": "e1", "slug": "rina-budi", "style": "jawa", "status": "draft", "created_at": "2026-12-01", "config": {"names": ["Rina", "Budi"], "date": "2027-02-02T10:00:00+08:00", "paket": {}}}
+EV = {"id": "e1", "slug": "rina-budi", "style": "gebyok-asri", "status": "draft", "created_at": "2026-12-01", "config": {"names": ["Rina", "Budi"], "date": "2027-02-02T10:00:00+08:00", "paket": {}}}
 S = {}
 def google(route):
     q = {k: v[0] for k, v in parse_qs(urlparse(route.request.url).query).items()}; S['google'] = q

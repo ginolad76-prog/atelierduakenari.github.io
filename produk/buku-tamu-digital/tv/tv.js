@@ -192,17 +192,17 @@
     $('#start-msg').textContent = BT.device ? 'Kode perangkat salah. Hubungi kru Dua Kenari.' : 'Undangan acara ini dikunci. Tambahkan &d= dan kode perangkat di akhir alamat layar TV ini, lalu buka lagi.';
     return;
   }
-  resize(); addEventListener('resize', resize); document.fonts?.ready.then(resize);   // huruf hias datang belakangan: ukur ulang
+  resize(); addEventListener('resize', resize); document.fonts?.ready.then(resize); document.fonts?.addEventListener('loadingdone', resize);   // huruf hias datang belakangan: ukur ulang
   M.restore([...pool.values()]);
   requestAnimationFrame(loop);
   setInterval(() => poll(false), POLL);
 
-  // 177. Musik latar sesuai tema: lagu acara (events.config.music, sama dengan undangan) atau musik gaya undangan.
+  // 177. Musik latar sesuai tema: lagu acara (events.config.music, sama dengan undangan).
   const song = ev.music ? Object.assign(new Audio(new URL(ev.music, new URL('../../undangan-digital/u/', location.href)).href), { loop: true, volume: 0.5 }) : null;   // path musik relatif terhadap halaman undangan
-  if (song || window.UNDANGAN_THEME?.music) $('#music-wrap').hidden = false;
+  if (song) $('#music-wrap').hidden = false;
   function begin(sim) {
     $('#start').hidden = true;
-    if (!$('#music-wrap').hidden && $('#music').checked) { if (song) song.play().catch(() => {}); else window.UNDANGAN_THEME.music.start(); }
+    if (song && $('#music').checked) song.play().catch(() => {});
     full(); wake();
     if (sim) simulate();
     next();

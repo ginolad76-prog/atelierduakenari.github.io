@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 AKAR = Path(__file__).resolve().parents[2]; hasil = []
 def cek(nama, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + nama + (f'  ({info})' if not ok else ''), flush=True)
-ACARA = {'slug': 'x', 'names': ['Sekar', 'Wisnu'], 'style': 'jawa', 'date': '2027-05-01', 'guestbook': {}, 'paket': {'buku-tamu-digital': {'pilihan': 'meja-tamu', 'tambahan': []}}}
+ACARA = {'slug': 'x', 'names': ['Sekar', 'Wisnu'], 'style': 'gebyok-asri', 'date': '2027-05-01', 'guestbook': {}, 'paket': {'buku-tamu-digital': {'pilihan': 'meja-tamu', 'tambahan': []}}}
 info = {}
 class Uji(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a): super().__init__(*a, directory=str(AKAR))

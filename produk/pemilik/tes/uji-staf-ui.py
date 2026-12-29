@@ -8,8 +8,8 @@ BASE, OUT = sys.argv[1], sys.argv[2]
 kini = datetime.now(timezone.utc)
 iso = lambda d: d.isoformat()
 tgl = (kini + timedelta(days=10)).strftime('%Y-%m-%dT10:00:00+08:00')
-EVENTS = [{"id": "e1", "slug": "rina-budi", "style": "jawa", "status": "live", "created_at": "2026-12-01", "config": {"names": ["Rina", "Budi"], "date": tgl, "paket": {"undangan-digital": {"pilihan": "personal"}}}},
-          {"id": "e2", "slug": "contoh", "style": "jawa", "status": "draft", "created_at": "2026-11-01", "config": {"names": ["A", "B"], "is_sample": True}}]
+EVENTS = [{"id": "e1", "slug": "rina-budi", "style": "gebyok-asri", "status": "live", "created_at": "2026-12-01", "config": {"names": ["Rina", "Budi"], "date": tgl, "paket": {"undangan-digital": {"pilihan": "personal"}}}},
+          {"id": "e2", "slug": "contoh", "style": "gebyok-asri", "status": "draft", "created_at": "2026-11-01", "config": {"names": ["A", "B"], "is_sample": True}}]
 S = {}
 def awal():
     S.clear()

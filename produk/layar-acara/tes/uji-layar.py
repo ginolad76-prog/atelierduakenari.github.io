@@ -4,7 +4,7 @@ import json, sys, time
 from playwright.sync_api import sync_playwright
 BASE, OUT = sys.argv[1], sys.argv[2]
 ACARA = {"names": ["Sekar", "Wisnu"], "date": "2027-06-06T09:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "city": "Samarinda",
-         "theme": {"bg": "#1D2742", "fg": "#F7F1E3", "accent": "#D2A955"}, "style": "jawa",
+         "theme": {"bg": "#1D2742", "fg": "#F7F1E3", "accent": "#D2A955"}, "style": "gebyok-asri",
          "paket": {"qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "kuis-pengantin": {"pilihan": "x"}}}
 hasil = []
 def cek(n, ok): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + n)

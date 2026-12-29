@@ -12,7 +12,7 @@ SALAH = {'tulis': 'Buku tamu ini tidak ditemukan', 'hapus': 'Buku tamunya tidak 
 PUTUS = {'tulis': 'Ucapannya belum bisa ditulis', 'hapus': 'Formulirnya belum terbuka', 'meja': 'Meja tamu belum tersambung', 'checkin': 'Pintu check-in belum siap',
   'gambar': 'Kertas gambarnya belum siap', 'polaroid': 'Kameranya belum siap', 'kapsul': 'Kapsulnya belum terjangkau', 'moderasi': 'Ucapan tamu belum termuat',
   'rekap': 'Rekapnya belum termuat', 'buku': 'Bukunya belum bisa dibaca', 'poster': 'Pohonnya belum bisa digambar'}
-ACARA = {'slug': 'x', 'names': ['Sekar', 'Wisnu'], 'style': 'jawa', 'date': '2027-05-01', 'guestbook': {}}
+ACARA = {'slug': 'x', 'names': ['Sekar', 'Wisnu'], 'style': 'gebyok-asri', 'date': '2027-05-01', 'guestbook': {}}
 cek('tiap halaman punya kalimat gagal sendiri', len({*SALAH.values(), *PUTUS.values()}) == 22)
 KASUS = [(h, 'putus', PUTUS[h]) for h in TAMU + KRU + NGANTIN] + [(h, 'kosong', SALAH[h]) for h in TAMU + KRU + NGANTIN] + [
   ('tulis', '503', PUTUS['tulis']), ('kapsul', '503', PUTUS['kapsul']), ('tulis', 'acara', 'Buku tamunya belum aktif'), ('meja', 'acara', 'Belum termasuk paket'), ('kapsul', 'kode', SALAH['kapsul'])]
