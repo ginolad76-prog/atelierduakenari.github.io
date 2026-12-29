@@ -77,7 +77,7 @@ window.DK_FILM = (k) => {
       // pictures first, films after: on a phone signal the films (megabytes) would starve the pictures and the guest would see an empty screen
       const gambar = cover.querySelector('img.fl-pintu');
       if (k.bayang?.sampul) { gambar.style.background = `url(${k.bayang.sampul}) center/cover no-repeat`; gambar.classList.add('fl-buram'); }
-      muat(gambar).then(() => { gambar.classList.remove('fl-buram'); return gambarDalam(); }).then(() => reduce || filmBuka()).catch(() => {}).then(() => {
+      muat(gambar).then(() => { gambar.classList.remove('fl-buram'); return gambarDalam(); }).then(() => reduce || ev?.film?.src || ev?.bagian_mati?.includes('film') || filmBuka()).catch(() => {}).then(() => {
         if (reduce || cover.hidden || dibuka || !k.gerak) return;
         const d = siapkan(k.gerak); d.classList.add('fl-pintu'); cover.querySelector('.fl-gelap').before(d); film[k.gerak].tampak = true; selaras();
       });
@@ -160,6 +160,7 @@ window.DK_FILM = (k) => {
       }));
     },
     decorate(main, ev) {
+      dibuka = true; if (film[k.gerak]) film[k.gerak].tampak = false; // also when the opening film is switched off or replaced
       const sec = (q) => main.querySelector(q);
       const hias = (q, html, tempat = 'afterbegin') => sec(q)?.insertAdjacentHTML(tempat, html);
       // one continuous scene: the place where the opening stopped stays in place and keeps moving; scrolling melts it into the

@@ -109,6 +109,14 @@ await sebagai(O, `update kenari.events set config = config || '{"quote":"Doa"}' 
 const q = (await sebagai(O, `select * from kenari.riwayat_daftar($1)`, [E1])).find((x) => x.bagian === 'config.quote');
 await sebagai(O, `select kenari.riwayat_kembalikan($1)`, [q.id]);
 assert.equal((await db.query(`select config ? 'quote' ada from kenari.events where id = $1`, [E1])).rows[0].ada, false);
+// ganti tema: tercatat, dan Kembalikan memulangkan tema beserta warnanya; isi lain tetap
+await sebagai(O, `update kenari.events set config = config || '{"theme":{"bg":"#111111"}}' where id = $1`, [E1]);
+await sebagai(O, `update kenari.events set style = 'gebyok-asri', config = config || '{"theme":{"bg":"#F4EDE0"}}' where id = $1`, [E1]);
+const gaya = (await sebagai(O, `select * from kenari.riwayat_daftar($1)`, [E1])).find((x) => x.bagian === 'style');
+assert.deepEqual([gaya.sebelum, gaya.sesudah, gaya.oleh_jenis], ['jawa', 'gebyok-asri', 'pemilik'], 'ganti tema tercatat');
+await tolak(sebagai(X, `select kenari.riwayat_kembalikan($1)`, [gaya.id]));
+await sebagai(O, `select kenari.riwayat_kembalikan($1)`, [gaya.id]);
+assert.deepEqual((await db.query(`select style, config->'theme'->>'bg' bg, config->'names' n from kenari.events where id = $1`, [E1])).rows[0], { style: 'jawa', bg: '#111111', n: ['Rina', 'Budiman'] }, 'tema dan warnanya kembali bersama');
 // tamu: tambah, ubah, hapus tercatat; hapus bisa dikembalikan utuh
 await sebagai(O, `insert into kenari.guests(event_id, code, name) values ($1, 'tamu01', 'Pak Joko')`, [E1]);
 await sebagai(O, `update kenari.guests set name = 'Pak Joko Santoso' where code = 'tamu01'`);
