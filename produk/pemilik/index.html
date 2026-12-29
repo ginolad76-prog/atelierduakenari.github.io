@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=37"><link rel="stylesheet" href="../bersama/gagal.css"><link rel="stylesheet" href="../bersama/pintu.css?v=1"><script src="../bersama/gagal.js?v=3"></script>
+<link rel="stylesheet" href="app.css?v=38"><link rel="stylesheet" href="../bersama/situs.css?v=1"><link rel="stylesheet" href="../bersama/gagal.css"><link rel="stylesheet" href="../bersama/pintu.css?v=1"><script src="../bersama/gagal.js?v=3"></script>
 <link rel="stylesheet" href="buku.css?v=1">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
@@ -175,6 +175,11 @@
     <h2>Alat kerja</h2>
     <ul id="produk-alat" class="produk-daftar"></ul>
   </section>
+  <section id="v-website" hidden aria-labelledby="h-website">
+    <nav class="remah" aria-label="Posisi"><a href="#akun">Akun</a><span aria-hidden="true">›</span><span>Website</span></nav>
+    <h1 id="h-website">Website</h1>
+    <div id="website-isi"></div>
+  </section>
   <section id="v-uji" hidden aria-labelledby="h-uji">
     <h1 id="h-uji">Uji coba</h1>
     <details class="jelas"><summary>Satu ketukan, satu acara uji lengkap</summary><p>Semua layanan menyala, dengan kode perangkat dan semua link. Hasil tes langsung terlihat di Pantau.</p></details>
@@ -198,6 +203,8 @@
     </div>
     <section class="lainnya" data-hanya="pemilik" aria-labelledby="h-lainnya">
       <h2 id="h-lainnya">Lainnya</h2>
+      <a class="kartu-piringan" href="#website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6M8 14v5h2"/></svg>
+        <span><b>Website</b><small>Pasang pengumuman, sembunyikan layanan</small></span><span class="panah" aria-hidden="true">›</span></a>
       <a class="kartu-piringan" href="../vinyl-player/pribadi/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01"/></svg>
       <span><b>Piringan Pribadi</b><small>Putar lagu pribadi di HP, laptop, dan TV</small></span><span class="panah" aria-hidden="true">›</span></a>
       <a class="kartu-piringan" href="#uji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>
@@ -418,7 +425,7 @@
 <script src="../bersama/qr-hias.js?v=1"></script>
 <script src="../bersama/produk.js?v=1"></script>
 <script src="google.js?v=1"></script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
 <script src="isi.js?v=11"></script>
 <script src="tamu.js?v=12"></script>
@@ -431,5 +438,7 @@
 <script src="tema-acara.js?v=3"></script>
 <script src="agenda.js?v=7"></script>
 <script src="staf.js?v=6"></script>
+<script src="../bersama/situs.js?v=1"></script>
+<script src="website.js?v=1"></script>
 </body>
 </html>

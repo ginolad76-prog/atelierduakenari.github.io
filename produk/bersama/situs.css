@@ -1,0 +1,14 @@
+/* Papan pengumuman pemilik (situs.js). Selalu kertas terang, juga di mode gelap, supaya gambarnya menyatu. */
+.dk-papan { position: relative; display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 14px; box-sizing: border-box; width: min(100% - 24px, 460px); margin: 12px auto; padding: 10px 52px 10px 10px;
+  color: #2A1A1C; background: linear-gradient(165deg, #FFFBF0, #F3E6C9); border-radius: 6px; box-shadow: 0 0 0 1px #B78F45, 0 0 0 4px #FBF3E0, 0 0 0 5px #B78F45, 0 14px 28px rgba(40, 14, 10, .32); text-align: left; }
+.dk-papan img { display: block; width: 76px; height: 90px; object-fit: cover; border-radius: 4px; }
+.dk-papan strong { display: block; font: 400 21px/1.15 'DM Serif Display', Georgia, serif; color: #5E1C26; text-wrap: balance; overflow-wrap: anywhere; }
+.dk-papan p { margin: 4px 0 0; font: 400 16px/1.4 Jost, system-ui, sans-serif; overflow-wrap: anywhere; }
+.dk-papan button { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #5E1C26; font: 400 26px/1 Jost, system-ui, sans-serif; cursor: pointer; }
+.dk-papan button:focus-visible { outline: 3px solid #7A5A1E; outline-offset: -6px; border-radius: 10px; }
+.dk-papan.melayang { position: fixed; z-index: 29; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0; translate: -50% 0; animation: dk-papan .45s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes dk-papan { from { opacity: 0; transform: translateY(24px); } }
+@media (min-width: 860px) { .dk-papan.melayang { left: 24px; translate: none; } }
+@media (max-width: 859px) { .ada-papan .wa-float { bottom: calc(34px + var(--papan, 0px) + env(safe-area-inset-bottom)); } }
+.dk-pratinjau { position: fixed; z-index: 40; top: 76px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; margin: 0; padding: 8px 16px; border-radius: 99px; background: #3A1219; color: #FBF6EC; font: 500 15px/1.3 Jost, system-ui, sans-serif; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .dk-papan.melayang { animation: none; } }

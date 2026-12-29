@@ -38,7 +38,7 @@ jobs:
             produk/calon-klien/supabase/uji.mjs produk/cek-barang/supabase/uji.mjs produk/cek-barang/supabase/uji-2.mjs \
             produk/ipadbooth-acara/uji-tema-bingkai.mjs produk/ipadbooth-acara/supabase/tes/uji.mjs produk/ipadbooth-acara/supabase/tes/uji-podcast.mjs produk/ipadbooth-acara/supabase/tes/uji-wawancara.mjs \
             produk/kru-acara/supabase/uji.mjs produk/kuis-pengantin/supabase/uji.mjs produk/layar-acara/supabase/uji-layar-db.mjs \
-            produk/pemilik/supabase/uji-staf.mjs produk/pesanan/supabase/uji.mjs produk/pesanan/supabase/uji-kuesioner.mjs \
+            produk/pemilik/supabase/uji-staf.mjs produk/pemilik/supabase/uji-sakelar.mjs produk/pesanan/supabase/uji.mjs produk/pesanan/supabase/uji-kuesioner.mjs \
             produk/qr-digicam/supabase/tes/uji.mjs \
             produk/telepon-pesan-suara/supabase/tes/uji.mjs produk/telepon-pesan-suara/supabase/tes/uji-zip.mjs produk/telepon-pesan-suara/tes/uji-gagang.mjs \
             produk/vinyl-player/bersama/uji-album.mjs produk/vinyl-player/channel/uji-channel.mjs produk/vinyl-player/supabase/tes/uji.mjs \
@@ -97,6 +97,7 @@ jobs:
             jalan python produk/pemilik/tes/uji-ucapan.py $B $O
             jalan python produk/pemilik/tes/uji-terbit.py $B $O
             jalan python produk/pemilik/tes/uji-buku.py $B $O
+            jalan python produk/pemilik/tes/uji-sakelar.py $B $O
             jalan python produk/pemilik/tes/uji-ikon.py
             jalan python produk/ipadbooth-acara/uji-gif.py
             jalan python website/tes/uji-website.py $B
