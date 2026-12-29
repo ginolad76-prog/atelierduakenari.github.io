@@ -29,7 +29,9 @@ const sebagai = async (role, uid, q, p) => { await db.exec(`set role ${role}; se
 const pem = (q, p) => sebagai('authenticated', P, q, p), lain = (q, p) => sebagai('authenticated', L, q, p), anon = (q, p) => sebagai('anon', null, q, p);
 const satu = async (f, q, p) => Object.values((await f(q, p))[0])[0];
 
-const daftar = async () => (await satu(pem, `select cb_riwayat_daftar()`));
+const mentah = () => satu(pem, `select cb_riwayat_daftar()`);
+const gabung = (p, k) => Object.fromEntries(p.map((x) => [x.kunci, x[k]]));
+const daftar = async () => (await mentah()).map((r) => ({ ...r, dari: r.dikembalikan_dari, nama: r.judul, sebelum: gabung(r.perubahan, 'sebelum'), sesudah: gabung(r.perubahan, 'sesudah') }));
 const kembali = (id, f = pem) => f(`select cb_riwayat_kembalikan($1)`, [id]);
 const baris = async (t, id) => (await pem(`select * from ${t} where id = $1`, [id]))[0];
 
@@ -45,6 +47,12 @@ let r = (await daftar())[0];
 assert.equal(r.jenis, 'barang'); assert.equal(r.tas, 'Tas A');
 assert.deepEqual([r.sebelum, r.sesudah], [{ nama: 'iPad', jumlah: 2 }, { nama: 'iPda', jumlah: 5 }]);
 const salah = r.id;
+// bentuk jawaban bersama semua layar riwayat
+assert.equal(r.oleh, 'Pemilik'); assert.ok(r.pada);
+assert.deepEqual(r.perubahan[0], { kunci: 'nama', nama: 'Nama', sebelum: 'iPad', sesudah: 'iPda', sekarang: 'iPda' });
+await pem(`update cb_barang set nama = 'iPad Pro' where id = $1`, [b]);
+assert.equal((await mentah()).find((q) => q.id === salah).perubahan[0].sekarang, 'iPad Pro'); // layar bisa bilang: sekarang iPad Pro, jadi iPad
+await kembali((await daftar())[0].id);
 await kembali(salah);
 let x = await baris('cb_barang', b);
 assert.deepEqual([x.nama, x.jumlah], ['iPad', 2]);
@@ -76,7 +84,7 @@ await assert.rejects(pem(`select cb_urutkan('kru', $1)`, [[t1]]), /tidak bisa di
 // pindah tas, lalu Kembalikan; ditolak jelas bila tas asalnya sudah diarsipkan
 await pem(`update cb_barang set tas_id = $2 where id = $1`, [b, t2]);
 r = (await daftar())[0];
-assert.deepEqual([r.sebelum.tas, r.sesudah.tas], ['Tas A', 'Tas B']);
+assert.deepEqual([r.sebelum.tas_id, r.sesudah.tas_id], ['Tas A', 'Tas B']);
 const pindah = r.id;
 await pem(`update cb_tas set arsip = true where id = $1`, [t1]);
 await assert.rejects(kembali(pindah), /Kembalikan tasnya dulu/);
@@ -84,9 +92,12 @@ await pem(`update cb_tas set arsip = false where id = $1`, [t1]);
 await kembali(pindah);
 assert.equal((await baris('cb_barang', b)).tas_id, t1);
 
-// batal menambah = diarsipkan / tidak dipakai, bukan dihapus
+// batal menambah = diarsipkan / tidak dipakai, bukan dihapus (null = belum ada)
 const b2 = await satu(pem, `insert into cb_barang(tas_id, nama) values ($1,'Salah') returning id`, [t1]);
-await kembali((await daftar())[0].id);
+r = (await mentah())[0];
+assert.deepEqual([r.perubahan[0].sebelum, r.perubahan[0].sesudah, r.perubahan[0].sekarang], [null, 'Salah', 'Salah']);
+await kembali(r.id);
+assert.equal((await mentah()).find((q) => q.id === r.id).perubahan[0].sekarang, null);
 assert.equal((await baris('cb_barang', b2)).arsip, true);
 const j = await satu(pem, `insert into cb_jadwal(nama) values ('Salah') returning id`);
 await kembali((await daftar())[0].id);
@@ -106,11 +117,12 @@ await assert.rejects(pem(`update cb_barang set satuan = 'satuan yang kepanjangan
 
 // sakelar: mati = kru melihat pesan pemilik, bisa dikembalikan; hanya pemilik, barisnya tidak bisa ditambah
 assert.equal(d.tutup, null);
-await pem(`update cb_setelan set nyala = false, pesan = 'Libur dulu ya'`);
+await pem(`select cb_setelan_simpan(false, 'Libur dulu ya')`);
 assert.equal((await satu(anon, `select cb_data($1)`, [kode])).tutup, 'Libur dulu ya');
 r = (await daftar())[0];
 assert.deepEqual([r.jenis, r.nama, r.sesudah.nyala], ['setelan', 'Cek Barang', false]);
-await lain(`update cb_setelan set nyala = true`);
+for (const f of [lain, anon]) await assert.rejects(f(`select cb_setelan_simpan(true, '')`), /Khusus pemilik|permission denied/);
+await assert.rejects(pem(`update cb_setelan set nyala = true`), /permission denied/);
 assert.equal((await satu(anon, `select cb_data($1)`, [kode])).tutup, 'Libur dulu ya');
 await assert.rejects(anon(`select * from cb_setelan`), /permission denied/);
 await assert.rejects(pem(`insert into cb_setelan(nyala) values (true)`), /permission denied/);

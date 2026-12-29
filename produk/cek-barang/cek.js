@@ -479,23 +479,25 @@
   }
 
   // ---------- riwayat ----------
-  const BAGIAN = { nama: 'Nama', jumlah: 'Jumlah', satuan: 'Satuan', catatan: 'Catatan', tempat: 'Disimpan di', tas: 'Tas', harian: 'Wajib setiap hari', aktif: 'Dipakai', nyala: 'Cek Barang dipakai', pesan: 'Tulisan untuk kru' };
+  // Satu baris = satu perubahan. Kembalikan hanya membatalkan baris itu dan ikut tercatat. Bentuk data sama dengan riwayat di layar lain.
   const JENIS = { tas: 'Tas', barang: 'Barang', jadwal: 'Jadwal', setelan: 'Sakelar' };
   async function gambarRiwayat() {
     const daftar = await rpc('cb_riwayat_daftar');
-    // Sudah dibatalkan = ada ubahan "Kembalikan" untuknya yang belum dibatalkan lagi.
-    const batal = (id) => daftar.some((x) => x.dari === id && !batal(x.id));
+    const foto = (u) => u.kunci === 'foto_patokan';
     const nilai = (v) => (v === true ? 'ya' : v === false ? 'tidak' : v == null || v === '' ? 'kosong' : String(v));
-    const isiUbahan = (r) => (!r.sebelum ? [el('p', {}, `${JENIS[r.jenis]} ditambahkan`)] : Object.keys(r.sebelum).map((k) => (
-      k === 'arsip' ? el('p', {}, r.sesudah.arsip ? 'Diarsipkan' : 'Dikeluarkan dari arsip')
-        : k === 'foto_patokan' ? el('p', {}, r.sebelum[k] ? 'Foto patokan diganti' : 'Foto patokan ditambahkan')
-          : el('p', {}, `${BAGIAN[k] || k}: `, el('s', {}, nilai(r.sebelum[k])), ' menjadi ', el('b', {}, nilai(r.sesudah[k]))))));
-    const baris = (r) => el('li', { class: 'kartu-cek' },
-      el('div', { class: 'cek-kepala' }, el('b', {}, r.nama), r.dari ? el('span', { class: 'lencana' }, 'Dikembalikan') : null),
-      el('p', { class: 'samar' }, [r.tas || JENIS[r.jenis], tglJam(r.dibuat), r.saya ? '' : 'akun lain'].filter(Boolean).join(' · ')),
-      el('div', { class: 'ubahan' }, isiUbahan(r)),
-      batal(r.id) ? el('p', { class: 'samar' }, 'Sudah dibatalkan')
-        : el('button', { type: 'button', class: 'tombol kecil', 'aria-label': `${r.sebelum ? 'Kembalikan' : 'Batalkan'} ubahan ${r.nama}, ${tglJam(r.dibuat)}`, on: { click: async (e) => { if (await simpan(e.currentTarget, () => rpc('cb_riwayat_kembalikan', { p_id: r.id }), r.sebelum ? 'Sudah dikembalikan' : 'Sudah dibatalkan')) gambarRiwayat(); } } }, r.sebelum ? 'Kembalikan' : 'Batalkan'));
+    const baris = (r) => {
+      const baru = r.perubahan[0].sebelum === null && r.perubahan[0].kunci === 'nama', kata = baru ? 'Batalkan' : 'Kembalikan';
+      const beda = r.perubahan.filter((u) => u.sekarang !== u.sebelum);
+      const timpa = beda.filter((u) => u.sekarang !== u.sesudah);
+      return el('li', { class: 'kartu-cek' },
+        el('div', { class: 'cek-kepala' }, el('b', {}, r.judul), r.dikembalikan_dari ? el('span', { class: 'lencana' }, 'Dikembalikan') : null),
+        el('p', { class: 'samar' }, [r.tas || JENIS[r.jenis], r.oleh, tglJam(r.pada)].filter(Boolean).join(' · ')),
+        el('div', { class: 'ubahan' }, r.perubahan.map((u) => (baru ? el('p', {}, `${JENIS[r.jenis]} ditambahkan`) : foto(u) ? el('p', {}, u.sebelum ? 'Foto patokan diganti' : 'Foto patokan ditambahkan')
+          : el('p', {}, `${u.nama}: `, el('s', {}, nilai(u.sebelum)), ' menjadi ', el('b', {}, nilai(u.sesudah))))),
+        baru ? null : timpa.map((u) => el('p', { class: 'timpa' }, foto(u) ? 'Foto patokan sudah diganti lagi. Kalau dikembalikan, foto lama yang dipakai.' : `${u.nama} sekarang ${nilai(u.sekarang)}. Kalau dikembalikan, jadi ${nilai(u.sebelum)}.`))),
+        !beda.length ? el('p', { class: 'samar' }, baru ? 'Sudah dibatalkan' : 'Isinya sudah kembali')
+          : el('button', { type: 'button', class: 'tombol kecil', 'aria-label': `${kata} ubahan ${r.judul}, ${tglJam(r.pada)}`, on: { click: async (e) => { if (await simpan(e.currentTarget, () => rpc('cb_riwayat_kembalikan', { p_id: r.id }), baru ? 'Sudah dibatalkan' : 'Sudah dikembalikan')) gambarRiwayat(); } } }, kata));
+    };
     ganti($('#isi'), el('h1', {}, 'Riwayat'), daftar.length ? el('ul', { class: 'daftar-cek' }, daftar.map(baris))
       : kosongGambar('kosong', 'Belum ada ubahan', 'Salah simpan nanti bisa dikembalikan dari sini.'));
   }
@@ -567,7 +569,7 @@
   async function gambarJadwal() {
     const [j, [setel]] = await Promise.all([rest('cb_jadwal?select=*&order=urut,nama'), rest('cb_setelan?select=*')]);
     const nyala = el('input', { type: 'checkbox', checked: setel.nyala }), pesan = el('input', { maxlength: 120, value: setel.pesan });
-    const sakelar = el('form', { class: 'kartu', on: { submit: async (e) => { e.preventDefault(); await simpan(e.submitter, () => rest(`cb_setelan?id=eq.${setel.id}`, 'PATCH', { nyala: nyala.checked, pesan: pesan.value.trim() }), nyala.checked ? 'Cek Barang dipakai' : 'Cek Barang dimatikan'); } } },
+    const sakelar = el('form', { class: 'kartu', on: { submit: async (e) => { e.preventDefault(); await simpan(e.submitter, () => rpc('cb_setelan_simpan', { p_nyala: nyala.checked, p_pesan: pesan.value.trim() }), nyala.checked ? 'Cek Barang dipakai' : 'Cek Barang dimatikan'); } } },
       el('label', { class: 'centang' }, nyala, 'Cek Barang dipakai'), el('label', {}, 'Tulisan untuk kru saat dimatikan', pesan), el('button', { class: 'tombol kecil' }, 'Simpan'));
     const baris = (x) => {
       const n = el('input', { maxlength: 40, required: true, value: x.nama, 'aria-label': 'Nama jadwal' });

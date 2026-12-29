@@ -66,10 +66,15 @@ try:
         b.get_by_label('Ada di tas').select_option(label=awal[1]); b.get_by_text('Simpan', exact=True).click(); kabar('Dipindah ke')
         pg.wait_for_function("()=>![...document.querySelectorAll('.atur-nama')].some(x=>x.textContent.startsWith('Salah ketik'))"); cek('barang pindah', True)
 
+        # diubah lagi sesudahnya: layar bilang dulu apa yang akan ditimpa
+        x = next(y for y in data()['barang'] if y['nama'] == 'Salah ketik')
+        urllib.request.urlopen(urllib.request.Request(f"{asal}/rest/v1/cb_barang?id=eq.{x['id']}", json.dumps({'nama': 'Nama ketiga'}).encode(), {'Authorization': 'Bearer ' + token('pemilik')}, method='PATCH'))
+
         # riwayat + kembalikan
         buka('riwayat'); pg.wait_for_selector('.ubahan'); foto('riwayat')
-        pg.click('li:has-text("Salah ketik menjadi") button, li:has-text("menjadi Salah ketik") button'); kabar('Sudah dikembalikan')
-        pg.wait_for_selector('text=Sudah dibatalkan'); x = next(y for y in data()['barang'] if y['nama'] == nama)
+        lama = pg.locator('li', has_text='menjadi Salah ketik'); cek('peringatan sebelum menimpa', f'Nama sekarang Nama ketiga. Kalau dikembalikan, jadi {nama}.' in lama.inner_text())
+        lama.get_by_role('button').click(); kabar('Sudah dikembalikan')
+        pg.wait_for_selector('text=Isinya sudah kembali'); x = next(y for y in data()['barang'] if y['nama'] == nama)
         cek('nama kembali, pindahnya tetap', next(t for t in data()['tas'] if t['id'] == x['tas_id'])['nama'] == awal[1]); foto('riwayat-kembali')
         buka('jadwal'); cek('jadwal bisa diurutkan', pg.is_visible('text=Ubah urutan')); foto('jadwal')
 

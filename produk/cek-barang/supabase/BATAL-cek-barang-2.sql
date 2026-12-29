@@ -4,7 +4,7 @@ drop trigger if exists cb_riwayat on public.cb_tas;
 drop trigger if exists cb_riwayat on public.cb_barang;
 drop trigger if exists cb_riwayat on public.cb_jadwal;
 drop trigger if exists cb_riwayat on public.cb_setelan;
-drop function if exists public.cb_riwayat_daftar(), public.cb_riwayat_kembalikan(bigint), public.cb_urutkan(text, uuid[]), public.cb__riwayat();
+drop function if exists public.cb_setelan_simpan(boolean, text), public.cb__riwayat_nilai(text, jsonb), public.cb_riwayat_daftar(), public.cb_riwayat_kembalikan(bigint), public.cb_urutkan(text, uuid[]), public.cb__riwayat();
 create or replace function public.cb_data(p_kode text default null) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare s record;

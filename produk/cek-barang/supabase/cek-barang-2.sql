@@ -1,7 +1,8 @@
 -- Cek Barang Rutin · Atelier Dua Kenari · tahap 2 (pemilik mandiri): riwayat + Kembalikan, urutan, satuan, sakelar.
 -- Jalankan SETELAH cek-barang.sql; ulangi berkas ini bila cek-barang.sql dijalankan lagi (cb_data ditimpa). Aman diulang. Batalkan: BATAL-cek-barang-2.sql.
 -- Bentuk riwayat mengikuti "riwayat" di dasbor Kenari (produk/pemilik/supabase/staf.sql): hanya bertambah, Kembalikan ikut tercatat.
--- Kecuali cb_data, berkas ini harus SAMA di Koi dan Kenari; bedanya hanya pemeriksa pemilik (public.is_pemilik()).
+-- Kecuali cb_data, berkas ini harus SAMA di Koi dan Kenari; bedanya hanya pemeriksa pemilik dan nama pengubah.
+-- Riwayat, Kembalikan, urutan, dan sakelar hanya untuk pemilik (public.is_pemilik()); admin ditolak.
 
 alter table public.cb_barang add column if not exists satuan text not null default '';
 alter table public.cb_barang drop constraint if exists cb_barang_satuan_check;
@@ -16,9 +17,16 @@ create table if not exists public.cb_setelan (
 insert into public.cb_setelan default values on conflict do nothing;
 alter table public.cb_setelan enable row level security;
 revoke all on public.cb_setelan from public, anon, authenticated;
-grant select, update on public.cb_setelan to authenticated;
+grant select on public.cb_setelan to authenticated;
 drop policy if exists cb_pemilik on public.cb_setelan;
-create policy cb_pemilik on public.cb_setelan for all to authenticated using (public.is_pemilik()) with check (public.is_pemilik());
+create policy cb_pemilik on public.cb_setelan for select to authenticated using (public.is_pemilik());
+create or replace function public.cb_setelan_simpan(p_nyala boolean, p_pesan text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not public.is_pemilik() then raise exception 'Khusus pemilik'; end if;
+  if p_nyala is null or p_pesan is null or char_length(p_pesan) > 120 then raise exception 'Tulisan untuk kru paling panjang 120 huruf'; end if;
+  update cb_setelan set nyala = p_nyala, pesan = trim(p_pesan);
+end $$;
 
 create table if not exists public.cb_riwayat (
   id bigint generated always as identity primary key,
@@ -59,20 +67,29 @@ create trigger cb_riwayat after insert or update on public.cb_jadwal for each ro
 drop trigger if exists cb_riwayat on public.cb_setelan;
 create trigger cb_riwayat after update on public.cb_setelan for each row execute function public.cb__riwayat();
 
--- 200 ubahan terakhir. tas_id diganti nama tasnya supaya bisa dibaca.
+-- 200 ubahan terakhir. Bentuk jawaban sama di semua layar riwayat: {id, pada, oleh, dikembalikan_dari, perubahan:[{kunci, nama, sebelum, sesudah}]},
+-- null = belum ada. Tambahan di sini: judul, jenis, tas, dan "sekarang" (isi saat ini, supaya layar bisa memperingatkan sebelum menimpa).
+create or replace function public.cb__riwayat_nilai(p_kunci text, p_isi jsonb) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select nullif(case when p_kunci = 'tas_id' then to_jsonb((select nama from cb_tas where id = (p_isi->>'tas_id')::uuid)) else p_isi -> p_kunci end, 'null'::jsonb)
+$$;
 create or replace function public.cb_riwayat_daftar() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.is_pemilik() then raise exception 'Khusus pemilik'; end if;
-  return (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'jenis', r.jenis, 'dibuat', r.dibuat, 'dari', r.dikembalikan_dari, 'saya', r.oleh is not distinct from auth.uid(),
-      'nama', coalesce(b.nama, t.nama, j.nama, 'Cek Barang'), 'tas', tb.nama,
-      'sebelum', case when r.sebelum ? 'tas_id' then (r.sebelum - 'tas_id') || jsonb_build_object('tas', (select nama from cb_tas where id = (r.sebelum->>'tas_id')::uuid)) else r.sebelum end,
-      'sesudah', case when r.sesudah ? 'tas_id' then (r.sesudah - 'tas_id') || jsonb_build_object('tas', (select nama from cb_tas where id = (r.sesudah->>'tas_id')::uuid)) else r.sesudah end)
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'jenis', r.jenis, 'pada', r.dibuat, 'oleh', 'Pemilik', 'dikembalikan_dari', r.dikembalikan_dari,
+      'judul', coalesce(k.isi->>'nama', 'Cek Barang'), 'tas', case when r.jenis = 'barang' then cb__riwayat_nilai('tas_id', k.isi) end,
+      'perubahan', case when r.sebelum is null then jsonb_build_array(jsonb_build_object('kunci', 'nama', 'nama', 'Nama', 'sebelum', null, 'sesudah', r.sesudah->'nama',
+          'sekarang', case when coalesce((k.isi->>'arsip')::boolean, not (k.isi->>'aktif')::boolean) then null else k.isi->'nama' end))
+        else (select jsonb_agg(jsonb_build_object('kunci', u.kunci, 'nama', coalesce(n.nama, u.kunci), 'sebelum', cb__riwayat_nilai(u.kunci, r.sebelum),
+            'sesudah', cb__riwayat_nilai(u.kunci, r.sesudah), 'sekarang', cb__riwayat_nilai(u.kunci, k.isi)) order by n.no)
+          from jsonb_object_keys(r.sebelum) u(kunci) left join (values (1, 'nama', 'Nama'), (2, 'tas_id', 'Tas'), (3, 'jumlah', 'Jumlah'), (4, 'satuan', 'Satuan'),
+            (5, 'catatan', 'Catatan'), (6, 'tempat', 'Disimpan di'), (7, 'foto_patokan', 'Foto patokan'), (8, 'harian', 'Wajib setiap hari'), (9, 'aktif', 'Dipakai'),
+            (10, 'arsip', 'Diarsipkan'), (11, 'nyala', 'Cek Barang dipakai'), (12, 'pesan', 'Tulisan untuk kru')) n(no, kunci, nama) on n.kunci = u.kunci) end)
       order by r.id desc), '[]')
     from (select * from cb_riwayat order by id desc limit 200) r
-    left join cb_barang b on r.jenis = 'barang' and b.id = r.baris left join cb_tas tb on tb.id = b.tas_id
-    left join cb_tas t on r.jenis = 'tas' and t.id = r.baris
-    left join cb_jadwal j on r.jenis = 'jadwal' and j.id = r.baris);
+    cross join lateral (select coalesce((select to_jsonb(b) from cb_barang b where b.id = r.baris), (select to_jsonb(t) from cb_tas t where t.id = r.baris),
+      (select to_jsonb(j) from cb_jadwal j where j.id = r.baris), (select to_jsonb(s) from cb_setelan s where s.id = r.baris)) isi) k);
 end $$;
 
 -- Mengembalikan HANYA bagian yang berubah saat itu; ubahan lain sesudahnya tetap. Batal menambah = diarsipkan / tidak dipakai.
@@ -138,6 +155,6 @@ begin
                 and (left(e.config->>'date', 10))::date between (now() at time zone 'Asia/Makassar')::date - 2 and (now() at time zone 'Asia/Makassar')::date + 7));
 end $$;
 
-revoke all on function public.cb__riwayat(), public.cb_riwayat_daftar(), public.cb_riwayat_kembalikan(bigint), public.cb_urutkan(text, uuid[]), public.cb_data(text) from public, anon, authenticated;
-grant execute on function public.cb_riwayat_daftar(), public.cb_riwayat_kembalikan(bigint), public.cb_urutkan(text, uuid[]) to authenticated;
+revoke all on function public.cb__riwayat(), public.cb__riwayat_nilai(text, jsonb), public.cb_setelan_simpan(boolean, text), public.cb_riwayat_daftar(), public.cb_riwayat_kembalikan(bigint), public.cb_urutkan(text, uuid[]), public.cb_data(text) from public, anon, authenticated;
+grant execute on function public.cb_setelan_simpan(boolean, text), public.cb_riwayat_daftar(), public.cb_riwayat_kembalikan(bigint), public.cb_urutkan(text, uuid[]) to authenticated;
 grant execute on function public.cb_data(text) to anon, authenticated;

@@ -206,4 +206,4 @@ dialog.lihat form { text-align: center; }
 /* Tahap 2 pemilik mandiri: urutan, satuan, riwayat */
 .atur-barang form, .tambah-barang { grid-template-columns: 1fr 1fr; }
 .daftar-urut { list-style: none; margin: 0; padding: 0; } .daftar-urut li { display: flex; align-items: center; gap: .5rem; min-height: 52px; border-bottom: 1px solid var(--garis); } .daftar-urut span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .daftar-urut :disabled { opacity: .3; cursor: default; }
-.ubahan { margin: 0 0 .7rem; overflow-wrap: anywhere; } .ubahan p { margin: .15rem 0; } .ubahan s { color: var(--samar); } .kartu-cek > p:last-child { margin-bottom: 0; }
+.ubahan { margin: 0 0 .7rem; overflow-wrap: anywhere; } .ubahan p { margin: .15rem 0; } .ubahan s { color: var(--samar); } .ubahan .timpa { color: var(--waspada); margin-top: .5rem; } .kartu-cek > p:last-child { margin-bottom: 0; }

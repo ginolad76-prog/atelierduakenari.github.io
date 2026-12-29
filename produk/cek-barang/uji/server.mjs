@@ -67,9 +67,14 @@ function ubah(jenis, r, isi, dari = null) {
   if (k.length) db.riwayat.unshift({ id: db.riwayat.length + 1, jenis, baris: r.id, sebelum: ambil(r), sesudah: ambil(isi), dari, dibuat: now() });
   Object.assign(r, isi);
 }
-const namaTas = (o) => { if (!o || !('tas_id' in o)) return o; const { tas_id, ...x } = o; return { ...x, tas: db.tas.find((t) => t.id === tas_id)?.nama }; };
+const NAMA = { nama: 'Nama', tas_id: 'Tas', jumlah: 'Jumlah', satuan: 'Satuan', catatan: 'Catatan', tempat: 'Disimpan di', foto_patokan: 'Foto patokan', harian: 'Wajib setiap hari', aktif: 'Dipakai', arsip: 'Diarsipkan', nyala: 'Cek Barang dipakai', pesan: 'Tulisan untuk kru' };
+const nilaiR = (k, o) => (k === 'tas_id' ? db.tas.find((t) => t.id === o.tas_id)?.nama : o[k]) ?? null;
 const RPC = {
-  cb_riwayat_daftar(q) { pemilikSaja(q); return db.riwayat.map((r) => { const x = db[r.jenis].find((y) => y.id === r.baris); return { id: r.id, jenis: r.jenis, dibuat: r.dibuat, dari: r.dari, saya: true, nama: x.nama || 'Cek Barang', tas: r.jenis === 'barang' ? db.tas.find((t) => t.id === x.tas_id).nama : null, sebelum: namaTas(r.sebelum), sesudah: namaTas(r.sesudah) }; }); },
+  cb_setelan_simpan(q, b) { pemilikSaja(q); ubah('setelan', db.setelan[0], { nyala: b.p_nyala, pesan: b.p_pesan }); return null; },
+  cb_riwayat_daftar(q) { pemilikSaja(q); return db.riwayat.map((r) => { const x = db[r.jenis].find((y) => y.id === r.baris);
+    return { id: r.id, jenis: r.jenis, pada: r.dibuat, oleh: 'Pemilik CONTOH', dikembalikan_dari: r.dari, judul: x.nama || 'Cek Barang', tas: r.jenis === 'barang' ? nilaiR('tas_id', x) : null,
+      perubahan: !r.sebelum ? [{ kunci: 'nama', nama: 'Nama', sebelum: null, sesudah: r.sesudah.nama, sekarang: x.arsip || x.aktif === false ? null : x.nama }]
+        : Object.keys(r.sebelum).map((k) => ({ kunci: k, nama: NAMA[k], sebelum: nilaiR(k, r.sebelum), sesudah: nilaiR(k, r.sesudah), sekarang: nilaiR(k, x) })) }; }); },
   cb_riwayat_kembalikan(q, b) { pemilikSaja(q); const r = db.riwayat.find((x) => x.id === b.p_id); if (!r) gagal(400, 'Ubahan tidak ditemukan'); ubah(r.jenis, db[r.jenis].find((x) => x.id === r.baris), r.sebelum || (r.jenis === 'jadwal' ? { aktif: false } : { arsip: true }), r.id); return null; },
   cb_urutkan(q, b) { pemilikSaja(q); b.p_ids.forEach((id, i) => { db[b.p_jenis].find((x) => x.id === id).urut = i + 1; }); return null; },
   is_pemilik: (q) => klaim(q.headers.authorization).peran === 'pemilik',
