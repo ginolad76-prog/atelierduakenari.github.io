@@ -179,6 +179,10 @@ textarea:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
 .isi-form .warna input[type=color] { width: 56px; }
 
 .balasan { margin-top: .4rem; padding: .4rem .6rem; background: var(--kertas); border-radius: 8px; font-size: .92rem; }
+.ucapan-redup > div:not(.ucapan-tombol) { opacity: .7; }
+.ucapan-tanda { font-weight: 600; }
+.ucapan-tombol { margin-top: .5rem; }
+.ucapan-tombol > .tombol { flex: 0 1 auto; }
 .balas-form { margin-top: .5rem; display: grid; gap: .4rem; }
 .daftar li > .tombol { margin-top: .4rem; }
 

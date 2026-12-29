@@ -516,7 +516,20 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   }
   // A wish with its likes and the couple's reply; the owner replies here (reply_wish checks the event is theirs).
   function barisUcapan(x) {
-    const li = el('li', {}, el('b', { textContent: x.name }), x.anon ? ' (tampil tanpa nama untuk tamu lain)' : '', x.hidden ? ' · disembunyikan' : '',
+    const tanda = el('span', { className: 'ucapan-tanda', textContent: ' · tidak terlihat tamu' }), kabar = el('p', { className: 'catatan', role: 'status', hidden: true });
+    const sembunyi = el('button', { type: 'button', className: 'tombol kecil' });
+    const segar = () => { li.classList.toggle('ucapan-redup', !!x.hidden); tanda.hidden = !x.hidden; sembunyi.textContent = x.hidden ? 'Tampilkan lagi' : 'Sembunyikan'; sembunyi.setAttribute('aria-label', `${sembunyi.textContent} ucapan ${x.name}`); };
+    sembunyi.onclick = async () => {
+      const hidden = !x.hidden; sembunyi.disabled = true; kabar.hidden = true;
+      try {
+        // An empty answer means the row rules refused the change: never show it as done.
+        const r = await api(`/rest/v1/wishes?id=eq.${x.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ hidden }) });
+        if (!r?.length) throw new Error('akun ini tidak boleh mengubah ucapan.');
+        x.hidden = hidden; kabar.textContent = hidden ? 'Disembunyikan dari undangan.' : 'Tampil lagi di undangan.';
+      } catch (err) { kabar.textContent = `Belum berubah: ${err.message}`; }
+      kabar.hidden = false; sembunyi.disabled = false; segar();
+    };
+    const li = el('li', {}, el('b', { textContent: x.name }), x.anon ? ' (tampil tanpa nama untuk tamu lain)' : '', tanda,
       x.likes ? el('span', { className: 'waktu', textContent: ` · ${x.likes} suka` }) : '', el('div', { textContent: x.body }));
     const balasan = el('div', { className: 'balasan', hidden: !x.reply }, el('b', { textContent: 'Balasan pengantin: ' }), x.reply || '');
     const tombol = el('button', { type: 'button', className: 'tombol kecil', textContent: x.reply ? 'Ubah balasan' : 'Balas' });
@@ -537,7 +550,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       };
       tombol.hidden = true; li.append(form); teks.focus();
     };
-    li.append(balasan, tombol);
+    li.append(balasan, el('div', { className: 'tombol-baris ucapan-tombol' }, tombol, sembunyi), kabar); segar();
     return li;
   }
   // Berkas yang gagal tampil diganti tulisan, bukan ikon gambar rusak. Galat R2 tidak bisa dibaca halaman (tanpa CORS), berkas yang ada bisa. Jadi:
