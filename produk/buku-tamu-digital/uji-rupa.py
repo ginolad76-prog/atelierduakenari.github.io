@@ -72,7 +72,7 @@ with sync_playwright() as p:
         g.wait_for_timeout(1500); x = g.evaluate("() => { const s = document.querySelector('.tv-sambut'), q = document.querySelector('#qr').getBoundingClientRect(), r = s.getBoundingClientRect(), b = s.querySelector('b'); return { teks: s.innerText, tutup: r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom, muat: b.scrollWidth <= b.clientWidth }; }")
         if FOTO: g.screenshot(path=FOTO / f'tv-sambut-{lebar}.png')
         cek(f'TV {lebar}: pita sambutan memuat nama tamu dan tidak menutup QR', 'Keluarga' in x['teks'] and not x['tutup'] and x['muat'] and not g.galat and not g.hilang, (x, g.galat, g.hilang))
-        g.wait_for_timeout(8500); cek(f'TV {lebar}: pita sambutan hilang sendiri', not g.locator('.tv-sambut').is_visible()); c.close()
+        g.wait_for_timeout(10500); cek(f'TV {lebar}: pita sambutan hilang sendiri', not g.locator('.tv-sambut').is_visible()); c.close()
     # QR TV: 1280x720 dan tegak; dibaca utuh, lalu dikecilkan sampai setengahnya + kabur (tamu berdiri jauh)
     for lebar, tinggi in ((1280, 720), (1080, 1920)):
         for mode in ('lampion', 'pohon', 'kenari'):

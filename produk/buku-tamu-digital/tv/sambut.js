@@ -59,7 +59,7 @@ window.TV_SAMBUT = () => {
     cur = { nama: n, t: 0 }; wrap.querySelector('small').textContent = 'Selamat datang'; nama.textContent = n; ukur();
   }
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; cur.t += dt;
+    const dt = Math.max(0, Math.min(0.5, (now - last) / 1000)); last = now; cur.t += dt;
     const t = cur.t, a = Math.min(1, t / MASUK), z = Math.max(0, (t - MASUK - TAHAN) / KELUAR);
     if (z >= 1) { next(); if (cur) requestAnimationFrame(frame); return; }
     if (BT.reduce) wrap.style.opacity = Math.min(1, t / 0.6, (1 - z) * 2.5);

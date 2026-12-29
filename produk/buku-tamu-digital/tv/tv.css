@@ -54,6 +54,8 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 /* pita sambutan check-in: di bawah .tv-qr (z 2) supaya QR tidak pernah tertutup */
 .tv-sambut{position:fixed;left:14.6vw;bottom:.4vh;width:45.6vw;height:22.5vh;z-index:1;pointer-events:none;will-change:transform}
 .tv-sambut[hidden]{display:none}
+.tv-credit{transition:opacity .4s}
+body.ada-sambut[data-mode] .tv-credit{opacity:0}
 .tv-sambut canvas{width:100%;height:100%;display:block}
 .tv-sambut-msg{position:absolute;left:33.5%;right:22%;top:63.5%;margin:0;transform:translateY(-46%);display:grid;justify-items:center;text-align:center;color:#FBF1DC}
 .tv-sambut-msg small{font:600 2.3vh/1.15 var(--font-body);letter-spacing:.03em;color:#F0D595}
