@@ -104,8 +104,9 @@
     function fly(w, spot) {
       const b = birds.get(w.id) || { id: w.id };
       b.order = ++order; b.state = 'fly'; b.t = 0; b.spot = spot; spot.used = w.id; b.surat = true;
-      b.from = { x: -B, y: H * (0.12 + Math.random() * 0.42) }; b.to = { x: spot.x, y: spot.y };
-      b.ctrl = { x: W * (0.3 + Math.random() * 0.2), y: Math.min(b.from.y, b.to.y) - H * (0.16 + Math.random() * 0.11) };
+      // lewat padang di bawah kartu, supaya tidak pernah menutupi nama pengantin; TV tegak: dari tepi kanan
+      const r = Math.random(); b.from = tegak ? { x: W + B, y: H * (0.84 + r * 0.05) } : { x: -B, y: H * (0.82 + r * 0.05) }; b.to = { x: spot.x, y: spot.y };
+      b.ctrl = tegak ? { x: W * 0.72, y: H * 0.86 } : { x: W * (0.49 + r * 0.05), y: H * 0.97 };
       b.dur = 4.5 + Math.random(); b.x = b.from.x; b.y = b.from.y; b.face = 0; b.flap = b.hop = 0;
       birds.set(w.id, b);
     }
