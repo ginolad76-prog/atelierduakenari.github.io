@@ -1,5 +1,5 @@
 # Uji Isi undangan: sakelar, Lihat dulu, Terbitkan, isian tertinggal, dua HP, sinyal putus, undangan baru dari tema. Server tiruan: TIDAK ke database asli.
-# python produk/pemilik/tes/uji-terbit.py http://127.0.0.1:<port> [folder-gambar]
+# python produk/pemilik/tes/uji-terbit.py http://127.0.0.1:<port> [folder-gambar] [lebar ...]
 import copy, json, re, sys
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else None; hasil = []
@@ -23,14 +23,14 @@ def server(r):
     return r.fulfill(json=[], headers=H)
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
-    for lebar in (320, 393, 1200):
+    for lebar in map(int, sys.argv[3:] or (320, 393, 1200)):
         DB.update(e=[copy.deepcopy(AWAL)], putus=False); TULIS.clear(); errs = []; tanya = []
         c = b.new_context(viewport={'width': lebar, 'height': 850}, reduced_motion='reduce', device_scale_factor=2 if lebar == 393 else 1)
         c.add_init_script("if(!localStorage.getItem('dk-owner-sesi'))localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'e30.eyJhYWwiOiJhYWwyIn0.x',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
         c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};", content_type='text/javascript'))
         c.route(re.compile('^https://'), lambda r: server(r) if 'stub.test' in r.request.url else r.abort())
         pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: (tanya.append(d.message), d.accept()))
-        isi = '#isi-undangan'; pesan = pg.locator(f'{isi} .bilah-simpan .catatan'); utama = pg.locator(f'{isi} .bilah-simpan .utama')
+        isi = '#isi-undangan'; pesan = pg.locator(f'{isi} .bilah-simpan .catatan'); utama = pg.locator(f'{isi} .bilah-simpan .utama'); jeda = lambda: pg.wait_for_timeout(1100)
         def masuk(): pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/isi'); utama.wait_for()
         def sk(nama): return pg.locator(f'{isi} .sakelar', has_text=nama).locator('input')
         def laci(nama): pg.evaluate("(n) => { const d = [...document.querySelectorAll('#isi-undangan details.laci')].find((x) => x.querySelector('b').textContent === n); d.open = true }", nama)
@@ -47,21 +47,21 @@ with sync_playwright() as p:
         pg.locator('#lihat-dulu').get_by_role('button', name='Kembali').click()
         pg.reload(); utama.wait_for(); tinggal = pg.locator(f'{isi} .isian-tertinggal'); pg.wait_for_timeout(300)
         cek(f'{lebar}: halaman tertutup, isian ditawarkan lagi', tinggal.is_visible()); tinggal.get_by_role('button', name='Lanjutkan').click(); laci('Tampil atau sembunyi'); cek(f'{lebar}: isian kembali utuh', not sk('Cerita cinta').is_checked())
-        DB['putus'] = True; utama.click(); pg.wait_for_function("document.querySelector('#isi-undangan .bilah-simpan .catatan').textContent.includes('sinyal putus')"); DB['putus'] = False
+        DB['putus'] = True; utama.click(); pg.wait_for_function("document.querySelector('#isi-undangan .bilah-simpan .catatan').textContent.includes('sinyal putus')"); DB['putus'] = False; pg.wait_for_timeout(1100) # penjaga ketuk ganda (bersama/sentuh.js)
         cek(f'{lebar}: sinyal putus tidak pura-pura terbit', not TULIS and utama.is_enabled() and not sk('Cerita cinta').is_checked())
         utama.dblclick(); pg.wait_for_function("document.querySelector('#isi-undangan .bilah-simpan .catatan').textContent.startsWith('Terbit')"); k = DB['e'][0]['config']
         cek(f'{lebar}: terbit sekali walau diketuk dua kali; isi yang disembunyikan dan kunci lain tetap tersimpan', len(TULIS) == 1 and set(k['bagian_mati']) == {'cerita', 'ucapan'} and k['amplop'] is False and k['story'][0]['title'] == 'Bertemu' and k['gift'][0]['number'] == '123' and k['kunci_lain'] == 'jangan hilang', (len(TULIS), k))
         # dua HP
-        DB['e'][0]['config']['quote'] = {'text': 'Dari HP lain', 'source': 'x'}; DB['e'][0]['config']['paket'] = {'baru': 1}; sk('Ucapan tamu').click(); utama.click(); pg.wait_for_function("document.querySelector('#isi-undangan .bilah-simpan .catatan').textContent.includes('HP lain')")
+        DB['e'][0]['config']['quote'] = {'text': 'Dari HP lain', 'source': 'x'}; DB['e'][0]['config']['paket'] = {'baru': 1}; sk('Ucapan tamu').click(); jeda(); utama.click(); pg.wait_for_function("document.querySelector('#isi-undangan .bilah-simpan .catatan').textContent.includes('HP lain')")
         cek(f'{lebar}: HP lain mengubah lebih dulu = tidak ditimpa', len(TULIS) == 1 and DB['e'][0]['config']['quote']['text'] == 'Dari HP lain')
         pg.reload(); utama.wait_for(); pg.wait_for_timeout(300); cek(f'{lebar}: isian tertinggal diberi peringatan', 'sudah berubah' in tinggal.inner_text()); tinggal.get_by_role('button', name='Buang').click()
         laci('Tampil atau sembunyi'); sk('Musik').click(); utama.click(); pg.wait_for_function("document.querySelector('#isi-undangan .bilah-simpan .catatan').textContent.startsWith('Terbit')")
         cek(f'{lebar}: sesudah dimuat ulang bisa terbit, ubahan HP lain ikut', DB['e'][0]['config']['paket'] == {'baru': 1} and DB['e'][0]['config']['quote']['text'] == 'Dari HP lain' and 'musik' in DB['e'][0]['config']['bagian_mati'])
         # rekening
-        tanya.clear(); laci('Amplop & kado'); pg.locator(f'{isi} label', has_text='Nomor rekening').locator('input').fill('999'); utama.click(); pg.wait_for_timeout(500); cek(f'{lebar}: rekening berubah ditanya sekali lagi', len(tanya) == 1 and '999' in tanya[0], tanya)
+        tanya.clear(); laci('Amplop & kado'); pg.locator(f'{isi} label', has_text='Nomor rekening').locator('input').fill('999'); jeda(); utama.click(); pg.wait_for_timeout(500); cek(f'{lebar}: rekening berubah ditanya sekali lagi', len(tanya) == 1 and '999' in tanya[0], tanya)
         # buka / tutup untuk tamu
         pintu = pg.locator('.sakelar-pintu input'); pintu.click(); pg.wait_for_function("document.querySelector('.sakelar-pintu small').textContent.startsWith('Belum terbit')")
-        cek(f'{lebar}: undangan bisa ditutup, tombolnya jadi Simpan', DB['e'][0]['status'] == 'draft' and utama.inner_text() == 'Simpan'); pintu.click(); pg.wait_for_function("document.querySelector('.sakelar-pintu small').textContent.startsWith('Terbit')"); cek(f'{lebar}: dan dibuka lagi', DB['e'][0]['status'] == 'live')
+        cek(f'{lebar}: undangan bisa ditutup, tombolnya jadi Simpan', DB['e'][0]['status'] == 'draft' and utama.inner_text() == 'Simpan'); jeda(); pintu.click(); pg.wait_for_function("document.querySelector('.sakelar-pintu small').textContent.startsWith('Terbit')"); cek(f'{lebar}: dan dibuka lagi', DB['e'][0]['status'] == 'live')
         # undangan baru dari tema
         pg.goto(f'{BASE}/produk/pemilik/#baru'); f = pg.locator('#form-acara'); f.locator('[name=nama1]').fill('<img src=x onerror=window.jahat=1>'); f.locator('[name=nama2]').fill('Yoga'); f.locator('[name=slug]').fill('sari-yoga'); f.locator('[name=tanggal]').fill('2027-08-08T09:00'); f.locator('[name=gaya]').select_option('rumah-peranakan')
         pg.wait_for_function("document.querySelector('#gambar-tema').naturalWidth > 0"); n = len(TULIS); pg.locator('#lihat-tema').click(); fr.locator('#open').wait_for(timeout=20000)

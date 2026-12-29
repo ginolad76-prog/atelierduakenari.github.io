@@ -1,5 +1,5 @@
 # Uji sakelar bagian, kalimat sendiri, film pembuka, dan "Lihat dulu" di mesin undangan, untuk semua tema. Mode contoh: TIDAK ke database asli.
-# python produk/undangan-digital/tes/uji-sakelar.py http://127.0.0.1:<port> [folder-gambar]
+# python produk/undangan-digital/tes/uji-sakelar.py http://127.0.0.1:<port> [folder-gambar] [tema ...]   (tanpa tema = semua)
 import json, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else None; hasil = []
@@ -19,7 +19,8 @@ def lihat(pg, s): return pg.evaluate("(s) => { const e = document.querySelector(
 def buka(pg): pg.locator('#open').click(timeout=15000); pg.wait_for_function("!document.querySelector('#main').hidden", timeout=20000)
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
-    for t in TEMA:
+    for t in (sys.argv[3:] or TEMA):
+        if t == 'umum': continue
         asli = json.loads((AKAR / f'events/contoh-{t}.json').read_text(encoding='utf-8')); asli.update(turut=['Keluarga besar'], rundown=[{'time': '09.00', 'title': 'Akad'}])
         c, pg, errs, _ = halaman(b, asli); buka(pg); biasa = [s for s in HILANG + ['rsvp', 'schedule'] if lihat(pg, s)]; c.close()
         cek(f'{t}: tanpa sakelar tetap lengkap', {'rsvp', 'schedule', 'wishes', 'countdown'} | ({'story'} if asli.get('story') else set()) <= set(biasa) and not errs, (biasa, errs))
