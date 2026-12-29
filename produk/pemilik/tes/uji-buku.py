@@ -140,6 +140,8 @@ def tamu(_):
         def buka(h, q=''):
             pg = c.new_page(); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errs.append(f'{h}: {e}')); pg.goto(f'{BASE}/produk/buku-tamu-digital/{h}/?e=rina-budi{q}'); pg.wait_for_function('document.querySelector("#loading")?.hidden !== false'); return pg
         pg = buka('tulis'); pg.fill('#name', 'Ani'); pg.fill('#text', 'Selamat ya'); pg.click('#send'); pg.wait_for_function('document.querySelector("#err").textContent.includes("sedang ditutup")'); cek('ditutup saat menulis: tulisan tidak hilang', pg.input_value('#text') == 'Selamat ya')
+        for h in ('tulis', 'kapsul'):   # tautan terpotong (tanpa ?e=): pesan jelas, bukan halaman kosong
+            pg = c.new_page(); pg.goto(f'{BASE}/produk/buku-tamu-digital/{h}/'); pg.wait_for_timeout(1200); cek(f'{h} tanpa kode acara: ada pesan', len(pg.locator('#failed').inner_text().strip()) > 10); pg.close()
         mati['ucapan'] = True; pg = buka('tulis'); cek('ucapan mati: hanya kapsul', not pg.locator('.seg-tabs').is_visible() and 'kapsul' in pg.locator('#send').inner_text())
         mati['kapsul'] = True; pg = buka('tulis'); cek('dua-duanya mati: layar tenang', 'Ucapan sedang ditutup' in pg.locator('#failed').inner_text() and not pg.locator('#main').is_visible()); OUT and pg.screenshot(path=f'{OUT}/buku-tamu-tutup.png')
         mati['tamu'] = True; pg = buka('checkin', '&d=x'); cek('check-in mati', 'Check-in sedang ditutup' in pg.locator('#failed').inner_text())

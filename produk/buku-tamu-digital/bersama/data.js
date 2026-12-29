@@ -258,7 +258,10 @@ window.BT = (() => {
       return { aktif: true, pilihan: p.pilihan, polaroid: p.pilihan === 'polaroid', meja: p.pilihan === 'meja-tamu', kapsul: t.includes('kapsul'), cetak: t.includes('cetak-buku'), checkin: t.includes('checkin') };
     },
     // Layar gagal bersama (bersama/gagal.js) di #failed. wa = teks chat, hanya untuk halaman pengantin.
-    blocked(judul, ket, wa, ulang) { const f = document.querySelector('#failed'); document.querySelector('#loading').hidden = true; f.hidden = false; window.DK_GAGAL(f, { judul, ket, wa, ulang }); },
+    blocked(judul, ket, wa, ulang) {
+      // gagal.js dimuat sesudah skrip halaman; tautan tanpa kode acara gagal lebih cepat dari itu
+      if (!window.DK_GAGAL && document.readyState !== 'complete') return addEventListener('load', () => api.blocked(judul, ket, wa, ulang), { once: true });
+      const f = document.querySelector('#failed'); document.querySelector('#loading').hidden = true; f.hidden = false; window.DK_GAGAL(f, { judul, ket, wa, ulang }); },
     // Sinyal putus atau server galat (bisa dicoba lagi) dibedakan dari tautan/kode yang salah (judul & ket). Tiap halaman punya kalimat putusnya sendiri.
     gagal(e, judul, ket, wa) {
       console.warn(e);
