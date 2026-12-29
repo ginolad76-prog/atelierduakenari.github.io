@@ -17,5 +17,5 @@
 .dk-rumah body{isolation:isolate;background:#F6EEDC}
 .dk-rumah body::before{content:'';position:fixed;z-index:-1;inset:0;pointer-events:none;background:url(gambar/rumah-hp.webp) 50% 100%/cover no-repeat}
 .dk-rumah .dk-gagal{margin-top:8px}
-.dk-rumah .dk-gagal img{aspect-ratio:900/330;object-fit:cover;object-position:50% 0}
+.dk-rumah .dk-gagal img{aspect-ratio:900/395;object-fit:cover;object-position:50% 0}
 @media(min-width:900px) and (min-aspect-ratio:1){.dk-rumah body::before{background-image:url(gambar/masuk-lebar.webp);background-position:50% 15%}.dk-rumah .dk-gagal{position:fixed;left:8vw;top:20vh;width:420px;margin:0}.dk-rumah .dk-gagal img{aspect-ratio:900/473}}
