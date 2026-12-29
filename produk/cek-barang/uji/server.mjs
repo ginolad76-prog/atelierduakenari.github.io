@@ -18,8 +18,8 @@ let offline = false;
 
 // ---------- data tiruan ----------
 const now = () => new Date().toISOString();
-const db = { tas: [], barang: [], jadwal: [], kru: [], cek: [], baris: [], obj: new Map() };
-const tas = (nama, tempat, isi, urut) => { const t = { id: randomUUID(), nama, tempat, urut, foto_patokan: null, arsip: false, dibuat: now() }; db.tas.push(t); isi.forEach(([n, j, c], i) => db.barang.push({ id: randomUUID(), tas_id: t.id, nama: n, jumlah: j, catatan: c || '', urut: i, arsip: false, dibuat: '2026-01-01T00:00:00Z' })); return t; };
+const db = { tas: [], barang: [], jadwal: [], kru: [], cek: [], baris: [], riwayat: [], setelan: [{ id: '00000000-0000-4000-8000-000000000001', nyala: true, pesan: 'Cek Barang sedang tidak dipakai.' }], obj: new Map() };
+const tas = (nama, tempat, isi, urut) => { const t = { id: randomUUID(), nama, tempat, urut, foto_patokan: null, arsip: false, dibuat: now() }; db.tas.push(t); isi.forEach(([n, j, c], i) => db.barang.push({ id: randomUUID(), tas_id: t.id, nama: n, jumlah: j, satuan: '', catatan: c || '', urut: i, arsip: false, dibuat: '2026-01-01T00:00:00Z' })); return t; };
 const gambar = (judul, isi, warna) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#d9cdb4"/><rect x="14" y="14" width="372" height="272" rx="18" fill="${warna}"/>${isi.map((n, i) => `<g transform="translate(${30 + (i % 3) * 120} ${40 + Math.floor(i / 3) * 110})"><rect width="100" height="80" rx="10" fill="#fffdf8" opacity=".9"/><text x="50" y="46" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#333">${n}</text></g>`).join('')}<text x="200" y="285" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#fff">${judul}</text></svg>`);
 if (mode === 'koi') {
   db.jadwal.push({ id: randomUUID(), nama: 'Buka karavan', harian: true, urut: 1, aktif: true }, { id: randomUUID(), nama: 'Tutup karavan', harian: true, urut: 2, aktif: true });
@@ -59,14 +59,31 @@ const pemilikSaja = (q) => { const k = klaim(q.headers.authorization); if (k.per
 const tglWita = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Asia/Makassar' });
 const folderKru = new Map(); // token -> kru id
 
+// Tiruan cek-barang-2.sql: riwayat ubahan. Aturan aslinya diuji di supabase/uji-2.mjs.
+const LEWAT = ['id', 'urut', 'dibuat'];
+function ubah(jenis, r, isi, dari = null) {
+  const k = Object.keys(isi).filter((x) => !LEWAT.includes(x) && r[x] !== isi[x]);
+  const ambil = (o) => Object.fromEntries(k.map((x) => [x, o[x]]));
+  if (k.length) db.riwayat.unshift({ id: db.riwayat.length + 1, jenis, baris: r.id, sebelum: ambil(r), sesudah: ambil(isi), dari, dibuat: now() });
+  Object.assign(r, isi);
+}
+const NAMA = { nama: 'Nama', tas_id: 'Tas', jumlah: 'Jumlah', satuan: 'Satuan', catatan: 'Catatan', tempat: 'Disimpan di', foto_patokan: 'Foto patokan', harian: 'Wajib setiap hari', aktif: 'Dipakai', arsip: 'Diarsipkan', nyala: 'Cek Barang dipakai', pesan: 'Tulisan untuk kru' };
+const nilaiR = (k, o) => (k === 'tas_id' ? db.tas.find((t) => t.id === o.tas_id)?.nama : o[k]) ?? null;
 const RPC = {
+  cb_setelan_simpan(q, b) { pemilikSaja(q); ubah('setelan', db.setelan[0], { nyala: b.p_nyala, pesan: b.p_pesan }); return null; },
+  cb_riwayat_daftar(q) { pemilikSaja(q); return db.riwayat.map((r) => { const x = db[r.jenis].find((y) => y.id === r.baris);
+    return { id: r.id, jenis: r.jenis, pada: r.dibuat, oleh: 'Pemilik CONTOH', dikembalikan_dari: r.dari, judul: x.nama || 'Cek Barang', tas: r.jenis === 'barang' ? nilaiR('tas_id', x) : null,
+      perubahan: !r.sebelum ? [{ kunci: 'nama', nama: 'Nama', sebelum: null, sesudah: r.sesudah.nama, sekarang: x.arsip || x.aktif === false ? null : x.nama }]
+        : Object.keys(r.sebelum).map((k) => ({ kunci: k, nama: NAMA[k], sebelum: nilaiR(k, r.sebelum), sesudah: nilaiR(k, r.sesudah), sekarang: nilaiR(k, x) })) }; }); },
+  cb_riwayat_kembalikan(q, b) { pemilikSaja(q); const r = db.riwayat.find((x) => x.id === b.p_id); if (!r) gagal(400, 'Ubahan tidak ditemukan'); ubah(r.jenis, db[r.jenis].find((x) => x.id === r.baris), r.sebelum || (r.jenis === 'jadwal' ? { aktif: false } : { arsip: true }), r.id); return null; },
+  cb_urutkan(q, b) { pemilikSaja(q); b.p_ids.forEach((id, i) => { db[b.p_jenis].find((x) => x.id === id).urut = i + 1; }); return null; },
   is_pemilik: (q) => klaim(q.headers.authorization).peran === 'pemilik',
   cb_data(q, b) {
     const s = siapa(q, b);
-    return { nama: s.nama, sekarang: now(), pemilik: !!s.pemilik, jadwal: db.jadwal.filter((j) => j.aktif).sort((x, y) => x.urut - y.urut).map(({ id, nama }) => ({ id, nama })),
+    return { nama: s.nama, sekarang: now(), tutup: db.setelan[0].nyala ? null : db.setelan[0].pesan, pemilik: !!s.pemilik, jadwal: db.jadwal.filter((j) => j.aktif).sort((x, y) => x.urut - y.urut).map(({ id, nama }) => ({ id, nama })),
       tas: db.tas.filter((t) => !t.arsip).sort((x, y) => x.urut - y.urut).map((t) => ({ id: t.id, nama: t.nama, tempat: t.tempat, patokan: mode === 'koi' ? t.foto_patokan : undefined,
         terakhir: db.cek.filter((c) => c.tas_id === t.id).map((c) => c.waktu).sort().pop() || null,
-        barang: db.barang.filter((x) => x.tas_id === t.id && !x.arsip).sort((x, y) => x.urut - y.urut).map(({ id, nama, jumlah, catatan }) => ({ id, nama, jumlah, catatan })) })),
+        barang: db.barang.filter((x) => x.tas_id === t.id && !x.arsip).sort((x, y) => x.urut - y.urut).map(({ id, nama, jumlah, satuan, catatan }) => ({ id, nama, jumlah, satuan, catatan })) })),
       acara: mode === 'kenari' ? [{ id: '00000000-0000-4000-8000-0000000000a1', nama: 'CONTOH Laras & Bima', tanggal: new Date(Date.now() + 86400e3).toISOString() }] : [] };
   },
   cb_mulai(q, b) { const s = siapa(q, b); if (s.folder) return s.folder; const t = 't' + randomBytes(16).toString('hex'); folderKru.set(t, s.kru); return t; },
@@ -106,7 +123,7 @@ const RPC = {
 };
 
 // ---------- tabel (REST, khusus pemilik) ----------
-const TABEL = { cb_tas: 'tas', cb_barang: 'barang', cb_jadwal: 'jadwal', cb_kru: 'kru' };
+const TABEL = { cb_tas: 'tas', cb_barang: 'barang', cb_jadwal: 'jadwal', cb_kru: 'kru', cb_setelan: 'setelan' };
 function rest(q, nama, url, body) {
   pemilikSaja(q);
   const daftar = db[TABEL[nama]]; if (!daftar) gagal(404, 'Tabel tidak ada');
@@ -114,10 +131,10 @@ function rest(q, nama, url, body) {
   const sembunyi = (r) => { const { kode, ...x } = r; return x; };
   if (q.method === 'GET') {
     const embed = (url.searchParams.get('select') || '').includes('cb_barang');
-    return daftar.filter((r) => !id || r.id === id).sort((x, y) => (x.urut ?? 0) - (y.urut ?? 0)).map((r) => ({ ...sembunyi(r), ...(embed ? { cb_barang: db.barang.filter((b) => b.tas_id === r.id) } : {}) }));
+    return daftar.filter((r) => (!id || r.id === id) && (url.searchParams.get('arsip') !== 'eq.false' || !r.arsip)).sort((x, y) => (x.urut ?? 0) - (y.urut ?? 0)).map((r) => ({ ...sembunyi(r), ...(embed ? { cb_barang: db.barang.filter((b) => b.tas_id === r.id) } : {}) }));
   }
-  if (q.method === 'POST') { const r = { id: randomUUID(), arsip: false, aktif: true, catatan: '', tempat: '', jumlah: 1, urut: 0, dibuat: now(), ...body }; if (!String(r.nama || '').trim()) gagal(400, 'Nama wajib diisi'); daftar.push(r); return [sembunyi(r)]; }
-  if (q.method === 'PATCH') { const r = daftar.find((x) => x.id === id); if (!r) return []; Object.assign(r, body); return [sembunyi(r)]; }
+  if (q.method === 'POST') { const r = { id: randomUUID(), arsip: false, aktif: true, catatan: '', tempat: '', jumlah: 1, satuan: '', urut: 0, dibuat: now(), ...body }; if (!String(r.nama || '').trim()) gagal(400, 'Nama wajib diisi'); daftar.push(r); if (TABEL[nama] !== 'kru') db.riwayat.unshift({ id: db.riwayat.length + 1, jenis: TABEL[nama], baris: r.id, sebelum: null, sesudah: { nama: r.nama }, dari: null, dibuat: now() }); return [sembunyi(r)]; }
+  if (q.method === 'PATCH') { const r = daftar.find((x) => x.id === id); if (!r) return []; if (TABEL[nama] === 'kru') Object.assign(r, body); else ubah(TABEL[nama], r, body); return [sembunyi(r)]; }
   gagal(405, 'Tidak boleh');
 }
 
