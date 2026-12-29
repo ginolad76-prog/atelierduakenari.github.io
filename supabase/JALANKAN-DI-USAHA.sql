@@ -4914,6 +4914,108 @@ grant execute on function kenari.peran_saya(), kenari.boleh(text[]), kenari.bole
   kenari.riwayat_daftar(uuid), kenari.riwayat_kembalikan(bigint), kenari.riwayat_bersihkan() to authenticated;
 
 
+-- ===================== Sakelar website: pengumuman, layanan, bagian halaman (produk/pemilik/supabase/sakelar.sql)
+-- Sakelar website Kenari (29 Des 2026): pengumuman, layanan dan bagian halaman yang disembunyikan. Diatur pemilik dari dasbor, #website.
+-- Ditulis dengan "kenari." seperti produk lain; supabase/gabung.py mengganti ke schema "kenari". Aman diulang. Batal: BATAL-sakelar.sql.
+-- Tiap simpan = baris baru; versi lama tidak pernah diubah, jadi selalu bisa dikembalikan. Teks dan gambar website BUKAN di sini (Isi Website).
+create table if not exists kenari.sakelar_versi (
+  versi int primary key check (versi > 0),
+  isi jsonb not null,
+  dari int,                                           -- terisi = hasil "Kembalikan" dari versi itu (0 = bawaan)
+  oleh uuid references auth.users(id) on delete set null,
+  pada timestamptz not null default now()
+);
+alter table kenari.sakelar_versi enable row level security;  -- tanpa policy: hanya lewat fungsi di bawah
+revoke all on kenari.sakelar_versi from anon, authenticated;
+
+-- Dibaca setiap pengunjung: hanya yang sedang berlaku. Pengumuman mati atau lewat tanggal tidak ikut terkirim.
+create or replace function kenari.sakelar_baca() returns jsonb language sql stable security definer set search_path = kenari as $$
+  select coalesce((select jsonb_build_object('versi', s.versi, 'isi',
+      case when (s.isi #>> '{pengumuman,nyala}')::boolean and (s.isi #>> '{pengumuman,sampai}')::timestamptz > now() then s.isi else s.isi - 'pengumuman' end)
+    from kenari.sakelar_versi s order by s.versi desc limit 1), '{"versi":0,"isi":{}}'::jsonb)
+$$;
+
+create or replace function kenari.sakelar__daftar(p jsonb, p_boleh text[]) returns void language plpgsql immutable set search_path = kenari as $$
+declare x jsonb; n int := 0; lihat text[] := '{}';
+begin
+  if jsonb_typeof(p) is distinct from 'array' then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  for x in select * from jsonb_array_elements(p) loop
+    if jsonb_typeof(x) <> 'string' or not (x #>> '{}') = any(p_boleh) or (x #>> '{}') = any(lihat) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+    lihat := lihat || (x #>> '{}');
+  end loop;
+end $$;
+
+create or replace function kenari.sakelar__periksa(p jsonb) returns void language plpgsql stable set search_path = kenari as $$
+declare g jsonb; k text; t timestamptz;
+begin
+  if jsonb_typeof(p) is distinct from 'object' then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  if exists (select 1 from jsonb_object_keys(p) x where x not in ('pengumuman', 'layanan', 'bagian')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  if p ? 'layanan' then
+    perform kenari.sakelar__daftar(p -> 'layanan', array['undangan-digital', 'telepon-pesan-suara', 'ipadbooth-acara', 'qr-digicam', 'buku-tamu-digital']);
+    if jsonb_array_length(p -> 'layanan') > 4 then raise exception 'Sisakan minimal satu layanan yang tampil' using errcode = '22023'; end if;
+  end if;
+  if p ? 'bagian' then perform kenari.sakelar__daftar(p -> 'bagian', array['undangan', 'paket', 'cara', 'tanya']); end if;
+  if not p ? 'pengumuman' then return; end if;
+  g := p -> 'pengumuman';
+  if jsonb_typeof(g) <> 'object' or jsonb_typeof(g -> 'nyala') is distinct from 'boolean'
+    or exists (select 1 from jsonb_object_keys(g) x where x not in ('nyala', 'judul', 'isi', 'jenis', 'sampai', 'tempat')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  foreach k in array array['judul', 'isi'] loop
+    if g ? k and jsonb_typeof(g -> k) <> 'string' or char_length(coalesce(g ->> k, '')) > (case k when 'judul' then 40 else 160 end) then
+      raise exception '%', case k when 'judul' then 'Judul paling panjang 40 huruf' else 'Isi paling panjang 160 huruf' end using errcode = '22023'; end if;
+    if g ->> k ~ '[<>]' then raise exception 'Tanda < dan > tidak boleh dipakai' using errcode = '22023'; end if;
+  end loop;
+  if g ? 'jenis' and coalesce(g ->> 'jenis', '') not in ('kabar', 'libur', 'gangguan') then raise exception 'Jenis pengumuman tidak dikenal' using errcode = '22023'; end if;
+  if g ? 'tempat' then perform kenari.sakelar__daftar(g -> 'tempat', array['website', 'tamu']); end if;
+  if not (g ->> 'nyala')::boolean then
+    if octet_length(g::text) > 2000 then raise exception 'Isian terlalu panjang' using errcode = '22023'; end if;
+    return;
+  end if;
+  if trim(coalesce(g ->> 'judul', '')) = '' then raise exception 'Judul pengumuman belum diisi' using errcode = '22023'; end if;
+  if not g ? 'jenis' then raise exception 'Jenis pengumuman belum dipilih' using errcode = '22023'; end if;
+  if coalesce(jsonb_array_length(g -> 'tempat'), 0) = 0 then raise exception 'Pilih minimal satu tempat pengumuman' using errcode = '22023'; end if;
+  begin t := case when g ->> 'sampai' ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$' then (g ->> 'sampai')::timestamptz end;
+  exception when others then t := null; end;
+  if t is null or t <= now() or t > now() + interval '60 days' then raise exception 'Waktu berhenti harus sesudah sekarang dan paling lama 60 hari' using errcode = '22023'; end if;
+end $$;
+
+-- p_dari = versi yang sedang dilihat pemilik; berbeda = sudah diubah di HP lain.
+create or replace function kenari.sakelar__tambah(p_isi jsonb, p_dari int, p_asal int) returns int language plpgsql volatile security definer set search_path = kenari as $$
+declare v int;
+begin
+  perform pg_advisory_xact_lock(hashtext('kenari.sakelar'));
+  select coalesce(max(versi), 0) into v from kenari.sakelar_versi;
+  if p_dari is distinct from v then raise exception 'Baru saja diubah di HP lain. Muat ulang dulu.' using errcode = '40001'; end if;
+  insert into kenari.sakelar_versi(versi, isi, dari, oleh) values (v + 1, p_isi, p_asal, auth.uid());
+  return v + 1;
+end $$;
+create or replace function kenari.sakelar_simpan(p_isi jsonb, p_dari int) returns int language plpgsql volatile security definer set search_path = kenari as $$
+begin
+  if not kenari.is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  perform kenari.sakelar__periksa(p_isi);
+  return kenari.sakelar__tambah(p_isi, p_dari, null);
+end $$;
+create or replace function kenari.sakelar_kembalikan(p_versi int, p_dari int) returns int language plpgsql volatile security definer set search_path = kenari as $$
+declare i jsonb := '{}';
+begin
+  if not kenari.is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  if p_versi is distinct from 0 then
+    select isi into i from kenari.sakelar_versi where versi = p_versi;
+    if not found then raise exception 'Versi itu tidak ditemukan' using errcode = 'P0002'; end if;
+  end if;
+  return kenari.sakelar__tambah(i, p_dari, p_versi);
+end $$;
+create or replace function kenari.sakelar_riwayat() returns table (versi int, isi jsonb, dari int, pada timestamptz) language plpgsql stable security definer set search_path = kenari as $$
+begin
+  if not kenari.is_pemilik() then raise exception 'Hanya pemilik' using errcode = '42501'; end if;
+  return query select s.versi, s.isi, s.dari, s.pada from kenari.sakelar_versi s order by s.versi desc limit 30;
+end $$;
+
+revoke all on function kenari.sakelar__daftar(jsonb, text[]), kenari.sakelar__periksa(jsonb), kenari.sakelar__tambah(jsonb, int, int) from public, anon, authenticated;
+revoke all on function kenari.sakelar_simpan(jsonb, int), kenari.sakelar_kembalikan(int, int), kenari.sakelar_riwayat() from public, anon;
+grant execute on function kenari.sakelar_simpan(jsonb, int), kenari.sakelar_kembalikan(int, int), kenari.sakelar_riwayat() to authenticated;
+grant execute on function kenari.sakelar_baca() to anon, authenticated;
+
+
 -- ===================== Layar Acara: remote layar + undian (produk/layar-acara/supabase/layar.sql)
 -- Layar Acara (22 Des 2026): keadaan layar per peran + remote kru (L2) dan undian doorprize (L5).
 -- Ditulis dengan "kenari." seperti produk lain; supabase/gabung.py mengganti ke schema "kenari". Aman diulang. Batal: BATAL-layar.sql.
