@@ -5,4 +5,4 @@ rem Data acara diambil dari undangan-digital/events/ (satu sumber untuk semua pr
 cd /d "%~dp0.."
 start "Server mockup Telepon (tutup kalau selesai)" /min python -m http.server 8085 --bind 127.0.0.1
 timeout /t 2 /nobreak >nul
-start "" "http://localhost:8085/telepon-pesan-suara/?e=contoh-minimal"
+start "" "http://localhost:8085/telepon-pesan-suara/?e=contoh-rumah-kenari"

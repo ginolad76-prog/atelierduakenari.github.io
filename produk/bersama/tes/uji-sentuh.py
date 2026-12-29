@@ -19,7 +19,7 @@ with sync_playwright() as p:
         if OUT: g.screenshot(path=f'{OUT}/sentuh-{n}.png')
     g.goto(B + '/website/'); g.tap('#menu'); g.wait_for_timeout(700); g.tap('#menu'); g.wait_for_timeout(700)
     x = g.eval_on_selector('#menu', RIAK); foto('menu'); cek('ikon menu website tetap dua garis setelah ditekan', not x, x)
-    g.goto(B + '/produk/qr-digicam/?e=contoh-pixel'); g.tap('#agree'); g.wait_for_selector('#shutter:not([disabled])'); g.wait_for_timeout(800); foto('jepret-sebelum')
+    g.goto(B + '/produk/qr-digicam/?e=contoh-kampung-pesta'); g.tap('#agree'); g.wait_for_selector('#shutter:not([disabled])'); g.wait_for_timeout(800); foto('jepret-sebelum')
     g.tap('#shutter'); g.wait_for_timeout(4000); x = g.eval_on_selector('#shutter', RIAK); foto('jepret-sesudah'); cek('tombol jepret Digicam tidak tertutup efek sentuh', not x, x)
     def undangan(s): g.goto(B + f'/produk/undangan-digital/u/?e=contoh-{s}'); g.click('#open', timeout=20000); g.wait_for_selector('#wish-form', state='visible', timeout=25000)
     undangan('gebyok-asri'); g.fill('#wish-text', 'Untuk Sekar dan Wisnu'); g.wait_for_timeout(300)

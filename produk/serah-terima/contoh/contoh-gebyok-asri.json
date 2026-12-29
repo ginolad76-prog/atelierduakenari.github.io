@@ -1,0 +1,237 @@
+{
+ "pin": "123456",
+ "paket": {
+  "undangan-digital": {
+   "pilihan": "personal"
+  },
+  "buku-tamu-digital": {
+   "pilihan": "lengkap"
+  },
+  "ipadbooth-acara": {
+   "pilihan": "lengkap",
+   "tambahan": [
+    "video"
+   ]
+  },
+  "qr-digicam": {
+   "pilihan": "lengkap"
+  },
+  "telepon-pesan-suara": {
+   "pilihan": "satu",
+   "tambahan": [
+    "film-suara",
+    "pesan-jauh"
+   ]
+  },
+  "wawancara-tamu": {
+   "pilihan": "keliling",
+   "tambahan": [
+    "film-wawancara"
+   ]
+  }
+ },
+ "manifest": {
+  "album": {
+   "folder_url": "https://drive.google.com/ (CONTOH)",
+   "photos": [
+    {
+     "src": "https://images.unsplash.com/photo-1673073220743-ee78b02eb029?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1673073220743-ee78b02eb029?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-01.jpg",
+     "waktu": "2027-06-06T08:41:00+08:00"
+    },
+    {
+     "src": "https://images.unsplash.com/photo-1673073206031-5294044a9433?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1673073206031-5294044a9433?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-02.jpg",
+     "waktu": "2027-06-06T08:52:00+08:00"
+    },
+    {
+     "src": "https://images.unsplash.com/photo-1650472185090-a8cfdd9a38d3?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1650472185090-a8cfdd9a38d3?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-03.jpg",
+     "waktu": "2027-06-06T09:18:00+08:00"
+    },
+    {
+     "src": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-04.jpg",
+     "waktu": "2027-06-06T09:34:00+08:00"
+    },
+    {
+     "src": "https://images.unsplash.com/photo-1551843326-629cf58c42a5?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1551843326-629cf58c42a5?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-05.jpg",
+     "waktu": "2027-06-06T11:12:00+08:00"
+    },
+    {
+     "src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-06.jpg",
+     "waktu": "2027-06-06T11:46:00+08:00"
+    },
+    {
+     "src": "https://images.unsplash.com/photo-1541700513212-79f419c0221d?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1541700513212-79f419c0221d?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-07.jpg",
+     "waktu": "2027-06-06T12:05:00+08:00"
+    },
+    {
+     "src": "https://images.unsplash.com/photo-1610425303802-f09737e52e28?w=1080&q=70&auto=format&fit=crop",
+     "thumb": "https://images.unsplash.com/photo-1610425303802-f09737e52e28?w=700&q=70&auto=format&fit=crop",
+     "name": "contoh-08.jpg",
+     "waktu": "2027-06-06T12:31:00+08:00"
+    }
+   ],
+   "count": 8,
+   "zip": {
+    "src": "contoh/media/album-foto.zip",
+    "size": 1652469
+   },
+   "cover": {
+    "src": "https://images.unsplash.com/photo-1650377509488-724221735c19?w=1080&q=70&auto=format&fit=crop"
+   },
+   "momen": [
+    {
+     "judul": "Tamu akad tiba",
+     "mulai": "2027-06-06T08:30:00+08:00"
+    },
+    {
+     "judul": "Akad nikah",
+     "mulai": "2027-06-06T09:00:00+08:00"
+    },
+    {
+     "judul": "Upacara panggih",
+     "mulai": "2027-06-06T11:00:00+08:00"
+    },
+    {
+     "judul": "Resepsi dan ramah tamah",
+     "mulai": "2027-06-06T11:30:00+08:00"
+    },
+    {
+     "judul": "Foto bersama keluarga",
+     "mulai": "2027-06-06T13:30:00+08:00"
+    }
+   ]
+  },
+  "guestbook": {
+   "web": "../buku-tamu-digital/buku/?e=contoh-gebyok-asri&k=demo",
+   "pages": [
+    {
+     "src": "contoh/media/buku/halaman-001.jpg"
+    },
+    {
+     "src": "contoh/media/buku/halaman-002.jpg"
+    },
+    {
+     "src": "contoh/media/buku/halaman-003.jpg"
+    }
+   ],
+   "pdf": {
+    "src": "contoh/media/buku-tamu.pdf",
+    "size": 247150
+   }
+  },
+  "poster": [
+   {
+    "title": "Poster Pohon Kenangan",
+    "file": {
+     "src": "contoh/media/poster-pohon.png",
+     "size": 62621
+    },
+    "preview": {
+     "src": "contoh/media/poster-pohon-kecil.jpg"
+    },
+    "web": "../buku-tamu-digital/poster/?e=contoh-gebyok-asri&k=demo"
+   }
+  ],
+  "voice": [
+   {
+    "guest": "Keluarga Hasan",
+    "duration": 8,
+    "file": {
+     "src": "contoh/media/suara/pesan-01.m4a"
+    },
+    "photo": {
+     "src": "contoh/media/foto/foto-04.jpg",
+     "thumb": "contoh/media/foto/kecil-04.jpg",
+     "name": "foto-04.jpg"
+    }
+   },
+   {
+    "guest": "Bapak Rudi & Keluarga",
+    "duration": 11,
+    "file": {
+     "src": "contoh/media/suara/pesan-02.m4a"
+    },
+    "remote": true
+   },
+   {
+    "guest": "Tante Maya",
+    "duration": 14,
+    "file": {
+     "src": "contoh/media/suara/pesan-03.m4a"
+    }
+   },
+   {
+    "guest": "Dimas & Laras",
+    "duration": 17,
+    "file": {
+     "src": "contoh/media/suara/pesan-04.m4a"
+    }
+   },
+   {
+    "guest": "Teman Kantor Sekar",
+    "duration": 20,
+    "file": {
+     "src": "contoh/media/suara/pesan-05.m4a"
+    }
+   },
+   {
+    "guest": "Om Bambang",
+    "duration": 23,
+    "file": {
+     "src": "contoh/media/suara/pesan-06.m4a"
+    }
+   }
+  ],
+  "film": {
+   "file": {
+    "src": "contoh/media/film-ucapan.mp4",
+    "size": 1203224
+   },
+   "poster": {
+    "src": "contoh/media/film-judul.png"
+   },
+   "duration": 32,
+   "highlight": {
+    "src": "contoh/media/highlight.mp4",
+    "size": 669547
+   }
+  },
+  "voice_zip": {
+   "src": "contoh/media/pesan-suara.zip",
+   "size": 756382
+  },
+  "stats": {
+   "foto": 8,
+   "pesan_suara": 6,
+   "video": 6,
+   "ucapan": 6,
+   "tamu": 12
+  },
+  "interview": {
+   "count": 14,
+   "folder_url": "https://drive.google.com/",
+   "film": {
+    "file": {
+     "src": "contoh/media/film-wawancara.mp4",
+     "size": 1048459
+    },
+    "duration": 33
+   }
+  }
+ },
+ "drive_url": "https://drive.google.com/",
+ "purge_after": "2027-09-04T09:00:00+08:00"
+}

@@ -15,9 +15,9 @@ Tes database: `cd supabase/tes && node --test uji.mjs`.
 
 ## Coba di laptop
 
-Klik dua kali `BUKA-MOCKUP.bat`. Browser terbuka di `http://localhost:8085/telepon-pesan-suara/?e=contoh-minimal`.
+Klik dua kali `BUKA-MOCKUP.bat`. Browser terbuka di `http://localhost:8085/telepon-pesan-suara/?e=contoh-rumah-kenari`.
 
-Ganti `e=` untuk mencoba gaya undangan lain: `contoh-minimal` (Nadia & Fajar), `contoh-jawa` (Sekar & Wisnu), `contoh-pixel` (Laras & Bima).
+Ganti `e=` untuk mencoba gaya undangan lain: `contoh-rumah-kenari` (Nadia & Fajar), `contoh-gebyok-asri` (Sekar & Wisnu), `contoh-kampung-pesta` (Laras & Bima).
 
 ## Halaman
 
@@ -82,5 +82,5 @@ Utamakan `audio/webm;codecs=opus`. Kalau tidak didukung (Safari/iPad), pakai `au
 - **Video** (tambahan paket `video-penelepon`): kamera depan + suara gagang, MP4 lebih dulu, 2 Mbps, ±11,5 MB per menit (diukur di Chrome laptop). Menggantikan `foto-penelepon`. Kamera gagal, ditolak, atau ruang tablet < 150 MB → suara saja.
 - Video disimpan di database browser terpisah (`video-lokal.js`), satu file per pesan. Bila sisa ruang < 500 MB, video yang sudah sampai di server dihapus dari tablet.
 - **Sebelum dijual:** pasang `supabase/video-penelepon.sql` (batal: `BATAL-video-penelepon.sql`). Tanpa itu video tetap aman di tablet tetapi tidak terkirim.
-- Mencoba dengan keyboard: `?e=contoh-minimal&gagang=tahan&video=1`, sentuh layar sekali, lalu tahan Spasi.
+- Mencoba dengan keyboard: `?e=contoh-rumah-kenari&gagang=tahan&video=1`, sentuh layar sekali, lalu tahan Spasi.
 - Uji: `node --test tes/uji-gagang.mjs`, `python tes/uji-angkat.py`.

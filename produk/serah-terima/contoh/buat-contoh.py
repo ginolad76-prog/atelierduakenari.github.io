@@ -10,7 +10,7 @@ OUT = HERE / "media"
 FONTS = Path("C:/Windows/Fonts")
 random.seed(7)
 
-SLUG = "contoh-jawa"
+SLUG = "contoh-gebyok-asri"
 PRODUK = HERE.parent.parent
 BASE = json.loads((HERE / f"{SLUG}.base.json").read_text(encoding="utf-8"))
 # Satu sumber acara: nama, tanggal, gaya, dan tema dari Undangan Digital.

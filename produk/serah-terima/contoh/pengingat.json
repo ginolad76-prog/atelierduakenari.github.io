@@ -1,5 +1,5 @@
 [
- {"slug": "contoh-jawa", "names": ["Sekar", "Wisnu"], "purge_after": "2026-11-28T09:00:00+08:00", "days_left": -2, "r2_file_count": 412, "drive_file_count": 412},
- {"slug": "contoh-minimal", "names": ["Nadia", "Fajar"], "purge_after": "2026-12-09T10:00:00+08:00", "days_left": 9, "r2_file_count": 238, "drive_file_count": 238},
- {"slug": "contoh-pixel", "names": ["Laras", "Bima"], "purge_after": "2027-02-10T18:30:00+08:00", "days_left": 72, "r2_file_count": 655, "drive_file_count": 655}
+ {"slug": "contoh-gebyok-asri", "names": ["Sekar", "Wisnu"], "purge_after": "2026-11-28T09:00:00+08:00", "days_left": -2, "r2_file_count": 412, "drive_file_count": 412},
+ {"slug": "contoh-rumah-kenari", "names": ["Alya", "Rendra"], "purge_after": "2026-12-09T10:00:00+08:00", "days_left": 9, "r2_file_count": 238, "drive_file_count": 238},
+ {"slug": "contoh-kampung-pesta", "names": ["Nadira", "Rizky"], "purge_after": "2027-02-10T18:30:00+08:00", "days_left": 72, "r2_file_count": 655, "drive_file_count": 655}
 ]

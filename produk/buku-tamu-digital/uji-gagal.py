@@ -44,7 +44,7 @@ with sync_playwright() as p:
     # Kartu ucapan TV tegak dengan "kurangi gerakan": ukuran huruf pernah terbaca telat, tulisannya mengecil sampai 27 px dan kartunya menutup nama.
     for mode in ('lampion', 'pohon', 'kenari'):
         c = b.new_context(viewport={'width': 1080, 'height': 1920}, service_workers='block', reduced_motion='reduce'); c.route('**/*supabase.co/**', lambda r: r.abort()); pg = c.new_page()
-        pg.goto(f'{BASE}/buku-tamu-digital/tv/?e=contoh-jawa&demo=1&sim=0&mode={mode}'); pg.click('#go'); pg.wait_for_selector('.tv-card:not(.out)'); pg.wait_for_timeout(1500)
+        pg.goto(f'{BASE}/buku-tamu-digital/tv/?e=contoh-gebyok-asri&demo=1&sim=0&mode={mode}'); pg.click('#go'); pg.wait_for_selector('.tv-card:not(.out)'); pg.wait_for_timeout(1500)
         u = pg.evaluate("""() => { const k = document.querySelector('#card'), r = k.getBoundingClientRect(); return { huruf: parseFloat(getComputedStyle(document.querySelector('#text')).fontSize),
           tali: Math.abs(parseFloat(k.style.getPropertyValue('--tali')) - r.top), nama: document.querySelector('#head').getBoundingClientRect().bottom, atas: r.top } }""")
         cek(f'TV tegak {mode}, kurangi gerakan: ucapan besar, tali sampai atas, nama tidak tertutup', u['huruf'] >= 34 and u['tali'] < 3 and u['nama'] <= u['atas'], u); c.close()

@@ -1,15 +1,4 @@
 {
-  "pixel": {
-    "nama": "Pixel Kenangan",
-    "bg": "#1E2246",
-    "fg": "#F7F1E3",
-    "accent": "#FFC857",
-    "card": "#2B3063",
-    "font_display": "Pixelify Sans",
-    "font_body": "Pixelify Sans",
-    "motif": "pixel",
-    "lama": true
-  },
   "jawa": {
     "nama": "Keraton Jawa",
     "bg": "#F4EBD6",
@@ -253,16 +242,5 @@
         "accent": "#5A2F6E"
       }
     ]
-  },
-  "minimal": {
-    "nama": "Modern Minimal",
-    "bg": "#FAFAF7",
-    "fg": "#141414",
-    "accent": "#9C3D2E",
-    "card": "#F0EFEA",
-    "font_display": "Bodoni Moda",
-    "font_body": "Jost",
-    "motif": "minimal",
-    "lama": true
   }
 }

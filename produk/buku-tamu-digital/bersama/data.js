@@ -130,15 +130,12 @@ window.BT = (() => {
 
   // Tema = gaya undangan (theme.css) + warna/huruf klien dari config.theme. Hasilnya juga dikembalikan untuk canvas.
   async function look(withEngine = false) {
-    const style = /^[a-z0-9-]+$/.test(ev.style || '') ? ev.style : 'minimal';
+    const style = /^[a-z0-9-]+$/.test(ev.style || '') ? ev.style : 'rumah-kenari';
     document.body.classList.add(`theme-${style}`);
     if (withEngine) await load('link', { rel: 'stylesheet', href: `${U}engine/engine.css` }).catch(() => {});
     await load('link', { rel: 'stylesheet', href: `${U}themes/${style}/theme.css` }).catch(() => {});
-    window.UNDANGAN_THEME = null;
-    // theme.js hanya dibutuhkan tiga tema lama (huruf hiasan dan musiknya). Tema baru memuat mesin film undangan yang tidak dipakai di sini; hurufnya dari tema.js.
-    if (/^(jawa|pixel|minimal)$/.test(style)) await load('script', { src: `${U}themes/${style}/theme.js` }).catch(() => {});
-    const fonts = [window.UNDANGAN_THEME?.fonts].filter(Boolean);
-    await Promise.all(fonts.map((href) => load('link', { rel: 'stylesheet', href }).catch(() => {})));
+    // theme.js undangan tidak dijalankan di sini: ia menggambar adegan undangan. Hurufnya dimuat DK_TEMA di bawah. Jawa kecuali: musik TV-nya ada di sana.
+    if (style === 'jawa') await load('script', { src: `${U}themes/jawa/theme.js` }).catch(() => {});
     // Satu acara = satu tema (KONVENSI): warna & huruf gaya undangan jadi dasar, events.config.theme menimpanya,
     // lalu diterapkan lewat produk/bersama/tema.js (--tema-*). dasar.css menyambungkan --tema-* ke variabel halaman.
     const cs0 = getComputedStyle(document.body), sv = (n) => cs0.getPropertyValue(n).trim();
@@ -537,7 +534,7 @@ window.BT = (() => {
     },
     // Serah Terima (kenangan lengkap) untuk pengantin: alamatnya bila sudah siap. Isinya tetap dikunci PIN.
     async serah() {
-      if (!live) return ev?.is_sample ? 'contoh-jawa' : null;
+      if (!live) return ev?.is_sample ? 'contoh-gebyok-asri' : null;
       return rpc('gb_serah', { p_slug: slug, p_key: key }).catch(() => null);
     },
     // QR Digicam acara ini (?dc= dari dasbor): alamat kamera tamu, atau null bila paket/kode tidak ada. Contoh: kamera mode contoh.

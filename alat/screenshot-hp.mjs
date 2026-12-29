@@ -1,7 +1,7 @@
 // Screenshot halaman seperti di HP (375x812, layar retina), untuk laporan ke pemilik. Dipakai semua produk.
 // Pakai:  node alat/screenshot-hp.mjs <url> <folder-hasil> [id-bagian ...]
 //   Tanpa id-bagian: satu gambar layar pertama. Dengan id-bagian: satu gambar per bagian (#id di-scroll ke atas layar).
-//   Contoh: node alat/screenshot-hp.mjs "http://localhost:8091/serah-terima/?d=contoh-jawa&pin=123456" produk/serah-terima/screenshot top film album
+//   Contoh: node alat/screenshot-hp.mjs "http://localhost:8091/serah-terima/?d=contoh-gebyok-asri&pin=123456" produk/serah-terima/screenshot top film album
 // Butuh Google Chrome atau Edge terpasang. Tidak butuh paket tambahan (Node 22+ punya WebSocket bawaan).
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
