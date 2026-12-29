@@ -104,6 +104,19 @@ const d = await satu(anon, `select cb_data($1)`, [kode]);
 assert.equal(d.tas.find((t) => t.id === t1).barang.find((y) => y.id === b).satuan, 'pcs');
 await assert.rejects(pem(`update cb_barang set satuan = 'satuan yang kepanjangan' where id = $1`, [b]), /check/);
 
+// sakelar: mati = kru melihat pesan pemilik, bisa dikembalikan; hanya pemilik, barisnya tidak bisa ditambah
+assert.equal(d.tutup, null);
+await pem(`update cb_setelan set nyala = false, pesan = 'Libur dulu ya'`);
+assert.equal((await satu(anon, `select cb_data($1)`, [kode])).tutup, 'Libur dulu ya');
+r = (await daftar())[0];
+assert.deepEqual([r.jenis, r.nama, r.sesudah.nyala], ['setelan', 'Cek Barang', false]);
+await lain(`update cb_setelan set nyala = true`);
+assert.equal((await satu(anon, `select cb_data($1)`, [kode])).tutup, 'Libur dulu ya');
+await assert.rejects(anon(`select * from cb_setelan`), /permission denied/);
+await assert.rejects(pem(`insert into cb_setelan(nyala) values (true)`), /permission denied/);
+await kembali(r.id);
+assert.equal((await satu(anon, `select cb_data($1)`, [kode])).tutup, null);
+
 // hak: pengunjung dan akun lain ditolak; tabel riwayat tidak bisa disentuh langsung, pemilik pun tidak
 for (const f of [anon, lain]) {
   await assert.rejects(f(`select cb_riwayat_daftar()`), /Khusus pemilik|permission denied/);

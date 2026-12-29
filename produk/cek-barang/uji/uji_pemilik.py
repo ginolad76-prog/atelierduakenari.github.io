@@ -73,6 +73,14 @@ try:
         cek('nama kembali, pindahnya tetap', next(t for t in data()['tas'] if t['id'] == x['tas_id'])['nama'] == awal[1]); foto('riwayat-kembali')
         buka('jadwal'); cek('jadwal bisa diurutkan', pg.is_visible('text=Ubah urutan')); foto('jadwal')
 
+        # sakelar: matikan, kru melihat tulisannya, lalu Kembalikan dari Riwayat
+        s = pg.locator('form', has_text='Cek Barang dipakai'); s.get_by_label('Cek Barang dipakai').uncheck(); s.get_by_label('Tulisan untuk kru').fill('Libur dulu ya'); s.get_by_text('Simpan', exact=True).click(); kabar('Cek Barang dimatikan')
+        buka('ringkas'); cek('ringkasan bilang dimatikan', pg.is_visible('text=Cek Barang sedang dimatikan')); foto('ringkas-mati')
+        if mode == 'kenari': pg.evaluate("()=>{sessionStorage.removeItem('dk-owner');localStorage.setItem('cb-kode',JSON.stringify('contoh12'))}")
+        pg.goto(dasar + '?m=1'); pg.wait_for_selector('text=Libur dulu ya'); cek('kru tidak melihat daftar tas', pg.locator('.kartu-tas').count() == 0); foto('kru-mati')
+        if mode == 'kenari': pg.evaluate("t=>sessionStorage.setItem('dk-owner',t)", token('pemilik'))
+        buka('riwayat'); pg.click('li:has-text("Libur dulu ya") button'); kabar('Sudah dikembalikan'); cek('menyala lagi', data()['setelan'][0]['nyala'])
+
         # sinyal putus: tidak pura-pura tersimpan
         buka('riwayat'); n = len(data()['riwayat'])
         off = lambda v: urllib.request.urlopen(urllib.request.Request(asal + '/__offline', json.dumps({'on': v}).encode()))

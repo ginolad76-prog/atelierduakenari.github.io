@@ -1,8 +1,9 @@
--- Membatalkan Cek Barang tahap 2 (Atelier Dua Kenari) TANPA menghapus data: isi cb_riwayat dan kolom satuan tetap tersimpan.
+-- Membatalkan Cek Barang tahap 2 (Atelier Dua Kenari) TANPA menghapus data: isi cb_riwayat, cb_setelan, dan kolom satuan tetap tersimpan.
 -- Kembalikan dulu tampilannya ke versi lama, baru jalankan ini. Hidupkan lagi: jalankan ulang berkas tahap 2.
 drop trigger if exists cb_riwayat on public.cb_tas;
 drop trigger if exists cb_riwayat on public.cb_barang;
 drop trigger if exists cb_riwayat on public.cb_jadwal;
+drop trigger if exists cb_riwayat on public.cb_setelan;
 drop function if exists public.cb_riwayat_daftar(), public.cb_riwayat_kembalikan(bigint), public.cb_urutkan(text, uuid[]), public.cb__riwayat();
 create or replace function public.cb_data(p_kode text default null) returns jsonb
 language plpgsql stable security definer set search_path = public as $$

@@ -1,4 +1,4 @@
--- Cek Barang Rutin · Atelier Dua Kenari · tahap 2 (pemilik mandiri): riwayat + Kembalikan, urutan, satuan.
+-- Cek Barang Rutin · Atelier Dua Kenari · tahap 2 (pemilik mandiri): riwayat + Kembalikan, urutan, satuan, sakelar.
 -- Jalankan SETELAH cek-barang.sql; ulangi berkas ini bila cek-barang.sql dijalankan lagi (cb_data ditimpa). Aman diulang. Batalkan: BATAL-cek-barang-2.sql.
 -- Bentuk riwayat mengikuti "riwayat" di dasbor Kenari (produk/pemilik/supabase/staf.sql): hanya bertambah, Kembalikan ikut tercatat.
 -- Kecuali cb_data, berkas ini harus SAMA di Koi dan Kenari; bedanya hanya pemeriksa pemilik (public.is_pemilik()).
@@ -7,9 +7,22 @@ alter table public.cb_barang add column if not exists satuan text not null defau
 alter table public.cb_barang drop constraint if exists cb_barang_satuan_check;
 alter table public.cb_barang add constraint cb_barang_satuan_check check (char_length(satuan) <= 12);
 
+-- Sakelar Cek Barang, selalu satu baris. Mati = HP kru menampilkan pesan. cb_kirim tetap menerima cek yang sudah terlanjur diisi.
+create table if not exists public.cb_setelan (
+  id uuid primary key default '00000000-0000-4000-8000-000000000001' check (id = '00000000-0000-4000-8000-000000000001'),
+  nyala boolean not null default true,
+  pesan text not null default 'Cek Barang sedang tidak dipakai.' check (char_length(pesan) <= 120)
+);
+insert into public.cb_setelan default values on conflict do nothing;
+alter table public.cb_setelan enable row level security;
+revoke all on public.cb_setelan from public, anon, authenticated;
+grant select, update on public.cb_setelan to authenticated;
+drop policy if exists cb_pemilik on public.cb_setelan;
+create policy cb_pemilik on public.cb_setelan for all to authenticated using (public.is_pemilik()) with check (public.is_pemilik());
+
 create table if not exists public.cb_riwayat (
   id bigint generated always as identity primary key,
-  jenis text not null check (jenis in ('tas', 'barang', 'jadwal')),
+  jenis text not null check (jenis in ('tas', 'barang', 'jadwal', 'setelan')),
   baris uuid not null,
   sebelum jsonb,                       -- hanya bagian yang berubah; kosong = baru ditambahkan
   sesudah jsonb,
@@ -43,6 +56,8 @@ drop trigger if exists cb_riwayat on public.cb_barang;
 create trigger cb_riwayat after insert or update on public.cb_barang for each row execute function public.cb__riwayat();
 drop trigger if exists cb_riwayat on public.cb_jadwal;
 create trigger cb_riwayat after insert or update on public.cb_jadwal for each row execute function public.cb__riwayat();
+drop trigger if exists cb_riwayat on public.cb_setelan;
+create trigger cb_riwayat after update on public.cb_setelan for each row execute function public.cb__riwayat();
 
 -- 200 ubahan terakhir. tas_id diganti nama tasnya supaya bisa dibaca.
 create or replace function public.cb_riwayat_daftar() returns jsonb
@@ -50,7 +65,7 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.is_pemilik() then raise exception 'Khusus pemilik'; end if;
   return (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'jenis', r.jenis, 'dibuat', r.dibuat, 'dari', r.dikembalikan_dari, 'saya', r.oleh is not distinct from auth.uid(),
-      'nama', coalesce(b.nama, t.nama, j.nama), 'tas', tb.nama,
+      'nama', coalesce(b.nama, t.nama, j.nama, 'Cek Barang'), 'tas', tb.nama,
       'sebelum', case when r.sebelum ? 'tas_id' then (r.sebelum - 'tas_id') || jsonb_build_object('tas', (select nama from cb_tas where id = (r.sebelum->>'tas_id')::uuid)) else r.sebelum end,
       'sesudah', case when r.sesudah ? 'tas_id' then (r.sesudah - 'tas_id') || jsonb_build_object('tas', (select nama from cb_tas where id = (r.sesudah->>'tas_id')::uuid)) else r.sesudah end)
       order by r.id desc), '[]')
@@ -78,6 +93,9 @@ begin
     select to_jsonb(t) || coalesce(r.sebelum, '{"arsip":true}') into v from cb_tas t where t.id = r.baris for update;
     update cb_tas t set nama = x.nama, tempat = x.tempat, foto_patokan = x.foto_patokan, arsip = x.arsip
       from jsonb_populate_record(null::cb_tas, v) x where t.id = r.baris;
+  elsif r.jenis = 'setelan' then
+    select to_jsonb(s) || r.sebelum into v from cb_setelan s where s.id = r.baris for update;
+    update cb_setelan s set nyala = x.nyala, pesan = x.pesan from jsonb_populate_record(null::cb_setelan, v) x where s.id = r.baris;
   else
     select to_jsonb(j) || coalesce(r.sebelum, '{"aktif":false}') into v from cb_jadwal j where j.id = r.baris for update;
     update cb_jadwal j set nama = x.nama, harian = x.harian, aktif = x.aktif
@@ -105,7 +123,7 @@ declare s record;
 begin
   s := public.cb__siapa(p_kode);
   return jsonb_build_object(
-    'nama', s.nama, 'sekarang', now(),
+    'nama', s.nama, 'sekarang', now(), 'tutup', (select pesan from cb_setelan where not nyala),
     'jadwal', (select coalesce(jsonb_agg(jsonb_build_object('id', j.id, 'nama', j.nama) order by j.urut, j.nama), '[]') from cb_jadwal j where j.aktif),
     'tas', (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'nama', t.nama, 'tempat', t.tempat,
               'terakhir', (select max(c.waktu) from cb_cek c where c.tas_id = t.id),

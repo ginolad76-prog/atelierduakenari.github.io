@@ -252,6 +252,7 @@
 
   function gambarDaftar() {
     const isi = $('#isi');
+    if (data.tutup != null) return ganti(isi, kosongGambar('kosong', 'Cek Barang sedang ditutup', data.tutup));
     const pilih = lokal.baca('cb-pilih', {});
     if (!data.jadwal.some((j) => j.id === pilih.jadwal)) pilih.jadwal = tebakJadwal();
     const chip = (j) => el('button', { type: 'button', role: 'radio', class: 'chip', 'aria-checked': String(pilih.jadwal === j.id), on: { click: () => { pilih.jadwal = j.id; lokal.tulis('cb-pilih', pilih); bunyi(720); gambarDaftar(); } } }, j.nama);
@@ -419,7 +420,8 @@
   const labelStatus = (m) => (m.status === 'rusak' ? 'Rusak' : m.status === 'hilang' ? 'Hilang' : m.status === 'belum' ? 'Belum dicek' : `Kurang ${m.jumlah - m.ada} dari ${m.jumlah}`);
   async function gambarRingkas(tgl) {
     const hari = /^\d{4}-\d{2}-\d{2}$/.test(tgl || '') ? tgl : hariIni();
-    const r = await rpc('cb_ringkas', { p_tanggal: hari });
+    const [r, [setel]] = await Promise.all([rpc('cb_ringkas', { p_tanggal: hari }), rest('cb_setelan?select=nyala')]);
+    if (!setel.nyala && hari === hariIni()) r.belum = [];
     const u = await tandatangan([...r.cek.flatMap((c) => [c.foto, c.patokan, ...c.masalah.map((m) => m.foto)]), ...r.masalah.map((m) => m.foto)]);
     const geser = (n) => { const x = new Date(`${hari}T12:00:00+08:00`); x.setDate(x.getDate() + n); return x.toLocaleDateString('sv-SE', { timeZone: WITA }); };
     const judulHari = new Date(`${hari}T12:00:00+08:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: WITA });
@@ -431,8 +433,9 @@
         el('a', { class: 'ikon-tombol', href: `#ringkas/${geser(-1)}`, 'aria-label': 'Hari sebelumnya' }, ikon('kiri')),
         el('h1', {}, hari === hariIni() ? 'Hari ini' : judulHari, hari === hariIni() ? el('small', {}, judulHari) : null),
         hari < hariIni() ? el('a', { class: 'ikon-tombol', href: `#ringkas/${geser(1)}`, 'aria-label': 'Hari berikutnya' }, ikon('kanan')) : el('span', { class: 'ikon-tombol', 'aria-hidden': 'true' })),
+      setel.nyala ? null : el('p', { class: 'kartu' }, 'Cek Barang sedang dimatikan. ', el('a', { href: '#jadwal' }, 'Nyalakan di Jadwal')),
       el('div', { class: 'petak-petak' }, petak(r.masalah.length, 'Rusak / hilang', 'h-masalah', 'buruk'), petak(r.belum.length, 'Belum dicek', 'h-belum', 'waspada'), petak(r.cek.length, 'Cek masuk', 'h-cek', 'netral')),
-      r.cek.length && !r.masalah.length && !r.belum.length ? el('div', { class: 'beres' }, gambar('beres'), el('b', {}, 'Semua beres')) : null,
+      setel.nyala && r.cek.length && !r.masalah.length && !r.belum.length ? el('div', { class: 'beres' }, gambar('beres'), el('b', {}, 'Semua beres')) : null,
       r.masalah.length ? el('section', { class: 'blok masalah', 'aria-labelledby': 'h-masalah' },
         el('h2', { id: 'h-masalah' }, 'Rusak atau hilang', el('span', { class: 'hitung' }, String(r.masalah.length))),
         el('ul', { class: 'daftar-masalah' }, r.masalah.map((m) => el('li', { class: `status-${m.status}` },
@@ -476,8 +479,8 @@
   }
 
   // ---------- riwayat ----------
-  const BAGIAN = { nama: 'Nama', jumlah: 'Jumlah', satuan: 'Satuan', catatan: 'Catatan', tempat: 'Disimpan di', tas: 'Tas', harian: 'Wajib setiap hari', aktif: 'Dipakai' };
-  const JENIS = { tas: 'Tas', barang: 'Barang', jadwal: 'Jadwal' };
+  const BAGIAN = { nama: 'Nama', jumlah: 'Jumlah', satuan: 'Satuan', catatan: 'Catatan', tempat: 'Disimpan di', tas: 'Tas', harian: 'Wajib setiap hari', aktif: 'Dipakai', nyala: 'Cek Barang dipakai', pesan: 'Tulisan untuk kru' };
+  const JENIS = { tas: 'Tas', barang: 'Barang', jadwal: 'Jadwal', setelan: 'Sakelar' };
   async function gambarRiwayat() {
     const daftar = await rpc('cb_riwayat_daftar');
     // Sudah dibatalkan = ada ubahan "Kembalikan" untuknya yang belum dibatalkan lagi.
@@ -562,7 +565,10 @@
 
   // ---------- jadwal ----------
   async function gambarJadwal() {
-    const j = await rest('cb_jadwal?select=*&order=urut,nama');
+    const [j, [setel]] = await Promise.all([rest('cb_jadwal?select=*&order=urut,nama'), rest('cb_setelan?select=*')]);
+    const nyala = el('input', { type: 'checkbox', checked: setel.nyala }), pesan = el('input', { maxlength: 120, value: setel.pesan });
+    const sakelar = el('form', { class: 'kartu', on: { submit: async (e) => { e.preventDefault(); await simpan(e.submitter, () => rest(`cb_setelan?id=eq.${setel.id}`, 'PATCH', { nyala: nyala.checked, pesan: pesan.value.trim() }), nyala.checked ? 'Cek Barang dipakai' : 'Cek Barang dimatikan'); } } },
+      el('label', { class: 'centang' }, nyala, 'Cek Barang dipakai'), el('label', {}, 'Tulisan untuk kru saat dimatikan', pesan), el('button', { class: 'tombol kecil' }, 'Simpan'));
     const baris = (x) => {
       const n = el('input', { maxlength: 40, required: true, value: x.nama, 'aria-label': 'Nama jadwal' });
       const h = el('input', { type: 'checkbox', checked: x.harian }), a = el('input', { type: 'checkbox', checked: x.aktif });
@@ -574,7 +580,7 @@
       el('ul', { class: 'daftar-jadwal' }, j.map(baris)),
       aturUrutan('jadwal', [...j], gambarJadwal),
       el('form', { class: 'kartu form-tambah', on: { submit: async (e) => { e.preventDefault(); if (await simpan(e.submitter, () => rest('cb_jadwal', 'POST', { nama: n.value.trim(), harian: !KENARI, urut: Math.max(0, ...j.map((x) => x.urut)) + 1 }), 'Jadwal ditambahkan')) gambarJadwal(); } } },
-        el('h2', {}, 'Tambah jadwal'), el('label', {}, 'Nama jadwal', n), el('button', { class: 'tombol utama' }, 'Tambah jadwal')));
+        el('h2', {}, 'Tambah jadwal'), el('label', {}, 'Nama jadwal', n), el('button', { class: 'tombol utama' }, 'Tambah jadwal')), sakelar);
   }
 
   // ---------- kode kru (Dua Kenari) ----------

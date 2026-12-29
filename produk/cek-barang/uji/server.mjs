@@ -18,7 +18,7 @@ let offline = false;
 
 // ---------- data tiruan ----------
 const now = () => new Date().toISOString();
-const db = { tas: [], barang: [], jadwal: [], kru: [], cek: [], baris: [], riwayat: [], obj: new Map() };
+const db = { tas: [], barang: [], jadwal: [], kru: [], cek: [], baris: [], riwayat: [], setelan: [{ id: '00000000-0000-4000-8000-000000000001', nyala: true, pesan: 'Cek Barang sedang tidak dipakai.' }], obj: new Map() };
 const tas = (nama, tempat, isi, urut) => { const t = { id: randomUUID(), nama, tempat, urut, foto_patokan: null, arsip: false, dibuat: now() }; db.tas.push(t); isi.forEach(([n, j, c], i) => db.barang.push({ id: randomUUID(), tas_id: t.id, nama: n, jumlah: j, satuan: '', catatan: c || '', urut: i, arsip: false, dibuat: '2026-01-01T00:00:00Z' })); return t; };
 const gambar = (judul, isi, warna) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#d9cdb4"/><rect x="14" y="14" width="372" height="272" rx="18" fill="${warna}"/>${isi.map((n, i) => `<g transform="translate(${30 + (i % 3) * 120} ${40 + Math.floor(i / 3) * 110})"><rect width="100" height="80" rx="10" fill="#fffdf8" opacity=".9"/><text x="50" y="46" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#333">${n}</text></g>`).join('')}<text x="200" y="285" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#fff">${judul}</text></svg>`);
 if (mode === 'koi') {
@@ -69,13 +69,13 @@ function ubah(jenis, r, isi, dari = null) {
 }
 const namaTas = (o) => { if (!o || !('tas_id' in o)) return o; const { tas_id, ...x } = o; return { ...x, tas: db.tas.find((t) => t.id === tas_id)?.nama }; };
 const RPC = {
-  cb_riwayat_daftar(q) { pemilikSaja(q); return db.riwayat.map((r) => { const x = db[r.jenis].find((y) => y.id === r.baris); return { id: r.id, jenis: r.jenis, dibuat: r.dibuat, dari: r.dari, saya: true, nama: x.nama, tas: r.jenis === 'barang' ? db.tas.find((t) => t.id === x.tas_id).nama : null, sebelum: namaTas(r.sebelum), sesudah: namaTas(r.sesudah) }; }); },
+  cb_riwayat_daftar(q) { pemilikSaja(q); return db.riwayat.map((r) => { const x = db[r.jenis].find((y) => y.id === r.baris); return { id: r.id, jenis: r.jenis, dibuat: r.dibuat, dari: r.dari, saya: true, nama: x.nama || 'Cek Barang', tas: r.jenis === 'barang' ? db.tas.find((t) => t.id === x.tas_id).nama : null, sebelum: namaTas(r.sebelum), sesudah: namaTas(r.sesudah) }; }); },
   cb_riwayat_kembalikan(q, b) { pemilikSaja(q); const r = db.riwayat.find((x) => x.id === b.p_id); if (!r) gagal(400, 'Ubahan tidak ditemukan'); ubah(r.jenis, db[r.jenis].find((x) => x.id === r.baris), r.sebelum || (r.jenis === 'jadwal' ? { aktif: false } : { arsip: true }), r.id); return null; },
   cb_urutkan(q, b) { pemilikSaja(q); b.p_ids.forEach((id, i) => { db[b.p_jenis].find((x) => x.id === id).urut = i + 1; }); return null; },
   is_pemilik: (q) => klaim(q.headers.authorization).peran === 'pemilik',
   cb_data(q, b) {
     const s = siapa(q, b);
-    return { nama: s.nama, sekarang: now(), pemilik: !!s.pemilik, jadwal: db.jadwal.filter((j) => j.aktif).sort((x, y) => x.urut - y.urut).map(({ id, nama }) => ({ id, nama })),
+    return { nama: s.nama, sekarang: now(), tutup: db.setelan[0].nyala ? null : db.setelan[0].pesan, pemilik: !!s.pemilik, jadwal: db.jadwal.filter((j) => j.aktif).sort((x, y) => x.urut - y.urut).map(({ id, nama }) => ({ id, nama })),
       tas: db.tas.filter((t) => !t.arsip).sort((x, y) => x.urut - y.urut).map((t) => ({ id: t.id, nama: t.nama, tempat: t.tempat, patokan: mode === 'koi' ? t.foto_patokan : undefined,
         terakhir: db.cek.filter((c) => c.tas_id === t.id).map((c) => c.waktu).sort().pop() || null,
         barang: db.barang.filter((x) => x.tas_id === t.id && !x.arsip).sort((x, y) => x.urut - y.urut).map(({ id, nama, jumlah, satuan, catatan }) => ({ id, nama, jumlah, satuan, catatan })) })),
@@ -118,7 +118,7 @@ const RPC = {
 };
 
 // ---------- tabel (REST, khusus pemilik) ----------
-const TABEL = { cb_tas: 'tas', cb_barang: 'barang', cb_jadwal: 'jadwal', cb_kru: 'kru' };
+const TABEL = { cb_tas: 'tas', cb_barang: 'barang', cb_jadwal: 'jadwal', cb_kru: 'kru', cb_setelan: 'setelan' };
 function rest(q, nama, url, body) {
   pemilikSaja(q);
   const daftar = db[TABEL[nama]]; if (!daftar) gagal(404, 'Tabel tidak ada');
