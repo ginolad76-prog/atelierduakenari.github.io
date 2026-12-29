@@ -6,6 +6,8 @@ Tiap tema wajib punya **satu gagasan**, **satu pembuka yang hanya dimiliki tema 
 
 ## Daftar tema
 
+**29 Des 2026:** tema nomor 2, 4 sampai 6, 7 sampai 10, 12, 13, 15 sampai 17, 19 sampai 21, Bugis lama, dan tema dari audit pesaing (Pusaka Senja, Lukis Nusantara, Taman Mawar, Ruang Teduh) sudah dihapus atas keputusan pemilik. Daftar di bawah disimpan sebagai bank gagasan. Mengembalikan satu tema: ambil foldernya dari commit 527371d.
+
 | No | Tema | Jenis | Gagasan | Pembuka khas | Bahan gambar | Status |
 |---|---|---|---|---|---|---|
 | 1 | Jawa | adat | Gunungan adalah Mahameru | Gunungan wayang terbelah | Cetakan 1869, buku wayang 1923 | **acuan, hampir selesai** |

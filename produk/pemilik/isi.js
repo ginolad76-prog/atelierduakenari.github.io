@@ -218,7 +218,7 @@
     const nama = c.names || [];
     // Sampul khusus klien (skill 4A): satu gambar utuh dari Canva, hanya untuk tema yang mendukungnya.
     const tema = a.style || c.theme?.style || '';
-    const sampulKhusus = ['jawa', 'bugis', 'komik'].includes(tema) ? bagian('Sampul khusus pasangan',
+    const sampulKhusus = tema === 'jawa' ? bagian('Sampul khusus pasangan',
       window.DK_JELAS('Satu gambar tegak 9:16, PNG atau JPG', 'Desain sampul dari Canva khusus untuk pasangan ini, diekspor sebagai satu gambar utuh. Kosongkan untuk memakai lukisan bawaan tema.'),
       slotFoto('Gambar sampul', () => (isi.gambar_tema.sampul ? { src: isi.gambar_tema.sampul } : null), (v) => { isi.gambar_tema.sampul = v?.src || undefined; }, `Sampul ${nama.join(' & ')}`),
       el('label', { className: 'centang' }, el('input', { type: 'checkbox', checked: isi.gambar_tema.sampul_ada_nama === true, onchange: (e) => { isi.gambar_tema.sampul_ada_nama = e.target.checked || undefined; } }), 'Nama pasangan sudah tertulis di gambar (nama tidak ditulis ulang di atasnya)')) : '';
