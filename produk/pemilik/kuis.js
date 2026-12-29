@@ -30,7 +30,7 @@
   async function muat(acara) {
     a = acara; kodeBaru = '';
     const wadah = $('#kuis-acara');
-    if (!aktif()) { wadah.replaceChildren(el('section', { className: 'kartu' }, el('h2', { textContent: 'Kuis Pengantin' }), el('p', { className: 'catatan', textContent: 'Kuis belum masuk paket acara ini.' }), el('a', { className: 'tombol', href: `#acara/${acara.slug}/atur`, textContent: 'Nyalakan di Atur acara' }))); return; }
+    if (!aktif()) { wadah.replaceChildren(el('section', { className: 'kartu' }, el('h2', { textContent: 'Kuis Pengantin' }), window.DK_KOSONG('jelas-kuis', 'Belum dinyalakan untuk acara ini', 'Tamu menebak soal tentang pengantin dari HP, juaranya tampil di TV.', el('a', { className: 'tombol', href: `#acara/${acara.slug}/atur`, textContent: 'Nyalakan di Atur acara' })))); return; }
     wadah.replaceChildren(el('p', { className: 'catatan', textContent: 'Memuat kuis…' }));
     try {
       [soal, [sesi = null], st] = await Promise.all([

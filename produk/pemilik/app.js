@@ -853,7 +853,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       j = r ? await r.json().catch(() => ({})) : {};
       if (j.ok) lanjutMasuk = true;
       else if (j.error === 'SUDAH_ADA') { e.submitter.disabled = false; pesan.textContent = 'Akun pemilik sudah ada. Isi email dan password-nya, lalu tekan Masuk.'; return; }
-      else if (j.error === 'BAD_PASSWORD') { e.submitter.disabled = false; pesan.textContent = 'Password minimal 8 karakter.'; return; }
+      else if (j.error === 'BAD_PASSWORD') { e.submitter.disabled = false; pesan.textContent = 'Kata sandi minimal 8 karakter.'; return; }
       else if (j.error === 'DAFTAR') { e.submitter.disabled = false; pesan.textContent = /already|exists|registered/i.test(j.detail) ? 'Email ini sudah terdaftar. Tekan Masuk.' : `Gagal mendaftar: ${j.detail || 'coba lagi'}`; return; }
     }
     if (!lanjutMasuk) r = await kirim(`${C.SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(location.href.split('#')[0])}`, isi);
@@ -879,6 +879,8 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   for (const b of $$('[data-buat]')) b.onclick = () => buatKode(b.dataset.buat);
   // isi.js (tab "Isi undangan") saves through here, so the same merge rules and the list refresh apply.
   // Satu baris yang bisa diketuk ("?") untuk membuka penjelasan lengkapnya. Dipakai semua tab.
+  // Layar yang masih kosong: gambar kecil, judul, satu kalimat (+ tombol bila ada).
+  window.DK_KOSONG = (gambar, judul, kalimat, ...lain) => el('div', { className: 'kosong-gambar' }, el('img', { src: `../bersama/gambar/${gambar}.webp`, width: 330, height: 390, alt: '' }), el('div', {}, el('h3', { textContent: judul }), el('p', { textContent: kalimat }), ...lain));
   window.DK_JELAS = (pendek, lengkap) => el('details', { className: 'jelas' }, el('summary', { textContent: pendek }), el('p', { textContent: lengkap }));
   window.DK_DASBOR = {
     C, api, token, nama: (a) => nama(a), jenis: (a) => jenis(a), daftarAcara: () => acara,
