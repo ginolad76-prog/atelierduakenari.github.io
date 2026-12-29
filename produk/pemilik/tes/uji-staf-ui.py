@@ -144,7 +144,7 @@ with sync_playwright() as p:
                          {**S['riwayat'][1], "id": 21, "baris": "g3", "sebelum": {**tamu('Pak Hadi', '628333'), "id": "g3"}, "sesudah": None, "sekarang": None}]
         pg = buka(b, w, h, '#acara/rina-budi/riwayat'); tunggu(pg, '#riwayat-acara', 'Rani')
         baris = lambda n: pg.locator(f'[data-riwayat="{n}"]')
-        cek(f'{w}: isi yang lebih baru disebut sebelum ditimpa', 'Nama pengantin sekarang Rina & Bagus. Kalau dikembalikan, jadi Rina & Budy.' in baris(3).inner_text(), baris(3).inner_text())
+        cek(f'{w}: isi yang lebih baru disebut sebelum ditimpa', 'Nama pengantin sekarang Rina & Bagus. Kalau dikembalikan, jadi Rina & Budy.' in baris(3).inner_text())
         cek(f'{w}: kolom tamu lain yang berubah tidak memicu peringatan', baris(20).locator('.riwayat-timpa').count() == 0 and baris(20).locator('button').inner_text() == 'Kembalikan')
         cek(f'{w}: batal tambah = sembunyikan, yang dihapus = munculkan lagi', baris(2).locator('button').inner_text() == 'Sembunyikan tamu' and baris(21).locator('button').inner_text() == 'Munculkan lagi')
         cek(f'{w}: isi yang sudah kembali tidak punya tombol', baris(1).locator('button').count() == 0 and 'Isinya sudah kembali' in baris(1).inner_text())
