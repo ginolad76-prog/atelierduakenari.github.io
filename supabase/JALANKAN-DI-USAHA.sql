@@ -5574,12 +5574,13 @@ create or replace function kenari.sakelar__periksa(p jsonb) returns void languag
 declare g jsonb; k text; t timestamptz;
 begin
   if jsonb_typeof(p) is distinct from 'object' then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
-  if exists (select 1 from jsonb_object_keys(p) x where x not in ('pengumuman', 'layanan', 'bagian')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  if exists (select 1 from jsonb_object_keys(p) x where x not in ('pengumuman', 'layanan', 'bagian', 'tutup')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
   if p ? 'layanan' then
     perform kenari.sakelar__daftar(p -> 'layanan', array['undangan-digital', 'telepon-pesan-suara', 'ipadbooth-acara', 'qr-digicam', 'buku-tamu-digital']);
     if jsonb_array_length(p -> 'layanan') > 4 then raise exception 'Sisakan minimal satu layanan yang tampil' using errcode = '22023'; end if;
   end if;
   if p ? 'bagian' then perform kenari.sakelar__daftar(p -> 'bagian', array['undangan', 'paket', 'cara', 'tanya']); end if;
+  if p ? 'tutup' then perform kenari.sakelar__daftar(p -> 'tutup', array['telepon-pesan-suara', 'qr-digicam', 'kuis-pengantin', 'layar-acara']); end if;
   if not p ? 'pengumuman' then return; end if;
   g := p -> 'pengumuman';
   if jsonb_typeof(g) <> 'object' or jsonb_typeof(g -> 'nyala') is distinct from 'boolean'
@@ -5966,6 +5967,38 @@ revoke all on function kenari.catin__cek(text, text), kenari.catin__tutup(uuid),
   kenari.catin_ada(text), kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function kenari.catin_pin_buat(uuid, boolean) to authenticated;
 grant execute on function kenari.catin_ada(text), kenari.catin_data(text, text), kenari.catin_ubah(text, text, text, jsonb) to anon, authenticated;
+
+
+-- ===================== Tutup sementara: Halo, QR Digicam, Kuis, Layar Acara (butuh Sakelar) (produk/pemilik/supabase/tutup.sql)
+-- Sakelar "tutup sementara" per layanan (isi.tutup di sakelar_versi, diatur dari dasbor Akun > Website).
+-- Dijaga di tabel, jadi berlaku untuk semua jalan masuk: HP tamu, tablet, remote kru, dan halaman lama yang masih terbuka.
+-- Kode PT503 dijawab server sebagai HTTP 503 (coba lagi nanti), bukan 400: antrean di HP dan tablet menyimpan kirimannya lalu mencoba lagi.
+-- Butuh sakelar.sql, audio.sql, digicam.sql, kuis.sql, layar.sql. Aman diulang.
+create or replace function kenari.tutup__jaga() returns trigger language plpgsql security definer set search_path = kenari as $$
+begin
+  if coalesce((select s.isi -> 'tutup' from kenari.sakelar_versi s order by s.versi desc limit 1) ? tg_argv[0], false) then
+    raise exception '% sedang ditutup sementara. Coba lagi nanti.', tg_argv[1] using errcode = 'PT503';
+  end if;
+  return new;
+end $$;
+revoke all on function kenari.tutup__jaga() from public, anon, authenticated;
+
+drop trigger if exists tutup_halo on kenari.audio_messages;
+create trigger tutup_halo before insert on kenari.audio_messages for each row execute function kenari.tutup__jaga('telepon-pesan-suara', 'Halo, Pengantin!');
+drop trigger if exists tutup_digicam on kenari.digicam_photos;
+create trigger tutup_digicam before insert on kenari.digicam_photos for each row execute function kenari.tutup__jaga('qr-digicam', 'QR Digicam');
+drop trigger if exists tutup_kuis_peserta on kenari.kuis_peserta;
+create trigger tutup_kuis_peserta before insert on kenari.kuis_peserta for each row execute function kenari.tutup__jaga('kuis-pengantin', 'Kuis Pengantin');
+drop trigger if exists tutup_kuis_jawab on kenari.kuis_jawab;
+create trigger tutup_kuis_jawab before insert on kenari.kuis_jawab for each row execute function kenari.tutup__jaga('kuis-pengantin', 'Kuis Pengantin');
+-- Menyiapkan kode kuis dan mengulang kuis (tahap 'tutup') tetap boleh; yang berhenti adalah menjalankannya.
+drop trigger if exists tutup_kuis_sesi on kenari.kuis_sesi;
+create trigger tutup_kuis_sesi before update of tahap, soal_ke on kenari.kuis_sesi for each row when (new.tahap <> 'tutup') execute function kenari.tutup__jaga('kuis-pengantin', 'Kuis Pengantin');
+-- Layar sambutan ('diam') selalu boleh, supaya proyektor bisa ditenangkan kapan saja.
+drop trigger if exists tutup_layar on kenari.layar_keadaan;
+create trigger tutup_layar before insert or update of mode on kenari.layar_keadaan for each row when (new.mode <> 'diam') execute function kenari.tutup__jaga('layar-acara', 'Layar Acara');
+drop trigger if exists tutup_undian on kenari.layar_undian;
+create trigger tutup_undian before insert on kenari.layar_undian for each row execute function kenari.tutup__jaga('layar-acara', 'Layar Acara');
 
 
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)

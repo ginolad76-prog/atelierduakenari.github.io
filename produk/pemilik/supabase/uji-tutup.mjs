@@ -23,7 +23,7 @@ await db.exec(bundel);
 
 const O = '00000000-0000-4000-8000-0000000000a1', S = 'acara-uji', K = 'kodeuji1', SESI = 'sesi-hp-tamu-0001';
 await db.exec(`insert into auth.users(id, email) values ('${O}', 'pemilik@contoh.test'); insert into kenari.pemilik(user_id) values ('${O}');
-  insert into kenari.events(slug, style, status, config, owner) values ('${S}', 'jawa', 'live', '{"names":["Rina","Budi"],"paket":{"qr-digicam":{"pilihan":"album"}}}', '${O}');
+  insert into kenari.events(slug, style, status, config, owner) values ('${S}', 'jawa', 'live', '{"names":["Rina","Budi"],"paket":{"qr-digicam":{"pilihan":"album"},"kuis-pengantin":{"pilihan":"satu"}}}', '${O}');
   insert into kenari.event_devices(event_id, code_hash) select id, extensions.crypt('${K}', extensions.gen_salt('bf', 4)) from kenari.events;
   insert into kenari.guests(event_id, code, name) select id, 'tamu01', 'Bu Sari' from kenari.events;
   insert into kenari.guestbook_checkins(event_id, guest_id) select event_id, id from kenari.guests;
