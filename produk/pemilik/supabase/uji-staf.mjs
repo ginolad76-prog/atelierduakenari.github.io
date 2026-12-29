@@ -238,7 +238,7 @@ await db.exec(`insert into kenari.guests(event_id, code, name) values ('${E4}', 
   insert into kenari.guestbook_gifts(event_id, checkin_id, jenis, r2_key) select event_id, id, 'kado', 'lalu/kado.jpg' from kenari.guestbook_checkins where event_id = '${E4}'; delete from kenari.guests where code = 'tamu08'`);
 await sebagai(O, `select kenari.riwayat_bersihkan()`);
 assert.equal((await baris1(`select count(*)::int n from kenari.tamu_arsip where event_id = $1`, [E4])).n, 0);
-assert.equal((await baris1(`select count(*)::int n from kenari.gb_hapus_r2 where r2_key = 'lalu/kado.jpg'`)).n, 1);
+assert.equal((await baris1(`select count(*)::int n from kenari.gb_hapus_r2 where r2_key = 'lalu/kado.jpg'`)).n, 1); await db.exec(`delete from kenari.events where id = '${E4}'`);
 console.log('OK T5: riwayat acara & tamu, Kembalikan (bisa dibatalkan), label tidak bisa dipalsukan, pembersihan');
 // ---- T4b: staf membaca acara & tamu (hanya baca); admin hanya acara tugasnya; dicabut/orang lain tidak ----
 await db.exec(`delete from kenari.staf_acara; delete from kenari.staf;
