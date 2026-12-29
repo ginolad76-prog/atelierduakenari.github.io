@@ -24,6 +24,7 @@ PARTS = [  # order matters: core tables first, shared devices next, then product
     ('Telepon Pesan Suara', 'produk/telepon-pesan-suara/supabase/audio.sql'),
     ('QR Digicam', 'produk/qr-digicam/supabase/digicam.sql'),
     ('Lagu Acara (Virtual Vinyl Player)', 'produk/vinyl-player/supabase/vinyl.sql'),
+    ('Lagu Acara: ganti sampul/file + sakelar link tamu', 'produk/vinyl-player/supabase/ganti-lagu.sql'),
 ]
 def contoh():
     out = []

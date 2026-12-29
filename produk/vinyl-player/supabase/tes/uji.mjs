@@ -143,3 +143,30 @@ test('pemilik: melihat dan mengubah lagu acaranya sendiri saja', async () => {
   assert.match(await err(as(O, `update vinyl_tracks set r2_key = 'events/lain/x.mp3'`)), /permission denied/, 'alamat file tidak bisa diganti')
   assert.match(await err(as(O, `insert into vinyl_room_state(event_id) select id from events limit 1`)), /permission denied/)
 })
+
+// ---------- ganti-lagu.sql (menunggu izin pemilik) ----------
+test('ganti file & sampul: hanya pemilik, isian lain tetap, bisa dikembalikan', async () => {
+  await db.exec(f('produk/vinyl-player/supabase/ganti-lagu.sql')); await db.exec(f('produk/vinyl-player/supabase/ganti-lagu.sql'))
+  const baris = async () => (await as(O, `select * from vinyl_tracks where title = 'Lagu 1'`))[0]
+  const a = await baris(), ganti = (uid, r2, cover, n, setuju = true) => as(uid, 'select vinyl_ganti($1,$2,$3,$4,$5,$6,$7,$8)', [a.id, r2, cover, r2 && 60000, r2 && 'audio/mpeg', r2 && 700000, r2 && sha(n), setuju])
+  assert.match(await err(ganti(null, key(81), null, 7)), /permission denied/, 'tamu')
+  assert.match(await err(ganti(X, key(81), null, 7)), /tidak ditemukan/, 'akun lain')
+  assert.match(await err(ganti(O, key(81), null, 7, false)), /pernyataan hak/)
+  assert.match(await err(ganti(O, key(81, 'mp3', 'acara-tanpa'), null, 7)), /tidak sah/, 'file acara lain')
+  assert.match(await err(ganti(O, key(81), null, 2)), /sudah dipakai lagu lain/)
+  await ganti(O, key(81), null, 7); let b = await baris()
+  assert.deepEqual([b.r2_key, b.duration_ms, b.title, b.artist, b.position, b.moment], [key(81), 60000, a.title, a.artist, a.position, a.moment])
+  await as(O, 'select vinyl_ganti_batal($1)', [a.id]); b = await baris(); assert.deepEqual([b.r2_key, b.sha256, b.duration_ms], [a.r2_key, a.sha256, a.duration_ms])
+  await ganti(O, null, key(82, 'jpg')); b = await baris(); assert.deepEqual([b.r2_key, b.cover_key], [a.r2_key, key(82, 'jpg')])
+  assert.match(await err(as(X, 'select vinyl_ganti_batal($1)', [a.id])), /Tidak ada/)
+})
+test('sakelar tamu mati: daftar kosong dan file tertutup, pemutar acara tetap jalan', async () => {
+  const atur = (v) => db.query(`update events set config = jsonb_set(config, '{vinyl}', $1) where slug = 'acara-a'`, [v]), baca = () => one(null, 'select vinyl_public($1,$2)', ['acara-a', kunci])
+  await atur({}); const buka = await baca(), k = buka.tracks[0].r2_key; assert.equal(await one('service', 'select vinyl_boleh_lihat($1,$2,$3)', ['acara-a', kunci, [k]]), true)
+  await atur({ tamu_tutup: true }); const t = await baca(); assert.equal(t.tracks.length, 0); assert.equal(t.now_playing, null); assert.equal(t.event.vinyl.tamu_tutup, true)
+  assert.equal(await one('service', 'select vinyl_boleh_lihat($1,$2,$3)', ['acara-a', kunci, [k]]), false); assert.equal(await one('service', 'select vinyl_boleh_lihat($1,$2,$3)', ['acara-a', code, [k]]), true)
+})
+test('BATAL-ganti-lagu.sql mengembalikan seperti semula', async () => {
+  await db.exec(f('produk/vinyl-player/supabase/BATAL-ganti-lagu.sql'))
+  assert.equal((await as(O, 'select * from vinyl_tracks limit 1'))[0].sebelum, undefined); assert.ok((await one(null, 'select vinyl_public($1,$2)', ['acara-a', kunci])).tracks.length > 0)
+})
