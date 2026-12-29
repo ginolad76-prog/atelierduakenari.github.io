@@ -76,7 +76,7 @@
       if (!st) { main.replaceChildren(el('section', { class: 'kartu tengah' }, el('h1', {}, 'Kuis tidak aktif'), el('p', {}, 'Acara ini belum memakai paket Kuis Pengantin. Cek dasbor pemilik.'))); return; }
       if ((st.tahap === 'juara' || st.tahap === 'selesai') && !juara) juara = await K.rpc('kuis_juara', { p_kunci: kode() });
       if (st.tahap !== 'juara' && st.tahap !== 'selesai') juara = null;
-      if (!sibuk) sinyal.hidden = true;
+      if (!sibuk) { sinyal.hidden = !window.DK_SITUS?.tutup('kuis-pengantin'); if (!sinyal.hidden) sinyal.textContent = 'Kuis Pengantin sedang ditutup sementara oleh pemilik. TV kembali ke layar biasa.'; }
       tampil();
     } catch (e) {
       if (!e.jaringan && /kode/i.test(e.message)) { lokal.hapus(simpan); return formKode('Kode kuis sudah diganti. Minta kode baru ke pemilik.'); }

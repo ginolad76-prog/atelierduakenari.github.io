@@ -38,7 +38,7 @@ window.KUIS = (() => {
         body: JSON.stringify({ p_slug: slug, ...args }) });
     } catch { throw new Gagal('Sinyal putus. Mencoba lagi…', true); } finally { clearTimeout(t); }
     const d = await r.json().catch(() => null);
-    if (!r.ok) throw new Gagal(d?.message || `Server sibuk (${r.status}). Coba lagi.`, r.status >= 500);
+    if (!r.ok) throw new Gagal(d?.message || `Server sibuk (${r.status}). Coba lagi.`, r.status >= 500 && d?.code !== 'PT503'); // PT503 = layanan ditutup pemilik (tutup.sql), bukan gangguan sinyal
     if (d?.sekarang) selisih = Date.parse(d.sekarang) + (Date.now() - t0) / 2 - Date.now();
     return d;
   }

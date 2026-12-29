@@ -10,11 +10,12 @@ DB = {'v': [], 'putus': False, 'mode': 'kuis'}
 def tambah(isi, dari=None): DB['v'].insert(0, {'versi': len(DB['v']) + 1, 'isi': isi, 'dari': dari, 'pada': '2026-12-29T09:00:00Z'}); return len(DB['v'])
 ACARA = {'names': ['Sekar', 'Wisnu'], 'date': '2027-06-06T09:00:00+08:00', 'timezone': 'Asia/Makassar', 'city': 'Samarinda', 'style': 'rumah-kenari', 'guest_name': 'Bu Sari',
          'paket': {'telepon-pesan-suara': {'pilihan': 'gagang', 'tambahan': ['pesan-jauh']}, 'qr-digicam': {'pilihan': 'album-tv'}, 'kuis-pengantin': {'pilihan': 'satu'}, 'buku-tamu-digital': {'pilihan': 'polaroid'}}}
-KUIS = {'tahap': 'tunggu', 'soal_ke': 0, 'total': 3, 'peserta': 12, 'baca': 3, 'jawab': 15, 'saya': {'nama': 'Meja 3', 'skor': 900, 'peringkat': 2, 'pilih': None, 'benar': None}, 'sekarang': '2026-12-29T09:00:00Z'}
+KUIS = {'tahap': 'tunggu', 'siap': True, 'soal_ke': 0, 'total': 3, 'peserta': 12, 'baca': 3, 'jawab': 15, 'saya': {'nama': 'Meja 3', 'skor': 900, 'peringkat': 2, 'pilih': None, 'benar': None}, 'sekarang': '2026-12-29T09:00:00Z'}
 def server(r):
     q = r.request; fn = q.url.split('/rpc/')[-1].split('?')[0] if '/rpc/' in q.url else None
     if q.method == 'OPTIONS': return r.fulfill(status=204, headers=H)
     if DB['putus']: return r.abort()
+    if fn == 'kuis_maju' and 'kuis-pengantin' in (DB['v'][0]['isi'].get('tutup') or []): return r.fulfill(status=503, json={'code': 'PT503', 'message': 'Kuis Pengantin sedang ditutup sementara. Coba lagi nanti.'}, headers=H)
     if fn == 'sakelar_simpan': return r.fulfill(json=tambah(json.loads(q.post_data)['p_isi']), headers=H)
     jawab = {'sakelar_baca': {'versi': len(DB['v']), 'isi': DB['v'][0]['isi'] if DB['v'] else {}}, 'sakelar_riwayat': DB['v'], 'get_event': ACARA, 'kuis_status': KUIS, 'is_pemilik': True, 'peran_saya': 'pemilik', 'staf_daftar': [],
              'layar_baca': {'keadaan': [{'peran': 'utama', 'mode': DB['mode'], 'versi': 3}], 'undian': None}, 'get_slideshow': {'photos': [], 'hidden': [], 'now': '2026-12-29T09:00:00Z'}}
@@ -81,6 +82,13 @@ with sync_playwright() as p:
     g.get_by_role('button', name='Lihat foto saya').click(); g.wait_for_timeout(500); cek('digicam: foto sendiri tetap bisa dilihat', g.locator('#album').is_visible() and not kartu(g) and g.locator('#album-grid img').count() == 1)
     g.locator('#album-close').click(); g.wait_for_timeout(300); cek('digicam: kembali ke kamera = kartu lagi', kartu(g) == 1)
     atur(g, []); g.wait_for_timeout(2500); cek('digicam: dibuka lagi = kamera menyala, foto lama utuh', not kartu(g) and g.locator('#cam').is_visible() and g.locator('#strip-items img').count() == 1 and g.evaluate("document.querySelector('#video').srcObject?.active")); g.context.close()
+
+    # -- remote kru kuis: tahu kuisnya ditutup, bukan disangka sinyal putus --
+    tambah({}); g = buka('kuis-pengantin/kru/?e=sekar-wisnu', awal="localStorage.setItem('kuis-kunci:sekar-wisnu',JSON.stringify('ab12cd34'))")
+    cek('kru kuis: buka biasa tanpa peringatan', g.locator('#maju').is_visible() and not g.locator('#sinyal').is_visible())
+    tambah({'tutup': ['kuis-pengantin']}); g.locator('#maju').click(); g.wait_for_timeout(300); cek('kru kuis: ditekan saat ditutup = alasannya benar', 'ditutup sementara' in g.locator('#sinyal').inner_text(), g.locator('#sinyal').inner_text())
+    g.evaluate(SEGARKAN); g.wait_for_timeout(2200); cek('kru kuis: peringatan tetap ada selama ditutup', g.locator('#sinyal').is_visible() and 'ditutup sementara' in g.locator('#sinyal').inner_text()); foto(g, 'kru')
+    atur(g, []); g.wait_for_timeout(1800); cek('kru kuis: dibuka lagi = peringatan hilang', not g.locator('#sinyal').is_visible()); g.context.close()
 
     # -- proyektor: tidak pernah menulis "tutup" di depan tamu --
     MODE = 'document.body.dataset.mode'
