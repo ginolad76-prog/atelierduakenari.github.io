@@ -41,7 +41,7 @@ def server(db):
         if 'r2-sign' in u: return jawab({'urls': {}})
         if q.method == 'HEAD': return r.fulfill(status=200, headers={**H, 'content-range': '0-0/0'})
         t = u.split('/rest/v1/')[-1].split('?')[0]
-        if fn and fn.startswith('gb_'):
+        if fn in PARAM:
             p = json.loads(q.post_data); assert set(p) == PARAM[fn], (fn, p, PARAM[fn])
             if fn == 'gb_catatan_daftar': return jawab(db['riwayat'][::-1]) if db['cara'] != 'belum' else jawab({'message': 'Could not find the function kenari.gb_catatan_daftar(p_event) in the schema cache'}, 404)
             db['panggil'].append((fn, p))
@@ -141,6 +141,9 @@ def tamu(_):
         feed['mati'] = True; pg = buka('tv', '&auto=1'); pg.locator('#istirahat').wait_for(); cek('TV mati: hanya nama pengantin', pg.locator('#istirahat').inner_text().strip() == 'Rina & Budi'); OUT and pg.screenshot(path=f'{OUT}/buku-tv-mati.png')
         feed['mati'] = False; pg.locator('#istirahat').wait_for(state='hidden', timeout=20000); cek('TV menyala lagi sendiri', True); cek('tanpa galat', not errs, errs); b.close()
     return hasil
-with ThreadPoolExecutor(4) as ex: semua = [x for r in [ex.submit(jalan, w) for w in (320, 393, 1200)] + [ex.submit(tamu, 0)] for x in r.result()]
+def aman(f, x):
+    try: return f(x)
+    except Exception as e: return [(False, f'{f.__name__} {x}: berhenti di tengah: {e}')]
+with ThreadPoolExecutor(4) as ex: semua = [x for r in [ex.submit(aman, jalan, w) for w in (320, 393, 1200)] + [ex.submit(aman, tamu, 0)] for x in r.result()]
 for ok, n in semua: print(('LOLOS ' if ok else 'GAGAL ') + n)
 print('SEMUA LOLOS' if all(o for o, _ in semua) else 'ADA YANG GAGAL', len(semua)); sys.exit(0 if all(o for o, _ in semua) else 1)
