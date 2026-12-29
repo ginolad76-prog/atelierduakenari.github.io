@@ -96,15 +96,14 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 [data-mode="pohon"] .tv-card::before{height:calc(var(--tali,40vh) - 4.5vh);
   background:linear-gradient(90deg,#8A2B39,#6E1F2B) 0 0/1.1vh 100% no-repeat,linear-gradient(90deg,#8A2B39,#6E1F2B) 100% 0/1.1vh 100% no-repeat}
 [data-mode="pohon"] .tv-from{padding-right:15vh}
-/* papan kayu piksel: satu kotak = satu piksel adegan (180 baris), sudut bertangga dari bayangan tajam */
-[data-mode="kenari"] .tv-card{--px:calc(100vh/180);--tepi:calc(var(--px)*2);border-radius:0;background:var(--card);
-  box-shadow:0 calc(var(--px)*-1) #6B4A2B,0 var(--px) #6B4A2B,var(--px) 0 #6B4A2B,calc(var(--px)*-1) 0 #6B4A2B,
-    0 calc(var(--px)*-4) #A87844,0 calc(var(--px)*4) #8A6238,calc(var(--px)*4) 0 #8A6238,calc(var(--px)*-4) 0 #A87844,
-    var(--px) calc(var(--px)*-3) #A87844,calc(var(--px)*-1) calc(var(--px)*-3) #A87844,var(--px) calc(var(--px)*3) #8A6238,calc(var(--px)*-1) calc(var(--px)*3) #8A6238,
-    calc(var(--px)*3) var(--px) #8A6238,calc(var(--px)*3) calc(var(--px)*-1) #8A6238,calc(var(--px)*-3) var(--px) #A87844,calc(var(--px)*-3) calc(var(--px)*-1) #A87844}
-[data-mode="kenari"] .tv-card::before{bottom:calc(100% + var(--px)*4);
-  background:repeating-linear-gradient(#6B4A2B 0 var(--px),#A87844 var(--px) calc(var(--px)*3)) 0 0/calc(var(--px)*2) 100% no-repeat,repeating-linear-gradient(#6B4A2B 0 var(--px),#A87844 var(--px) calc(var(--px)*3)) 100% 0/calc(var(--px)*2) 100% no-repeat}
-[data-mode="kenari"] .tv-card::after{border-width:var(--px);outline:none}
+/* surat pos: tepi bergaris miring seperti amplop pos udara, digantung pita, sepasang kenari bertengger di atasnya */
+[data-mode="kenari"] .tv-card{--garis:1.5vh;--pita:5vh;--lebar:.5vh;--burung:9vh;--tepi:calc(var(--garis) + 1vh);border-radius:.4vh;
+  background:linear-gradient(var(--card),var(--card)) content-box,linear-gradient(var(--card),var(--card)) 50% 50%/calc(100% - var(--garis)*2) calc(100% - var(--garis)*2) no-repeat,
+    repeating-linear-gradient(-45deg,var(--accent) 0 2.6vh,var(--card) 2.6vh 3.9vh,var(--emas) 3.9vh 6.5vh,var(--card) 6.5vh 7.8vh)}
+[data-mode="kenari"] .tv-card::before{left:3%;right:3%;bottom:calc(100% - .6vh);
+  background:url(../../bersama/gambar/kenari-kiri.webp) 0 100%/auto var(--burung) no-repeat,url(../../bersama/gambar/kenari-kanan.webp) 100% 100%/auto var(--burung) no-repeat,
+    linear-gradient(90deg,#7D1F2C,#B23A48 45%,#7D1F2C) var(--pita) 0/var(--lebar) 100% no-repeat,linear-gradient(90deg,#7D1F2C,#B23A48 45%,#7D1F2C) calc(100% - var(--pita)) 0/var(--lebar) 100% no-repeat}
+[data-mode="kenari"] .tv-card::after{border-width:min(1px,.2vh);outline:none}
 
 .tv-names{font-size:11vh;line-height:1.04;padding-block:.12em}
 .tv-names::after{margin-inline:auto}
@@ -132,7 +131,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 .tv-qr-benda{flex:none;width:34vh}
 .tv-qr p{font-size:3.2vh;max-width:9em;text-wrap:balance}
 [data-mode="kenari"] .tv-qr{border-radius:0}
-[data-mode="kenari"] .tv-credit{color:#FFFBF0;opacity:1}   /* di atas rumput hijau */
+[data-mode="kenari"] :is(.tv-credit,.tv-count){opacity:1}   /* di atas rumput */
 @media (orientation:portrait){
   .tv-card,[data-mode] .tv-card{width:auto}
   .tv-from{font-size:min(3.9vh,5vw)}
@@ -144,10 +143,9 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
   /* mode pohon dan kenari: kotak QR menyempit di kiri (tulisan di bawah kode) supaya pohonnya terlihat utuh di kanan */
   :is([data-mode="pohon"],[data-mode="kenari"]) .tv-qr:not(.tv-qr-kamera){right:auto;flex-direction:column;gap:1vh;padding:2vh;text-align:center}
   :is([data-mode="pohon"],[data-mode="kenari"]) .tv-qr p{font-size:4.4vw}
-  [data-mode="kenari"] .tv-card{--px:calc(100vw/150);padding:5.6vw 6vw 5vw}
+  [data-mode="kenari"] .tv-card{--garis:1.6vw;--pita:3vw;--lebar:.8vw;--burung:9vw;padding:5.6vw 6vw 5vw}
   [data-mode="kenari"] .tv-from{margin-top:2vw}
   [data-mode="kenari"] .tv-text.long~.tv-from{font-size:3.6vw}
-  [data-mode="kenari"] .tv-count{color:#FFFBF0;opacity:1}
   [data-mode="kenari"] .tv-star{font-size:2.6vw;margin-bottom:1.4vw}
   [data-mode="pohon"] .tv-card{padding:5.6vw 6vw 5vw;background-size:auto 17vw,auto}
   [data-mode="pohon"] .tv-star{font-size:2.6vw;margin-bottom:1.4vw}
