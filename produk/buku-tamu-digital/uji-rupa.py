@@ -63,6 +63,16 @@ with sync_playwright() as p:
         n = g.locator('#results button').count(); cek(f'check-in contoh {tema}: nama tamu ditemukan', n > 0 and not g.locator('#err').is_visible(), n)
         if n: g.click('#results button'); g.wait_for_selector('#welcome:not([hidden])'); x = g.inner_text('#hello'); cek(f'check-in contoh {tema}: sapaan memakai nama', 'Keluarga' in x and '[' not in x, x)
         g.goto(f'{B}/meja/?e=contoh-{tema}&demo=1&d=demo'); g.wait_for_timeout(1200); g.locator('input[placeholder*="Rahman"]').first.fill('keluarga'); g.wait_for_timeout(700); x = g.inner_text('body'); cek(f'meja contoh {tema}: nama tamu ditemukan', 'Keluarga' in x and '[object' not in x); c.close()
+    # Check-in sampai TV: pita sambutan memuat nama tamu, tidak menutup QR (mendatar dan tegak), lalu hilang sendiri
+    for lebar, tinggi in ((1280, 720), (1080, 1920)):
+        c, g = buka(f'{B}/tv/?e=contoh-rumah-kenari&demo=1&sim=0&mode=kenari', viewport={'width': lebar, 'height': tinggi}); g.click('#go'); g.wait_for_selector('.tv-card:not(.out)'); h = c.new_page()
+        h.goto(f'{B}/checkin/?e=contoh-rumah-kenari&demo=1&d=demo'); h.wait_for_selector('#main:not([hidden])'); h.fill('#code', 'k7x2'); h.press('#code', 'Enter'); h.wait_for_selector('#welcome:not([hidden])'); g.bring_to_front()
+        try: g.wait_for_selector('.tv-sambut:not([hidden])', timeout=15000)
+        except Exception: pass
+        g.wait_for_timeout(1500); x = g.evaluate("() => { const s = document.querySelector('.tv-sambut'), q = document.querySelector('#qr').getBoundingClientRect(), r = s.getBoundingClientRect(), b = s.querySelector('b'); return { teks: s.innerText, tutup: r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom, muat: b.scrollWidth <= b.clientWidth }; }")
+        if FOTO: g.screenshot(path=FOTO / f'tv-sambut-{lebar}.png')
+        cek(f'TV {lebar}: pita sambutan memuat nama tamu dan tidak menutup QR', 'Keluarga' in x['teks'] and not x['tutup'] and x['muat'] and not g.galat and not g.hilang, (x, g.galat, g.hilang))
+        g.wait_for_timeout(8500); cek(f'TV {lebar}: pita sambutan hilang sendiri', not g.locator('.tv-sambut').is_visible()); c.close()
     # QR TV: 1280x720 dan tegak; dibaca utuh, lalu dikecilkan sampai setengahnya + kabur (tamu berdiri jauh)
     for lebar, tinggi in ((1280, 720), (1080, 1920)):
         for mode in ('lampion', 'pohon', 'kenari'):

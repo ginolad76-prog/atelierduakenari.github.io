@@ -54,10 +54,10 @@
     }
   }
   function welcome(r) {
-    const [a] = BT_AVATAR.sprites(r.name), c = $('#avatar').getContext('2d');
-    c.clearRect(0, 0, 10, 14); c.drawImage(a, 0, 0);
+    const c = $('#avatar').getContext('2d');
+    c.clearRect(0, 0, 480, 400); BT_AVATAR.bunga(c, r.name, 0, 0, 480);
     $('#hello').textContent = `Selamat datang, ${r.name}!`;
-    $('#hello-sub').textContent = r.first ? 'Avatar kalian sedang berjalan masuk ke layar TV.' : 'Tamu ini sudah check-in sebelumnya.';
+    $('#hello-sub').textContent = r.first ? 'Lihat layar TV. Sepasang kenari sedang membawa nama kalian.' : 'Tamu ini sudah check-in sebelumnya.';
     $('#main').hidden = true; $('#welcome').hidden = false; $('#welcome').focus();
     setTimeout(() => {
       $('#welcome').hidden = true; $('#main').hidden = false;

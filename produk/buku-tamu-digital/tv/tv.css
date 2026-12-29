@@ -51,18 +51,20 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 .scene-dark .tv-kicker{color:#F2C46A}
 /* lampion yang lewat di belakang nama tidak menurunkan keterbacaan */
 .scene-dark .tv-head :is(.tv-names,.tv-kicker){text-shadow:0 0 .5vh #17172B,0 0 1.6vh #17172B,0 0 3vh #17172B}
-.tv-sambut{position:fixed;left:0;right:0;bottom:0;height:20vh;z-index:3;pointer-events:none}
-.tv-sambut canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.tv-sambut-msg{position:absolute;left:calc(20% + 7vh);bottom:9vh;margin:0;background:var(--card);color:var(--fg);border-radius:1.2vh;padding:1.4vh 2.4vh;
-  font:400 3.6vh/1.2 var(--font-display);box-shadow:0 1vh 4vh rgba(0,0,0,.3);max-width:60vw}
+/* pita sambutan check-in: di bawah .tv-qr (z 2) supaya QR tidak pernah tertutup */
+.tv-sambut{position:fixed;left:14.6vw;bottom:.4vh;width:45.6vw;height:22.5vh;z-index:1;pointer-events:none;will-change:transform}
+.tv-sambut[hidden]{display:none}
+.tv-sambut canvas{width:100%;height:100%;display:block}
+.tv-sambut-msg{position:absolute;left:33.5%;right:22%;top:63.5%;margin:0;transform:translateY(-46%);display:grid;justify-items:center;text-align:center;color:#FBF1DC}
+.tv-sambut-msg small{font:600 2.3vh/1.15 var(--font-body);letter-spacing:.03em;color:#F0D595}
+.tv-sambut-msg b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 5vh/1.1 var(--font-display)}
+.tv-sambut-msg b.dua{white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:2.65vh;line-height:1.08}
+.tv-sambut-msg:has(.dua) small{font-size:1.95vh}
 
 /* Nama tamu muncul sesudah ucapannya: naik dengan pegas tiap kartu baru (animasi diulang karena .out melepas selektornya). */
 .tv-card:not(.out) .tv-from{animation:tv-nama .8s .35s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes tv-nama{0%{transform:translateY(1.4vh);opacity:0}100%{transform:none;opacity:1}}
-/* Sambutan check-in di TV: gelembung nama "meletup" dengan pegas. */
-.tv-sambut-msg:not([hidden]){animation:tv-letup .6s cubic-bezier(.34,1.56,.64,1) both;transform-origin:left bottom}
-@keyframes tv-letup{0%{transform:scale(.6) translateY(1vh);opacity:0}100%{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.tv-card:not(.out) .tv-from,.tv-sambut-msg:not([hidden]){animation:none}}
+@media (prefers-reduced-motion:reduce){.tv-card:not(.out) .tv-from{animation:none}}
 /* camera QR (QR Digicam) takes the wish QR place: one QR on the TV */
 @media (orientation:portrait){.tv-qr-kamera{display:none}}
 /* TV tegak: kotak QR selebar layar, jumlah ucapan dan kredit di garis bawahnya (dulu tertutup kotak QR) */
@@ -72,6 +74,9 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
   .tv-count,.tv-hadir{left:auto;right:5vw;bottom:3vh}
   .tv-hadir{bottom:5.8vh}
   .tv-credit{bottom:3vh}
+  .tv-sambut{left:2vw;width:96vw;bottom:0;height:9vh}
+  .tv-sambut-msg{left:30%;right:18%;top:63%}.tv-sambut-msg small{font-size:1.45vh}.tv-sambut-msg b{font-size:2.9vh}.tv-sambut-msg b.dua{font-size:1.35vh}.tv-sambut-msg:has(.dua) small{font-size:1.15vh}
+  body.ada-sambut[data-mode] :is(.tv-count,.tv-hadir,.tv-credit){opacity:0}
 }
 /* 26 Des 2026, saran iPadBooth: kartu jadi benda yang digantung (kertas bertali, kertas berpita, papan kayu piksel), nama pengantin besar di kolom kiri.
    Ucapan dibaca dari 3 m; huruf, tinggi, dan panjang tali diatur tv.js (pas, pasNama). */

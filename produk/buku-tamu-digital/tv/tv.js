@@ -37,7 +37,7 @@
   $('#card').classList.add(M.cardSide || 'left');
   document.body.classList.toggle('scene-dark', !!M.sceneDark && !L.dark); // teks di atas langit malam harus terang
   $('#contoh').hidden = !ev.is_sample;
-  const sambut = window.TV_SAMBUT && BT.paket().checkin ? TV_SAMBUT(L) : null;   // check-in tamu: avatar pixel disambut di jalur bawah
+  const sambut = window.TV_SAMBUT && BT.paket().checkin ? TV_SAMBUT(L) : null;   // check-in tamu: sepasang kenari membawa pita bernama tamu
   const greeted = new Set();
   const formUrl = BT.url('tulis');
   const benda = (alat, teks) => { if (!window.qrcode) return BT.qr(teks); const q = window.qrcode(0, 'M'); q.addData(teks); q.make(); return alat((r, k) => q.isDark(r, k), q.getModuleCount(), { label: 'Kode QR' }); };

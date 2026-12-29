@@ -21,7 +21,7 @@
   .scan{position:relative;border-radius:var(--radius);overflow:hidden;background:#000;aspect-ratio:4/3}
   .scan video{width:100%;height:100%;object-fit:cover;display:block}
   .welcome{min-height:100dvh;display:grid;place-items:center;align-content:center;gap:16px;text-align:center;padding:24px}
-  .welcome canvas{width:160px;height:224px;image-rendering:pixelated}
+  .welcome canvas{width:240px;height:200px}
   .welcome h2{margin:0;font:400 clamp(30px,7vw,48px)/1.1 var(--font-display);text-wrap:balance}
 </style>
 <script src="../../undangan-digital/config.js" defer></script>
@@ -67,7 +67,7 @@
 </main>
 
 <section class="welcome" id="welcome" hidden tabindex="-1" aria-live="assertive">
-  <canvas id="avatar" width="10" height="14" aria-hidden="true"></canvas>
+  <canvas id="avatar" width="480" height="400" aria-hidden="true"></canvas>
   <h2 id="hello"></h2>
   <p class="muted" id="hello-sub"></p>
 </section>
