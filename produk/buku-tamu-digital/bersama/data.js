@@ -145,6 +145,8 @@ window.BT = (() => {
     // Warna pilihan pelanggan (theme.layar): teks redup & kotak isian bawaan gaya undangan bisa tak terbaca di latar baru.
     if (t && ev.theme?.layar) { document.documentElement.classList.add('bertema'); document.body.style.setProperty('--muted', DK_TEMA.campur(t.fg, t.bg, 0.2)); }
     if (t) document.documentElement.style.setProperty('--tema-di-aksen', lum(t.accent) > 0.6 ? '#1C1A19' : '#FFFFFF');
+    const huruf = document.querySelector('link[data-tema-huruf]');   // fonts.ready baru berarti sesudah daftar hurufnya datang
+    if (huruf && !huruf.sheet) await Promise.race([new Promise((ok) => { huruf.onload = huruf.onerror = ok; }), wait(2500)]);
     await Promise.race([document.fonts?.ready, wait(2500)]);
     // 2. Kredit "dibuat oleh dua kenari" bisa dimatikan per acara (paket premium): events.config.kredit = false.
     document.documentElement.classList.toggle('tanpa-kredit', ev.kredit === false);

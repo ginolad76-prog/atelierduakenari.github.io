@@ -192,7 +192,7 @@
     $('#start-msg').textContent = BT.device ? 'Kode perangkat salah. Hubungi kru Dua Kenari.' : 'Undangan acara ini dikunci. Tambahkan &d= dan kode perangkat di akhir alamat layar TV ini, lalu buka lagi.';
     return;
   }
-  resize(); addEventListener('resize', resize); document.fonts?.ready.then(resize);   // huruf hias datang belakangan: ukur ulang
+  resize(); addEventListener('resize', resize); document.fonts?.ready.then(resize); document.fonts?.addEventListener('loadingdone', resize);   // huruf hias datang belakangan: ukur ulang
   M.restore([...pool.values()]);
   requestAnimationFrame(loop);
   setInterval(() => poll(false), POLL);
