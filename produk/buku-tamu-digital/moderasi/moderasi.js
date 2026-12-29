@@ -81,7 +81,7 @@
   const capDate = () => { const d = new Date(ev.date || Date.now()); d.setFullYear(d.getFullYear() + 1); return BT.fmt(d.toISOString(), { day: 'numeric', month: 'long', year: 'numeric' }); };
   function capsule() {
     const n = data.capsules || 0;
-    $('#capsule-info').innerHTML = n ? `<b>${n} pesan</b> terkunci, dibuka <b>${capDate()}</b>.` : 'Belum ada pesan kapsul waktu.';
+    $('#capsule-info').innerHTML = n ? `<b>${n} pesan</b> terkunci, dibuka <b>${capDate()}</b>.` : 'Belum ada pesan.';
     const text = `Selamat ulang tahun pernikahan pertama, ${BT.names()}! Satu tahun lalu tamu kalian menitipkan ${n} pesan di kapsul waktu. Buka di sini: ${BT.url('kapsul', { k: BT.key })}\n\n— Atelier Dua Kenari`;
     $('#wa-capsule').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
   }
@@ -99,7 +99,7 @@
         <div class="acts">${p.hidden ? '<button type="button" class="btn" data-pa="show">Tampilkan lagi</button>' : '<button type="button" class="btn" data-pa="hide">Sembunyikan</button>'}</div>
       </li>`).join('');
     $('#empty').hidden = !!list.length;
-    $('#empty').textContent = 'Belum ada polaroid. Tamu membuatnya di tablet polaroid.';
+    $('#empty').textContent = 'Belum ada polaroid.';
   }
   const ACT = { hide: 'menyembunyikan', show: 'menampilkan lagi', approve: 'menyetujui', unapprove: 'membatalkan persetujuan', star: 'menyorot', unstar: 'batal menyorot',
     'approval-on': 'menyalakan mode persetujuan', 'approval-off': 'mematikan mode persetujuan', 'hapus-selesai': 'menyelesaikan permintaan hapus' };

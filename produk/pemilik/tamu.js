@@ -122,9 +122,9 @@
     const wa = el('input', { name: 'pintu_wa', type: 'tel', value: p.wa || '', placeholder: '0812xxxxxxx' });
     const simpan = el('button', { type: 'submit', className: 'tombol utama', textContent: 'Simpan pengaturan pintu' });
     const form = el('form', {}, el('label', { className: 'centang' }, aktif, ' Kunci undangan: hanya tamu di daftar ini yang bisa membuka'),
-      el('p', { className: 'catatan', textContent: 'Link pribadi tiap tamu tetap langsung terbuka. Orang yang membuka link umum atau link yang diteruskan hanya melihat sampul (nama dan tanggal), lalu bisa memasukkan kode bersama atau minta izin ke Anda. Alamat, rekening, galeri, dan RSVP tidak tampil untuk mereka.' }),
+      window.DK_JELAS('Orang lain hanya melihat sampulnya', 'Link pribadi tiap tamu tetap langsung terbuka. Orang yang membuka link umum atau link yang diteruskan hanya melihat nama dan tanggal, lalu bisa memasukkan kode bersama atau minta izin ke kamu. Alamat, rekening, galeri, dan RSVP tidak tampil untuk mereka.'),
       el('label', {}, 'Kode bersama (opsional)', kode), el('div', { className: 'tombol-baris' }, buatKode, tanpaKode),
-      el('p', { className: 'catatan', textContent: 'Untuk grup yang dikirimi satu link umum. Tamu mengetik kode ini + namanya, lalu otomatis masuk daftar tamu dengan grup "Kode bersama". Pilih "Tanpa kode" kalau semua tamu harus minta izin. Kode baru berlaku setelah disimpan, dan kode lama langsung mati.' }),
+      window.DK_JELAS('Kode baru mematikan kode lama', 'Untuk grup yang dikirimi satu link umum. Tamu mengetik kode ini dan namanya, lalu otomatis masuk daftar tamu dengan grup "Kode bersama". Pilih "Tanpa kode" kalau semua tamu harus minta izin. Kode baru berlaku setelah disimpan.'),
       el('label', {}, 'WhatsApp pengantin untuk permintaan izin (opsional)', wa), simpan);
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -186,7 +186,7 @@
         const teks = `Halo ${(a.config?.names || []).join(' & ')}, ini halaman daftar tamu undangan kalian:\n${link}\n\nPIN: ${r.pin}\n\nDi sana kalian bisa menulis nama tamu, memilih akad atau resepsi, lalu mengirim undangannya lewat WhatsApp. Pesan ini jangan diteruskan ke orang lain, ya.`;
         const salin = el('button', { type: 'button', className: 'tombol', textContent: 'Salin pesan' });
         salin.onclick = async () => { try { await navigator.clipboard.writeText(teks); salin.textContent = 'Tersalin'; } catch { prompt('Salin pesan ini:', teks); } };
-        hasil.replaceChildren(el('p', {}, 'PIN: ', el('b', { className: 'pin-catin', textContent: r.pin })), el('p', { className: 'catatan', textContent: `PIN ini hanya tampil sekarang. PIN lama sudah tidak berlaku.${ganti.checked ? ' Link tagihan lama juga sudah mati, jadi kirim yang baru ini.' : ''}` }),
+        hasil.replaceChildren(el('p', {}, 'PIN: ', el('b', { className: 'pin-catin', textContent: r.pin })), el('p', { className: 'catatan', textContent: `PIN hanya tampil sekarang. PIN lama sudah mati.${ganti.checked ? ' Link lama juga mati, kirim yang baru ini.' : ''}` }),
           el('div', { className: 'tombol-baris' }, el('a', { className: 'tombol utama', target: '_blank', rel: 'noopener', textContent: 'Kirim ke pengantin lewat WA', href: `https://wa.me/${nomorWa(p?.klien_wa) || ''}?text=${encodeURIComponent(teks)}` }), salin));
         ganti.checked = false;
       } catch (err) { hasil.replaceChildren(el('p', { className: 'catatan', textContent: /pesanan/i.test(err.message) ? 'Acara ini belum punya pesanan. Buat dulu di tab Uang, lalu kembali ke sini.' : `PIN belum jadi: ${err.message}` })); }
@@ -194,8 +194,8 @@
     };
     const j = (g) => JSON.stringify(window.DK_JADWAL(a.config || {}, g).schedule);
     return el('details', { className: 'kartu', id: 'blok-catin' }, el('summary', { textContent: 'Pengantin mengurus tamunya sendiri' }),
-      el('p', { className: 'catatan', textContent: 'Pengantin membuka link tagihannya dengan PIN, lalu menulis tamu dan mengirim undangan sendiri. Tagihan dan isi undangan tidak bisa mereka ubah dari sana.' }),
-      j('akad') === j('teman') ? el('p', { className: 'catatan', textContent: 'Jadwal acara ini belum dibagi. Kalau mau ada tamu akad saja atau resepsi saja, atur di Isi undangan: Akad untuk kelompok akad dan keluarga, Resepsi untuk kelompok teman dan keluarga.' }) : '',
+      window.DK_JELAS('Dibuka pengantin dengan PIN', 'Mereka membuka link tagihannya, lalu menulis tamu dan mengirim undangan sendiri. Tagihan dan isi undangan tidak bisa mereka ubah dari sana.'),
+      j('akad') === j('teman') ? window.DK_JELAS('Semua tamu melihat jadwal yang sama', 'Kalau mau ada tamu akad saja atau resepsi saja, atur di Isi undangan: Akad untuk kelompok akad dan keluarga, Resepsi untuk kelompok teman dan keluarga.') : '',
       el('label', { className: 'centang' }, ganti, ' Link tagihan bocor, buat link baru juga'), el('div', { className: 'tombol-baris' }, buat), hasil);
   }
 
@@ -238,12 +238,12 @@
     };
     fileCsv.onchange = async () => { const f = fileCsv.files[0]; if (f) await impor(await f.text()); fileCsv.value = ''; };
     const imporBlok = el('details', { className: 'kartu' }, el('summary', { textContent: 'Impor banyak tamu dari Excel atau CSV' }),
-      el('p', { className: 'catatan', textContent: 'Salin kolom dari Excel lalu tempel di sini. Urutan kolom: Nama, Grup, Jumlah orang, Nomor WA. Hanya Nama yang wajib.' }),
+      window.DK_JELAS('Urutan kolom: Nama, Grup, Jumlah, WA', 'Salin kolom dari Excel lalu tempel di sini. Hanya Nama yang wajib.'),
       tempel, el('div', { className: 'tombol-baris' }, el('button', { type: 'button', className: 'tombol utama', textContent: 'Impor dari tempelan', onclick: () => impor(tempel.value) }),
         el('button', { type: 'button', className: 'tombol', textContent: 'Pilih file CSV', onclick: () => fileCsv.click() })), fileCsv);
     const templat = el('textarea', { rows: 7, value: a.config?.pesan_wa || PESAN });
     const pesanBlok = el('details', { className: 'kartu' }, el('summary', { textContent: 'Atur pesan WhatsApp' }),
-      el('p', { className: 'catatan', textContent: 'Kata dalam kurung kurawal diganti otomatis: {nama}, {link}, {acara}, {pengantin}, {tanggal}.' }), templat,
+      window.DK_JELAS('{nama} dan {link} terisi otomatis', 'Yang diganti otomatis: {nama}, {link}, {acara}, {pengantin}, {tanggal}.'), templat,
       el('div', { className: 'tombol-baris' }, el('button', { type: 'button', className: 'tombol utama', textContent: 'Simpan pesan', onclick: async (e) => {
         e.target.disabled = true; try { a = await D().simpanIsi({ pesan_wa: templat.value.trim() || undefined }); status.textContent = 'Pesan WhatsApp disimpan.'; gambar(); } catch (err) { status.textContent = `Gagal: ${err.message}`; } finally { e.target.disabled = false; }
       } }), el('button', { type: 'button', className: 'tombol', textContent: 'Kembalikan pesan bawaan', onclick: () => { templat.value = PESAN; } })));

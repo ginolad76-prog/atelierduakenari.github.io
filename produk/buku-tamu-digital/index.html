@@ -23,7 +23,10 @@ p{margin:0}
 .card{display:block;background:#FBF6EC;border:1px solid #DCCFB8;border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none;min-height:44px}
 a.card:hover{border-color:#5E1C26}
 .card b{display:block;font-size:18px;color:#5E1C26}
+.card:has(>img){display:flow-root}
+.card>img{float:left;margin-right:16px;width:82px;height:97px;object-fit:cover;border-radius:41px 41px 8px 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media (max-width:480px){.card>img~.row{clear:left;padding-top:12px;margin:0}}
 .row a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #5E1C26;color:#5E1C26;text-decoration:none;font-weight:600}
 .row a:hover{background:#5E1C26;color:#FBF6EC}
 .tag{display:inline-block;font-size:14px;font-weight:600;letter-spacing:.12em;background:#5E1C26;color:#F4F0E2;border-radius:99px;padding:3px 10px}
@@ -52,13 +55,13 @@ a.hero:hover{border-color:#D2A955}
 <main>
   <span class="tag" style="justify-self:start">CONTOH</span>
   <h1>Buku Tamu Digital</h1>
-  <p class="muted">Tamu menulis ucapan dari HP (pindai QR) atau tablet di meja tamu. Ucapannya langsung hidup di layar TV acara. Setelah acara, semuanya menjadi buku tamu digital dan PDF siap cetak.</p>
-  <a class="card hero" href="coba/index.html"><b>▶ Coba simulasi acara</b>Layar TV dan HP tamu berdampingan. Tulis ucapan di HP, lihat ucapan itu terbang ke TV. Mulai dari sini.</a>
-  <p class="muted">Silakan dicoba. Tulisan kalian di sini tidak terkirim ke siapa pun, hanya tersimpan di HP atau laptop yang sedang dipakai.</p>
+  <p class="muted">Tamu menulis dari HP, ucapannya hidup di layar TV.</p>
+  <a class="card hero" href="coba/index.html"><img src="../bersama/gambar/jelas-tv.webp" width="330" height="390" alt=""><b>▶ Coba simulasi acara</b>Tulis di HP, lihat ucapannya terbang ke TV.</a>
+  <p class="muted">Tulisan kalian di sini tidak terkirim ke siapa pun.</p>
 
   <aside class="tv-contoh" aria-label="Contoh layar TV acara">
     <div class="tv-bingkai" id="tv-bingkai"></div>
-    <p class="muted">Layar TV sungguhan, mode Kenari Beterbangan. Ucapan CONTOH datang sendiri setiap beberapa detik.</p>
+    <p class="muted">Ucapan CONTOH datang sendiri.</p>
     <div class="row"><a href="tv/index.html?e=contoh-pixel&amp;demo=1&amp;mode=kenari">Buka TV layar penuh</a><a href="coba/index.html">Coba simulasi acara</a></div>
   </aside>
   <script>
@@ -69,23 +72,23 @@ a.hero:hover{border-color:#D2A955}
   </script>
 
   <h2>Mode layar TV</h2>
-  <div class="card"><b>Kenari Beterbangan · khas Dua Kenari</b>Setiap ucapan menjadi kenari pixel yang terbang membawa surat lalu hinggap di pohon.
+  <div class="card"><img src="../bersama/gambar/jelas-surat.webp" width="330" height="390" alt=""><b>Kenari Beterbangan · khas Dua Kenari</b>Tiap ucapan jadi kenari pembawa surat.
     <div class="row"><a href="tv/index.html?e=contoh-pixel&amp;demo=1&amp;mode=kenari">Buka TV</a><a href="tulis/index.html?e=contoh-pixel&amp;demo=1">Formulir HP</a></div></div>
-  <div class="card"><b>Lampion Terbang</b>Ucapan menjadi lampion yang naik pelan ke langit malam.
+  <div class="card"><img src="../bersama/gambar/jelas-lampion.webp" width="330" height="390" alt="" loading="lazy"><b>Lampion Terbang</b>Ucapan naik ke langit malam.
     <div class="row"><a href="tv/index.html?e=contoh-jawa&amp;demo=1&amp;mode=lampion">Buka TV</a><a href="tulis/index.html?e=contoh-jawa&amp;demo=1">Formulir HP</a></div></div>
-  <div class="card"><b>Pohon Tumbuh</b>Setiap tamu menambah satu daun. Di akhir acara jadi poster berisi semua nama.
+  <div class="card"><img src="../bersama/gambar/jelas-pohon.webp" width="330" height="390" alt="" loading="lazy"><b>Pohon Tumbuh</b>Satu tamu, satu daun. Akhirnya jadi poster.
     <div class="row"><a href="tv/index.html?e=contoh-minimal&amp;demo=1&amp;mode=pohon">Buka TV</a><a href="tulis/index.html?e=contoh-minimal&amp;demo=1">Formulir HP</a><a href="poster/index.html?e=contoh-minimal&amp;demo=1&amp;k=demo">Poster</a></div></div>
 
   <h2>Tablet di acara</h2>
-  <a class="card" href="polaroid/index.html?e=contoh-pixel&amp;demo=1&amp;d=demo"><b>Polaroid + tanda tangan</b>Tamu berfoto di tablet, lalu tanda tangan dengan jari. Hasilnya masuk ke halaman buku tamu.</a>
-  <a class="card" href="gambar/index.html?e=contoh-pixel&amp;demo=1&amp;d=demo"><b>Gambar &amp; stiker</b>Tamu menggambar dengan jari atau menempel stiker di tablet. Hasilnya masuk ke halaman buku tamu.</a>
-  <a class="card" href="meja/index.html?e=contoh-jawa&amp;demo=1&amp;d=demo"><b>Meja penerima tamu</b>Tablet di meja depan: tamu check-in (cari nama, kode, atau QR undangan; tamu tanpa undangan juga), jumlah orang, dan foto + catatan hadiah. Pengantin menerima rekap lengkap (CSV &amp; PDF).</a>
-  <a class="card" href="checkin/index.html?e=contoh-pixel&amp;demo=1&amp;d=demo"><b>Check-in avatar pixel</b>Penerima tamu mencari nama tamu undangan; avatar pixel tamu itu berjalan masuk di layar TV dan disambut namanya.</a>
+  <a class="card" href="polaroid/index.html?e=contoh-pixel&amp;demo=1&amp;d=demo"><img src="../bersama/gambar/jelas-polaroid.webp" width="330" height="390" alt="" loading="lazy"><b>Polaroid + tanda tangan</b>Berfoto, lalu tanda tangan dengan jari.</a>
+  <a class="card" href="gambar/index.html?e=contoh-pixel&amp;demo=1&amp;d=demo"><img src="../bersama/gambar/jelas-lukis.webp" width="330" height="390" alt="" loading="lazy"><b>Gambar &amp; stiker</b>Menggambar dengan jari atau tempel stiker.</a>
+  <a class="card" href="meja/index.html?e=contoh-jawa&amp;demo=1&amp;d=demo"><img src="../bersama/gambar/jelas-catat.webp" width="330" height="390" alt="" loading="lazy"><b>Meja penerima tamu</b>Catat tamu, jumlah orang, dan hadiah.</a>
+  <a class="card" href="checkin/index.html?e=contoh-pixel&amp;demo=1&amp;d=demo"><img src="../bersama/gambar/jelas-pemindai.webp" width="330" height="390" alt="" loading="lazy"><b>Check-in avatar pixel</b>Avatar tamu berjalan masuk di TV.</a>
 
   <h2>Untuk pengantin</h2>
-  <a class="card" href="moderasi/index.html?e=contoh-pixel&amp;demo=1&amp;k=demo"><b>Moderasi ucapan</b>Sembunyikan ucapan, atau tampilkan di TV hanya setelah disetujui. Kode contoh: demo</a>
-  <a class="card" href="kapsul/index.html?e=contoh-pixel&amp;demo=1&amp;k=demo&amp;buka=1"><b>Kapsul waktu</b>Pesan tamu yang dikunci dan baru dibuka di ulang tahun pernikahan pertama. Tim mengirim linknya lewat WhatsApp.</a>
-  <a class="card" href="buku/index.html?e=contoh-pixel&amp;demo=1&amp;k=demo"><b>Buku tamu &amp; PDF</b>Flipbook yang bisa dibalik, plus PDF A5 siap cetak, mengikuti tema acara.</a>
+  <a class="card" href="moderasi/index.html?e=contoh-pixel&amp;demo=1&amp;k=demo"><img src="../bersama/gambar/jelas-setuju.webp" width="330" height="390" alt="" loading="lazy"><b>Moderasi ucapan</b>Pilih ucapan yang tampil. Kode contoh: demo</a>
+  <a class="card" href="kapsul/index.html?e=contoh-pixel&amp;demo=1&amp;k=demo&amp;buka=1"><img src="../bersama/gambar/kapsul-kunci.webp" width="330" height="390" alt="" loading="lazy"><b>Kapsul waktu</b>Terbuka di ulang tahun pernikahan pertama.</a>
+  <a class="card" href="buku/index.html?e=contoh-pixel&amp;demo=1&amp;k=demo"><img src="../bersama/gambar/buku.webp" width="330" height="390" alt="" loading="lazy"><b>Buku tamu &amp; PDF</b>Bisa dibalik di layar, siap dicetak A5.</a>
 </main>
 </body>
 </html>

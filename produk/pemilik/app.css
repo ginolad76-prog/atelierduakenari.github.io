@@ -441,3 +441,58 @@ body:is([data-peran=manajer], [data-peran=admin]) :is([data-hanya=pemilik], #nav
 .papan:has(#minggu-ini-kosong:not([hidden])):has(#tagihan-beranda-kosong:not([hidden])):has(#agenda-kosong:not([hidden])):has(#tindakan-kosong:not([hidden])) > .lega { display: grid; justify-items: center; gap: .6rem; padding: 2rem 1.25rem min(42vw, 230px); border: 1px solid var(--garis); border-radius: 18px; text-align: center; background: #fff url(../bersama/gambar/taman-antik.webp) 50% 100% / auto min(40vw, 215px) no-repeat; }
 .lega h2, .lega p { margin: 0; }
 .dk-taman body > footer, body:has(.dk-pintu:not([hidden])) > footer { display: none; } /* tulisan kaki tidak menimpa bunga */
+
+/* Isi undangan: lima laci + bilah simpan yang selalu terlihat */
+.laci { background: #fff; border: 1px solid var(--garis); border-radius: 14px; margin-top: .75rem; }
+.laci > summary { display: grid; grid-template-columns: 1fr auto 1.25rem; gap: .75rem; align-items: center; min-height: 72px; padding: .75rem 1rem; list-style: none; border-radius: 14px; }
+.laci > summary::-webkit-details-marker { display: none; }
+.laci > summary::after { content: ''; width: .55rem; height: .55rem; border: solid var(--marun); border-width: 0 2px 2px 0; transform: rotate(45deg); justify-self: center; margin-top: -.3rem; }
+.laci[open] > summary::after { transform: rotate(-135deg); margin-top: .3rem; }
+.laci > summary:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.laci-judul b { display: block; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 1.25rem; line-height: 1.25; color: var(--marun); }
+.laci-judul small { display: block; margin-top: .15rem; font-size: .9rem; color: var(--pudar); }
+.laci-hitung { padding: .2rem .65rem; border-radius: 99px; background: var(--kertas); color: var(--tinta); font-size: .9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.laci-hitung.penuh { color: var(--hijau); font-weight: 600; }
+.laci > .bagian-isi { border: 0; border-top: 1px solid var(--garis); border-radius: 0; margin: 0 1rem; padding: 1rem 0; min-width: 0; }
+.laci > .bagian-isi > legend { float: left; width: 100%; margin-bottom: .5rem; font-size: 1.1rem; }
+.laci > .bagian-isi > legend + * { clear: both; }
+.bilah-simpan { position: sticky; z-index: 5; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); display: grid; gap: .5rem; margin-top: 1rem; padding: .75rem 0; background: var(--krem); }
+.bilah-simpan .catatan { margin: 0; } .bilah-simpan .catatan:empty { display: none; }
+.berubah .bilah-simpan .catatan { color: var(--marun); font-weight: 600; }
+@media (min-width: 900px) { .bilah-simpan { bottom: 0; } }
+
+/* Kotak dan tombol tidak saling menempel */
+fieldset + fieldset, fieldset + .tombol { margin-top: 1rem; }
+/* Safari iPhone memberi kotak tanggal lebar sendiri sehingga keluar dari kartu */
+input:is([type=date], [type=time], [type=datetime-local]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+input::-webkit-date-and-time-value { text-align: left; }
+
+/* Satu baris bertanda "?" yang membuka penjelasan lengkap */
+.jelas { margin: .35rem 0; color: var(--pudar); font-size: .9rem; }
+.jelas > summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; list-style: none; border-radius: 8px; }
+.jelas > summary::-webkit-details-marker { display: none; }
+.jelas > summary::after { content: '?'; flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1.5px solid currentColor; border-radius: 50%; color: var(--marun); font-weight: 600; font-size: .9rem; line-height: 1; }
+.jelas[open] > summary::after { content: '\00d7'; background: var(--marun); color: #fff; border-color: var(--marun); }
+.jelas > summary:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.jelas > p { margin: 0 0 .75rem; max-width: 60ch; }
+
+/* Pilihan tambahan baru tampil setelah layanannya dipakai */
+.satu-layanan:has(select > option[value=""]:checked) > label:not(:first-child) { display: none; }
+.daftar + .tombol, .daftar + .tombol-baris { margin-top: .75rem; }
+
+/* Pantau sebelum ada kiriman: judul di taman, lalu gambar, nama, dan asalnya */
+.kiriman-kosong { margin-top: 1.5rem; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid rgba(94, 28, 38, .14); }
+.kiriman-kosong header { display: flex; flex-direction: column; background: radial-gradient(circle at 50% 35%, #456b57, #21402f 85%); color: #fbf4e4; text-align: center; }
+.kiriman-kosong h3 { margin: 1.5rem 1.25rem 0; font-size: 1.5rem; line-height: 1.2; color: inherit; text-wrap: balance; }
+.kiriman-kosong p { margin: .5rem 1.25rem .75rem; color: inherit; text-wrap: balance; }
+.kiriman-kosong header img { display: block; width: 100%; height: auto; margin-top: auto; }
+.kiriman-kosong ul { list-style: none; margin: 0; padding: .5rem 1rem; }
+.kiriman-kosong li { display: flex; align-items: center; gap: 1rem; padding: .75rem 0; }
+.kiriman-kosong li + li { border-top: 1px solid rgba(94, 28, 38, .14); }
+.kiriman-kosong li img { flex: none; width: 84px; height: 84px; border-radius: 14px; }
+.kiriman-kosong strong { display: block; font-size: 1.125rem; color: var(--marun); }
+.kiriman-kosong span { font-size: 1rem; }
+@media (min-width: 800px) {
+  .kiriman-kosong:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }
+  .kiriman-kosong ul { align-self: center; padding: .75rem 1.5rem; }
+}

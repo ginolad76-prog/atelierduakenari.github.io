@@ -27,6 +27,12 @@ with sync_playwright() as p:
     cek('nama kalian: kode jahat hanya jadi tulisan, tidak terkirim', not pg.evaluate("window.JAHAT || document.querySelectorAll('.nm img').length") and not kirim)
     pg.fill('#n1', ''); pg.fill('#n2', ''); pg.wait_for_timeout(600)
     cek('nama kalian: dikosongkan kembali ke contoh', 'Laras' in pg.locator('.nm').first.text_content())
+    # -- semua lebar: halaman tidak bisa digeser ke samping, harga tetap di dalam kertasnya --
+    pg = b.new_page(viewport={'width': 320, 'height': 900}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(500); lebar = {}
+    for w in (320, 390, 600, 700, 717, 740, 768, 1000, 1100, 1280):
+        pg.set_viewport_size({'width': w, 'height': 900}); pg.wait_for_timeout(150)
+        lebar[w] = pg.evaluate("[document.documentElement.scrollWidth - innerWidth, Math.max(...[...document.querySelectorAll('.menu-paket')].map(e => e.scrollWidth - e.clientWidth))]")
+    cek(f'320-1280: tidak bisa digeser ke samping {({w: v for w, v in lebar.items() if max(v) > 0} or "")}', all(max(v) <= 0 for v in lebar.values())); pg.close()
     # -- layar: tidak melebar, tombol WA di layar pertama, kelopak tidak melewati tulisan, tanpa galat --
     for w, h in ((320, 640), (360, 780), (768, 1024), (859, 1100), (1280, 800)):
         pg = b.new_page(viewport={'width': w, 'height': h}); err = []; pg.on('pageerror', lambda e: err.append(str(e)))

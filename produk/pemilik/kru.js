@@ -108,9 +108,9 @@
       el('div', {}, el('b', { textContent: k.nama }), k.asal === 'koi' ? el('span', { className: 'label', textContent: ' Karyawan Koi' }) : null,
         el('span', { className: 'waktu', textContent: ` · ${PERAN[t.peran]} · ${rupiah(t.honor)}` })),
       el('div', { className: `catatan${jenis === 'bahaya' ? ' galat-kecil' : ''}`, textContent: `${teks}${t.dibayar ? ` · dibayar ${t.bayar_cara || ''} ${new Date(t.dibayar).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}` : ''}` }),
-      k.asal === 'koi' && t.status !== 'batal' ? el('div', { className: 'catatan', textContent: 'Cek jadwal shift Koi tanggal ini supaya tidak bentrok.' }) : null,
+      k.asal === 'koi' && t.status !== 'batal' ? el('div', { className: 'catatan', textContent: 'Cek jadwal shift Koi dulu.' }) : null,
       t.laporan_waktu ? el('div', { className: `catatan${t.alat_ok ? '' : ' galat-kecil'}`, textContent: `Laporan selesai ${jam(t.laporan_waktu)}: ${t.alat_ok ? 'semua alat kembali ke tas' : 'ADA ALAT KURANG/RUSAK'}${t.laporan ? ` · “${t.laporan}”` : ''}` }) : null,
-      k.wa ? null : el('div', { className: 'catatan', textContent: 'Belum ada nomor WA: tombol WA membuka WhatsApp tanpa penerima.' }),
+      k.wa ? null : el('div', { className: 'catatan', textContent: 'Belum ada nomor WA, pilih penerimanya sendiri.' }),
       tombol.length ? el('div', { className: 'tombol-baris' }, tombol) : null);
   }
   function kartuKru() {
@@ -215,7 +215,7 @@
       catch (err) { simpan.disabled = false; pesan.textContent = `Gagal menyimpan: ${err.message}`; }
     };
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Brief untuk kru' }),
-      el('p', { className: 'catatan', textContent: 'Kru melihat brief ini mulai sehari sebelum acara sampai sehari sesudahnya. Nama klien dan data tamu tidak pernah terlihat oleh kru sebelum itu.' }), f);
+      window.DK_JELAS('Kru melihatnya mulai sehari sebelum acara', 'Sampai sehari sesudahnya. Nama klien dan data tamu tidak terlihat oleh kru sebelum itu.'), f);
   }
 
   // ---------- Persiapan (checklist H-30 … H+7 dari paket) ----------
@@ -237,7 +237,7 @@
     };
     return el('details', { className: 'kartu', open: telat.length > 0 || !persiapan.length },
       el('summary', { textContent: `Persiapan acara: ${persiapan.length - belum.length}/${persiapan.length} selesai${telat.length ? ` · ${telat.length} sudah waktunya` : ''}` }),
-      persiapan.length ? el('ul', { className: 'daftar' }, persiapan.map(baris)) : el('p', { className: 'catatan', textContent: 'Checklist H-30 sampai H+7 dibuat dari layanan di paket acara (Atur acara).' }),
+      persiapan.length ? el('ul', { className: 'daftar' }, persiapan.map(baris)) : el('p', { className: 'catatan', textContent: 'Belum ada checklist.' }),
       el('div', { className: 'tombol-baris' }, isi),
       el('p', { className: 'catatan' }, 'Lembar "kalau ada masalah" untuk kru: ', el('a', { href: '../kru-acara/rusak.html', target: '_blank', textContent: 'buka' })));
   }
@@ -264,7 +264,7 @@
         baris(`Honor kru (${ikut.length} orang)`, `− ${rupiah(honor)}`),
         baris('Biaya lain', `− ${rupiah(lain)}`),
         baris('Bersih', nilai != null ? rupiah(nilai - honor - lain) : '—', 'bersih')),
-      el('p', { className: 'catatan', textContent: `Honor dibayar: ${dibayar.length} dari ${ikut.length} orang (${rupiah(dibayar.reduce((s, t) => s + t.honor, 0))}). Angka ini hanya terlihat oleh pemilik.` }), f);
+      el('p', { className: 'catatan', textContent: `Honor dibayar: ${dibayar.length} dari ${ikut.length} orang (${rupiah(dibayar.reduce((s, t) => s + t.honor, 0))}). Hanya kamu yang melihat.` }), f);
   }
 
   window.DK_KRU = { muat };

@@ -66,3 +66,4 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 44px; marg
   .sampul-kecil { width: 132px; }
   .judul { font-size: 26px; }
 }
+#pasang > * { width: min(420px, calc(100vw - 48px)); } /* lebar formulir tidak ikut panjang teksnya */

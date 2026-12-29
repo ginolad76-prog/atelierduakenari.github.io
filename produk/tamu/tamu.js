@@ -38,13 +38,13 @@
     if (T.dc) {
       $('#kamera-ket').textContent = T.foto ? `${T.foto} foto di rol film kalian. Foto juga tampil di layar TV acara.` : 'Kamera acara sudah siap di HP ini.';
       $('#kamera-buka').href = url('qr-digicam/', { k: T.dc }); $('#kamera-buka').hidden = false;
-    } else $('#kamera-ket').textContent = 'Pindai QR di meja atau di layar TV untuk memotret. Foto kalian bisa muncul di TV.';
+    } else $('#kamera-ket').textContent = 'Pindai QR di meja atau di TV untuk memotret.';
   }
   // Pesan suara (Telepon): token dengar ulang tercatat saat tamu memindai QR setelah merekam.
   if (ada('telepon-pesan-suara')) {
     $('#k-suara').hidden = false;
     const s = T.suara || [];
-    $('#suara-ket').textContent = s.length ? 'Dengarkan lagi pesan yang kalian rekam.' : 'Rekam pesan di telepon acara, lalu pindai QR dengar ulang yang muncul.';
+    $('#suara-ket').textContent = s.length ? 'Dengarkan lagi pesan yang kalian rekam.' : 'Rekam di telepon acara, lalu pindai QR-nya.';
     s.forEach((t, i) => {
       const li = document.createElement('li'), a = document.createElement('a');
       a.className = 'tombol dua'; a.href = url('telepon-pesan-suara/dengar/', { t }); a.textContent = s.length > 1 ? `Dengar pesan ${i + 1}` : 'Dengar pesan saya';
@@ -54,7 +54,7 @@
   // Photobooth: hasil booth tercatat oleh halaman hasil booth (tahap berikut, chat iPadBooth).
   if (ada('ipadbooth-acara')) {
     $('#k-booth').hidden = false;
-    $('#booth-ket').textContent = 'Foto booth kalian tetap masuk album pengantin dan tampil di TV. QR kecil di hasil cetak bisa dipakai untuk unduh di rumah.';
+    $('#booth-ket').textContent = 'Unduh di rumah lewat QR kecil di hasil cetak.';
   }
   // Ucapan (Buku Tamu).
   if (ada('buku-tamu-digital')) {
