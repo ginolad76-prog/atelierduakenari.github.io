@@ -36,17 +36,3 @@ language sql stable security definer set search_path = public, extensions as $$
      and coalesce(cardinality(p_files), 0) between 1 and 200
      and not exists (select 1 from unnest(p_files) f where f not in (select k from boleh));
 $$;
-
-create or replace function public.vinyl_boleh_lihat(p_slug text, p_key text, p_files text[]) returns boolean
-language sql stable security definer set search_path = public, extensions as $$
-  with dev as (select vinyl__event(p_slug, p_key) as id),
-       tam as (select vinyl__event_by_listen(p_slug, p_key) as id),
-       boleh as (
-         select k from vinyl_tracks t, events e, unnest(array[t.r2_key, t.cover_key]) k
-         where e.id = t.event_id and not t.hidden and k is not null
-           and ((t.event_id = (select id from dev) and vinyl__venue(t.rights_class))
-             or (t.event_id = (select id from tam) and t.guest_visible and vinyl__publik(t.rights_class) and vinyl__fase(e.config) <> 'ended')))
-  select ((select id from dev) is not null or (select id from tam) is not null)
-     and coalesce(cardinality(p_files), 0) between 1 and 200
-     and not exists (select 1 from unnest(p_files) f where f not in (select k from boleh));
-$$;
