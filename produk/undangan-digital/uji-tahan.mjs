@@ -3,7 +3,7 @@
 //  4 mode gelap paksa di HP                  5 terkirim dua kali (ketuk ganda)       6 tombol/geser kembali di galeri
 //  7 nama sangat panjang                     8 HP diputar (mendatar)                9 kode jahat di nama tamu
 // Pakai (server lokal di 127.0.0.1:8790 menyajikan folder produk/, sama seperti uji-hp.mjs):
-//   node produk/undangan-digital/uji-tahan.mjs contoh-kota-neon [folder-keluaran]
+//   node produk/undangan-digital/uji-tahan.mjs contoh-rumah-kenari [folder-keluaran]
 // Keluar dengan kode 1 bila ada yang gagal. Potret tiap kasus disimpan di folder keluaran untuk dilihat sendiri.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';

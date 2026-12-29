@@ -97,10 +97,10 @@ try {
   await ev(`[...${bag('Jadwal acara')}.querySelectorAll('button')].find(b=>/Tambah acara/.test(b.textContent)).click()`);
   await ev(`{${isian}const r=${bag('Jadwal acara')}.querySelectorAll('.baris-isi');const y=r[1].querySelectorAll('input');set(y[0],'Resepsi');set(y[1],'2027-08-15T11:00');set(y[3],'Gedung');set(r[0].querySelector('.pilih-kelompok select'),'pilih')}`);
   await ev(`document.querySelector('.isi-form button[type=submit]').click()`); await sleep(500);
-  cek(!db.acara[0].config.schedule.some((s) => s.title === 'Resepsi') && await ev(`/centang dulu kelompok/.test(document.querySelector('.isi-form').lastElementChild.textContent)`), 'kelompok kosong ditolak, bukan terbuka untuk semua');
+  cek(!db.acara[0].config.schedule.some((s) => s.title === 'Resepsi') && await ev(`/centang dulu kelompok/.test(document.querySelector('.isi-form').textContent)`), 'kelompok kosong ditolak, bukan terbuka untuk semua');
   await sampai(`${bag('Jadwal acara')}.querySelectorAll('.baris-isi')[0].querySelectorAll('.kelompok input').length === 2`);
   await ev(`${bag('Jadwal acara')}.querySelectorAll('.baris-isi')[0].querySelector('.kelompok input').click()`); await sleep(200);
-  const rk = await ev(`document.querySelector('.ringkas-kelompok').innerText`); cek(/keluarga: Akad, Resepsi/.test(rk) && /teman: Resepsi/.test(rk) && /umum: Resepsi/.test(rk), 'ringkasan "yang dilihat tamu" benar', rk);
+  const rk = await ev(`[...document.querySelectorAll('.ringkas-kelompok li')].map((x)=>x.textContent).join('\\n')`); cek(/keluarga: Akad, Resepsi/.test(rk) && /teman: Resepsi/.test(rk) && /umum: Resepsi/.test(rk), 'ringkasan "yang dilihat tamu" benar', rk);
   await ev(`${bag('Jadwal acara')}.querySelector('.pilih-kelompok').scrollIntoView({block:'center'})`); await sleep(400); await shot('1b-dasbor-kelompok');
   await ev(`document.querySelector('.isi-form button[type=submit]').click()`); await sleep(700);
   cek(JSON.stringify(db.acara[0].config.schedule.map((s) => s.groups || null)) === '[["keluarga"],null]', 'kelompok tersimpan', JSON.stringify(db.acara[0].config.schedule));
@@ -139,11 +139,11 @@ try {
   await ev(`{const t=document.querySelector('#wish-text');t.value='Selamat ya!';t.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#wish-btn').click()}`); await sleep(900);
   cek(db.ucapan.length === 1, 'ucapan sampai');
   // 5. tema lama: tidak ditawarkan untuk acara baru, tetapi acara yang memakainya tetap utuh
-  db.acara.push({ id: '99', slug: 'acara-lama', style: 'bugis', status: 'live', created_at: new Date().toISOString(), config: { names: ['Andi', 'Tenri'], date: '2027-01-10T09:00:00+08:00', label: 'Undangan Pernikahan', theme: { bg: '#ffffff' } } });
+  db.acara.push({ id: '99', slug: 'acara-lama', style: 'jawa', status: 'live', created_at: new Date().toISOString(), config: { names: ['Andi', 'Tenri'], date: '2027-01-10T09:00:00+08:00', label: 'Undangan Pernikahan', theme: { bg: '#ffffff' } } });
   await buka(`${ASAL}/pemilik/#baru`); await sampai(`document.querySelectorAll('#gaya option').length > 0 && !document.querySelector('#v-detail').hidden`);
-  const pilihan = await ev(`[...document.querySelectorAll('#gaya option')].map(o=>o.value)`); cek(!pilihan.includes('bugis') && pilihan.includes('gebyok-asri'), 'tema lama tidak ditawarkan untuk acara baru', JSON.stringify(pilihan)); console.log('      pilihan sekarang:', pilihan.join(', '));
-  await ev(`location.hash='#acara/acara-lama/atur'`); await sleep(1200); cek(await ev(`document.querySelector('#gaya').value`) === 'bugis', 'acara lama tetap memakai temanya');
-  await ev(`document.querySelector('#form-acara .tombol.utama').click()`); await sleep(700); cek(db.acara.find((x) => x.id === '99').style === 'bugis', 'menyimpan acara lama tidak mengganti temanya');
+  const pilihan = await ev(`[...document.querySelectorAll('#gaya option')].map(o=>o.value)`); cek(!pilihan.includes('jawa') && pilihan.includes('gebyok-asri'), 'tema lama tidak ditawarkan untuk acara baru', JSON.stringify(pilihan)); console.log('      pilihan sekarang:', pilihan.join(', '));
+  await ev(`location.hash='#acara/acara-lama/atur'`); await sleep(1200); cek(await ev(`document.querySelector('#gaya').value`) === 'jawa', 'acara lama tetap memakai temanya');
+  await ev(`document.querySelector('#form-acara .tombol.utama').click()`); await sleep(700); cek(db.acara.find((x) => x.id === '99').style === 'jawa', 'menyimpan acara lama tidak mengganti temanya');
   cek(!galat.length, 'tidak ada error JavaScript', JSON.stringify(galat.slice(0, 4)));
 } catch (e) { cek(false, 'jalan sampai akhir', e.message); await shot('gagal').catch(() => {}); }
 clearTimeout(batas); selesai();

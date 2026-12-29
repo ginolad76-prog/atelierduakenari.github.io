@@ -34,7 +34,7 @@
   // Pratinjau kecil: warna, huruf, dan hiasan yang sama dengan layar aslinya.
   function pratinjau() {
     const t = tema(), n = (a.config?.names || []).filter(Boolean), nama = n.join(' & ') || a.config?.label || 'Nama & Nama';
-    const bunga = t.hiasan ? t.hiasan === 'taman' : !['pixel', 'kota-neon', 'komik', 'bioskop', 'vinyl', 'strip', 'ulang-tahun-anak', 'minimal'].includes(a.style);
+    const bunga = t.hiasan ? t.hiasan === 'taman' : !['pixel', 'minimal'].includes(a.style);
     const kotak = wadah.querySelector('.ta-pratinjau');
     kotak.setAttribute('style', `--b:${t.bg};--f:${t.fg};--a:${t.accent};--k:${t.card};--j:'${t.font_display}',Georgia,serif;--t:'${t.font_body}',sans-serif`);
     const pola = T().pola({ huruf: T().inisial(n), bingkai: t.bingkai, warna: t.fg, alpha: 0.12 });
