@@ -12,6 +12,34 @@
     ['Kolose 3:14', 'Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan.'],
     ['Markus 10:9', 'Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.'],
   ];
+  // Satu daftar untuk semua sakelar: [kunci config.bagian_mati (dibaca engine.js), nama, terisi?]. Jadwal tidak punya sakelar: tanpa jadwal undangan tidak berguna.
+  const BAGIAN = [
+    ['film', 'Film pembuka', () => true],
+    ['musik', 'Musik', () => true],
+    ['kutipan', 'Kutipan atau ayat', () => isi.quote.text],
+    ['mempelai', 'Foto & nama lengkap mempelai', () => isi.couple.some((m) => m.full_name)],
+    ['hitung', 'Hitung mundur', () => true],
+    ['susunan', 'Susunan acara', () => isi.rundown.some((x) => x.title)],
+    ['cerita', 'Cerita cinta', () => isi.story.some((x) => x.title)],
+    ['galeri', 'Galeri foto', () => !isi.tanpa_foto && isi.gallery.length],
+    ['video', 'Video', () => isi.videos.some((x) => x.youtube)],
+    ['info', 'Dress code & aturan', () => isi.dress_code.text || isi.dress_code.colors.length || isi.rules.some((x) => x.t)],
+    ['siaran', 'Siaran langsung', () => isi.livestream.url],
+    ['rsvp', 'Konfirmasi kehadiran (RSVP)', () => true],
+    ['amplop', 'Amplop & kado', () => isi.gift.some((x) => x.number) || isi.gift_address.address || isi.qris],
+    ['ucapan', 'Ucapan tamu', () => true],
+    ['turut', 'Turut mengundang', () => isi.turut.some((x) => x.t)],
+  ];
+  // config.kalimat: [kunci, label, contoh]. Kosong = kalimat bawaan tema.
+  const KALIMAT = [
+    ['buka', 'Tombol di sampul', 'Buka Undangan'], ['couple', 'Judul mempelai', 'Mempelai'], ['count', 'Judul hitung mundur', 'Menuju hari bahagia'], ['sched', 'Judul jadwal', 'Waktu & tempat'],
+    ['story', 'Judul cerita', 'Cerita kami'], ['gal', 'Judul galeri', 'Galeri'], ['guide', 'Judul info tamu', 'Untuk tamu'], ['rsvp', 'Judul RSVP', 'Konfirmasi kehadiran'],
+    ['hadir_judul', 'Balasan tamu yang hadir: judul', 'Sampai bertemu, {nama}!'], ['hadir_isi', 'Balasan tamu yang hadir: isi', 'Kami catat {jumlah} orang untuk {tanggal}.'],
+    ['tidak_judul', 'Balasan tamu yang tidak hadir: judul', 'Terima kasih kabarnya, {nama}'], ['tidak_isi', 'Balasan tamu yang tidak hadir: isi', 'Doa dari jauh juga sampai ke kami.'],
+    ['gift', 'Judul amplop', 'Amplop & kado'], ['gift_isi', 'Kalimat amplop', 'Doa restu Anda sudah sangat berarti bagi kami.'],
+    ['wish', 'Judul ucapan', 'Ucapan & doa'], ['kosong_judul', 'Saat belum ada ucapan: judul', 'Ucapan pertama, dari Anda?'], ['kosong_isi', 'Saat belum ada ucapan: isi', 'Doa Anda akan jadi yang pertama dibaca {pengantin}.'],
+    ['closing', 'Judul penutup', 'Terima kasih'],
+  ];
   let isi = {}, slug = '';
   // Guest groups (guests.grp) known for this event: { name, count }. Filled after the guest list loads; pickers redraw through segarKelompok.
   let kelompok = [], segarKelompok = [], segarRingkas = () => {}, segarLaci = () => {};
@@ -75,13 +103,13 @@
   async function unggah(file, jenis = 'foto') {
     const { C, token } = D();
     const { blob, w, h } = jenis === 'foto' ? await kecilkan(file) : { blob: file, w: 0, h: 0 };
-    if (blob.size > 8 * 1024 * 1024) throw new Error('File lebih dari 8 MB.');
+    if (blob.size > 8 * 1024 * 1024) throw new Error(jenis === 'film' ? 'Film lebih dari 8 MB. Kirim dulu ke WhatsApp sendiri lalu simpan lagi dari sana, ukurannya jadi kecil.' : 'File lebih dari 8 MB.');
     const ext = jenis === 'foto' ? 'jpg' : (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
     const src = await keR2(blob, jenis, ext);
     if (src) return { src, w, h };
     const path = `${slug}/${jenis}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
     const r = await fetch(`${C.SUPABASE_URL}/storage/v1/object/undangan/${path}`, { method: 'POST', headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': blob.type || file.type, 'x-upsert': 'false' }, body: blob });
-    if (!r.ok) throw new Error(r.status === 400 || r.status === 404 ? 'Penyimpanan foto belum disiapkan: jalankan PERBARUI.sql dulu.' : `Gagal mengunggah (HTTP ${r.status}).`);
+    if (!r.ok) throw new Error(jenis === 'film' ? 'Unggah film belum dinyalakan di penyimpanan. Sementara, tempel link film yang diawali https://' : r.status === 400 || r.status === 404 ? 'Penyimpanan foto belum disiapkan: jalankan PERBARUI.sql dulu.' : `Gagal mengunggah (HTTP ${r.status}).`);
     return { src: `${C.SUPABASE_URL}/storage/v1/object/public/undangan/${path}`, w, h };
   }
 
@@ -189,7 +217,10 @@
       tombol, status);
   }
 
-  function muat(a) {
+  const SIMPANAN = (s) => `dk-isian:${s}`; // unfinished input, kept on this phone only until it is published or thrown away
+  const simpanan = { ambil: (s) => { try { return JSON.parse(localStorage.getItem(SIMPANAN(s))); } catch { return null; } },
+    taruh: (s, v) => { try { v ? localStorage.setItem(SIMPANAN(s), JSON.stringify(v)) : localStorage.removeItem(SIMPANAN(s)); } catch {} } };
+  function muat(a, lanjut = null) {
     slug = a.slug; kelompok = []; segarKelompok = [];
     const c = a.config || {};
     isi = {
@@ -202,6 +233,11 @@
       rundown: (c.rundown || []).map((r) => ({ ...r, groups: r.groups?.length ? [...r.groups] : undefined })),
       rsvp_tanya: (c.rsvp_tanya || []).map((q) => ({ ...q, pilihan: (q.pilihan || []).join(', ') })),
       amplop: c.amplop === true ? 'ya' : c.amplop === false ? 'tidak' : '',
+      bagian_mati: Array.isArray(c.bagian_mati) ? [...c.bagian_mati] : [],
+      kalimat: { ...(c.kalimat || {}) },
+      closing: c.closing || '',
+      film: c.film?.src || '',
+      videos: (c.videos || []).map((v) => ({ ...v })),
       story: (c.story || []).map((s) => ({ ...s })),
       gallery: (c.gallery || []).map((g) => ({ ...g })),
       gift: (c.gift || []).map((g) => ({ ...g })),
@@ -213,6 +249,8 @@
       livestream: { url: '', label: '', note: '', ...(c.livestream || {}) },
       musik: { pertama: 0, volume: 0.7, otomatis: true, ...(c.musik || {}), lagu: (c.musik?.lagu || (c.music ? [{ src: c.music }] : [])).slice(0, 3).map((g) => ({ src: '', judul: '', penyanyi: '', mulai: '', ...g })) },
     };
+    const tersimpanAwal = JSON.stringify(isi);
+    if (lanjut) isi = lanjut;
     for (const x of [...isi.schedule, ...isi.rundown]) (x.groups || []).forEach((g) => tambahKelompok(g));
     D().api(`/rest/v1/guests?event_id=eq.${a.id}&select=grp&limit=2000`).then((r) => { if (slug !== a.slug) return; for (const g of r) tambahKelompok(g.grp, 1); segarkan(); }).catch(() => {});
     const nama = c.names || [];
@@ -299,7 +337,25 @@
     const simpanTombol = el('button', { type: 'submit', className: 'tombol utama lebar', textContent: 'Simpan isi undangan' });
     const pesan = el('p', { className: 'catatan', role: 'status' });
     const ringkasJadwal = ringkasKelompok();
+    const amplopNyala = () => (isi.amplop ? isi.amplop === 'ya' : c.jenis !== 'corporate_community');
+    const nyala = (k) => (k === 'amplop' ? amplopNyala() && !isi.bagian_mati.includes(k) : !isi.bagian_mati.includes(k));
+    const sakelar = BAGIAN.map(([k, nama, terisi]) => {
+      const kotak = el('input', { type: 'checkbox', checked: nyala(k) }), ket = el('small', {}); kotak.setAttribute('role', 'switch');
+      kotak.onchange = () => { isi.bagian_mati = isi.bagian_mati.filter((x) => x !== k); if (k === 'amplop') isi.amplop = kotak.checked ? 'ya' : 'tidak'; else if (!kotak.checked) isi.bagian_mati.push(k); };
+      const baris = el('label', { className: 'sakelar' }, el('span', {}, nama, ket), kotak);
+      baris.segar = () => { ket.textContent = !nyala(k) ? 'Disembunyikan, isinya tetap tersimpan' : terisi() ? 'Tampil' : 'Belum diisi, jadi belum tampil'; };
+      return baris;
+    });
+    const laciSakelar = laci('Tampil atau sembunyi', () => BAGIAN.map(([k, nama]) => [nama, nyala(k)]), el('div', { className: 'bagian-isi' }, ...sakelar));
+    { const segar = laciSakelar.segar; laciSakelar.segar = () => { segar(); sakelar.forEach((x) => x.segar()); const m = BAGIAN.filter(([k]) => !nyala(k)).map(([, n]) => n);
+      laciSakelar.querySelector('summary small').textContent = m.length ? `Disembunyikan: ${m.join(', ')}` : 'Semua bagian menyala'; }; }
+    const filmStatus = el('p', { className: 'catatan', role: 'status' }), filmPilih = el('input', { type: 'file', accept: 'video/mp4', className: 'sembunyi' });
+    const filmLink = el('input', { type: 'url', value: isi.film, placeholder: 'https://', oninput: (e) => { isi.film = e.target.value.trim(); } });
+    const filmUnggah = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Pilih film', onclick: () => filmPilih.click() });
+    filmPilih.onchange = async () => { const x = filmPilih.files[0]; if (!x) return; filmUnggah.disabled = true; filmStatus.textContent = 'Mengunggah film…';
+      try { isi.film = filmLink.value = (await unggah(x, 'film')).src; filmStatus.textContent = 'Terunggah. Lihat dulu sebelum terbit.'; segarkan(); } catch (err) { filmStatus.textContent = err.message; } finally { filmUnggah.disabled = false; filmPilih.value = ''; } };
     const laciSemua = [
+      laciSakelar,
       laci('Mempelai & foto', () => [['nama lengkap', isi.couple.some((m) => m.full_name)], ['foto', isi.tanpa_foto || isi.photos.cover || isi.photos.hero || isi.gambar_tema.sampul], ['kutipan', isi.quote.text]],
       bagian('Mempelai', ...isi.couple.map((m, i) => el('div', { className: 'mempelai' },
         el('p', { className: 'label', textContent: nama[i] ? `Mempelai: ${nama[i]}` : `Mempelai ${i + 1}` }),
@@ -310,7 +366,10 @@
       bagian('Foto',
         el('label', { className: 'centang' }, tanpaFoto, 'Undangan tanpa foto (ornamen dan monogram menggantikan foto)'),
         slotFoto('Foto sampul', () => isi.photos.cover, (v) => { isi.photos.cover = v || undefined; }, `Foto ${nama.join(' & ')}`),
-        slotFoto('Foto pasangan (di halaman dalam)', () => isi.photos.hero, (v) => { isi.photos.hero = v || undefined; }, `Foto ${nama.join(' & ')}`)),
+        slotFoto('Foto pasangan (di halaman dalam)', () => isi.photos.hero, (v) => { isi.photos.hero = v || undefined; }, `Foto ${nama.join(' & ')}`),
+        slotFoto('Foto hitung mundur (opsional)', () => isi.photos.countdown, (v) => { isi.photos.countdown = v || undefined; }, `Foto ${nama.join(' & ')}`),
+        slotFoto('Foto tempat acara (opsional)', () => isi.photos.venue, (v) => { isi.photos.venue = v || undefined; }, 'Tempat acara'),
+        slotFoto('Foto penutup (opsional)', () => isi.photos.closing, (v) => { isi.photos.closing = v || undefined; }, `Foto ${nama.join(' & ')}`)),
       sampulKhusus,
       bagian('Kutipan atau ayat', kutipanPilih, el('label', {}, 'Teks', kutipanTeks), el('label', {}, 'Sumber', kutipanSumber))),
       laci('Jadwal & tempat', () => [['jadwal', isi.schedule.some((x) => x.title)], ['susunan acara', isi.rundown.some((x) => x.title)], ['siaran langsung', isi.livestream.url]],
@@ -324,6 +383,9 @@
       laci('Cerita, galeri & musik', () => [['cerita', isi.story.some((x) => x.title || x.text)], ['galeri', isi.gallery.length], ['musik', isi.musik.lagu.some((x) => x.src)]],
       bagian('Cerita cinta', isiTemplateCerita, ceritaWadah),
       bagian('Galeri', galeri, el('button', { type: 'button', className: 'tombol kecil', textContent: '+ Tambah foto', onclick: () => galeriPilih.click() }), galeriStatus, galeriPilih),
+      bagian('Video', daftarIsi(isi.videos, [['youtube', 'Link YouTube'], ['title', 'Judul (opsional)']], 'Belum ada video.', '+ Tambah video')),
+      bagian('Film pembuka', el('p', { className: 'catatan', textContent: 'Kosong = film bawaan tema. Film sendiri: tegak, 10 sampai 20 detik, paling besar 8 MB.' }),
+        el('div', { className: 'tombol-baris' }, filmUnggah), el('label', {}, 'Atau link film mp4', filmLink), filmStatus, filmPilih),
       bagian('Musik', el('p', { className: 'catatan', textContent: 'Paling banyak 3 lagu, diputar bergantian.' }), musikDaftar,
         el('label', {}, 'Lagu pertama', laguPertama),
         el('label', {}, 'Volume awal ', volumeTeks, volume),
@@ -338,32 +400,35 @@
         daftarIsi(isi.turut, [['t', 'Nama']], 'Belum ada nama.', '+ Tambah nama'))),
       laci('Amplop & kado', () => [['rekening', isi.gift.some((x) => x.number)], ['alamat kado', isi.gift_address.address], ['QRIS', isi.qris]],
       bagian('Amplop digital & kado',
-        el('label', {}, 'Tampilkan amplop', (() => { const s = el('select', {}, new Option('Ikuti jenis acara', ''), new Option('Tampilkan', 'ya'), new Option('Sembunyikan', 'tidak')); s.value = isi.amplop; s.onchange = () => { isi.amplop = s.value; }; return s; })(),
-          el('span', { className: 'catatan', textContent: 'Acara kantor dan komunitas: mati dari awal.' })),
         daftarIsi(isi.gift, [['bank', 'Bank / e-wallet'], ['holder', 'Atas nama'], ['number', 'Nomor rekening']], 'Belum ada rekening. Bagian amplop tidak tampil.', '+ Tambah rekening'),
         el('p', { className: 'label', textContent: 'Alamat kirim kado (opsional)' }),
         kolomTeks('Nama penerima', () => isi.gift_address.name, (v) => { isi.gift_address.name = v; }),
         kolomTeks('Telepon penerima', () => isi.gift_address.phone, (v) => { isi.gift_address.phone = v; }, 'tel'),
         kolomTeks('Alamat lengkap', () => isi.gift_address.address, (v) => { isi.gift_address.address = v; }, 'area'),
         slotFoto('Gambar QRIS (opsional)', () => isi.qris, (v) => { isi.qris = v; }, 'Kode QRIS untuk tanda kasih'))),
+      laci('Kalimat', () => [['kalimat penutup', isi.closing], ...KALIMAT.map(([k, nama]) => [nama.toLowerCase(), isi.kalimat[k]])],
+      bagian('Kalimat penutup', kolomTeks('Isi', () => isi.closing, (v) => { isi.closing = v; }, 'area', 'Kosong = kalimat bawaan.')),
+      bagian('Judul dan balasan', el('p', { className: 'catatan', textContent: 'Kosong = kalimat bawaan tema. {nama}, {jumlah}, {tanggal}, dan {pengantin} terisi sendiri.' }),
+        ...KALIMAT.map(([k, nama, contoh]) => { const l = kolomTeks(nama, () => isi.kalimat[k], (v) => { isi.kalimat[k] = v; }, k.endsWith('_isi') ? 'area' : 'text'), i = l.querySelector('input,textarea'); i.placeholder = contoh; i.maxLength = k.endsWith('_isi') ? 300 : 60; return l; }))),
     ];
-    const form = el('form', { className: 'isi-form' }, ...laciSemua, el('div', { className: 'bilah-simpan' }, pesan, simpanTombol));
-    let tersimpan = JSON.stringify(isi);
-    segarLaci = () => { laciSemua.forEach((d) => d.segar()); const berubah = JSON.stringify(isi) !== tersimpan; form.classList.toggle('berubah', berubah); if (berubah) pesan.textContent = 'Ada ubahan yang belum disimpan.'; };
+    { const d = laciSemua.at(-1), segar = d.segar; d.segar = () => { segar(); const n = [isi.closing, ...KALIMAT.map(([k]) => isi.kalimat[k])].filter((x) => x?.trim()).length;
+      d.querySelector('summary small').textContent = n ? `${n} kalimat diganti, sisanya bawaan tema` : 'Semua memakai kalimat bawaan tema'; }; }
+    const live = a.status === 'live', lihatTombol = el('button', { type: 'button', className: 'tombol', textContent: 'Lihat dulu' });
+    simpanTombol.textContent = live ? 'Terbitkan' : 'Simpan';
+    const form = el('form', { className: 'isi-form' }, ...laciSemua, el('div', { className: 'bilah-simpan' }, pesan, el('div', { className: 'bilah-dua' }, lihatTombol, simpanTombol)));
+    let tersimpan = tersimpanAwal, pernah = false; // pernah: something was changed here, so the leftover on this phone may be replaced
+    segarLaci = () => { laciSemua.forEach((d) => d.segar()); const kini = JSON.stringify(isi), berubah = kini !== tersimpan; form.classList.toggle('berubah', berubah);
+      if (berubah) { pernah = true; pesan.textContent = live ? 'Belum terbit. Tamu masih melihat yang lama.' : 'Ada ubahan yang belum disimpan.'; simpanan.taruh(a.slug, { isi, dari: tersimpan, kapan: Date.now() }); } else if (pernah) simpanan.taruh(a.slug, null); };
     form.addEventListener('input', segarHasil); form.addEventListener('change', segarHasil); form.addEventListener('click', (e) => { if (!e.target.closest('.bilah-simpan')) setTimeout(segarHasil); }); // the save button writes its own message
     // Isian salah di laci tertutup tidak bisa difokus browser: buka dulu lacinya.
     form.addEventListener('invalid', (e) => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
+    const titipan = simpanan.ambil(a.slug);
     segarkan();
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      // "certain groups" with nothing ticked would otherwise be saved as "everyone"
-      const kosong = [...isi.schedule, ...isi.rundown].find((x) => Array.isArray(x.groups) && !x.groups.length && (x.title || x.start));
-      if (kosong) { pesan.textContent = `Belum tersimpan: centang dulu kelompok yang boleh melihat "${kosong.title || 'acara ini'}", atau pilih "Semua tamu".`; return; }
-      const dikirim = JSON.stringify(isi); simpanTombol.disabled = true; pesan.textContent = 'Menyimpan…';
-      try {
+    const susun = () => {
         const bersih = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
         const live = bersih(isi.livestream), alamat = bersih(isi.gift_address), dress = bersih(isi.dress_code);
-        await D().simpanIsi({
+        const kalimat = Object.fromEntries(Object.entries(isi.kalimat).map(([k, v]) => [k, String(v || '').trim()]).filter(([, v]) => v));
+        return {
           tanpa_foto: isi.tanpa_foto,
           photos: bersih(isi.photos),
           gambar_tema: Object.keys(bersih(isi.gambar_tema)).length ? bersih(isi.gambar_tema) : undefined,
@@ -384,12 +449,45 @@
           livestream: live.url ? live : undefined,
           musik: musikBersih(isi.musik),
           music: undefined,
-        });
-        tersimpan = dikirim; segarLaci(); if (!form.classList.contains('berubah')) pesan.textContent = 'Tersimpan. Buka undangan untuk melihat hasilnya.';
-      } catch (err) { pesan.textContent = `Gagal menyimpan: ${err.message}`; } finally { simpanTombol.disabled = false; }
+          bagian_mati: isi.bagian_mati.length ? isi.bagian_mati : undefined,
+          kalimat: Object.keys(kalimat).length ? kalimat : undefined,
+          closing: isi.closing.trim() || undefined,
+          film: /^https:\/\//.test(isi.film) ? { src: isi.film } : undefined,
+          videos: isi.videos.filter((v) => v.youtube || v.src).map(bersih),
+        };
     };
+    const lihat = () => D().lihatDulu({ slug: a.slug, style: a.style, config: { ...c, ...susun() } }, { tulisan: simpanTombol.textContent, jalan: () => form.requestSubmit(simpanTombol) });
+    lihatTombol.onclick = lihat;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      // "certain groups" with nothing ticked would otherwise be saved as "everyone"
+      const kosong = [...isi.schedule, ...isi.rundown].find((x) => Array.isArray(x.groups) && !x.groups.length && (x.title || x.start));
+      if (kosong) { pesan.textContent = `Belum tersimpan: centang dulu kelompok yang boleh melihat "${kosong.title || 'acara ini'}", atau pilih "Semua tamu".`; return; }
+      const uang = (x) => JSON.stringify([x.gift, x.qris?.src || null]);
+      // money details are read once more before guests see them
+      if (uang(isi) !== uang(JSON.parse(tersimpan)) && !confirm(`Rekening atau QRIS berubah. Cek sekali lagi:\n${isi.gift.filter((x) => x.number).map((x) => `${x.bank} ${x.number} a.n. ${x.holder}`).join('\n') || 'tanpa rekening'}\n${isi.qris ? 'QRIS terpasang' : 'tanpa QRIS'}\n\nSudah benar?`)) return;
+      const dikirim = JSON.stringify(isi); simpanTombol.disabled = true; pesan.textContent = live ? 'Menerbitkan…' : 'Menyimpan…';
+      try {
+        await D().simpanIsi(susun());
+        tersimpan = dikirim; segarLaci(); if (!form.classList.contains('berubah')) pesan.textContent = live ? 'Terbit. Versi sebelumnya ada di Riwayat.' : 'Tersimpan. Tamu belum bisa membukanya.';
+      } catch (err) { pesan.textContent = `Belum tersimpan: ${err.message}`; } finally { simpanTombol.disabled = false; }
+    };
+    // draft event = guests cannot open it yet; one switch here opens or closes the whole invitation
+    const pintuTamu = a.status === 'archived' ? '' : (() => {
+      const kotak = el('input', { type: 'checkbox', checked: live }), ket = el('small', { textContent: live ? 'Terbit. Tamu bisa membukanya.' : 'Belum terbit. Hanya kalian yang bisa melihat.' }); kotak.setAttribute('role', 'switch');
+      kotak.onchange = async () => {
+        if (form.classList.contains('berubah')) { kotak.checked = live; ket.textContent = 'Simpan dulu isiannya, lalu geser lagi.'; return; }
+        if (live && !confirm('Tutup undangan ini? Tamu tidak bisa membukanya sampai dinyalakan lagi. Isinya tetap tersimpan.')) { kotak.checked = true; return; }
+        kotak.disabled = true; ket.textContent = 'Sebentar…';
+        try { muat(await D().simpanStatus(kotak.checked ? 'live' : 'draft')); $('#isi-undangan .sakelar-pintu input')?.focus(); } catch (err) { kotak.checked = live; kotak.disabled = false; ket.textContent = `Belum berubah: ${err.message}`; }
+      };
+      return el('label', { className: 'sakelar sakelar-pintu' }, el('span', {}, 'Undangan ini', ket), kotak);
+    })();
+    const lama = !lanjut && titipan;
+    const kabar = lama ? el('div', { className: 'isian-tertinggal', role: 'status' }, el('p', { textContent: `Ada isian yang belum ${live ? 'terbit' : 'tersimpan'}, terakhir ${new Date(lama.kapan).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.${lama.dari !== tersimpanAwal ? ' Undangannya sudah berubah sejak itu, jadi periksa lagi sebelum terbit.' : ''}` }),
+      el('div', { className: 'tombol-baris' }, el('button', { type: 'button', className: 'tombol utama', textContent: 'Lanjutkan', onclick: () => muat(a, lama.isi) }), el('button', { type: 'button', className: 'tombol', textContent: 'Buang', onclick: () => { simpanan.taruh(a.slug, null); kabar.remove(); } }))) : '';
     $('#isi-undangan').replaceChildren(el('div', { className: 'baris-judul' }, el('h2', { textContent: 'Isi undangan' }),
-      el('a', { className: 'tombol kecil', href: new URL(`../undangan-digital/u/?e=${encodeURIComponent(slug)}`, location.href).href, target: '_blank', rel: 'noopener', textContent: 'Lihat undangan' })), form, pindahR2(c));
+      live ? el('a', { className: 'tombol kecil', href: new URL(`../undangan-digital/u/?e=${encodeURIComponent(slug)}`, location.href).href, target: '_blank', rel: 'noopener', textContent: 'Lihat yang terbit' }) : ''), pintuTamu, kabar, form, pindahR2(c));
   }
   window.DK_ISI = { muat, unggahUntuk: (untuk, file) => { slug = untuk; return unggah(file); } };
 })();

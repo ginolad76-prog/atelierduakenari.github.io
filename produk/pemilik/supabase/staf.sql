@@ -110,7 +110,7 @@ create table if not exists public.riwayat (
   event_id uuid not null references public.events(id) on delete cascade,
   oleh uuid,                                          -- akun yang mengubah; kosong = pengantin (lewat fungsi server) atau sistem
   oleh_jenis text not null check (oleh_jenis in ('pemilik', 'manajer', 'admin', 'pengantin', 'sistem')),
-  bagian text not null check (char_length(bagian) <= 80),   -- 'config.<kunci>', 'status', 'tamu'
+  bagian text not null check (char_length(bagian) <= 80),   -- 'config.<kunci>', 'status', 'style', 'tamu'
   baris uuid,                                         -- id tamu untuk bagian 'tamu'
   sebelum jsonb,
   sesudah jsonb,
@@ -140,10 +140,14 @@ begin
     insert into public.riwayat(event_id, oleh, oleh_jenis, bagian, sebelum, sesudah, dikembalikan_dari)
       values (new.id, auth.uid(), j, 'status', to_jsonb(old.status), to_jsonb(new.status), dari);
   end if;
+  if old.style is distinct from new.style then
+    insert into public.riwayat(event_id, oleh, oleh_jenis, bagian, sebelum, sesudah, dikembalikan_dari)
+      values (new.id, auth.uid(), j, 'style', to_jsonb(old.style), to_jsonb(new.style), dari);
+  end if;
   return new;
 end $$;
 drop trigger if exists riwayat_acara on public.events;
-create trigger riwayat_acara after update of config, status on public.events for each row execute function public.riwayat__acara();
+create trigger riwayat_acara after update of config, status, style on public.events for each row execute function public.riwayat__acara();
 
 create or replace function public.riwayat__tamu() returns trigger language plpgsql security definer set search_path = public as $$
 declare dari bigint := nullif(current_setting('kenari.kembali', true), '')::bigint;
@@ -180,6 +184,12 @@ begin
     update public.events set config = case when r.sebelum is null then config - k else jsonb_set(config, array[k], r.sebelum, true) end where id = r.event_id;
   elsif r.bagian = 'status' then
     update public.events set status = r.sebelum #>> '{}' where id = r.event_id;
+  elsif r.bagian = 'style' then
+    -- tema dan warnanya diganti dalam satu simpanan (waktu tercatat sama), jadi keduanya kembali bersama
+    update public.events e set style = r.sebelum #>> '{}',
+        config = case when w.id is null then e.config when w.sebelum is null then e.config - 'theme' else jsonb_set(e.config, '{theme}', w.sebelum, true) end
+      from (select 1) x left join public.riwayat w on w.event_id = r.event_id and w.bagian = 'config.theme' and w.dibuat = r.dibuat
+      where e.id = r.event_id;
   elsif r.bagian = 'tamu' then
     if r.sebelum is null then
       delete from public.guests where id = r.baris and event_id = r.event_id;
