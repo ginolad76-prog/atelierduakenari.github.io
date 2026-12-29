@@ -38,7 +38,10 @@ window.BT = (() => {
     },
     id: { offline: 'Sedang offline · kiriman disimpan dan terkirim otomatis saat sinyal kembali' },
   };
-  const T = (s) => (DICT[lang] && DICT[lang][s]) || (lang !== 'id' && DICT.id[s]) || DICT.id[s] || s;
+  // Tulisan yang boleh diganti pemilik per acara (dasbor, tab Buku Tamu): events.config.guestbook.teks. Kunci dan batasnya sama dengan gb_atur.
+  const TEKS = { ajakan: 'Tulis ucapan dan doa. Nanti muncul di layar acara.', kirim: 'Kirim ucapan', terima: 'Terima kasih!', terbang: 'Ucapan sedang terbang ke layar.', tv: 'Ucapan & doa untuk', tv_qr: 'Pindai, lalu tulis ucapan' };
+  const milikku = (s) => { const k = lang === 'id' && Object.keys(TEKS).find((k) => TEKS[k] === s); return k && ev?.guestbook?.teks?.[k]; };
+  const T = (s) => milikku(s) || (DICT[lang] && DICT[lang][s]) || (lang !== 'id' && DICT.id[s]) || DICT.id[s] || s;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const store = {
@@ -125,6 +128,7 @@ window.BT = (() => {
     // Acara contoh: daftar tamu CONTOH tambahan supaya check-in bisa dicoba dengan banyak nama.
     if (!live && ev.is_sample) ev.demo_guests = { ...api.SAMPLE_GUESTS, ...(ev.demo_guests || {}) };
     ev.guestbook = ev.guestbook || {};
+    if (ev.guestbook.teks && lang === 'id') api.translate();
     return ev;
   }
 

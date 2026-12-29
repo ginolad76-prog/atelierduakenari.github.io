@@ -15,7 +15,8 @@
 .daftar .buku-hadiah li { display: grid; gap: .3rem; border: 0; border-top: 1px solid var(--garis); border-radius: 0; padding: .6rem 0 .3rem; background: none; }
 .buku-kabar:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; padding: .5rem .8rem; border-radius: 10px; border: 1px solid var(--garis); background: var(--kertas); color: var(--tinta); position: sticky; top: 76px; z-index: 2; }
 .buku-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0 .75rem; }
-.buku-form > :is(.tombol-baris, p) { grid-column: 1 / -1; margin: .35rem 0; }
+.buku-isian { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 0 .75rem; }
+:is(.buku-form, .buku-isian) > :is(.tombol-baris, p) { grid-column: 1 / -1; margin: .35rem 0; }
 #buku-tempel { display: block; width: 100%; margin-top: .25rem; padding: .6rem .75rem; border: 1px solid var(--garis); border-radius: 10px; font: inherit; color: var(--tinta); white-space: pre; overflow-x: auto; }
 .buku-periksa { margin: .75rem 0; } .buku-periksa .centang { min-height: 44px; margin: 0; color: var(--tinta); font-size: 1rem; }
 .buku-periksa small { display: block; color: var(--pudar); font-size: .875rem; } .buku-periksa .bahaya small { color: var(--merah); }

@@ -1,6 +1,6 @@
 # Uji tab "Buku Tamu" di dasbor (sakelar, ubah, hapus, kembalikan, tempel Excel, foto) dan layar tamu saat sakelar mati.
 # Server tiruan: TIDAK ke database asli. python produk/pemilik/tes/uji-buku.py http://127.0.0.1:<port> [folder-gambar]
-import copy, json, pathlib, re, sys
+import copy, json, pathlib, re, sys, traceback
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else None
@@ -51,7 +51,9 @@ def server(db):
             if db['cara'] == 'tolak': return jawab({'message': db['pesan']}, 400)
             C, G = db['guestbook_checkins'], db['guestbook_gifts']; cat = lambda **k: db['riwayat'].append({'id': len(db['riwayat']) + 1, 'dibuat': '2027-06-06T04:00:00Z', 'dikembalikan': None, 'sebelum': None, 'sesudah': None, **k}) or len(db['riwayat'])
             if fn == 'gb_atur':
-                gb = db['ev']['config']['guestbook']; m = {**gb.get('mati', {}), **p['p_ubah'].get('mati', {})}; gb.update(p['p_ubah']); gb['mati'] = m; return jawab(gb)
+                gb = db['ev']['config']['guestbook']; m = {**gb.get('mati', {}), **p['p_ubah'].get('mati', {})}; lama = gb.get('teks', {}); gb.update(p['p_ubah']); gb['mati'] = m
+                if 'teks' in p['p_ubah']: gb['teks_lama'] = lama
+                return jawab(gb)
             if fn == 'gb_catatan_ubah':
                 x = next(x for x in C + G if x['id'] == p['p_id']); assert all(x[k] == v for k, v in p['p_lama'].items()); x.update(p['p_isi']); cat(aksi='ubah', jenis=p['p_jenis'], nama='Pak Budi', sebelum=p['p_lama'], sesudah=p['p_isi']); return r.fulfill(status=204, headers=H)
             if fn == 'gb_catatan_hapus':
@@ -95,6 +97,13 @@ def jalan(lebar):
         s('Layar TV').click(); tunggu('#buku-sakelar > p', 'dimatikan')
         cek('sakelar TV terkirim dan teksnya berganti', db['ev']['config']['guestbook']['mati'] == {'tv': True} and not s('Layar TV').is_checked() and 'hanya menampilkan nama' in pg.locator('.buku-sakelar', has_text='Layar TV').inner_text())
         db['cara'] = 'putus'; s('Ucapan tamu').click(); tunggu('#buku-sakelar > p', 'Belum berubah'); cek('sinyal putus: sakelar kembali ke posisi lama', s('Ucapan tamu').is_checked()); db['cara'] = 'ok'
+        # teks layar tamu
+        pg.locator('#buku-teks summary').click(); X = pg.locator('#buku-teks'); gb = db['ev']['config']['guestbook']; simpan = X.get_by_role('button', name='Simpan tulisan'); balik = X.get_by_role('button', name='Kembalikan tulisan sebelumnya')
+        cek('teks: tulisan bawaan terlihat, tombol kembalikan belum ada', X.get_by_label('Tombol kirim').get_attribute('placeholder') == 'Kirim ucapan' and not balik.is_visible())
+        X.get_by_label('Judul di TV').fill(' Doa untuk '); simpan.click(); tunggu('#buku-teks [role=status]', 'tersimpan'); cek('teks: hanya yang diisi terkirim', gb['teks'] == {'tv': 'Doa untuk'}, gb['teks'])
+        pg.wait_for_timeout(450); X.get_by_label('Judul di TV').fill('<b>'); simpan.click(); tunggu('#buku-teks [role=status]', 'tidak boleh'); cek('teks: tanda < ditolak, tidak terkirim', gb['teks'] == {'tv': 'Doa untuk'})
+        pg.wait_for_timeout(450); db['cara'] = 'putus'; X.get_by_label('Judul di TV').fill('Kabar untuk'); simpan.click(); tunggu('#buku-teks [role=status]', 'Belum tersimpan'); cek('teks: sinyal putus, isian tetap', X.get_by_label('Judul di TV').input_value() == 'Kabar untuk'); db['cara'] = 'ok'
+        pg.wait_for_timeout(450); simpan.click(); tunggu('#buku-teks [role=status]', 'tersimpan'); foto('teks', X); balik.click(); tunggu('#buku-teks [role=status]', 'dikembalikan'); cek('teks: kembali ke tulisan sebelumnya', gb['teks'] == {'tv': 'Doa untuk'} and X.get_by_label('Judul di TV').input_value() == 'Doa untuk', gb['teks'])
         # ubah
         pg.fill('#buku-cari', 'budi'); cek('cari nama', L.count() == 1); t = L.first; t.get_by_role('button', name='Ubah Pak Budi Santoso').click(); foto('ubah')
         t.get_by_label('Jumlah orang').fill('4'); t.get_by_role('button', name='Simpan').click(); kabar('tersimpan')
@@ -128,20 +137,24 @@ def jalan(lebar):
 def tamu(_):
     hasil = []; cek = lambda n, ok, info='': hasil.append((bool(ok), f'tamu: {n}' + ('' if ok else f'  ({info})')))
     with sync_playwright() as p:
-        b = p.chromium.launch(channel='chrome'); mati = {}; feed = {'mati': False}; errs = []
+        b = p.chromium.launch(channel='chrome'); mati = {}; teks = {}; bhs = {}; feed = {'mati': False}; errs = []
         c = b.new_context(viewport={'width': 1280, 'height': 720}, reduced_motion='reduce', service_workers='block')
         def srv(r):
             q = r.request; fn = q.url.split('/rpc/')[-1]
             if q.method == 'OPTIONS': return r.fulfill(status=204, headers=H)
-            ev = {**acara(mati=mati)['config'], 'style': 'gebyok-asri', 'guest_max': 10}; ev['paket'] = {'buku-tamu-digital': {'pilihan': paketnya[0], 'tambahan': ['kapsul', 'checkin']}}
+            ev = {**acara(mati=mati, teks=teks, **bhs)['config'], 'style': 'gebyok-asri', 'guest_max': 10}; ev['paket'] = {'buku-tamu-digital': {'pilihan': paketnya[0], 'tambahan': ['kapsul', 'checkin']}}
             if fn == 'submit_wish': return r.fulfill(status=400, json={'message': 'Fitur ini sedang dimatikan pemilik acara'}, headers=H)
             return r.fulfill(json={'get_event': ev, 'gb_tv_feed': {'now': '2027-06-06T03:00:00Z', 'items': [], 'hidden': [], 'arrivals': [], 'hadir': 0, **({'mati': True} if feed['mati'] else {})}, 'gb_meja_info': {'pos': 'A', 'mode': 'santai', 'nomor': 0}}.get(fn), headers=H)
         paketnya = ['meja-tamu']; c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body=STUB, content_type='text/javascript')); c.route('https://stub.test/**', srv)
         def buka(h, q=''):
-            pg = c.new_page(); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errs.append(f'{h}: {e}')); pg.goto(f'{BASE}/produk/buku-tamu-digital/{h}/?e=rina-budi{q}'); pg.wait_for_function('document.querySelector("#loading")?.hidden !== false'); return pg
+            pg = c.new_page(); pg.set_default_timeout(20000); pg.on('pageerror', lambda e: errs.append(f'{h}: {e}')); pg.goto(f'{BASE}/produk/buku-tamu-digital/{h}/?e=rina-budi{q}'); pg.wait_for_function('document.querySelector("#loading")?.hidden !== false'); return pg
         pg = buka('tulis'); pg.fill('#name', 'Ani'); pg.fill('#text', 'Selamat ya'); pg.click('#send'); pg.wait_for_function('document.querySelector("#err").textContent.includes("sedang ditutup")'); cek('ditutup saat menulis: tulisan tidak hilang', pg.input_value('#text') == 'Selamat ya')
         for h in ('tulis', 'kapsul'):   # tautan terpotong (tanpa ?e=): pesan jelas, bukan halaman kosong
             pg = c.new_page(); pg.goto(f'{BASE}/produk/buku-tamu-digital/{h}/'); pg.wait_for_timeout(1200); cek(f'{h} tanpa kode acara: ada pesan', len(pg.locator('#failed').inner_text().strip()) > 10); pg.close()
+        teks.update(ajakan='W' * 40 + ' ' + 'm' * 49, kirim='Kirim doa ' + 'W' * 14, terima='Makasih ' + 'W' * 20, terbang='Doa kalian ' + 'm' * 49, tv='W' * 30, tv_qr=JAHAT[:32])
+        pg = buka('tulis'); pg.set_viewport_size({'width': 360, 'height': 740}); cek('teks pemilik tampil, juga sepanjang batasnya', pg.locator('#lead').inner_text() == teks['ajakan'] and pg.locator('#send').inner_text() == teks['kirim'] and pg.evaluate('document.documentElement.scrollWidth <= innerWidth')); pg.evaluate("document.querySelector('#send').scrollIntoView()"); OUT and pg.screenshot(path=f'{OUT}/buku-teks-tulis.png', full_page=True)
+        pg = buka('tv', '&sim=0'); pg.click('#go'); pg.wait_for_timeout(1200); cek('TV: teks pemilik, tidak berjalan sebagai kode, tidak keluar layar', pg.locator('.tv-kicker').text_content() == teks['tv'] and any(teks['tv_qr'] == t for t in pg.locator('[data-t]').all_text_contents()) and not pg.evaluate('window.jahat') and pg.evaluate('document.documentElement.scrollWidth <= innerWidth')); OUT and pg.screenshot(path=f'{OUT}/buku-teks-tv.png')
+        bhs['bahasa'] = 'en'; pg = buka('tulis'); cek('halaman Inggris tidak memakai teks pemilik', pg.locator('#send').inner_text() == 'Send wish'); bhs.clear(); teks.clear(); pg.evaluate('localStorage.clear()')
         mati['ucapan'] = True; pg = buka('tulis'); cek('ucapan mati: hanya kapsul', not pg.locator('.seg-tabs').is_visible() and 'kapsul' in pg.locator('#send').inner_text())
         mati['kapsul'] = True; pg = buka('tulis'); cek('dua-duanya mati: layar tenang', 'Ucapan sedang ditutup' in pg.locator('#failed').inner_text() and not pg.locator('#main').is_visible()); OUT and pg.screenshot(path=f'{OUT}/buku-tamu-tutup.png')
         mati['tamu'] = True; pg = buka('checkin', '&d=x'); cek('check-in mati', 'Check-in sedang ditutup' in pg.locator('#failed').inner_text())
@@ -153,7 +166,7 @@ def tamu(_):
     return hasil
 def aman(f, x):
     try: return f(x)
-    except Exception as e: return [(False, f'{f.__name__} {x}: berhenti di tengah: {e}')]
+    except Exception as e: return [(False, f"{f.__name__} {x}: berhenti di baris {next((t.lineno for t in reversed(traceback.extract_tb(e.__traceback__)) if t.filename == __file__), 0)}: {e}")]
 with ThreadPoolExecutor(4) as ex: semua = [x for r in [ex.submit(aman, jalan, w) for w in (LEBAR or (320, 393, 1200))] + [ex.submit(aman, tamu, 0)] for x in r.result()]
 for ok, n in semua: print(('LOLOS ' if ok else 'GAGAL ') + n)
 print('SEMUA LOLOS' if all(o for o, _ in semua) else 'ADA YANG GAGAL', len(semua)); sys.exit(0 if all(o for o, _ in semua) else 1)

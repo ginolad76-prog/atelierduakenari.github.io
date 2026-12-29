@@ -50,7 +50,7 @@
       wadah.replaceChildren(el('div', { className: 'kartu' }, el('p', { role: 'alert', textContent: salah(e) }), el('button', { type: 'button', className: 'tombol', textContent: 'Coba lagi', onclick: () => muat(a) }))); return;
     }
     if (a.id !== ini) return;
-    wadah.replaceChildren(kartuSakelar(), kartuCatatan(), kartuTempel(), kartuFoto(), kartuRiwayat());
+    wadah.replaceChildren(kartuSakelar(), kartuTeks(), kartuCatatan(), kartuTempel(), kartuFoto(), kartuRiwayat());
     gambar(); gambarRiwayat();
   }
   // Dipanggil SESUDAH perubahan berhasil: gagal memuat ulang tidak boleh terbaca sebagai gagal menyimpan.
@@ -101,6 +101,32 @@
       baris('Catat nominal', (n) => (n ? 'Kolom isi amplop tampil di HP kru' : 'Isi amplop tidak ditanyakan'), g().catat_nominal === true, !!p.meja, (n) => ({ catat_nominal: n })),
       fitur('kapsul', 'Kapsul waktu', p.kapsul, 'Tamu bisa menitip pesan untuk tahun depan', 'Tidak menerima pesan baru, yang lama tetap aman')),
     el('label', {}, 'Bahasa halaman tamu', bahasa), pesan);
+  }
+
+  // ---------- tulisan di layar tamu ----------
+  // [kunci, label, bawaan, batas]: sama dengan TEKS di buku-tamu-digital/bersama/data.js dan gb_atur (dijaga uji-buku.py)
+  const TEKS = [['ajakan', 'Kalimat ajakan', 'Tulis ucapan dan doa. Nanti muncul di layar acara.', 90], ['kirim', 'Tombol kirim', 'Kirim ucapan', 24], ['terima', 'Sesudah terkirim', 'Terima kasih!', 28],
+    ['terbang', 'Kalimat di bawahnya', 'Ucapan sedang terbang ke layar.', 60], ['tv', 'Judul di TV', 'Ucapan & doa untuk', 30], ['tv_qr', 'Di bawah QR TV', 'Pindai, lalu tulis ucapan', 32]];
+  function kartuTeks() {
+    const pesan = el('p', { className: 'catatan', role: 'status' }), isian = TEKS.map(([k, , bawaan, n]) => [k, el('input', { maxLength: n, placeholder: bawaan, autocomplete: 'off' })]);
+    const isi = () => { for (const [k, i] of isian) i.value = g().teks?.[k] || ''; balik.hidden = !g().teks_lama; };
+    const kirim = async (teks, tombol, kabar) => {
+      tombol.disabled = true; pesan.textContent = 'Menyimpan…';
+      try { a.config = { ...a.config, guestbook: await rpc('gb_atur', { p_event: a.id, p_ubah: { teks } }) }; isi(); pesan.textContent = `${kabar} TV yang sedang menyala perlu dibuka ulang.`; }
+      catch (e) { pesan.textContent = `Belum tersimpan. ${salah(e)}`; }
+      tombol.disabled = false;
+    };
+    const simpan = el('button', { type: 'submit', className: 'tombol utama', textContent: 'Simpan tulisan' });
+    const balik = el('button', { type: 'button', className: 'tombol', textContent: 'Kembalikan tulisan sebelumnya', onclick: () => kirim(g().teks_lama, balik, 'Tulisan sebelumnya dikembalikan.') });
+    const f = el('form', { className: 'buku-isian' }, TEKS.map(([, label], n) => el('label', {}, label, isian[n][1])), el('div', { className: 'tombol-baris' }, simpan, balik,
+      el('a', { className: 'tombol', href: `../buku-tamu-digital/tulis/?e=${encodeURIComponent(a.slug)}`, target: '_blank', rel: 'noopener', textContent: 'Lihat halaman tamu' })), pesan);
+    f.onsubmit = (e) => {
+      e.preventDefault(); const teks = Object.fromEntries(isian.map(([k, i]) => [k, i.value.trim()]).filter(([, v]) => v));
+      if (/[<>]/.test(Object.values(teks).join(''))) { pesan.textContent = 'Tanda < dan > tidak boleh dipakai.'; return; }
+      kirim(teks, simpan, 'Tulisan tersimpan.');
+    };
+    isi();
+    return el('details', { className: 'kartu', id: 'buku-teks' }, el('summary', { textContent: 'Tulisan di layar tamu' }), el('p', { className: 'catatan', textContent: 'Kosongkan untuk memakai tulisan bawaan. Halaman berbahasa Inggris tidak ikut berubah.' }), f);
   }
 
   // ---------- 2. catatan tamu & hadiah ----------
