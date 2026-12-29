@@ -87,6 +87,7 @@ print('ok', target.stat().st_size, 'bytes,', len(PARTS), 'bagian')
 # di sini diterjemahkan, lalu diperiksa supaya tidak ada satu baris pun yang menyentuh milik Koi (schema public, auth, Storage).
 PARTS_USAHA = (PARTS[:5] + [('iPadBooth: wawancara tamu', 'produk/ipadbooth-acara/supabase/wawancara.sql')] + PARTS[5:]
                + [('Cek Barang Rutin', 'produk/cek-barang/supabase/cek-barang.sql'),
+                  ('Cek Barang tahap 2: riwayat + Kembalikan, urutan, satuan', 'produk/cek-barang/supabase/cek-barang-2.sql'),
                   ('Kru Acara (butuh Cek Barang)', 'produk/kru-acara/supabase/kru-acara.sql'),
                   ('Pesanan & Uang (invoice, DP, pelunasan)', 'produk/pesanan/supabase/pesanan.sql'),
                   ('Calon Klien (formulir tanya website)', 'produk/calon-klien/supabase/calon.sql'),
