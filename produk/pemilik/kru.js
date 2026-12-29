@@ -115,7 +115,7 @@
   }
   function kartuKru() {
     const aktif = tugas.filter((t) => t.status !== 'batal'), batal = tugas.filter((t) => t.status === 'batal');
-    const daftar = aktif.length ? el('ul', { className: 'daftar' }, aktif.map(barisTugas)) : window.DK_KOSONG('jelas-kru', 'Belum ada yang bertugas', 'Pilih orang dan perannya di bawah, lalu kirim tugasnya lewat WhatsApp.');
+    const daftar = aktif.length ? el('ul', { className: 'daftar' }, aktif.map(barisTugas)) : window.DK_KOSONG('jelas-kru', 'Belum ada yang bertugas', 'Pilih orang dan perannya di bawah.');
     return el('section', { className: 'kartu' }, el('h2', { textContent: 'Kru acara ini' }), daftar,
       batal.length ? el('details', {}, el('summary', { textContent: `${batal.length} tugas dibatalkan` }), el('ul', { className: 'daftar' }, batal.map(barisTugas))) : null,
       formTambah(), el('p', { className: 'catatan' }, 'Link untuk kru: ', el('a', { href: linkKru(), target: '_blank', textContent: linkKru() })));

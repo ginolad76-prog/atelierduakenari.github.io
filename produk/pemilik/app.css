@@ -503,6 +503,9 @@ input::-webkit-date-and-time-value { text-align: left; }
 .kosong-gambar h3 { margin: 0 0 .25rem; font-size: 1.25rem; line-height: 1.25; text-wrap: balance; }
 .kosong-gambar p { margin: 0; }
 .kosong-gambar .tombol { margin-top: .75rem; }
+/* Kru: dibuat pendek supaya tombol Tambahkan ke acara tetap di layar pertama */
+#kru-acara .kosong-gambar { gap: .75rem; margin: .25rem 0; }
+#kru-acara .kosong-gambar img { width: 64px; border-radius: 10px; }
 /* Pintu tamu: gambar yang sedang berlaku diberi bingkai, mengikuti centangnya */
 .pintu-dua { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; margin: .75rem 0; }
 .pintu-dua .kosong-gambar { margin: 0; padding: .75rem; border: 1px solid var(--garis); border-radius: 16px; }
