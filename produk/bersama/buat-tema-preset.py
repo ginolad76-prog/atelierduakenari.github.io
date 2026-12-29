@@ -8,7 +8,7 @@ import re
 root = pathlib.Path(__file__).resolve().parents[2]
 themes = root / 'produk/undangan-digital/themes'
 NAMA = {
-    'jawa': 'Keraton Jawa', 'gebyok-asri': 'Gebyok Asri', 'rumah-kenari': 'Rumah Kenari', 'serambi-malam': 'Serambi Malam', 'dermaga-senja': 'Dermaga Senja', 'kampung-pesta': 'Kampung Pesta', 'rumah-peranakan': 'Rumah Peranakan', 'kereta-malam': 'Kereta Malam',
+    'gebyok-asri': 'Gebyok Asri', 'rumah-kenari': 'Rumah Kenari', 'serambi-malam': 'Serambi Malam', 'dermaga-senja': 'Dermaga Senja', 'kampung-pesta': 'Kampung Pesta', 'rumah-peranakan': 'Rumah Peranakan', 'kereta-malam': 'Kereta Malam',
 }
 
 # Tema yang masih ditawarkan. Yang lain bertanda "lama": tidak muncul di pilihan acara baru, tetapi acara yang sudah

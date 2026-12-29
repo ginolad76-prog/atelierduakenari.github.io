@@ -197,12 +197,12 @@
   requestAnimationFrame(loop);
   setInterval(() => poll(false), POLL);
 
-  // 177. Musik latar sesuai tema: lagu acara (events.config.music, sama dengan undangan) atau musik gaya undangan.
+  // 177. Musik latar sesuai tema: lagu acara (events.config.music, sama dengan undangan).
   const song = ev.music ? Object.assign(new Audio(new URL(ev.music, new URL('../../undangan-digital/u/', location.href)).href), { loop: true, volume: 0.5 }) : null;   // path musik relatif terhadap halaman undangan
-  if (song || window.UNDANGAN_THEME?.music) $('#music-wrap').hidden = false;
+  if (song) $('#music-wrap').hidden = false;
   function begin(sim) {
     $('#start').hidden = true;
-    if (!$('#music-wrap').hidden && $('#music').checked) { if (song) song.play().catch(() => {}); else window.UNDANGAN_THEME.music.start(); }
+    if (song && $('#music').checked) song.play().catch(() => {});
     full(); wake();
     if (sim) simulate();
     next();

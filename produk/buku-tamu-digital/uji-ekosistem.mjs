@@ -20,7 +20,7 @@ ws.onmessage = (e) => {
   // fake Supabase: records what the page sends, answers like the real RPCs
   const fn = (r.url.match(/rpc\/([a-z_]+)/) || [])[1], body = r.postData ? JSON.parse(r.postData) : {};
   panggilan.push({ fn, body });
-  const jawab = fn === 'get_event' ? { slug: 'contoh-gebyok-asri', names: ['Sekar', 'Wisnu'], style: 'jawa', guest_name: body.p_code === 'abc123' ? 'Ibu Sari & Keluarga' : undefined,
+  const jawab = fn === 'get_event' ? { slug: 'contoh-gebyok-asri', names: ['Sekar', 'Wisnu'], style: 'gebyok-asri', guest_name: body.p_code === 'abc123' ? 'Ibu Sari & Keluarga' : undefined,
     paket: { 'buku-tamu-digital': { pilihan: 'tv' } }, guestbook: {} } : fn === 'submit_wish' ? 'w1' : null;
   send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }], body: b64(JSON.stringify(jawab)) });
 };

@@ -1,16 +1,4 @@
 {
-  "jawa": {
-    "nama": "Keraton Jawa",
-    "bg": "#F4EBD6",
-    "fg": "#3A2412",
-    "accent": "#845E1C",
-    "card": "#EBDDBE",
-    "font_display": "Vidaloka",
-    "font_body": "Poppins",
-    "motif": "jawa",
-    "bingkai": "M.5 0C.6 .1.93 .22 1 .44V1H0V.44C.07 .22.4 .1.5 0Z",
-    "lama": true
-  },
   "gebyok-asri": {
     "nama": "Gebyok Asri",
     "bg": "#F4EDE0",

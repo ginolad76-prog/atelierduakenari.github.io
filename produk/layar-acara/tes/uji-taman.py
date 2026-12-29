@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pg = buka('/produk/layar-acara/?e=acara-uji', '#undian:not([hidden])')
     k = pg.evaluate(KECIL); cek('undian: nama pemenang panjang muat dan tidak mepet bawah', not k and pg.locator('#undian-nama').evaluate('e => e.getBoundingClientRect().bottom < innerHeight * .88'), k); cek('undian: taman dan kenari tampil', pg.evaluate(BUNGA, '#undian') and pg.locator('#undian .tm-kenari').evaluate('i => i.naturalWidth > 0 && i.offsetWidth > 0'))
     pg.screenshot(path=f'{OUT}/taman-undian.png'); pg.close()
-    for gaya, bunga, burung in [('jawa', True, True), ('serambi-malam', True, False)]:
+    for gaya, bunga, burung in [('gebyok-asri', True, True), ('serambi-malam', True, False)]:
         EV['style'] = gaya; pg = buka('/produk/layar-acara/?e=acara-uji', '#undian:not([hidden])')
         cek(f'tema {gaya}: bunga {"ada" if bunga else "tidak ada"}, burung {"ada" if burung else "tidak ada"}', pg.evaluate(BUNGA, '#undian') == bunga and pg.locator('#undian .tm-kenari').is_visible() == burung); pg.close()
     cek('semua gambar dan berkas termuat', not rusak, rusak[:3])

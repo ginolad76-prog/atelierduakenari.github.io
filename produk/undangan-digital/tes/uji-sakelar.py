@@ -4,7 +4,7 @@ import json, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else None; hasil = []
 def cek(n, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + n + (f'  ({info})' if not ok else ''), flush=True)
-AKAR = pathlib.Path(__file__).parent.parent; TEMA = ['dermaga-senja', 'gebyok-asri', 'jawa', 'kampung-pesta', 'kereta-malam', 'rumah-kenari', 'rumah-peranakan', 'serambi-malam']
+AKAR = pathlib.Path(__file__).parent.parent; TEMA = ['dermaga-senja', 'gebyok-asri', 'kampung-pesta', 'kereta-malam', 'rumah-kenari', 'rumah-peranakan', 'serambi-malam']
 SEMUA = ['film', 'musik', 'kutipan', 'mempelai', 'hitung', 'susunan', 'cerita', 'galeri', 'video', 'info', 'siaran', 'rsvp', 'amplop', 'ucapan', 'turut']
 HILANG = ['quote', 'couple', 'countdown', 'story', 'gallery', 'guide', 'gift', 'wishes']
 JAHAT = '<img src=x onerror=window.jahat=1>'

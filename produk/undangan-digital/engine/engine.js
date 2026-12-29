@@ -1011,8 +1011,16 @@
       const siapa = $('#muat-siapa'), [ket, nama] = siapa.children;
       ket.textContent = ev.guest_name || kepada ? 'Undangan untuk' : ev.label || jenis().label; nama.textContent = ev.guest_name || kepada || ev.names.join(' & ');
       siapa.hidden = false;
-      await load('link', { rel: 'stylesheet', href: `../themes/${ev.style}/theme.css` });
-      await load('script', { src: `../themes/${ev.style}/theme.js` });
+      const muatTema = async () => {
+        await load('link', { rel: 'stylesheet', href: `../themes/${ev.style}/theme.css` });
+        await load('script', { src: `../themes/${ev.style}/theme.js` });
+      };
+      await muatTema().catch(async (e) => { // a deleted style (404, not a weak signal): show the event in Gebyok Asri with that theme's own colours
+        if ((await fetch(`../themes/${ev.style}/theme.css`, { method: 'HEAD' }).catch(() => null))?.status !== 404) throw e;
+        document.body.classList.remove(`theme-${ev.style}`); document.documentElement.removeAttribute('style');
+        ev.style = 'gebyok-asri'; ev.theme = {};
+        applyTheme(); await muatTema();
+      });
       await window.UNDANGAN_TUNGGU; // optional: a theme may load a shared base first (engine/film.js)
       theme = window.UNDANGAN_THEME || {};
       theme.siap?.(ev); // optional: a theme may prepare heavy work (e.g. drawing the strip) while the guest reads the cover

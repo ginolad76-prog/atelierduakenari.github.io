@@ -27,7 +27,7 @@ TEKS = [K + 'tamu/?e=ayu-dan-bima', K + 'qr-digicam/?e=nama-pengantin-yang-panja
         K + 'telepon-pesan-suara/dengar/?e=nama-pengantin-yang-panjang-sekali-2027&t=Zm9vYmFyYmF6cXV4MTIzNA']
 STUB = "window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};"
 ACARA = {'names': ['Sekar', 'Wisnu'], 'date': '2027-06-06T09:00:00+08:00', 'timezone': 'Asia/Makassar', 'tz_label': 'WITA', 'city': 'Samarinda', 'theme': {'bg': '#1D2742', 'fg': '#F7F1E3', 'accent': '#D2A955'},
-         'style': 'jawa', 'paket': {'qr-digicam': {'pilihan': 'album-tv'}, 'kuis-pengantin': {'pilihan': 'x'}}}
+         'style': 'gebyok-asri', 'paket': {'qr-digicam': {'pilihan': 'album-tv'}, 'kuis-pengantin': {'pilihan': 'x'}}}
 TEMA = {'kenari': None, 'emas-terang': ('#1E2246', '#FFC857'), 'hijau': ('#16352B', '#D2A955'), 'krem': ('#FBF6EC', '#8A3B2E'), 'semua-terang': ('#FFFFFF', '#FFE9A8')}
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome'); g = b.new_page(viewport={'width': 700, 'height': 700}); g.goto(B + '/produk/bersama/tes/')

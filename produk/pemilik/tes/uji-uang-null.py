@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]
 tgl = (datetime.now(timezone.utc) + timedelta(days=40)).strftime('%Y-%m-%d')
-EV = {"id": "e1", "slug": "rina-budi", "style": "jawa", "status": "draft", "created_at": "2026-12-01",
+EV = {"id": "e1", "slug": "rina-budi", "style": "gebyok-asri", "status": "draft", "created_at": "2026-12-01",
       "config": {"names": ["Rina", "Budi"], "date": tgl + "T10:00:00+08:00", "paket": {"undangan-digital": {"pilihan": "personal"}}}}
 ATURAN = {"id": 1, "contoh": False, "dp_persen": 50, "lunas_hari": 7, "tahan_hari": 3, "ajak_teman_persen": 10, "ajak_voucher_persen": 30,
           "ajak_voucher_hari": 365, "kuesioner_aktif": False, "portal_aktif": False, "rekening": None, "aturan_batal": None}
