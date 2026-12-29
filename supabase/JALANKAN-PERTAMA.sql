@@ -2146,10 +2146,14 @@ begin
     if k = 'catat_nominal' and jsonb_typeof(v) = 'boolean' then continue; end if;
     if k = 'bahasa' and v in ('"id"', '"en"', '"id+en"') then continue; end if;
     if k = 'mati' and jsonb_typeof(v) = 'object' and not exists (select 1 from jsonb_each(v) m where m.key not in ('ucapan', 'tv', 'foto', 'tamu', 'hadiah', 'kapsul') or jsonb_typeof(m.value) <> 'boolean') then continue; end if;
+    -- Tulisan layar tamu; kunci dan batasnya sama dengan TEKS di bersama/data.js. Yang tidak dikirim = tulisan bawaan.
+    if k = 'teks' and jsonb_typeof(v) = 'object' and not exists (select 1 from jsonb_each(v) m where jsonb_typeof(m.value) <> 'string' or trim(m.value #>> '{}') = '' or m.value #>> '{}' ~ '[<>]'
+      or char_length(m.value #>> '{}') > coalesce(('{"ajakan":90,"kirim":24,"terima":28,"terbang":60,"tv":30,"tv_qr":32}'::jsonb ->> m.key)::int, 0)) then continue; end if;
     raise exception 'Setelan tidak valid';
   end loop;
   update events set config = jsonb_set(config, '{guestbook}', coalesce(config -> 'guestbook', '{}') || p_ubah
-      || case when p_ubah ? 'mati' then jsonb_build_object('mati', coalesce(config #> '{guestbook,mati}', '{}') || (p_ubah -> 'mati')) else '{}' end)
+      || case when p_ubah ? 'mati' then jsonb_build_object('mati', coalesce(config #> '{guestbook,mati}', '{}') || (p_ubah -> 'mati')) else '{}' end
+      || case when p_ubah ? 'teks' then jsonb_build_object('teks_lama', coalesce(config #> '{guestbook,teks}', '{}')) else '{}' end)
     where id = p_event returning config -> 'guestbook' into v_hasil;
   return v_hasil;
 end $$;
