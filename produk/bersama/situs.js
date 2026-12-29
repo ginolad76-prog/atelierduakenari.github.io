@@ -37,6 +37,7 @@
     }
     for (const id of layanan) {
       document.querySelector(`.lay img[src*="${LAYANAN[id] || '?'}"]`)?.closest('.lay').remove();
+      document.querySelector(`.pilih [data-layanan="${CSS.escape(id)}"]`)?.remove();
       document.querySelector(`#form-tanya [name=layanan][value="${CSS.escape(id)}"]`)?.closest('label').remove();
     }
     if (!layanan.length) return;

@@ -30,6 +30,24 @@ with sync_playwright() as p:
     cek('nama kalian: kode jahat hanya jadi tulisan, tidak terkirim', not pg.evaluate("window.JAHAT || document.querySelectorAll('.nm img').length") and not kirim)
     pg.fill('#n1', ''); pg.fill('#n2', ''); pg.wait_for_timeout(600)
     cek('nama kalian: dikosongkan kembali ke contoh', 'Laras' in pg.locator('.nm').first.text_content())
+    # -- pemilik 29 Des: "mudah diliat langsung instinct tif": lima layanan bergambar terlihat sesudah satu layar gulir, satu ketukan sampai di isinya --
+    for w, h in ((320, 640), (375, 667), (393, 760), (430, 932), (844, 390), (820, 1180), (1180, 820), (1440, 900)):
+        for mode in ('gerak', 'kurangi gerakan', 'dijeda') if w in (375, 1440) else ('gerak',):
+            pg = b.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce' if mode == 'kurangi gerakan' else 'no-preference')
+            if mode == 'dijeda': pg.add_init_script("localStorage.setItem('dk-jeda','1')")
+            pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(400); awal = pg.locator('.pilih a').first.is_visible() and pg.evaluate("document.querySelector('.pilih').getBoundingClientRect().top") < h - 60
+            pg.evaluate("scrollTo({top:innerHeight,behavior:'instant'})"); pg.wait_for_timeout(250)
+            r = pg.evaluate("[...document.querySelectorAll('.pilih a')].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [r.top>=64&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth, a.contains(t), r.width>=44, Math.round(a.querySelector('.plat').offsetHeight), a.innerText.length>9]})")
+            cek(f'{w}x{h} {mode}: lima pilihan utuh di layar kedua, bisa diketuk, plakat sama tinggi {"" if len({x[3] for x in r}) == 1 else r}', len(r) == 5 and all(x[0] and x[1] and x[2] and x[4] for x in r) and len({x[3] for x in r}) == 1 and not awal)
+            if mode == 'gerak' and w in (393, 820, 1440) or mode == 'kurangi gerakan' and w == 375:
+                for i, nama in enumerate(('Undangan Digital', 'Halo, Pengantin!', 'iPadBooth', 'QR Digicam', 'Buku Tamu Digital')):
+                    pg.evaluate("scrollTo({top:innerHeight,behavior:'instant'})"); pg.wait_for_timeout(150); pg.locator('.pilih a').nth(i).click(); pg.wait_for_timeout(1000)
+                    k = pg.evaluate("i=>{const r=document.querySelectorAll('.lay')[i],a=r.querySelector('h3').getBoundingClientRect(),d=r.querySelector('.lnk').getBoundingClientRect();return [r.querySelector('h3').textContent,a.top>64&&a.bottom<innerHeight&&a.left>=0&&a.right<=innerWidth,d.top>64&&d.bottom<=innerHeight&&d.left>=0]}", i)
+                    cek(f'{w} {mode}: ketuk {nama} = isinya dan langkah berikutnya terlihat', k == [nama, True, True])
+            pg.close()
+    pg = b.new_page(viewport={'width': 393, 'height': 760}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(400); g = pg.locator('.hero .cta .ghost'); cek('393: "Lihat layanan" di layar pertama', g.is_visible() and g.bounding_box()['y'] + g.bounding_box()['height'] <= 760 and g.bounding_box()['height'] >= 44)
+    g.click(); pg.wait_for_timeout(1600); cek('393: "Lihat layanan" sampai di lima lukisan', pg.locator('.pilih').evaluate("e=>getComputedStyle(e).opacity") == '1' and pg.evaluate("[...document.querySelectorAll('.pilih a')].every(a=>a.getBoundingClientRect().bottom<=innerHeight)"))
+    cek('393: halaman lebih pendek dari 15 layar (tadinya 16,4)', pg.evaluate('document.documentElement.scrollHeight/innerHeight') < 15); pg.close()
     # -- semua lebar: halaman tidak bisa digeser ke samping, harga tetap di dalam kertasnya --
     pg = b.new_page(viewport={'width': 320, 'height': 900}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(500); lebar = {}
     for w in (320, 390, 600, 700, 717, 740, 768, 1000, 1100, 1280):
@@ -45,14 +63,14 @@ with sync_playwright() as p:
         cek(f'{w}: tidak melebar, tombol WA tanpa gulir, tanpa galat', u['lebih'] <= 0 and u['wa'] <= h and not err)
         cek(f'{w}: kelopak tidak melewati tulisan', not u['kena'])
         L = pg.evaluate("[...document.querySelectorAll('.lay')].map(d=>[d.querySelector('h3').getBoundingClientRect().height>0,d.open])")
-        cek(f'{w}: lima nama layanan terlihat, penjelasan {"terbuka" if w >= 700 else "terlipat"}', L == [[True, w >= 700]] * 5)
-        cek(f'{w}: isi paket {"terbuka" if w >= 700 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 700] * 2)
+        cek(f'{w}: lima nama layanan terlihat, penjelasannya terbuka', L == [[True, True]] * 5)
+        cek(f'{w}: isi paket {"terbuka" if w >= 700 else "terlipat, bisa dibuka"}', u['lipat'] == [w >= 700] * 3)
         if w == 360:
-            for l in pg.locator('.lay').all(): l.locator('summary').click()
-            cek('360: kelima penjelasan layanan muncul setelah diketuk', all(l.locator('div p').last.is_visible() for l in pg.locator('.lay').all()))
-            cek('360: gambar layanan yang dibuka selebar kartunya', pg.evaluate("[...document.querySelectorAll('.lay')].every(d=>d.clientWidth-d.querySelector('.bk-l').clientWidth<=1)"))
+            cek('360: kartu layanan sama tinggi', pg.evaluate("(()=>{const t=[...document.querySelectorAll('.lay>div')].map(e=>e.offsetHeight);return Math.max(...t)-Math.min(...t)})()") <= 2)
+            cek('360: gambar layanan selebar kartunya', pg.evaluate("[...document.querySelectorAll('.lay')].every(d=>d.clientWidth-d.querySelector('.bk-l').clientWidth<=1)"))
             pg.locator('.faq-lain > summary').click(); cek('360: 9 pertanyaan terjangkau', sum(x.is_visible() for x in pg.locator('.faq details:not(.faq-lain) summary').all()) == 9)
             cek('360: tema lama tidak dipromosikan', not any(t in pg.locator('main').inner_text() for t in ('Modern Minimal', 'Keraton Jawa', 'Pixel Kenangan')) and pg.locator('img[src*="p7.webp"]').count() == 0)
+            cek('360: tulisan "Lihat isi paket" terbaca di kartu marun', pg.evaluate("getComputedStyle(document.querySelector('.pc.hi .lipat>summary')).color") == 'rgb(255, 243, 220)')
             pg.locator('.lipat summary').first.click(); cek('360: isi paket muncul setelah diketuk', pg.locator('.lipat .isi').first.is_visible())
         pg.close()
     # -- rumah di tengah layar (laptop: di kanan, tidak tertimpa judul), diam maupun digulir; tombol WA tidak menutupi kartu undangan --
@@ -81,7 +99,7 @@ with sync_playwright() as p:
     # -- berjalan ke rumah: menggulir mendekatkan rumah; kurangi gerakan dan tombol jeda = gambar diam, tanpa jarak gulir tambahan untuk yang pertama --
     for diam in (False, True):
         pg = b.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce' if diam else 'no-preference'); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(700)
-        R = "(()=>document.querySelector('.l2 img').getBoundingClientRect().width)()"; T = "document.querySelector('.hero').offsetHeight-document.querySelector('.panggung').offsetHeight"
+        R = "(()=>document.querySelector('.l2 img').getBoundingClientRect().width)()"; T = "(()=>{const h=document.querySelector('.hero'),g=document.querySelector('.pilih');return h.offsetHeight-document.querySelector('.panggung').offsetHeight-(getComputedStyle(g).position=='sticky'?0:g.offsetHeight)})()"
         a = pg.evaluate(R); pg.evaluate("scrollTo({top:300,behavior:'instant'})"); pg.wait_for_timeout(250); z = pg.evaluate(R); t = pg.evaluate(T)
         if diam: cek('kurangi gerakan: rumah diam, tanpa jarak gulir tambahan', z == a and t == 0)
         elif pg.evaluate("document.documentElement.classList.contains('jalan-masuk')"):
@@ -98,9 +116,9 @@ with sync_playwright() as p:
     for w, h in ((390, 844), (820, 1180), (1440, 900)):
         pg = b.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(700)
         r = pg.evaluate('''() => { const k = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()), beda = (a) => a.length ? Math.max(...a) - Math.min(...a) : 0, j = {};
-          for (const s of ['.lay:not(:first-child) .plat', '.ic .plat', '.meja', '.steps>li>div', '.faq summary']) { const r = k(s); j[s] = innerWidth >= 700 && innerWidth < 1000 && s == '.meja' ? beda([r[0].height, r[2].height]) : beda(r.map((x) => x.height)); }
+          for (const s of ['.lay .plat', '.pilih .plat', '.ic .plat', '.meja', '.steps>li>div', '.faq summary']) { const r = k(s); j[s] = innerWidth >= 700 && innerWidth < 1000 && s == '.meja' ? beda([r[0].height, r[2].height]) : beda(r.map((x) => x.height)); }
           if (innerWidth >= 1000) j.paket = beda(k('.menu-paket').map((x) => x.height));
-          j.papan = Math.max(...k('.sh,.tanya,.svc,.nama-kalian').map((x) => Math.abs(x.left - (innerWidth - x.right)))); return j; }''')
+          j.papan = Math.max(...k('.sh,.tanya,.svc,.nama-kalian,.dinding').map((x) => Math.abs(x.left - (innerWidth - x.right)))); return j; }''')
         cek(f'{w}: kotak sejenis sama tinggi dan setangkup {({a: round(c) for a, c in r.items() if c > 2}) or ""}', all(c <= 2 for c in r.values())); pg.close()
     # -- bagian berhias tidak bisa tergulir ke samping di dalamnya (25 Des: formulir pernah tergeser 30 px sesudah Kirim) --
     pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(900)

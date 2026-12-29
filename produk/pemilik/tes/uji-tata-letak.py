@@ -163,6 +163,17 @@ with sync_playwright() as p:
             pg.evaluate("document.body.dataset.peran='admin'"); L = pg.evaluate("()=>[document.querySelector('#minggu-ini').offsetWidth,document.querySelector('#v-beranda').offsetWidth]")
             cek(f'{w}: staf melihat satu daftar selebar halaman {L}', L[0] > L[1] - 4)
         pg.close()
+    # ---- calon klien (29 Des): yang menunggu balasan di layar pertama, tambah di kanan atas, tindakan jarang dilipat ----
+    TABEL['calon_klien'] = [{"id":"c1","nama":"Nadia & Rizky","wa":"6281200000001","tanggal_acara":d(60)[:10],"jenis_acara":"pernikahan","tahap":"baru","layanan":["undangan-digital","qr-digicam"],"dibuat":d(-2),"lokasi":"Gedung contoh","jumlah_tamu":300,"sumber":"instagram","pesan":"","ajak_kode":None,"ajak_event":None,"event_id":None,"alasan_batal":None,"penawaran":None},{"id":"c2","nama":"Putri","wa":"6281200000002","tanggal_acara":None,"jenis_acara":"lamaran","tahap":"dibalas","layanan":[],"dibuat":d(-4),"lokasi":"","jumlah_tamu":None,"sumber":"google","pesan":"","ajak_kode":None,"ajak_event":None,"event_id":None,"alasan_batal":None,"penawaran":None}]
+    for w, h in ((375, 667), (390, 844), (820, 1180)):
+        pg = buka(b, w, h, '#calon'); k = pg.locator('.calon').first
+        cek(f'{w}: calon yang menunggu balasan dan tombol balasnya terlihat tanpa gulir', 'Nadia' in k.inner_text() and atas(pg, '.calon .tombol.utama') + 44 <= layar(pg))
+        cek(f'{w}: tidak melebar, tidak ada label kosong, tombol minimal 44 px', pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&![...document.querySelectorAll('#v-calon .catatan')].some(e=>/:\\s*$/.test(e.textContent))&&[...document.querySelectorAll('#v-calon :is(button,select,.tombol,summary)')].filter(e=>e.checkVisibility()).every(e=>e.getBoundingClientRect().height>=43.5)"))
+        k.locator('summary').click(); cek(f'{w}: tindakan lain: DP, batal, dan sumber tetap ada', k.get_by_role('button', name='DP sudah masuk').is_visible() and k.get_by_label('Alasan batal').is_visible() and k.get_by_label('Sumber klien').is_visible())
+        TULIS.clear(); pg.locator('#calon-baru').click(); fokus = pg.evaluate("document.activeElement.name"); pg.fill('#calon-form [name=nama]', 'Maya'); pg.fill('#calon-form [name=wa]', '081234567890'); pg.locator('#calon-form [type=submit]').click(); pg.wait_for_timeout(500)
+        t = [json.loads(x[2]) for x in TULIS if x[0] == 'POST' and x[1].startswith('calon_klien')]
+        cek(f'{w}: calon baru: kursor langsung di nama, tersimpan sekali, formulir menutup', fokus == 'nama' and len(t) == 1 and t[0]['nama'] == 'Maya' and t[0]['wa'] == '6281234567890' and not pg.locator('#calon-form').is_visible() and pg.locator('#calon-baru').inner_text() == '+ Calon baru' and not pg.err); pg.close()
+    TABEL['calon_klien'] = []
     b.close()
 print(f'\n{sum(hasil)}/{len(hasil)} lolos')
 sys.exit(0 if all(hasil) else 1)

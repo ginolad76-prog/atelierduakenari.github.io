@@ -64,8 +64,8 @@ with sync_playwright() as p:
     g.locator('#website-terbit').click(); g.wait_for_function("document.querySelector('#website-kabar').textContent.includes('Sudah terbit')")
     x = DB['v'][0]['isi']; cek('terkirim sekali, isinya tepat', len(DB['v']) == 1 and len(KIRIM) == 1 and x['layanan'] == ['qr-digicam'] and x['bagian'] == ['paket'] and set(x) == {'pengumuman', 'layanan', 'bagian', 'tutup'} and x['pengumuman']['sampai'].endswith('+08:00'), x)
     for w in (320, 393, 768, 1280):
-        t = tamu(w); q = t.evaluate("({lay:document.querySelectorAll('.lay').length, paket:!!document.querySelector('#paket, a[href=\"#paket\"]'), cek:document.querySelectorAll('#form-tanya [name=layanan]').length, h:document.querySelector('#layanan h2').textContent, b:document.querySelector('#nama-kalian button').textContent, digicam:document.body.innerText.includes('QR Digicam')})")
-        cek(f'{w}: Digicam dan Paket hilang dari halaman, menu, dan formulir; jumlah di judul ikut', q == {'lay': 4, 'paket': False, 'cek': 4, 'h': 'Empat layanan, satu gaya acara', 'b': 'Pasang di empat layanan', 'digicam': False}, q)
+        t = tamu(w); q = t.evaluate("({lay:document.querySelectorAll('.lay').length, pilih:document.querySelectorAll('.pilih a').length, paket:!!document.querySelector('#paket, a[href=\"#paket\"]'), cek:document.querySelectorAll('#form-tanya [name=layanan]').length, h:document.querySelector('#layanan h2').textContent, b:document.querySelector('#nama-kalian button').textContent, digicam:document.body.innerText.includes('QR Digicam')})")
+        cek(f'{w}: Digicam dan Paket hilang dari halaman, menu, dan formulir; jumlah di judul ikut', q == {'lay': 4, 'pilih': 4, 'paket': False, 'cek': 4, 'h': 'Empat layanan, satu gaya acara', 'b': 'Pasang di empat layanan', 'digicam': False}, q)
         k = t.locator('.dk-papan').bounding_box(); cta = t.locator('.hero .btn.gold').bounding_box()
         cek(f'{w}: papan utuh di layar, tidak menutupi judul dan tombol WhatsApp, tidak melebar', k['x'] >= 0 and k['x'] + k['width'] <= w and k['y'] + k['height'] <= 850 and k['y'] >= cta['y'] + cta['height'] and t.evaluate(LEBAR), (k, cta))
         cek(f'{w}: kode di isi hanya jadi tulisan', '<b>kalian</b>' in t.locator('.dk-papan p').inner_text() and t.locator('.dk-papan b').count() == 0)
@@ -101,7 +101,7 @@ with sync_playwright() as p:
     for sisa in (1, 2, 3, 4):
         tambah({'layanan': ['buku-tamu-digital', 'qr-digicam', 'ipadbooth-acara', 'telepon-pesan-suara'][:5 - sisa]})
         for w in (393, 768, 1280):
-            t = tamu(w); d = t.evaluate("(()=>{const s=document.querySelector('.svc').getBoundingClientRect(),b={};for(const e of document.querySelectorAll('.lay')){const r=e.getBoundingClientRect(),y=Math.round(r.top/40);(b[y]??=[]).push(r)}return Math.max(...Object.values(b).map(a=>Math.abs((a[0].left+a.at(-1).right)/2-(s.left+s.right)/2)))})()")
+            t = tamu(w); d = t.evaluate("(()=>{const h=innerWidth<700,s=document.querySelector(h?'.dinding':'.svc').getBoundingClientRect(),b={};for(const e of document.querySelectorAll(h?'.dinding a':'.lay')){const r=e.getBoundingClientRect(),y=Math.round(r.top/40);(b[y]??=[]).push(r)}return Math.max(...Object.values(b).map(a=>Math.abs((a[0].left+a.at(-1).right)/2-(s.left+s.right)/2)))})()")
             cek(f'sisa {sisa} layanan di {w}: tiap baris di tengah', d <= 2, d); t.context.close()
     # -- halaman tamu --
     tambah({'pengumuman': PAPAN(jenis='gangguan')})

@@ -564,3 +564,21 @@ body:has(.masuk-rumah:not([hidden])) > footer { display: none; }
 #v-website .riwayat { margin: .5rem 0 1rem; }
 #website-form:not(.berubah) .tombol-baris { display: none; } /* tombol terbit baru muncul saat ada ubahan */
 #website-form:not(.berubah) .bilah-simpan:has(.catatan:empty) { display: none; }
+
+/* kartu lipat: panah memberi tahu bahwa judulnya bisa diketuk */
+details.kartu:not(.laci):not(.jelas) > summary { justify-content: space-between; gap: .75rem; }
+details.kartu:not(.laci):not(.jelas) > summary::after, .calon-lain > summary::after { content: ''; flex: none; width: .55rem; height: .55rem; margin: -.3rem .3rem 0 0; border: solid var(--marun); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details.kartu:not(.laci):not(.jelas)[open] > summary::after, .calon-lain[open] > summary::after { transform: rotate(-135deg); margin-top: .3rem; }
+
+/* calon klien: siapa, kapan, lalu satu tombol balas */
+.calon-saring { flex-wrap: nowrap; gap: .4rem; margin: .75rem 0 1rem; }
+.calon-saring .tombol { padding-inline: .7rem; white-space: nowrap; }
+.calon-nama { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .6rem; font-size: 1.1rem; }
+.calon-nama .label { margin: 0; padding: .1rem .6rem; border: 1px solid var(--garis); border-radius: 999px; font-size: .875rem; font-weight: 500; }
+.calon-balas { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; margin-top: .6rem; }
+.calon-balas label { flex: 1 1 100%; display: grid; gap: .2rem; font-size: .9375rem; }
+.calon-balas select { margin: 0; width: 100%; min-height: 44px; }
+.calon-balas .tombol { flex: 1 1 auto; justify-content: center; text-align: center; }
+.calon-lain > summary { min-height: 44px; display: inline-flex; align-items: center; gap: .6rem; color: var(--marun); font-weight: 600; list-style: none; border-radius: 8px; }
+.calon-lain > summary::-webkit-details-marker { display: none; }
+@media (min-width: 700px) { .calon-balas label { flex: 0 1 17rem; } .calon-balas .tombol { flex: 0 0 auto; } }

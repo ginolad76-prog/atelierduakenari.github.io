@@ -80,7 +80,7 @@
     const pilihBalas = el('select', { ariaLabel: 'Pilih pesan WhatsApp' },
       ...[['salam', 'Salam & cek tanggal'], ['penawaran', 'Kirim penawaran'], ['dp', 'Tagih DP'], ['h7', 'Konfirmasi H-7'], ['terimakasih', 'Terima kasih']]
         .map(([v, t]) => el('option', { value: v, textContent: t, selected: v === ({ baru: 'salam', dibalas: 'penawaran', penawaran: 'dp', dp: 'h7' }[c.tahap] || 'salam') })));
-    const kirim = el('a', { className: 'tombol kecil utama', target: '_blank', rel: 'noopener', textContent: 'Buka WhatsApp' });
+    const kirim = el('a', { className: 'tombol kecil utama', target: '_blank', rel: 'noopener', textContent: c.tahap === 'baru' ? 'Balas di WhatsApp' : 'Buka WhatsApp' });
     const segar = () => { kirim.href = wa(c.wa, balasan(c, pilihBalas.value)); };
     pilihBalas.onchange = segar; segar();
     kirim.onclick = () => {
@@ -89,7 +89,7 @@
       if (v === 'penawaran' && ['baru', 'dibalas'].includes(c.tahap)) Object.assign(isi, { tahap: 'penawaran', penawaran: new Date().toISOString() });
       if (Object.keys(isi).length) setTimeout(() => ubah(c, isi), 300);
     };
-    const tombol = [];
+    const tombol = [], lain = [];
     if (c.event_id) {
       const a = acara.find((x) => x.id === c.event_id);
       if (a) tombol.push(el('a', { className: 'tombol kecil', href: `#acara/${a.slug}/uang`, textContent: 'Buka acara & tagihan' }));
@@ -103,24 +103,24 @@
       };
       tombol.push(j);
     }
-    if (c.tahap !== 'dp' && c.tahap !== 'batal') { const b = el('button', { type: 'button', className: 'tombol kecil', textContent: 'DP sudah masuk' }); b.onclick = () => ubah(c, { tahap: 'dp' }, b); tombol.push(b); }
+    if (c.tahap !== 'dp' && c.tahap !== 'batal') { const b = el('button', { type: 'button', className: 'tombol kecil', textContent: 'DP sudah masuk' }); b.onclick = () => ubah(c, { tahap: 'dp' }, b); lain.push(b); }
     if (c.tahap !== 'batal') {
       const alasan = el('select', { ariaLabel: 'Alasan batal' }, el('option', { value: '', textContent: 'Batal karena…' }), ...Object.entries(ALASAN).map(([v, t]) => el('option', { value: v, textContent: t })));
       alasan.onchange = () => { if (!alasan.value) return; if (confirm(`Tandai ${c.nama} batal (${ALASAN[alasan.value]})? Bisa diaktifkan lagi nanti.`)) ubah(c, { tahap: 'batal', alasan_batal: alasan.value }); else alasan.value = ''; };
-      tombol.push(alasan);
+      lain.push(alasan);
     } else { const b = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Aktifkan lagi' }); b.onclick = () => ubah(c, { tahap: 'dibalas', alasan_batal: null }, b); tombol.push(b); }
     const sumber = el('select', { ariaLabel: 'Sumber klien' }, ...Object.entries(SUMBER).map(([v, t]) => el('option', { value: v, textContent: t, selected: v === c.sumber })));
     sumber.onchange = () => ubah(c, { sumber: sumber.value });
-    return el('li', { className: 'baris-tamu' },
-      el('div', {}, el('b', { textContent: c.nama }), el('span', { className: 'label', textContent: ` ${TAHAP[c.tahap]}${c.tahap === 'batal' && c.alasan_batal ? ` · ${ALASAN[c.alasan_batal]}` : ''}` })),
+    return el('li', { className: 'baris-tamu calon' },
+      el('div', { className: 'calon-nama' }, el('b', { textContent: c.nama }), el('span', { className: 'label', textContent: `${TAHAP[c.tahap]}${c.tahap === 'batal' && c.alasan_batal ? ` · ${ALASAN[c.alasan_batal]}` : ''}` })),
       el('div', { className: 'catatan', textContent: [tgl(c.tanggal_acara), c.jenis_acara.replace('_', ' '), c.jumlah_tamu ? `${c.jumlah_tamu} tamu` : '', c.lokasi, `WA ${c.wa}`].filter(Boolean).join(' · ') }),
       c.layanan.length ? el('div', { className: 'catatan', textContent: `Minat: ${c.layanan.map((x) => LAYANAN[x] || x).join(', ')}` }) : null,
       c.pesan ? el('div', { className: 'catatan', textContent: `“${c.pesan}”` }) : null,
       diajak(c),
       bt.length ? el('div', { className: 'catatan galat-kecil', textContent: `Tanggal bentrok: sudah ada ${bt.join(', ')}. Cek jumlah alat & kru.` }) : null,
       tindak ? el('div', { className: `catatan${/jam|hari/.test(tindak) ? ' galat-kecil' : ''}`, textContent: tindak }) : null,
-      el('div', { className: 'tombol-baris' }, pilihBalas, kirim),
-      el('div', { className: 'tombol-baris' }, tombol, el('label', { className: 'catatan' }, 'Sumber ', sumber)));
+      el('div', { className: 'calon-balas' }, el('label', {}, 'Pesan', pilihBalas), kirim, tombol),
+      el('details', { className: 'calon-lain' }, el('summary', { textContent: 'Tindakan lain' }), el('div', { className: 'tombol-baris' }, lain, el('label', { className: 'catatan' }, 'Tahu dari ', sumber))));
   }
 
   // Angka bulan ini: berapa yang tanya, jadi DP, dari mana, alasan batal terbanyak.
@@ -129,9 +129,9 @@
     const ini = calon.filter((c) => new Date(c.dibuat).toLocaleDateString('sv-SE', { timeZone: WITA }).slice(0, 7) === bln);
     const per = (k, map) => Object.entries(ini.reduce((m, c) => (c[k] ? { ...m, [c[k]]: (m[c[k]] || 0) + 1 } : m), {})).sort((a, b) => b[1] - a[1]).map(([v, n]) => `${map[v] || v} ${n}`).join(' · ');
     const dp = ini.filter((c) => c.tahap === 'dp').length;
-    return el('section', { className: 'kartu' }, el('h2', { textContent: 'Bulan ini' }),
-      el('p', {}, el('b', { textContent: `${ini.length} tanya → ${dp} DP` }), ini.length ? ` (${Math.round((dp / ini.length) * 100)}%)` : ''),
-      ini.length ? el('p', { className: 'catatan', textContent: `Sumber: ${per('sumber', SUMBER)}` }) : null,
+    return el('details', { className: 'kartu' }, el('summary', { textContent: `Bulan ini: ${ini.length} tanya, ${dp} jadi DP` }),
+      el('p', { textContent: ini.length ? `${Math.round((dp / ini.length) * 100)}% yang bertanya jadi klien.` : 'Belum ada yang bertanya bulan ini.' }),
+      per('sumber', SUMBER) ? el('p', { className: 'catatan', textContent: `Sumber: ${per('sumber', SUMBER)}` }) : null,
       ini.some((c) => c.alasan_batal) ? el('p', { className: 'catatan', textContent: `Alasan batal: ${per('alasan_batal', ALASAN)}` }) : null);
   }
 
@@ -158,7 +158,8 @@
   }
 
   function formTambah() {
-    const f = el('form', { className: 'balas-form' },
+    const f = el('form', { id: 'calon-form', className: 'kartu balas-form', hidden: true, ariaLabel: 'Calon klien baru' },
+      el('p', { className: 'catatan', textContent: 'Untuk yang bertanya lewat DM atau telepon.' }),
       el('label', {}, 'Nama', el('input', { name: 'nama', required: true, maxLength: 80, autocomplete: 'off' })),
       el('label', {}, 'WhatsApp', el('input', { name: 'wa', required: true, inputMode: 'tel', placeholder: '0812…', autocomplete: 'off' })),
       el('label', {}, 'Tanggal acara (boleh kosong)', el('input', { name: 'tanggal', type: 'date' })),
@@ -173,21 +174,24 @@
       try { await rest('calon_klien?select=id', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ nama: x.nama.trim(), wa: no, tanggal_acara: x.tanggal || null, sumber: x.sumber }) }); await muat(); }
       catch (er) { $('.galat-kecil', f).textContent = `Gagal: ${er.message}`; }
     };
-    return el('details', { className: 'kartu' }, el('summary', { textContent: 'Tambah calon klien dari DM / telepon' }), f);
+    const b = $('#calon-baru'), buka = (ya) => { f.hidden = !ya; b.setAttribute('aria-expanded', String(ya)); b.textContent = ya ? 'Tutup' : '+ Calon baru'; };
+    b.onclick = () => { buka(f.hidden); if (!f.hidden) f.elements.nama.focus(); };
+    buka(false);
+    return f;
   }
 
   function gambar() {
     const daftar = calon.filter((c) => (saring === 'aktif' ? ['baru', 'dibalas', 'penawaran'].includes(c.tahap) : c.tahap === saring));
     const urut = daftar.sort((a, b) => (perluTindak(b) ? 1 : 0) - (perluTindak(a) ? 1 : 0));
-    const pilih = el('div', { className: 'tombol-baris', role: 'group', ariaLabel: 'Saring tahap' },
-      ...[['aktif', 'Sedang berjalan'], ['dp', 'DP masuk'], ['batal', 'Batal']].map(([v, t]) => {
+    const pilih = el('div', { className: 'tombol-baris calon-saring', role: 'group', ariaLabel: 'Saring tahap' },
+      ...[['aktif', 'Berjalan'], ['dp', 'DP masuk'], ['batal', 'Batal']].map(([v, t]) => {
         const b = el('button', { type: 'button', className: `tombol kecil${saring === v ? ' utama' : ''}`, textContent: `${t} (${calon.filter((c) => (v === 'aktif' ? ['baru', 'dibalas', 'penawaran'].includes(c.tahap) : c.tahap === v)).length})` });
         b.setAttribute('aria-pressed', String(saring === v)); b.onclick = () => { saring = v; gambar(); };
         return b;
       }));
-    $('#calon-isi').replaceChildren(angka(), kartuAjak() || '', pilih,
+    $('#calon-isi').replaceChildren(formTambah(), pilih,
       urut.length ? el('ul', { className: 'daftar' }, urut.map(kartu)) : saring === 'aktif' ? window.DK_KOSONG('jelas-surat', 'Belum ada calon klien', 'Yang mengisi formulir di website langsung muncul di sini.') : el('p', { className: 'catatan', textContent: saring === 'dp' ? 'Belum ada yang membayar DP.' : 'Tidak ada yang batal.' }),
-      formTambah());
+      angka(), kartuAjak() || '');
   }
 
   // Beranda: jumlah calon klien yang perlu ditindak.

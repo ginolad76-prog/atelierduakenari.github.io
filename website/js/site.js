@@ -10,6 +10,10 @@ document.querySelectorAll("[data-wa]").forEach(function(a){
   a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(t?pesanPaket(t):umum);
   a.target="_blank";a.rel="noopener";
 });
+document.querySelectorAll("[data-wa-layanan]").forEach(function(a){
+  a.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Halo Dua Kenari, saya ingin tahu lebih banyak tentang "+a.getAttribute("data-wa-layanan")+".\nTanggal acara:\nLokasi:");
+  a.target="_blank";a.rel="noopener";
+});
 
 // Menu HP
 var btn=document.getElementById("menu"),nav=document.getElementById("nav");
@@ -91,11 +95,12 @@ addEventListener("scroll",gulir,{passive:true});
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("ringan"))b.hidden=true;
 })();
 
-// Isi paket & layanan: terlipat di HP, selalu terbuka di layar lebar (di sana judulnya bukan tombol).
+// Isi paket: terlipat di HP, selalu terbuka di layar lebar (di sana judulnya bukan tombol).
 (function(){
   var lebar=matchMedia("(min-width:700px)"),semua=document.querySelectorAll(".lipat,.lay");
-  function atur(){semua.forEach(function(d){d.open=lebar.matches;var s=d.querySelector("summary");lebar.matches?s.setAttribute("tabindex","-1"):s.removeAttribute("tabindex")})}
-  semua.forEach(function(d){d.querySelector("summary").addEventListener("click",function(e){if(lebar.matches)e.preventDefault()})});
+  function buka(d){return lebar.matches||d.classList.contains("lay")} // kartu layanan selalu terbuka
+  function atur(){semua.forEach(function(d){d.open=buka(d);var s=d.querySelector("summary");buka(d)?s.setAttribute("tabindex","-1"):s.removeAttribute("tabindex")})}
+  semua.forEach(function(d){d.querySelector("summary").addEventListener("click",function(e){if(buka(d))e.preventDefault()})});
   atur();lebar.addEventListener("change",atur);
 })();
 
@@ -125,7 +130,7 @@ if("IntersectionObserver" in window){
       LB=[.302,.306,.312,.321,.33,.351,.39,.44,.495,.549,.595,.628,.64,.627,.592,.542,.485,.428,.378,.343,.33,.343,.378,.428,.485,.542,.592,.627,.64,.628,.595,.549,.495,.44,.39,.351,.33,.321,.312,.306,.302];
   function baca(a,t){t=Math.max(0,Math.min(.9999,t))*40;var i=t|0;return a[i]+(a[i+1]-a[i])*(t-i)}
   // mendekat ke pintu rumah (0..,46), pintu kecil di gambar rumah = pintu besar yang sama -> daun membuka (..,72) -> masuk ke ruang hijau (..1)
-  var pg=hero.querySelector(".panggung"),ad=pg.querySelector(".adegan"),lp=[].slice.call(ad.children),pt=pg.querySelector(".pintu"),rg=pg.querySelector(".ruang"),kr=pt.querySelector(".kiri"),kn=pt.querySelector(".kanan"),tx=pg.querySelector(".hero-txt"),dk=ad.querySelector(".dekat-rumah"),tg=ad.querySelector(".tangga");
+  var pg=hero.querySelector(".panggung"),ad=pg.querySelector(".adegan"),lp=[].slice.call(ad.children),pt=pg.querySelector(".pintu"),rg=pg.querySelector(".ruang"),kr=pt.querySelector(".kiri"),kn=pt.querySelector(".kanan"),tx=pg.querySelector(".hero-txt"),pl=hero.querySelector(".pilih"),dk=ad.querySelector(".dekat-rumah"),tg=ad.querySelector(".tangga");
   function halus(p,a,b){p=Math.max(0,Math.min(1,(p-a)/(b-a)));return p*p*(3-2*p)}
   function masuk(p){
     var W=pg.clientWidth,H=pg.clientHeight,S=pt.offsetHeight,aw=ad.offsetWidth,ah=ad.offsetHeight,luas=aw>ah,
@@ -142,7 +147,11 @@ if("IntersectionObserver" in window){
   }
   function hitung(){
     antre=false;var h=innerHeight,r=hero.getBoundingClientRect(),q=st.getBoundingClientRect(),diam=akar.classList.contains("jeda-gerak");
-    if(r.bottom>-50){masuk(diam?0:Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-pg.offsetHeight))))}else document.body.classList.remove("siang");
+    if(r.bottom>-50){
+      // satu usapan = sampai di dalam; sisa jaraknya memberi waktu memilih. Gerak dijeda: langsung berganti gambar
+      var p=Math.max(0,Math.min(1,-r.top/Math.max(1,(r.height-pg.offsetHeight)/1.2)));if(diam)p=p>.5?1:0;
+      masuk(p);var m=halus(p,.76,.96);pl.style.opacity=m;pl.style.visibility=m>.05?"visible":"hidden";
+    }else document.body.classList.remove("siang");
     if(q.top<h&&q.bottom>0){
       var L=lebar.matches,x,y,t;
       if(L){t=(h*.92-q.top)/(h*.75+q.height*.5);t=Math.max(0,Math.min(1,t));x=t*q.width;y=q.height/2+(baca(LB,t)-.5)*q.width/2.4}
