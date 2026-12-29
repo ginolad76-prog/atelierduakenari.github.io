@@ -28,3 +28,14 @@ for (const [, src] of readFileSync(new URL('tv/index.html', import.meta.url), 'u
   assert(inti.includes(u.href), `skrip TV tidak tersimpan untuk luring: ${src}`);
 }
 console.log('uji-sw: skrip TV tersimpan semua');
+// Pemindai check-in/meja di iPad (tanpa BarcodeDetector) memuat jsQR dari CDN: sw.js harus menyimpannya, dan CDN yang gagal tidak boleh membatalkan simpanan lain.
+const jsqr = readFileSync(new URL('bersama/pindai.js', import.meta.url), 'utf8').match(/https:\/\/[^']+jsQR\.js/)[0];
+for (const cdn of [true, false]) {
+  const isi = new Set(), acara = {}, tolak = (u) => { if (!cdn && u.startsWith('https:')) throw new TypeError('CDN gagal'); };
+  const c = { addAll: async (d) => { d.forEach(tolak); d.forEach((u) => isi.add(u)); }, add: async (u) => { tolak(u); isi.add(u); } };
+  runInNewContext(readFileSync(new URL('sw.js', import.meta.url), 'utf8'), { URL, Promise, location: { origin: 'https://contoh.test' }, self: { addEventListener: (n, f) => { acara[n] = f; } }, caches: { open: async () => c } });
+  let pasang; acara.install({ waitUntil: (p) => { pasang = p; } }); await pasang;
+  assert(isi.has('checkin/index.html'), 'daftar simpan batal karena CDN gagal');
+  assert.equal(isi.has(jsqr), cdn, 'jsQR tidak tersimpan untuk luring');
+}
+console.log('uji-sw: pemindai iPad tersimpan');
