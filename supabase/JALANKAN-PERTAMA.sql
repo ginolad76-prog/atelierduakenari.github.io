@@ -3123,6 +3123,91 @@ grant execute on function public.vinyl_lock(text,boolean), public.vinyl_listen_k
 grant execute on function public.vinyl_boleh_lihat(text,text,text[]) to service_role;   -- untuk Edge Function r2-sign
 
 
+-- ===================== Lagu Acara: ganti sampul/file + sakelar link tamu (produk/vinyl-player/supabase/ganti-lagu.sql)
+-- Lagu Acara: ganti sampul/file lagu + kembalikan yang lama, dan sakelar "Link tamu dibuka" yang dijaga di database.
+-- Disetujui pemilik 29 Des 2026. Jalankan sesudah vinyl.sql. Aman diulang. Membatalkan: BATAL-ganti-lagu.sql.
+-- Di project bersama, "public." diganti "kenari." (sama seperti supabase/gabung.py).
+alter table public.vinyl_tracks add column if not exists sebelum jsonb;  -- file sebelumnya (satu langkah mundur)
+
+create or replace function public.vinyl_ganti(p_id uuid, p_r2_key text default null, p_cover_key text default null, p_duration_ms int default null,
+  p_mime text default null, p_bytes int default null, p_sha256 text default null, p_attest boolean default false)
+returns void language plpgsql volatile security definer set search_path = public, extensions as $$
+declare t vinyl_tracks; v_slug text;
+begin
+  select e.slug into v_slug from vinyl_tracks x join events e on e.id = x.event_id where x.id = p_id and e.owner = public.uid_masuk();
+  if v_slug is null then raise exception 'Lagu tidak ditemukan'; end if;
+  select * into t from vinyl_tracks where id = p_id for update;
+  if p_r2_key is null and p_cover_key is null then raise exception 'Tidak ada yang diganti'; end if;
+  if p_cover_key is not null and not vinyl__key_ok(v_slug, p_cover_key, 'webp|jpg|png') then raise exception 'Alamat sampul tidak sah'; end if;
+  if p_r2_key is not null then
+    if p_attest is not true then raise exception 'Centang pernyataan hak lagu dulu'; end if;
+    if not vinyl__key_ok(v_slug, p_r2_key, 'mp3|m4a') then raise exception 'Alamat file tidak sah'; end if;
+    if p_duration_ms is null or p_mime is null or p_bytes is null or p_sha256 is null then raise exception 'Data file belum lengkap'; end if;
+  end if;
+  update vinyl_tracks set
+    sebelum = jsonb_build_object('r2_key', t.r2_key, 'cover_key', t.cover_key, 'duration_ms', t.duration_ms, 'mime', t.mime, 'bytes', t.bytes, 'sha256', t.sha256),
+    r2_key = coalesce(p_r2_key, r2_key), cover_key = coalesce(p_cover_key, cover_key),
+    duration_ms = case when p_r2_key is null then duration_ms else p_duration_ms end, mime = case when p_r2_key is null then mime else p_mime end,
+    bytes = case when p_r2_key is null then bytes else p_bytes end, sha256 = case when p_r2_key is null then sha256 else lower(p_sha256) end,
+    attested_at = case when p_r2_key is null then attested_at else now() end
+  where id = p_id;
+exception when unique_violation then raise exception 'File ini sudah dipakai lagu lain di acara ini';
+end $$;
+
+-- Tukar dengan file sebelumnya. Dipanggil dua kali = kembali ke yang baru.
+create or replace function public.vinyl_ganti_batal(p_id uuid) returns void language plpgsql volatile security definer set search_path = public as $$
+declare t vinyl_tracks;
+begin
+  select x.* into t from vinyl_tracks x join events e on e.id = x.event_id where x.id = p_id and e.owner = public.uid_masuk() for update of x;
+  if t.id is null or t.sebelum is null then raise exception 'Tidak ada file sebelumnya'; end if;
+  update vinyl_tracks set
+    sebelum = jsonb_build_object('r2_key', t.r2_key, 'cover_key', t.cover_key, 'duration_ms', t.duration_ms, 'mime', t.mime, 'bytes', t.bytes, 'sha256', t.sha256),
+    r2_key = t.sebelum ->> 'r2_key', cover_key = t.sebelum ->> 'cover_key', duration_ms = (t.sebelum ->> 'duration_ms')::int,
+    mime = t.sebelum ->> 'mime', bytes = (t.sebelum ->> 'bytes')::int, sha256 = t.sebelum ->> 'sha256'
+  where id = p_id;
+exception when unique_violation then raise exception 'File lama sudah dipakai lagu lain di acara ini';
+end $$;
+revoke all on function public.vinyl_ganti(uuid,text,text,int,text,int,text,boolean), public.vinyl_ganti_batal(uuid) from public, anon, authenticated;
+grant execute on function public.vinyl_ganti(uuid,text,text,int,text,int,text,boolean), public.vinyl_ganti_batal(uuid) to authenticated;
+
+-- Sakelar tamu mati: daftar lagu kosong dan file lagu tidak bisa dibuka lewat link tamu. Isi lain sama dengan vinyl.sql.
+create or replace function public.vinyl_public(p_slug text, p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare v_event uuid; e events; s vinyl_room_state; v_fase text; v_now jsonb;
+begin
+  v_event := vinyl__event_by_listen(p_slug, p_key);
+  if v_event is null then return null; end if;
+  select * into e from events where id = v_event;
+  select * into s from vinyl_room_state where event_id = v_event;
+  v_fase := vinyl__fase(e.config);
+  if s.status = 'playing' and v_fase = 'live' and not coalesce((e.config #>> '{vinyl,tamu_tutup}')::boolean, false) then
+    select jsonb_build_object('title', t.title, 'artist', t.artist) into v_now from vinyl_tracks t where t.id = s.track_id;
+  end if;
+  return jsonb_build_object('phase', v_fase, 'now_playing', v_now,
+    'event', jsonb_build_object('slug', e.slug, 'names', coalesce(e.config -> 'names', '[]'), 'theme', coalesce(e.config -> 'theme', '{}'),
+      'vinyl', coalesce(e.config -> 'vinyl', '{}') - 'selesai' - 'kenangan_sampai', 'is_sample', coalesce((e.config ->> 'is_sample')::boolean, false),
+      'kredit', coalesce((e.config ->> 'kredit')::boolean, true)),
+    'tracks', case when v_fase = 'ended' or coalesce((e.config #>> '{vinyl,tamu_tutup}')::boolean, false) then '[]'::jsonb else coalesce((select jsonb_agg(vinyl__lagu(t) order by t.position, t.created_at)
+      from vinyl_tracks t where t.event_id = v_event and not t.hidden and t.guest_visible and vinyl__publik(t.rights_class)), '[]') end);
+end $$;
+
+-- r2-sign GET (service_role): kunci dengar → hanya lagu & sampul yang tampil untuk tamu;
+-- kode perangkat → semua lagu yang boleh diputar di acara.
+create or replace function public.vinyl_boleh_lihat(p_slug text, p_key text, p_files text[]) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  with dev as (select vinyl__event(p_slug, p_key) as id),
+       tam as (select vinyl__event_by_listen(p_slug, p_key) as id),
+       boleh as (
+         select k from vinyl_tracks t, events e, unnest(array[t.r2_key, t.cover_key]) k
+         where e.id = t.event_id and not t.hidden and k is not null
+           and ((t.event_id = (select id from dev) and vinyl__venue(t.rights_class))
+             or (t.event_id = (select id from tam) and t.guest_visible and vinyl__publik(t.rights_class) and vinyl__fase(e.config) <> 'ended' and not coalesce((e.config #>> '{vinyl,tamu_tutup}')::boolean, false))))
+  select ((select id from dev) is not null or (select id from tam) is not null)
+     and coalesce(cardinality(p_files), 0) between 1 and 200
+     and not exists (select 1 from unnest(p_files) f where f not in (select k from boleh));
+$$;
+
+
 -- ===================== Acara CONTOH untuk uji coba (boleh dihapus kapan saja)
 insert into public.events(slug, style, config, status, owner) values ('contoh-dermaga-senja', 'dermaga-senja', '{"is_sample": true, "label": "Pernikahan", "names": ["Tenri", "Fadli"], "parents": "Putri dari Bapak Andi Baso Mappe & Ibu Hj. Nurhayati\nPutra dari Bapak Syarifuddin & Ibu Rosdiana", "date": "2027-09-18T10:00:00+08:00", "timezone": "Asia/Makassar", "tz_label": "WITA", "quote": {"text": "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.", "source": "QS. Ar-Rum: 21"}, "schedule": [{"title": "Akad Nikah", "groups": ["keluarga"], "start": "2027-09-18T08:00:00+08:00", "end": "2027-09-18T09:30:00+08:00", "place": "Masjid Al-Ikhlas, Samarinda", "maps_query": "Samarinda", "notes": "Pintu dibuka pukul 07.30."}, {"title": "Resepsi", "start": "2027-09-18T10:00:00+08:00", "end": "2027-09-18T13:00:00+08:00", "place": "Balai Pertemuan Melati, Samarinda", "maps_query": "Samarinda", "notes": "Parkir di halaman depan."}], "theme": {"bg": "#2B1B45", "fg": "#FBEBD6", "accent": "#F3C67E", "card": "#3A2456", "font_display": "Marcellus", "font_body": "Alegreya Sans", "motif": "dermaga-senja", "bingkai": "tengah", "warna": [{"id": "", "nama": "Emas Lampu", "accent": "#F3C67E"}, {"id": "mawar", "nama": "Merah Jambu", "accent": "#F6BFC0"}, {"id": "gading", "nama": "Gading", "accent": "#F6E7CB"}, {"id": "jingga", "nama": "Jingga Senja", "accent": "#FFB27A"}, {"id": "lembayung", "nama": "Lembayung", "accent": "#D9C3F2"}]}, "photos": {"cover": {"src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di tepi balkon", "w": 1080, "h": 1440, "pos": "40% 40%"}, "hero": {"src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan saling bersandar", "w": 1080, "h": 1440, "pos": "50% 30%"}}, "couple": [{"full_name": "Andi Tenri Ayu", "parents": "Putri pertama Bapak Andi Baso Mappe & Ibu Hj. Nurhayati", "photo": {"src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=900&h=1200&fit=crop&crop=focalpoint&fp-x=0.62&fp-y=0.36&fp-z=1.9&q=70&auto=format", "w": 900, "h": 1200, "alt": "Foto contoh: potret pengantin wanita"}, "instagram": "contoh.tenri"}, {"full_name": "Fadli Rahman", "parents": "Putra kedua Bapak Syarifuddin & Ibu Rosdiana", "photo": {"src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=900&h=1200&fit=crop&crop=focalpoint&fp-x=0.74&fp-y=0.32&fp-z=2&q=70&auto=format", "w": 900, "h": 1200, "alt": "Foto contoh: potret pengantin pria"}, "instagram": "contoh.fadli"}], "gallery": [{"src": "https://images.unsplash.com/photo-1779144976308-7b71cf8be3a9?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan saling bersandar", "w": 1080, "h": 1440, "pos": "50% 40%"}, {"src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di lorong bertiang", "w": 1080, "h": 1440, "pos": "50% 40%"}, {"src": "https://images.unsplash.com/photo-1779144962387-9670037ff44a?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan berdampingan", "w": 1080, "h": 1440, "pos": "50% 40%"}, {"src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di tepi balkon", "w": 1080, "h": 1440, "pos": "50% 40%"}], "story": [{"date": "2022", "title": "Menunggu kapal", "text": "Kapal ke Parepare telat empat jam. Kami duduk bersebelahan dan berbagi roti sampai kapalnya datang.", "photo": {"src": "https://images.unsplash.com/photo-1779144962387-9670037ff44a?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan berdampingan", "w": 1080, "h": 1440, "pos": "50% 40%"}}, {"date": "2024", "title": "Pindah kota", "text": "Fadli bekerja di Balikpapan. Setiap Jumat sore, ia pulang ke Samarinda.", "photo": {"src": "https://images.unsplash.com/photo-1779021713653-013f45488c9e?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di lorong bertiang", "w": 1080, "h": 1440, "pos": "60% 40%"}}, {"date": "2026", "title": "Lamaran", "text": "Keluarga Fadli datang membawa dua belas bosara. Yang paling cepat habis barongko buatan ibunya.", "photo": {"src": "https://images.unsplash.com/photo-1779144999758-4062528dd799?w=1080&q=70&auto=format&fit=crop", "alt": "Foto contoh: pasangan di tepi balkon", "w": 1080, "h": 1440, "pos": "50% 40%"}}], "gift": [{"bank": "Bank Contoh", "holder": "Andi Tenri Ayu", "number": "0000 3333 4444"}], "gift_address": {"name": "Andi Tenri Ayu", "phone": "0812-0000-0000", "address": "Jl. Contoh Kenari No. 12, Samarinda 75119"}, "qris": {"src": "../events/foto-contoh/qris-contoh.svg", "alt": "Contoh kode QRIS (bukan kode pembayaran asli)"}, "paket": {"undangan-digital": {"pilihan": "personal"}, "telepon-pesan-suara": {"pilihan": "satu", "tambahan": ["pesan-jauh"]}, "ipadbooth-acara": {"pilihan": "keliling-stand", "jam": 3, "tambahan": ["video", "cetak"]}, "qr-digicam": {"pilihan": "album-tv"}, "buku-tamu-digital": {"pilihan": "polaroid"}, "serah-terima": {"pilihan": "standar"}}, "city": "Samarinda", "rundown": [{"time": "08.00", "title": "Akad nikah", "groups": ["keluarga"]}, {"time": "09.30", "title": "Foto keluarga", "groups": ["keluarga"]}, {"time": "10.00", "title": "Resepsi dibuka"}, {"time": "11.30", "title": "Lempar buket"}], "dress_code": {"text": "Marun, ungu tua, atau krem.", "colors": ["#6E1F33", "#3A2456", "#C98F4E", "#FBEBD6"]}, "rules": ["Mohon hadir 15 menit sebelum acara dimulai.", "Tunjukkan kode QR undangan di meja penerima tamu."], "turut": ["Keluarga Besar Bapak Andi Baso Mappe", "Keluarga Besar Bapak Syarifuddin"], "suka_ucapan": true, "konfirmasi_hadiah": true}'::jsonb, 'live', null) on conflict (slug) do update set style = excluded.style, config = excluded.config, status = 'live';
 insert into public.guests(event_id, code, name, grp, max_pax) select id, 'k7x2', 'Ibu Ratna & Keluarga', 'keluarga', null from public.events where slug = 'contoh-dermaga-senja' on conflict (event_id, code) do update set name = excluded.name, grp = excluded.grp, max_pax = excluded.max_pax;
