@@ -97,8 +97,12 @@ assert.equal((await sebagai(M, `select count(*)::int n from kenari.guests`)).row
 await assert.rejects(anon(`select * from kenari.guests`), /permission denied/);
 await assert.rejects(anon(`select * from kenari.cb_tas`), /permission denied/);
 const pol = (await db.query(`select policyname p from pg_policies where schemaname = 'storage' order by 1`)).rows.map((r) => r.p);
-assert.deepEqual(pol, ['cb_lihat', 'cb_unggah', 'kenari_cb_lihat', 'kenari_cb_unggah', 'undangan_pemilik_hapus', 'undangan_pemilik_lihat', 'undangan_pemilik_tulis', 'undangan_pemilik_ubah']);
+assert.deepEqual(pol, ['cb_lihat', 'cb_unggah', 'kenari_cb_lihat', 'kenari_cb_unggah', 'undangan_pemilik_hapus', 'undangan_pemilik_lihat', 'undangan_pemilik_tulis', 'undangan_pemilik_ubah', 'undangan_pemilik_website']);
 assert.deepEqual((await db.query(`select id from storage.buckets order by 1`)).rows.map((r) => r.id), ['booth', 'cek-barang', 'kenari-cek-barang', 'undangan']);
+// gambar website: hanya pemilik, hanya folder _website, hanya .jpg
+const unggah = (n) => `insert into storage.objects(bucket_id, name) values ('undangan', '${n}')`;
+await assert.rejects(anon(unggah('_website/gambar-0a1b2c3d.jpg')), /row-level security|permission denied/);
+await assert.rejects(sebagai(M, unggah('_website/gambar-0a1b2c3d.jpg')), /row-level security/, 'bukan pemilik tidak bisa mengunggah gambar website');
 const hak = async (q) => (await db.query(`select ${q} ok`)).rows[0].ok;
 assert.equal(await hak(`has_table_privilege('service_role', 'kenari.events', 'SELECT')`), true, 'r2-sign (service role) membaca events');
 assert.equal(await hak(`has_table_privilege('service_role', 'kenari.pemilik', 'SELECT')`), true);

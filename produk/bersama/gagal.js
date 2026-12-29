@@ -12,6 +12,8 @@
     for (const [teks, href] of ke) t.append(el('a', { href }, teks));
     if (t.children.length) k.append(t);
     wadah.replaceChildren(k);
+    if (wa && window.DK_SITUS) DK_SITUS.kontak();
+    else if (wa) { const s = el('script', { src: `${AKAR}situs.js` }); s.dataset.tempat = 'wa'; document.head.append(s); } // nomor WhatsApp yang diganti pemilik di dasbor
     const polos = ['polos', undefined].includes(document.documentElement.dataset.motif);
     document.documentElement.classList.toggle('dk-taman', !!taman && polos);
     document.documentElement.classList.toggle('dk-rumah', !!rumah && polos);

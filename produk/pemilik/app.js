@@ -93,6 +93,8 @@
     aturTampilan(peran === 'pemilik' && ['manajer', 'admin'].includes(lihat) ? lihat : peran);
     if (peran === 'pemilik') await api('/rest/v1/rpc/klaim_acara_contoh', { method: 'POST', body: '{}' }).catch(() => {}); // samples become this owner's
     [preset, paket] = await Promise.all(['../bersama/tema-preset.json', '../bersama/paket.json'].map((x) => fetch(x).then((r) => r.json())));
+    const situs = await api('/rest/v1/rpc/sakelar_baca', { method: 'POST', body: '{}' }).catch(() => null); // nama dan harga paket yang diubah di Akun > Website
+    for (const p of paket.paket_gabungan) { const i = situs?.isi?.isian || {}, h = i[`${p.id}.harga`]; if (h) [p.harga_min, p.harga_maks] = h; p.nama = i[`${p.id}.nama`] || p.nama; }
     isiPilihan();
     $('#nav').hidden = false;
     await muatAcara();
