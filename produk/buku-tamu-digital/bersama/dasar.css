@@ -127,7 +127,7 @@ body.ada-bisu .mj-simpan{padding-left:76px}
 body.ada-bisu .credit{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 /* Layar dengan poni/kamera di samping saat HP mendatar: isi tidak masuk ke bawahnya. */
 .bt-page{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-.contoh{top:calc(10px + env(safe-area-inset-top))!important;right:calc(10px + env(safe-area-inset-right))!important}
+.contoh{top:calc(10px + env(safe-area-inset-top))!important;right:calc(10px + env(safe-area-inset-right))!important;font-size:13px!important}
 
 /* Gerak pegas (spring) untuk momen sukses: tamu check-in, tamu tercatat di meja. Hanya transform/opacity. */
 .welcome canvas{animation:rasa-pegas .7s cubic-bezier(.34,1.56,.64,1) both}
