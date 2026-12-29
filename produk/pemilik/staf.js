@@ -126,7 +126,7 @@
       };
       li.append(
         el('p', { className: 'riwayat-judul' }, el('b', { textContent: judul(r) }), r.dikembalikan_dari ? el('span', { className: 'tanda', textContent: ' Dikembalikan' }) : ''),
-        r.bagian === 'tamu' ? '' : el('p', { className: 'riwayat-isi' }, el('s', { textContent: pendek(r.sebelum, r.bagian) }), ' → ', el('span', { textContent: pendek(r.sesudah, r.bagian) })),
+        tamu ? (r.sebelum && r.sesudah ? banding({ ...r, sekarang: r.sekarang || {} }).filter((u) => u.teks).map((u) => el('p', { className: 'riwayat-isi' }, `${u.nama}: `, el('s', { textContent: pendek(u.sebelum, '') }), ' → ', el('span', { textContent: pendek(u.sesudah, '') }))) : '') : el('p', { className: 'riwayat-isi' }, el('s', { textContent: pendek(r.sebelum, r.bagian) }), ' → ', el('span', { textContent: pendek(r.sesudah, r.bagian) })),
         el('p', { className: 'meta', textContent: `${siapa(r)} · ${kapan(r.dibuat)}` }),
         ...timpa.map((t) => el('p', { className: 'riwayat-timpa', textContent: t })),
         sudah ? el('p', { className: 'catatan', textContent: batalTambah ? 'Sudah disembunyikan' : 'Isinya sudah kembali' }) : kembali);
