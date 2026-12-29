@@ -51,7 +51,7 @@ html:has(body.theme-gebyok-asri),body.theme-gebyok-asri{overflow-x:clip}
 .gj-stage.gj-habis{opacity:0}
 
 /* ---------- inside: calm paper ---------- */
-.theme-gebyok-asri main{padding:0 0 40px}
+.theme-gebyok-asri:not(.bt-page) main{padding:0 0 40px}
 .theme-gebyok-asri .sec{position:relative;max-width:520px;margin:0 auto;padding:84px 26px;background:transparent;border:0;outline:0;overflow:visible}
 .theme-gebyok-asri .sec>:not(.gj-o){position:relative;z-index:1}
 .theme-gebyok-asri .sec>.gj-o{z-index:0}

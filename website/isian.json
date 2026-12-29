@@ -1,0 +1,294 @@
+{
+"beranda.judul": [
+"Judul besar",
+50
+],
+"beranda.kalimat": [
+"Kalimat di bawahnya",
+90
+],
+"pilih.judul": [
+"Judul pilihan",
+45
+],
+"pilih.ket": [
+"Kalimat kecil",
+70
+],
+"layanan.ket": [
+"Kalimat di bawah \"Lima layanan\"",
+70
+],
+"undangan-digital.singkat": [
+"Di lukisan kecil",
+30
+],
+"undangan-digital.ringkas": [
+"Di bawah nama layanan",
+45
+],
+"undangan-digital.isi": [
+"Penjelasan saat dibuka",
+140
+],
+"telepon-pesan-suara.singkat": [
+"Di lukisan kecil",
+30
+],
+"telepon-pesan-suara.ringkas": [
+"Di bawah nama layanan",
+45
+],
+"telepon-pesan-suara.isi": [
+"Penjelasan saat dibuka",
+140
+],
+"ipadbooth-acara.singkat": [
+"Di lukisan kecil",
+30
+],
+"ipadbooth-acara.ringkas": [
+"Di bawah nama layanan",
+45
+],
+"ipadbooth-acara.isi": [
+"Penjelasan saat dibuka",
+140
+],
+"qr-digicam.singkat": [
+"Di lukisan kecil",
+30
+],
+"qr-digicam.ringkas": [
+"Di bawah nama layanan",
+45
+],
+"qr-digicam.isi": [
+"Penjelasan saat dibuka",
+140
+],
+"buku-tamu-digital.singkat": [
+"Di lukisan kecil",
+30
+],
+"buku-tamu-digital.ringkas": [
+"Di bawah nama layanan",
+45
+],
+"buku-tamu-digital.isi": [
+"Penjelasan saat dibuka",
+140
+],
+"undangan.judul": [
+"Judul",
+45
+],
+"undangan.ket": [
+"Kalimat",
+80
+],
+"paket.judul": [
+"Judul",
+45
+],
+"paket.ket": [
+"Kalimat",
+80
+],
+"keepsake.nama": [
+"Nama paket",
+30
+],
+"keepsake.harga": [
+"Harga",
+"harga"
+],
+"keepsake.cocok": [
+"Cocok untuk",
+90
+],
+"keepsake.isi": [
+"Isi paket, satu baris satu isi",
+"daftar"
+],
+"love-story.nama": [
+"Nama paket",
+30
+],
+"love-story.harga": [
+"Harga",
+"harga"
+],
+"love-story.cocok": [
+"Cocok untuk",
+90
+],
+"love-story.isi": [
+"Isi paket, satu baris satu isi",
+"daftar"
+],
+"heritage.nama": [
+"Nama paket",
+30
+],
+"heritage.harga": [
+"Harga",
+"harga"
+],
+"heritage.cocok": [
+"Cocok untuk",
+90
+],
+"heritage.isi": [
+"Isi paket, satu baris satu isi",
+"daftar"
+],
+"cara.judul": [
+"Judul",
+60
+],
+"langkah1.judul": [
+"Langkah 1",
+28
+],
+"langkah1.isi": [
+"Penjelasan langkah 1",
+80
+],
+"langkah2.judul": [
+"Langkah 2",
+28
+],
+"langkah2.isi": [
+"Penjelasan langkah 2",
+80
+],
+"langkah3.judul": [
+"Langkah 3",
+28
+],
+"langkah3.isi": [
+"Penjelasan langkah 3",
+80
+],
+"langkah4.judul": [
+"Langkah 4",
+28
+],
+"langkah4.isi": [
+"Penjelasan langkah 4",
+80
+],
+"langkah5.judul": [
+"Langkah 5",
+28
+],
+"langkah5.isi": [
+"Penjelasan langkah 5",
+80
+],
+"cara.serah": [
+"Kalimat di kotak kenangan",
+120
+],
+"tanya.judul": [
+"Judul",
+45
+],
+"tanya1.tanya": [
+"Pertanyaan 1",
+60
+],
+"tanya1.jawab": [
+"Jawaban 1",
+260
+],
+"tanya2.tanya": [
+"Pertanyaan 2",
+60
+],
+"tanya2.jawab": [
+"Jawaban 2",
+260
+],
+"tanya3.tanya": [
+"Pertanyaan 3",
+60
+],
+"tanya3.jawab": [
+"Jawaban 3",
+260
+],
+"tanya4.tanya": [
+"Pertanyaan 4",
+60
+],
+"tanya4.jawab": [
+"Jawaban 4",
+260
+],
+"tanya5.tanya": [
+"Pertanyaan 5",
+60
+],
+"tanya5.jawab": [
+"Jawaban 5",
+260
+],
+"tanya6.tanya": [
+"Pertanyaan 6",
+60
+],
+"tanya6.jawab": [
+"Jawaban 6",
+260
+],
+"tanya7.tanya": [
+"Pertanyaan 7",
+60
+],
+"tanya7.jawab": [
+"Jawaban 7",
+260
+],
+"tanya8.tanya": [
+"Pertanyaan 8",
+60
+],
+"tanya8.jawab": [
+"Jawaban 8",
+260
+],
+"tanya9.tanya": [
+"Pertanyaan 9",
+60
+],
+"tanya9.jawab": [
+"Jawaban 9",
+260
+],
+"kontak.judul": [
+"Judul",
+45
+],
+"kontak.ket": [
+"Kalimat",
+80
+],
+"kontak.jam": [
+"Jam balas pesan",
+90
+],
+"kontak.kota": [
+"Kota",
+40
+],
+"kontak.wa": [
+"Nomor WhatsApp",
+"wa"
+],
+"kontak.instagram": [
+"Instagram",
+"ig"
+]
+}

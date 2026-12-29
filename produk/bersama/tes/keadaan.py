@@ -85,28 +85,28 @@ if K=='kuis':
     PJ='Raden Ajeng Kartika Ayuningtyas Kusumaningrum'; t('layar-undian','layar-acara/?e=acara-uji',STUB,lambda q:J(q,{'get_event':EV,'layar_baca':{'undian':{'id':1,'hadiah':'Blender','nama':PJ},'keadaan':[{'peran':'utama','mode':'undian','versi':5}]}}.get(fn(q),{})),uk=('lebar',),penuh=False)
     t('tv-juara','kuis-pengantin/tv/?e=acara-uji',STUB,lambda q:J(q,{'get_event':EV,'kuis_status':st('juara',juara=[{'nama':PJ[:30],'skor':4200},{'nama':'Meja 3','skor':3900},{'nama':'Muhammad Abdurrahman Wicaksono','skor':3100}])}.get(fn(q),{})),uk=('lebar',),penuh=False); t('tv-tunggu','kuis-pengantin/tv/?e=acara-uji',STUB,lambda q:J(q,{'get_event':EV,'kuis_status':st('tunggu')}.get(fn(q),{})),uk=('lebar',),penuh=False)
 if K=='tamu':
-    D='qr-digicam/?uji=1&e=contoh-minimal'
+    D='qr-digicam/?uji=1&e=contoh-rumah-kenari'
     t('digicam-izin',D); t('digicam-kamera',D,aksi=klik('#agree',900),uk=('hp','ipad'),penuh=False); t('digicam-album-kosong',D,aksi=klik('#agree',900,'js:document.querySelector("#strip").click()',300,"js:document.querySelector('#album').hidden&&[...document.querySelectorAll('#cam button')].find(b=>/album/i.test(b.innerText+b.ariaLabel))?.click()"),uk=('hp',))
-    t('digicam-album','qr-digicam/?uji=1&e=contoh-minimal',aksi=klik('#agree',900,'#shutter',1800,'#shutter',1800,'js:document.querySelector("#strip-items button,#strip button,#strip")?.click()'),uk=('hp','lebar'))
-    t('digicam-diblokir','qr-digicam/?uji=1&e=contoh-minimal',aksi=klik("js:document.querySelectorAll('body>section,main>section').forEach(x=>x.hidden=true);document.querySelector('#blocked').hidden=false"),uk=('hp',))
-    t('digicam-tanpa-acara','qr-digicam/?e=tidak-ada',uk=('hp',)); t('kartu-meja','qr-digicam/kartu/?e=contoh-minimal&k=abc12345'); t('digicam-moderasi','qr-digicam/moderasi/?e=contoh-minimal')
-    t('kenangan','tamu/?uji=1&e=contoh-minimal',uk=('hp','ipad','lebar')); t('kenangan-gagal','tamu/?uji=1&e=tidak-ada',uk=('hp',))
+    t('digicam-album','qr-digicam/?uji=1&e=contoh-rumah-kenari',aksi=klik('#agree',900,'#shutter',1800,'#shutter',1800,'js:document.querySelector("#strip-items button,#strip button,#strip")?.click()'),uk=('hp','lebar'))
+    t('digicam-diblokir','qr-digicam/?uji=1&e=contoh-rumah-kenari',aksi=klik("js:document.querySelectorAll('body>section,main>section').forEach(x=>x.hidden=true);document.querySelector('#blocked').hidden=false"),uk=('hp',))
+    t('digicam-tanpa-acara','qr-digicam/?e=tidak-ada',uk=('hp',)); t('kartu-meja','qr-digicam/kartu/?e=contoh-rumah-kenari&k=abc12345'); t('digicam-moderasi','qr-digicam/moderasi/?e=contoh-rumah-kenari')
+    t('kenangan','tamu/?uji=1&e=contoh-rumah-kenari',uk=('hp','ipad','lebar')); t('kenangan-gagal','tamu/?uji=1&e=tidak-ada',uk=('hp',))
     c='undangan-digital/tamu-catin/?contoh=1'; pin=klik("js:(()=>{const p=document.querySelector('#pin');const m=document.querySelector('#pin-contoh').innerText.match(/\\d{4,6}/);p.value=m?m[0]:'1234';p.dispatchEvent(new Event('input',{bubbles:true}));if(!document.querySelector('#layar-pin').hidden)document.querySelector('#form-pin').requestSubmit()})()",900)
     t('catin-pin',c); t('catin-pin-salah',c,aksi=klik(('#pin','0000'),"js:document.querySelector('#layar-pin').hidden||document.querySelector('#form-pin').requestSubmit()",600),uk=('hp',)); t('catin-daftar',c,aksi=pin,uk=('hp','ipad','lebar'))
     t('catin-rinci',c,aksi=lambda g:(pin(g),g.locator('#daftar button').first.click(),g.wait_for_timeout(500)),uk=('hp','lebar'),penuh=False)
-    t('kirim-isi','undangan-digital/kirim/?e=contoh-jawa&n=Pak%20Joko',aksi=lambda g:(g.locator('textarea').first.fill('Bapak Rudi & Keluarga\nTante Rina\nRaden Ajeng Kartika Ayuningtyas Kusumaningrum') if g.locator('textarea:visible').count() else None,g.wait_for_timeout(500)))
-    z='serah-terima/?d=contoh-jawa'
+    t('kirim-isi','undangan-digital/kirim/?e=contoh-gebyok-asri&n=Pak%20Joko',aksi=lambda g:(g.locator('textarea').first.fill('Bapak Rudi & Keluarga\nTante Rina\nRaden Ajeng Kartika Ayuningtyas Kusumaningrum') if g.locator('textarea:visible').count() else None,g.wait_for_timeout(500)))
+    z='serah-terima/?d=contoh-gebyok-asri'
     t('serah-pin',z,uk=('hp','ipad','lebar')); t('serah-pin-salah',z,aksi=klik(('#pin','999999'),'#pin-form button'),uk=('hp',)); t('serah-isi',z+'&pin=123456',aksi=klik(1500),uk=('hp','lebar')); 
     for i in ('film','album','voice','thanks','ulasan'): t('serah-'+i,z+'&pin=123456',aksi=klik(1200,f"js:document.querySelector('#{i}').scrollIntoView()",900),uk=('hp','lebar'),penuh=False)
     t('serah-foto-besar',z+'&pin=123456',aksi=klik(1200,"js:document.querySelector('#grid button').click()",600),uk=('hp','lebar'),penuh=False); t('serah-pemilik','serah-terima/pemilik.html'); t('serah-pemilik-masuk','serah-terima/pemilik.html',STUB,lambda q:J(q,{},401)); t('serah-gagal','serah-terima/?d=x',STUB)
 if K=='halo':
-    G='telepon-pesan-suara/?e=contoh-minimal'; go=lambda n:klik(f"js:document.querySelectorAll('[data-screen]').forEach(x=>x.hidden=x.dataset.screen!=='{n}')")
+    G='telepon-pesan-suara/?e=contoh-rumah-kenari'; go=lambda n:klik(f"js:document.querySelectorAll('[data-screen]').forEach(x=>x.hidden=x.dataset.screen!=='{n}')")
     t('halo-awal',G,uk=('hp','ipad','lebar'),penuh=False); t('halo-mulai',G,aksi=klik('#start'),uk=('hp','ipad'),penuh=False)
     for n in ('izin','ringing','record','review','saved','error','setup','fail'): t('halo-'+n,G,aksi=go(n),uk=('hp','ipad'),penuh=False)
     t('halo-kru',G,aksi=klik("js:document.querySelector('#list-dlg').showModal()"),uk=('hp','ipad'),penuh=False)
-    t('jauh','telepon-pesan-suara/jauh/?e=contoh-minimal'); t('dengar-kosong','telepon-pesan-suara/dengar/?e=contoh-minimal&t=abc',uk=('hp',)); t('pengantin','telepon-pesan-suara/pengantin/?e=contoh-minimal'); t('tanda','telepon-pesan-suara/tanda/?e=contoh-minimal'); t('halo-pemilik','telepon-pesan-suara/pemilik/')
+    t('jauh','telepon-pesan-suara/jauh/?e=contoh-rumah-kenari'); t('dengar-kosong','telepon-pesan-suara/dengar/?e=contoh-rumah-kenari&t=abc',uk=('hp',)); t('pengantin','telepon-pesan-suara/pengantin/?e=contoh-rumah-kenari'); t('tanda','telepon-pesan-suara/tanda/?e=contoh-rumah-kenari'); t('halo-pemilik','telepon-pesan-suara/pemilik/')
 if K=='lagu':
-    for n in ('','pemutar/','remote/','kelola/','pribadi/'): t('lagu-'+(n.strip('/') or 'tamu'),'vinyl-player/'+n+'?contoh=1&e=contoh-jawa&acara=contoh',uk=('hp','ipad','lebar'))
+    for n in ('','pemutar/','remote/','kelola/','pribadi/'): t('lagu-'+(n.strip('/') or 'tamu'),'vinyl-player/'+n+'?contoh=1&e=contoh-gebyok-asri&acara=contoh',uk=('hp','ipad','lebar'))
     p='vinyl-player/pribadi/?contoh=1'
     for n in ('antrean','timer'): t('pribadi-'+n,p,aksi=klik('js:document.querySelector("#'+n+'").click()'),uk=('hp','lebar'),penuh=False)
     t('pribadi-tv',p,aksi=klik('js:document.querySelector("#layar").click()',800),uk=('hp','lebar'),penuh=False); t('lagu-gagal','vinyl-player/?acara=tidak-ada',uk=('hp','lebar')); t('kelola-masuk','vinyl-player/kelola/',STUB)

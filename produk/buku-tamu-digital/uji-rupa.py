@@ -28,7 +28,7 @@ with sync_playwright() as p:
     def buka(url, **k):
         c = b.new_context(service_workers='block', reduced_motion='reduce', **k); c.route('**/*supabase.co/**', lambda r: r.abort()); g = c.new_page(); g.galat = []; g.hilang = []; g.on('response', lambda r: r.status == 404 and g.hilang.append(r.url[-60:])); g.on('pageerror', lambda e: g.galat.append(str(e)[:150])); g.goto(url); return c, g
     for n, q in HAL.items():
-        c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-jawa&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
+        c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-gebyok-asri&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
         if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
         u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat and not g.hilang, (u, g.galat, g.hilang))
         x = g.evaluate(PANJANG); cek(f'{n} 360: tidak ada penjelasan lebih dari 15 kata', not x, x)
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     for keadaan, isi in (('belum masuk', "window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x'};"), ('gerbang HP pos', None)):
         c = b.new_context(service_workers='block', reduced_motion='reduce', viewport={'width': 360, 'height': 740}); c.route('**/*supabase.co/**', lambda r: r.abort()); c.route('https://stub.test/**', lambda r: r.abort()); g = c.new_page()
         if isi: c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body=isi, content_type='text/javascript'))
-        g.goto(f'{B}/hp/?e=acara-uji' if isi else f'{B}/meja/?e=contoh-jawa&demo=1&d=demo'); g.wait_for_timeout(1500)
+        g.goto(f'{B}/hp/?e=acara-uji' if isi else f'{B}/meja/?e=contoh-gebyok-asri&demo=1&d=demo'); g.wait_for_timeout(1500)
         if not isi: g.evaluate("() => { const s = document.querySelector('#s-hp'); for (const e of s.parentElement.children) if (e.tagName == 'SECTION' || e.className.includes('mj-stat')) e.hidden = e !== s; }")
         g.wait_for_timeout(200); u = g.evaluate(UKUR); cek(f'{keadaan} 360', u['lebih'] <= 0 and not u['o'] and not u['t'], u)
         if FOTO: g.screenshot(path=FOTO / f"{keadaan.replace(' ', '-')}.png")
@@ -62,7 +62,7 @@ with sync_playwright() as p:
         for mode in ('lampion', 'pohon', 'kenari'):
             for dc in ('', '&dc=Ab3dEf6hIj9kLm2nOp5q'):
                 if dc and tinggi > lebar: continue   # TV tegak tidak memajang QR kamera
-                c, g = buka(f'{B}/tv/?e=contoh-jawa&demo=1&sim=0&mode={mode}{dc}', viewport={'width': lebar, 'height': tinggi})
+                c, g = buka(f'{B}/tv/?e=contoh-gebyok-asri&demo=1&sim=0&mode={mode}{dc}', viewport={'width': lebar, 'height': tinggi})
                 g.click('#go'); g.wait_for_selector('.tv-card:not(.out)'); g.wait_for_timeout(1800); png = g.screenshot(); m = Image.open(io.BytesIO(png)).convert('RGB')
                 kecil = m.resize((m.width // 2 + m.width // 8, m.height // 2 + m.height // 8), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.6)); cari = 'qr-digicam/' if dc else '/tulis/'
                 isi = [[r.text for r in zxingcpp.read_barcodes(x)] for x in (m, kecil)]

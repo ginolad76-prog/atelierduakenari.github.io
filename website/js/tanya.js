@@ -35,7 +35,7 @@ f.addEventListener("submit",function(e){
   simpan({p_nama:nama,p_wa:wa,p_tanggal:f.tanggal.value||null,p_jenis:f.jenis.value,p_tamu:parseInt(f.tamu.value.replace(/\D/g,""),10)||null,p_lokasi:f.lokasi.value.trim(),
     p_layanan:lay,p_pesan:"",p_sumber:f.sumber.value,p_madu:f.madu.value,p_kode:kode})
   .then(function(){
-    var u="https://wa.me/"+WA+"?text="+encodeURIComponent(teks);
+    var u="https://wa.me/"+(window.DK_SITUS?DK_SITUS.wa:WA)+"?text="+encodeURIComponent(teks);
     if(w){w.opener=null;w.location.href=u}else location.href=u;
     galat.textContent="";f.querySelector(".tanya-kabar").textContent="Terkirim. Lanjutkan obrolannya di WhatsApp ya.";
   },function(er){if(w)w.close();galat.textContent=er.message})

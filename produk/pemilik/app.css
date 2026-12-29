@@ -562,7 +562,35 @@ body:has(.masuk-rumah:not([hidden])) > footer { display: none; }
 .papan-tempat { margin: 1rem 0; }
 #papan-contoh .dk-papan { margin: .75rem 5px 1rem; }
 #v-website .riwayat { margin: .5rem 0 1rem; }
-#website-form:not(.berubah) .tombol-baris { display: none; } /* tombol terbit baru muncul saat ada ubahan */
+/* Isi website: empat laci, di dalamnya tiap ruang website dikenali dari lukisannya */
+.laci-isi > summary { grid-template-columns: 64px 1fr 1.25rem; min-height: 88px; padding: .6rem 1rem .6rem .6rem; }
+.laci-isi > summary > img, .ruang-isi > summary > img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.laci-dalam { padding: 0 1rem 1rem; }
+.ruang-isi { border-top: 1px solid var(--garis); }
+.ruang-isi > summary { display: grid; grid-template-columns: 64px 1fr 1.25rem; gap: .75rem; align-items: center; min-height: 80px; list-style: none; border-radius: 10px; }
+.ruang-isi > summary::-webkit-details-marker { display: none; }
+.ruang-isi > summary::after { content: ''; width: .55rem; height: .55rem; border: solid var(--marun); border-width: 0 2px 2px 0; transform: rotate(45deg); justify-self: center; margin-top: -.3rem; }
+.ruang-isi[open] > summary::after { transform: rotate(-135deg); margin-top: .3rem; }
+.ruang-isi > summary:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.ruang-isi > div { display: grid; gap: 1rem; padding: .25rem 0 1.25rem; }
+.ruang-isi h3 { margin: .75rem 0 -.5rem; font: 400 1.15rem 'DM Serif Display', Georgia, serif; color: var(--marun); }
+.paket-isi > summary { grid-template-columns: 112px 1fr 1.25rem; }
+.paket-isi > summary > img { width: 112px; height: 88px; margin: .5rem 0; }
+.paket-isi .laci-judul span { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+#laci-kontak .laci-dalam { display: grid; gap: 1rem; }
+.kolom { display: grid; justify-items: start; } .kolom > :is(input, textarea) { margin-top: .25rem; } .kolom > .tombol { margin-top: .6rem; }
+.kolom-nama { margin: 0; font-weight: 500; color: var(--tinta); }
+.kolom .galat-kecil { margin: .35rem 0 0; } .kolom .galat-kecil:empty, .ganti-gambar .catatan:empty { display: none; }
+.kolom [aria-invalid=true] { border-color: var(--merah); }
+.harga-dua { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem .6rem; align-items: center; width: 100%; max-width: 420px; margin-top: .25rem; }
+.harga-dua input { margin: 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; } .harga-dua span { text-align: right; }
+.semula { min-height: 44px; padding: 0; border: 0; background: none; color: var(--marun); font: 500 1rem Jost, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.gambar-daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.25rem 1rem; }
+.ganti-gambar { display: grid; justify-items: start; align-content: start; gap: .5rem; margin: 0; } .ganti-gambar .catatan { margin: 0; }
+.pigura { width: 100%; padding: 8px; border-radius: 4px; background: linear-gradient(135deg, #E7C983, #A87F34 45%, #D9B565 60%, #8A6526); box-shadow: inset 0 0 0 1px #6F4F1C, inset 0 0 0 7px rgba(255, 246, 214, .25), 0 6px 14px rgba(60, 34, 12, .2); }
+.pigura img { display: block; width: 100%; height: auto; }
+.ganti-gambar figcaption { font: 400 1.15rem 'DM Serif Display', Georgia, serif; color: var(--marun); }
+#website-form:not(.berubah) .bilah-simpan .tombol-baris { display: none; } /* tombol terbit baru muncul saat ada ubahan */
 #website-form:not(.berubah) .bilah-simpan:has(.catatan:empty) { display: none; }
 
 /* kartu lipat: panah memberi tahu bahwa judulnya bisa diketuk */

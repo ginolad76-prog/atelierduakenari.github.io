@@ -130,14 +130,11 @@ window.BT = (() => {
 
   // Tema = gaya undangan (theme.css) + warna/huruf klien dari config.theme. Hasilnya juga dikembalikan untuk canvas.
   async function look(withEngine = false) {
-    const style = /^[a-z0-9-]+$/.test(ev.style || '') ? ev.style : 'minimal';
+    const style = /^[a-z0-9-]+$/.test(ev.style || '') ? ev.style : 'rumah-kenari';
     document.body.classList.add(`theme-${style}`);
     if (withEngine) await load('link', { rel: 'stylesheet', href: `${U}engine/engine.css` }).catch(() => {});
     await load('link', { rel: 'stylesheet', href: `${U}themes/${style}/theme.css` }).catch(() => {});
-    window.UNDANGAN_THEME = null;
-    await load('script', { src: `${U}themes/${style}/theme.js` }).catch(() => {});
-    const fonts = [window.UNDANGAN_THEME?.fonts].filter(Boolean);
-    await Promise.all(fonts.map((href) => load('link', { rel: 'stylesheet', href }).catch(() => {})));
+    // theme.js undangan tidak dijalankan di sini: ia menggambar adegan undangan. Hurufnya dimuat DK_TEMA di bawah.
     // Satu acara = satu tema (KONVENSI): warna & huruf gaya undangan jadi dasar, events.config.theme menimpanya,
     // lalu diterapkan lewat produk/bersama/tema.js (--tema-*). dasar.css menyambungkan --tema-* ke variabel halaman.
     const cs0 = getComputedStyle(document.body), sv = (n) => cs0.getPropertyValue(n).trim();
@@ -148,6 +145,8 @@ window.BT = (() => {
     // Warna pilihan pelanggan (theme.layar): teks redup & kotak isian bawaan gaya undangan bisa tak terbaca di latar baru.
     if (t && ev.theme?.layar) { document.documentElement.classList.add('bertema'); document.body.style.setProperty('--muted', DK_TEMA.campur(t.fg, t.bg, 0.2)); }
     if (t) document.documentElement.style.setProperty('--tema-di-aksen', lum(t.accent) > 0.6 ? '#1C1A19' : '#FFFFFF');
+    const huruf = document.querySelector('link[data-tema-huruf]');   // fonts.ready baru berarti sesudah daftar hurufnya datang
+    if (huruf && !huruf.sheet) await Promise.race([new Promise((ok) => { huruf.onload = huruf.onerror = ok; }), wait(2500)]);
     await Promise.race([document.fonts?.ready, wait(2500)]);
     // 2. Kredit "dibuat oleh dua kenari" bisa dimatikan per acara (paket premium): events.config.kredit = false.
     document.documentElement.classList.toggle('tanpa-kredit', ev.kredit === false);
@@ -537,7 +536,7 @@ window.BT = (() => {
     },
     // Serah Terima (kenangan lengkap) untuk pengantin: alamatnya bila sudah siap. Isinya tetap dikunci PIN.
     async serah() {
-      if (!live) return ev?.is_sample ? 'contoh-jawa' : null;
+      if (!live) return ev?.is_sample ? 'contoh-gebyok-asri' : null;
       return rpc('gb_serah', { p_slug: slug, p_key: key }).catch(() => null);
     },
     // QR Digicam acara ini (?dc= dari dasbor): alamat kamera tamu, atau null bila paket/kode tidak ada. Contoh: kamera mode contoh.

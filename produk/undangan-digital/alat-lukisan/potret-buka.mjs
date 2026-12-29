@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const [slug = 'contoh-jawa', out = join(tmpdir(), 'potret-buka'), lebar = '375', tinggi = '812'] = process.argv.slice(2);
+const [slug = 'contoh-gebyok-asri', out = join(tmpdir(), 'potret-buka'), lebar = '375', tinggi = '812'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const port = 9800 + Math.floor(Math.random() * 150);
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'pb-'))}`, 'about:blank'], { stdio: 'ignore' });

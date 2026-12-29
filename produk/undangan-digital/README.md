@@ -11,7 +11,7 @@ python -m http.server 8080
 
 Buka `http://localhost:8080/`, lalu pilih contoh. Undangan harus dibuka lewat server seperti ini; kalau dibuka dengan klik dua kali (`file://`), datanya tidak bisa dimuat.
 
-Alamat undangan: `/u/?e=<slug>&u=<kode tamu>`. Contoh: `/u/?e=contoh-pixel&u=k7x2`. Tanpa `u`, tamu menulis namanya sendiri di RSVP dan ucapan.
+Alamat undangan: `/u/?e=<slug>&u=<kode tamu>`. Contoh: `/u/?e=contoh-kampung-pesta&u=k7x2`. Tanpa `u`, tamu menulis namanya sendiri di RSVP dan ucapan.
 
 ## Dua mode
 
@@ -34,7 +34,7 @@ Keamanan:
 
 ## Membuat acara baru (mode demo)
 
-1. Salin `events/contoh-minimal.json` menjadi `events/<nama-acara>.json`.
+1. Salin `events/contoh-rumah-kenari.json` menjadi `events/<nama-acara>.json`.
 2. Ubah isinya:
    - `style`: `gebyok-asri`, `rumah-kenari`, `serambi-malam`, `dermaga-senja`, `kampung-pesta`, `rumah-peranakan`, `kereta-malam`, `jawa`, `pixel`, atau `minimal`
    - Nama, tanggal (format `2027-09-11T18:30:00+08:00` untuk WITA), dan jadwal.
@@ -59,7 +59,7 @@ Setiap `events/contoh-<gaya>.json` punya blok `theme` lengkap. Formatnya sama de
 
 ### Bagian opsional (muncul hanya kalau diisi)
 
-Contoh lengkap ada di `events/contoh-minimal.json`.
+Contoh lengkap ada di `events/contoh-rumah-kenari.json`.
 
 | Kunci | Isi | Tampil sebagai |
 |---|---|---|
@@ -86,7 +86,7 @@ Menu lompat (Acara · Info tamu · RSVP · Ucapan · Galeri) otomatis berisi bag
 
 - `schedule[].groups`: misalnya `["vip"]`. Jadwal itu hanya tampil untuk tamu dengan `guests.grp` yang cocok. Jadwal tanpa `groups` tampil untuk semua tamu.
 - Batas orang per tamu dari `guests.max_pax` (lewat `get_event.guest_max`). Pilihan "Jumlah orang" di RSVP dibatasi ke angka itu, dan server juga memotongnya. Kalau kosong: 10 untuk tamu berkode, 5 untuk link umum.
-- Mode demo: `demo_guests` boleh berisi `"kode": { "name": "...", "grp": "vip", "max": 2 }`. Contohnya ada di `events/contoh-minimal.json` (kode `v1p9`).
+- Mode demo: `demo_guests` boleh berisi `"kode": { "name": "...", "grp": "vip", "max": 2 }`. Contohnya ada di `events/contoh-rumah-kenari.json` (kode `v1p9`).
 
 ### Pratinjau link (WhatsApp, Instagram)
 
@@ -161,7 +161,7 @@ Foto contoh: lihat `events/foto-contoh/SUMBER.md`.
 | `monogram: true` | Monogram di sampul walau tanpa foto sampul. Monogram selalu ada di penutup. |
 | `huruf: "script"` | Nama dan judul bagian memakai huruf tulisan tangan gaya (`theme.script = { family, url }`, bawaan Great Vibes). |
 | `couple[].instagram` | Nama akun (`@nama` atau link) tampil sebagai tombol di bagian mempelai. |
-| `story[]` | Cerita cinta. Template 4 tahap: Bertemu, Saling mengenal, Lamaran, Menikah (lihat `contoh-jawa.json`). |
+| `story[]` | Cerita cinta. Template 4 tahap: Bertemu, Saling mengenal, Lamaran, Menikah (lihat `contoh-gebyok-asri.json`). |
 | `videos: [{ youtube, title }]` atau `[{ src, title }]` | Video di bagian galeri. YouTube baru dimuat saat diketuk (youtube-nocookie). |
 | `gift_address: { name, phone, address }` | Alamat kirim kado + tombol salin. |
 | `qris: { src, alt }` | Gambar QRIS dari pengantin. |

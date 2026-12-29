@@ -15,7 +15,7 @@ class Diam(http.server.SimpleHTTPRequestHandler):
 srv = Server(("127.0.0.1", 0), functools.partial(Diam, directory=str(AKAR)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f"http://127.0.0.1:{srv.server_port}/"; gagal = []
-APL = {"Buku Tamu": "buku-tamu-digital/buku/?e=contoh-minimal", "Halo": "telepon-pesan-suara/?e=contoh-minimal", "Booth": "ipadbooth-acara/uji/?e=contoh-minimal"}
+APL = {"Buku Tamu": "buku-tamu-digital/buku/?e=contoh-rumah-kenari", "Halo": "telepon-pesan-suara/?e=contoh-rumah-kenari", "Booth": "ipadbooth-acara/uji/?e=contoh-rumah-kenari"}
 AWALAN = {"Buku Tamu": "dk-bukutamu-", "Halo": "dk-telepon-", "Booth": "dk-booth-"}
 def cek(nama, ok, info=""):
     print(("LULUS  " if ok else "GAGAL  ") + nama + (f"  ({info})" if info != "" else ""), flush=True); ok or gagal.append(nama)

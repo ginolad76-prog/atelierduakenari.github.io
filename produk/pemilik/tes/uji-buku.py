@@ -133,7 +133,7 @@ def tamu(_):
         def srv(r):
             q = r.request; fn = q.url.split('/rpc/')[-1]
             if q.method == 'OPTIONS': return r.fulfill(status=204, headers=H)
-            ev = {**acara(mati=mati)['config'], 'style': 'jawa', 'guest_max': 10}; ev['paket'] = {'buku-tamu-digital': {'pilihan': paketnya[0], 'tambahan': ['kapsul', 'checkin']}}
+            ev = {**acara(mati=mati)['config'], 'style': 'gebyok-asri', 'guest_max': 10}; ev['paket'] = {'buku-tamu-digital': {'pilihan': paketnya[0], 'tambahan': ['kapsul', 'checkin']}}
             if fn == 'submit_wish': return r.fulfill(status=400, json={'message': 'Fitur ini sedang dimatikan pemilik acara'}, headers=H)
             return r.fulfill(json={'get_event': ev, 'gb_tv_feed': {'now': '2027-06-06T03:00:00Z', 'items': [], 'hidden': [], 'arrivals': [], 'hadir': 0, **({'mati': True} if feed['mati'] else {})}, 'gb_meja_info': {'pos': 'A', 'mode': 'santai', 'nomor': 0}}.get(fn), headers=H)
         paketnya = ['meja-tamu']; c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body=STUB, content_type='text/javascript')); c.route('https://stub.test/**', srv)

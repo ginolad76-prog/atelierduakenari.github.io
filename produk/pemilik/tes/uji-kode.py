@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]; GBR = sys.argv[2] if len(sys.argv) > 2 else None
 def jwt(aal): return 'e30.' + base64.urlsafe_b64encode(json.dumps({'sub': '11111111-1111-1111-1111-111111111111', 'aal': aal}).encode()).decode().rstrip('=') + '.x'
 L, K = jwt('aal1'), jwt('aal2')
-EV = {"id": "e1", "slug": "rina-budi", "style": "jawa", "status": "draft", "created_at": "2026-12-01", "config": {"names": ["Rina", "Budi"], "date": "2027-02-02T10:00:00+08:00", "paket": {}}}
+EV = {"id": "e1", "slug": "rina-budi", "style": "gebyok-asri", "status": "draft", "created_at": "2026-12-01", "config": {"names": ["Rina", "Budi"], "date": "2027-02-02T10:00:00+08:00", "paket": {}}}
 S = {}
 def server(route):
     r = route.request; u = r.url; tok = (r.headers.get('authorization') or '').replace('Bearer ', '')

@@ -2,15 +2,15 @@
 
 "Kado penutup" untuk pengantin: satu halaman berisi film ucapan, wawancara tamu, buku tamu, album foto, pesan suara, poster, dan kartu terima kasih. Semua file juga diarsipkan ke Google Drive.
 
-Status: **sudah dicoba sungguhan (1 Des 2026)** dari laptop pemilik dengan R2, Supabase, dan Google Drive, memakai acara contoh `contoh-jawa`: 14 file diarsipkan ke Drive, 8 file tersembunyi tidak ikut, film dibuat dari pesan suara, halaman terbuka dengan PIN. Kuncinya sudah terpasang di laptop pemilik.
+Status: **sudah dicoba sungguhan (1 Des 2026)** dari laptop pemilik dengan R2, Supabase, dan Google Drive, memakai acara contoh `contoh-gebyok-asri`: 14 file diarsipkan ke Drive, 8 file tersembunyi tidak ikut, film dibuat dari pesan suara, halaman terbuka dengan PIN. Kuncinya sudah terpasang di laptop pemilik.
 
 ## Coba dulu (mockup)
 
-- Di HP: **https://kenari.dkandco.id/produk/serah-terima/?d=contoh-jawa**. PIN contohnya `123456`.
+- Di HP: **https://kenari.dkandco.id/produk/serah-terima/?d=contoh-gebyok-asri**. PIN contohnya `123456`.
 - Halaman pengingat masa simpan: **https://kenari.dkandco.id/produk/serah-terima/pemilik.html?contoh=1** (tanpa `?contoh=1` = minta login pemilik)
 - Screenshot HP ada di folder `screenshot/`.
 
-Acara contohnya `contoh-jawa` (Sekar & Wisnu), sama dengan Undangan Digital dan Buku Tamu. Warna dan huruf mengikuti gaya undangan klien.
+Acara contohnya `contoh-gebyok-asri` (Sekar & Wisnu), sama dengan Undangan Digital dan Buku Tamu. Warna dan huruf mengikuti gaya undangan klien.
 
 ## Cara kerja setelah acara (3 langkah)
 

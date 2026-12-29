@@ -4,7 +4,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const q = new URLSearchParams(location.search);
-  const slug = (q.get('e') || location.hash.slice(1) || (window.DK_EVENTS ? 'contoh-pixel' : '')).toLowerCase();
+  const slug = (q.get('e') || location.hash.slice(1) || (window.DK_EVENTS ? 'contoh-kampung-pesta' : '')).toLowerCase();
   const TEST = q.get('uji') === '1';
   const MAX_EDGE = 1600; // hemat kuota tamu
   // Mode mockup tidak menyimpan apa-apa, jadi tiap layar mockup mulai dari awal.

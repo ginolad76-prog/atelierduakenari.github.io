@@ -1,6 +1,11 @@
 /* Tambahan Buku Tamu di atas undangan-digital/engine/engine.css + theme.css (dimuat oleh BT.look). */
 [hidden]{display:none!important}
 .bt-page{min-height:100dvh}
+/* Kampung Pesta: undangannya berlatar malam, tulisan Buku Tamu gelap. Pakai warna kertas temanya. */
+html body.theme-kampung-pesta{background:var(--bg)}
+html:has(>body.bt-page),html body.bt-page{height:auto;overflow:visible;overscroll-behavior:auto}
+/* Beberapa tema menempelkan kredit di dasar layar undangan; di Buku Tamu ia menimpa tombol Kirim. */
+html body.bt-page .credit{position:static}
 .tulis{padding-top:48px;display:grid;gap:14px}
 .tulis .form{margin-top:10px}
 /* Tombol utama selebar layar HP: target sentuh besar dan jelas langkah terakhirnya. */

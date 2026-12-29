@@ -69,7 +69,7 @@
 <script>
 (() => {
   // Base themes with a sample invitation.
-  const TEMA = [['jawa', 'Keraton Jawa'], ['minimal', 'Minimalis'], ['pixel', 'Pixel']];
+  const TEMA = [['gebyok-asri', 'Gebyok Asri'], ['rumah-kenari', 'Rumah Kenari'], ['serambi-malam', 'Serambi Malam']];
   // Palettes distilled from the competitor audit (most-used colour families), named and tuned by Dua Kenari: [name, bg, fg, accent, card].
   const PALET = [['Bawaan tema'], ['Gading emas', '#F7F3EB', '#1F1B18', '#A67C52', '#FBF8F1'], ['Krem marun', '#FBF6EC', '#2A1A1C', '#5E1C26', '#F4F0E2'],
     ['Marun keraton', '#F8F1E4', '#3A1212', '#8B1414', '#FFF9F0'], ['Cokelat sogan', '#F4EBDD', '#2B1B10', '#8A5A2B', '#FBF6EE'], ['Kopi susu', '#F3EDE4', '#3B3229', '#A17036', '#FBF7F0'],
@@ -91,9 +91,9 @@
     hitung: [['', 'Bawaan'], ['kotak', 'Kotak'], ['pil', 'Kapsul'], ['besar', 'Angka besar']],
     menu: [['', 'Bawaan'], ['ya', 'Tampilkan'], ['tidak', 'Sembunyikan']],
   };
-  const st = { tema: 'jawa', palet: 0, huruf: 0, sampul: '', bingkai: '', tombol: '', kartu: '', hitung: '', menu: '' };
+  const st = { tema: 'gebyok-asri', palet: 0, huruf: 0, sampul: '', bingkai: '', tombol: '', kartu: '', hitung: '', menu: '' };
   try { Object.assign(st, JSON.parse(localStorage.getItem('racik') || '{}')); } catch {}
-  if (!TEMA.some(([v]) => v === st.tema)) st.tema = 'jawa'; // a saved choice may name a theme that has been removed
+  if (!TEMA.some(([v]) => v === st.tema)) st.tema = 'gebyok-asri'; // a saved choice may name a theme that has been removed
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const sel = document.getElementById('tema');

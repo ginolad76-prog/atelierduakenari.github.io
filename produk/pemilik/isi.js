@@ -254,12 +254,6 @@
     for (const x of [...isi.schedule, ...isi.rundown]) (x.groups || []).forEach((g) => tambahKelompok(g));
     D().api(`/rest/v1/guests?event_id=eq.${a.id}&select=grp&limit=2000`).then((r) => { if (slug !== a.slug) return; for (const g of r) tambahKelompok(g.grp, 1); segarkan(); }).catch(() => {});
     const nama = c.names || [];
-    // Sampul khusus klien (skill 4A): satu gambar utuh dari Canva, hanya untuk tema yang mendukungnya.
-    const tema = a.style || c.theme?.style || '';
-    const sampulKhusus = tema === 'jawa' ? bagian('Sampul khusus pasangan',
-      window.DK_JELAS('Satu gambar tegak 9:16, PNG atau JPG', 'Desain sampul dari Canva khusus untuk pasangan ini, diekspor sebagai satu gambar utuh. Kosongkan untuk memakai lukisan bawaan tema.'),
-      slotFoto('Gambar sampul', () => (isi.gambar_tema.sampul ? { src: isi.gambar_tema.sampul } : null), (v) => { isi.gambar_tema.sampul = v?.src || undefined; }, `Sampul ${nama.join(' & ')}`),
-      el('label', { className: 'centang' }, el('input', { type: 'checkbox', checked: isi.gambar_tema.sampul_ada_nama === true, onchange: (e) => { isi.gambar_tema.sampul_ada_nama = e.target.checked || undefined; } }), 'Nama pasangan sudah tertulis di gambar (nama tidak ditulis ulang di atasnya)')) : '';
     const tanpaFoto = el('input', { type: 'checkbox', checked: isi.tanpa_foto, onchange: (e) => { isi.tanpa_foto = e.target.checked; } });
     const kutipanPilih = el('select', {}, new Option('Pilih kutipan siap pakai…', ''), ...KUTIPAN.map(([s]) => new Option(s, s)));
     const kutipanTeks = el('textarea', { value: isi.quote.text, rows: 4, oninput: (e) => { isi.quote.text = e.target.value; } });
@@ -370,7 +364,6 @@
         slotFoto('Foto hitung mundur (opsional)', () => isi.photos.countdown, (v) => { isi.photos.countdown = v || undefined; }, `Foto ${nama.join(' & ')}`),
         slotFoto('Foto tempat acara (opsional)', () => isi.photos.venue, (v) => { isi.photos.venue = v || undefined; }, 'Tempat acara'),
         slotFoto('Foto penutup (opsional)', () => isi.photos.closing, (v) => { isi.photos.closing = v || undefined; }, `Foto ${nama.join(' & ')}`)),
-      sampulKhusus,
       bagian('Kutipan atau ayat', kutipanPilih, el('label', {}, 'Teks', kutipanTeks), el('label', {}, 'Sumber', kutipanSumber))),
       laci('Jadwal & tempat', () => [['jadwal', isi.schedule.some((x) => x.title)], ['susunan acara', isi.rundown.some((x) => x.title)], ['siaran langsung', isi.livestream.url]],
       bagian('Jadwal acara', daftarIsi(isi.schedule, [['title', 'Nama acara (Akad, Resepsi…)'], ['start', 'Mulai (WITA)', 'datetime-local'], ['end', 'Selesai (WITA)', 'datetime-local'], ['place', 'Tempat'], ['maps_query', 'Alamat untuk Google Maps'], ['notes', 'Petunjuk parkir/arah (opsional)', 'area'], ['groups', '', 'kelompok']], 'Belum ada jadwal.', '+ Tambah acara'), ringkasJadwal),

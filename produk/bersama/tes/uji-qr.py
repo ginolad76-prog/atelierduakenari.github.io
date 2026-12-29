@@ -27,7 +27,7 @@ TEKS = [K + 'tamu/?e=ayu-dan-bima', K + 'qr-digicam/?e=nama-pengantin-yang-panja
         K + 'telepon-pesan-suara/dengar/?e=nama-pengantin-yang-panjang-sekali-2027&t=Zm9vYmFyYmF6cXV4MTIzNA']
 STUB = "window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};"
 ACARA = {'names': ['Sekar', 'Wisnu'], 'date': '2027-06-06T09:00:00+08:00', 'timezone': 'Asia/Makassar', 'tz_label': 'WITA', 'city': 'Samarinda', 'theme': {'bg': '#1D2742', 'fg': '#F7F1E3', 'accent': '#D2A955'},
-         'style': 'jawa', 'paket': {'qr-digicam': {'pilihan': 'album-tv'}, 'kuis-pengantin': {'pilihan': 'x'}}}
+         'style': 'gebyok-asri', 'paket': {'qr-digicam': {'pilihan': 'album-tv'}, 'kuis-pengantin': {'pilihan': 'x'}}}
 TEMA = {'kenari': None, 'emas-terang': ('#1E2246', '#FFC857'), 'hijau': ('#16352B', '#D2A955'), 'krem': ('#FBF6EC', '#8A3B2E'), 'semua-terang': ('#FFFFFF', '#FFE9A8')}
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome'); g = b.new_page(viewport={'width': 700, 'height': 700}); g.goto(B + '/produk/bersama/tes/')
@@ -62,8 +62,8 @@ with sync_playwright() as p:
         g.set_viewport_size({'width': 1500, 'height': 420}); g.evaluate("""([T,teks]) => { const h = document.documentElement.style; document.body.style.cssText='display:flex;margin:0'; document.body.innerHTML = '';
           for (const t of Object.values(T)) { ['--tema-bg','--tema-aksen'].forEach((v,i) => t ? h.setProperty(v,t[i]) : h.removeProperty(v)); const d = document.createElement('div'); d.style.cssText = 'flex:1;padding:24px;background:' + (t ? t[0] : '#5E1C26'); d.innerHTML = QR_HIAS.dari(teks, 'Kode QR'); document.body.append(d); } }""", [TEMA, TEKS[0]]); g.screenshot(path=FOTO / 'qr-papan.png')
     g.close()
-    for n, u, sel, isi in (('digicam-tv', 'qr-digicam/tv/?e=contoh-jawa', '#qr-code svg', 'qr-digicam/'), ('digicam-kartu', 'qr-digicam/kartu/?e=contoh-jawa', '.qr svg', 'qr-digicam/'),
-                           ('kuis-tv', 'kuis-pengantin/tv/?e=contoh-jawa', '#qr svg', 'kuis-pengantin/'), ('layar', 'layar-acara/?e=contoh-jawa', '#qr svg', 'tamu/?e=contoh-jawa')):
+    for n, u, sel, isi in (('digicam-tv', 'qr-digicam/tv/?e=contoh-gebyok-asri', '#qr-code svg', 'qr-digicam/'), ('digicam-kartu', 'qr-digicam/kartu/?e=contoh-gebyok-asri', '.qr svg', 'qr-digicam/'),
+                           ('kuis-tv', 'kuis-pengantin/tv/?e=contoh-gebyok-asri', '#qr svg', 'kuis-pengantin/'), ('layar', 'layar-acara/?e=contoh-gebyok-asri', '#qr svg', 'tamu/?e=contoh-gebyok-asri')):
         c = b.new_context(viewport={'width': 1280, 'height': 720}, service_workers='block'); c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body=STUB if n in ('kuis-tv', 'layar') else 'window.UNDANGAN_CONFIG={};', content_type='text/javascript')); c.route('https://stub.test/**', lambda r: r.fulfill(json=ACARA if 'get_event' in r.request.url else {'tahap': 'tunggu', 'peserta': 12, 'soal_ke': 0, 'jumlah': 5, 'papan': []} if 'kuis_status' in r.request.url else [])); g = c.new_page(); E = []
         g.on('pageerror', lambda e: E.append(str(e)[:120])); g.goto(f'{B}/produk/{u}')
         try: g.wait_for_selector(sel, timeout=15000); g.wait_for_timeout(2500)
@@ -72,11 +72,11 @@ with sync_playwright() as p:
         if FOTO: (FOTO / f'qr-{n}.png').write_bytes(png)
         cek(f'halaman {n} terbaca', any(isi in t for t in z | y) and not E, f'{z} {y} {E}'); c.close()
     # Nama sangat panjang tidak boleh mendorong QR keluar dari TV Digicam (27 Des 2026), termasuk TV tegak.
-    PJG = {**json.loads((AKAR / 'produk/undangan-digital/events/contoh-jawa.json').read_text(encoding='utf-8')), 'names': ['Raden Ajeng Kusumaningtyas Putri', 'Muhammad Fathurrahman Hidayat']}
+    PJG = {**json.loads((AKAR / 'produk/undangan-digital/events/contoh-gebyok-asri.json').read_text(encoding='utf-8')), 'names': ['Raden Ajeng Kusumaningtyas Putri', 'Muhammad Fathurrahman Hidayat']}
     for w, t in ((1280, 720), (1920, 1080), (1080, 1920)):
         c = b.new_context(viewport={'width': w, 'height': t}, service_workers='block'); g = c.new_page()
-        c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body='window.UNDANGAN_CONFIG={};', content_type='text/javascript')); c.route('**/events/contoh-jawa.json', lambda r: r.fulfill(json=PJG))
-        g.goto(f'{B}/produk/qr-digicam/tv/?e=contoh-jawa'); g.wait_for_selector('#wall li:nth-child(2)', state='attached', timeout=30000); g.wait_for_timeout(1500)
+        c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body='window.UNDANGAN_CONFIG={};', content_type='text/javascript')); c.route('**/events/contoh-gebyok-asri.json', lambda r: r.fulfill(json=PJG))
+        g.goto(f'{B}/produk/qr-digicam/tv/?e=contoh-gebyok-asri'); g.wait_for_selector('#wall li:nth-child(2)', state='attached', timeout=30000); g.wait_for_timeout(1500)
         png = g.screenshot(); z, y, _ = baca(png)
         if FOTO: (FOTO / f'qr-digicam-panjang-{w}.png').write_bytes(png)
         luar = g.evaluate("['#names', '#qr', '.frame'].filter(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.left + e.scrollWidth > innerWidth + 1; })")

@@ -15,8 +15,8 @@ with sync_playwright() as p:
         if ubah:
             def ganti(r):
                 d = r.fetch().json(); ubah(d); r.fulfill(json=d)
-            pg.route('**/contoh/contoh-jawa.json', ganti)
-        pg.goto(f'{BASE}/produk/serah-terima/?d=contoh-jawa&pin=123456'); pg.wait_for_selector('#isi:not([hidden])', timeout=20000); pg.wait_for_timeout(1500)
+            pg.route('**/contoh/contoh-gebyok-asri.json', ganti)
+        pg.goto(f'{BASE}/produk/serah-terima/?d=contoh-gebyok-asri&pin=123456'); pg.wait_for_selector('#isi:not([hidden])', timeout=20000); pg.wait_for_timeout(1500)
         return pg
     for w, h in ((390, 844), (820, 1180), (1180, 820)):
         pg = buka(w, h)
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pg = b.new_context(viewport={'width': 320, 'height': 640}).new_page(); pg.route('**/*supabase.co/**', lambda r: r.abort()); pg.route('https://images.unsplash.com/**', lambda r: r.fulfill(content_type='image/svg+xml', body=PIXEL))
     def nama(r):
         d = r.fetch().json(); d['names'] = ['Raden Ajeng Kartika <b>Ayuningtyas</b>', 'Muhammad Abdurrahman Wicaksono']; r.fulfill(json=d)
-    pg.route('**/events/contoh-jawa.json', nama); pg.goto(f'{BASE}/produk/serah-terima/?d=contoh-jawa&pin=123456'); pg.wait_for_selector('#isi:not([hidden])'); pg.wait_for_timeout(1500)
+    pg.route('**/events/contoh-gebyok-asri.json', nama); pg.goto(f'{BASE}/produk/serah-terima/?d=contoh-gebyok-asri&pin=123456'); pg.wait_for_selector('#isi:not([hidden])'); pg.wait_for_timeout(1500)
     cek('nama sangat panjang di HP 320: muat, dan tulisan aneh tidak jadi kode', pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&!document.querySelector('#h-names b')&&[...document.querySelectorAll('#h-names span')].every(s=>s.getBoundingClientRect().right<=innerWidth)"))
     b.close()
 print('SEMUA LOLOS' if all(hasil) else f'GAGAL {hasil.count(False)}'); sys.exit(0 if all(hasil) else 1)

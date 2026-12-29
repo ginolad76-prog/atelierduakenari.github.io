@@ -77,4 +77,22 @@ assert.equal(b.isi.pengumuman, undefined); assert.deepEqual(b.isi.bagian, ['cara
 
 const r = await pem('select jsonb_agg(x) from public.sakelar_riwayat() x');
 assert.deepEqual(r.map((x) => x.versi), [5, 4, 3, 2, 1]); assert.equal(r[2].dari, 1); assert.equal(r[1].dari, 0); assert.equal(r[3].isi.pengumuman.judul, 'Draf rahasia');
+
+// isi website: daftar kolom database = website/isian.json, isian benar tersimpan utuh, yang salah ditolak
+const daftar = JSON.parse(readFileSync(`${proj}/website/isian.json`, 'utf8'));
+const contoh = { wa: '6281234567890', ig: 'atelier.dua_kenari', harga: [1250000, 1750000], daftar: ['Undangan digital', 'Buku tamu'] };
+const penuh = Object.fromEntries(Object.entries(daftar).map(([k, [, j]]) => [k, contoh[j] ?? 'é'.repeat(j)]));
+const GB = '_website/gambar-0a1b2c3d.jpg';
+for (const k of ['undangan-digital', 'telepon-pesan-suara', 'ipadbooth-acara', 'qr-digicam', 'buku-tamu-digital', 'keepsake', 'love-story', 'heritage']) penuh[`${k}.gambar`] = GB;
+assert.equal(await simpan({ isian: penuh }, 5), 6);
+assert.deepEqual((await anon('select public.sakelar_baca()')).isi.isian, penuh);
+const batasDb = (await db.query(`select pg_get_functiondef('public.sakelar__isian(jsonb)'::regprocedure) d`)).rows[0].d.match(/batas jsonb := '(\{.*?\})'/s)[1];
+assert.deepEqual(JSON.parse(batasDb), Object.fromEntries(Object.entries(daftar).map(([k, [, j]]) => [k, j])), 'daftar kolom sama dengan isian.json');
+const salah = [['kontak.wa', '081234567890'], ['kontak.wa', '6281234'], ['kontak.wa', 6281234567890], ['kontak.instagram', '@dua kenari'], ['keepsake.harga', [2000000, 1000000]], ['keepsake.harga', [1, 2]], ['keepsake.harga', ['1250000', '1750000']], ['keepsake.harga', [1250000.5, 1750000]],
+  ['keepsake.harga', [1250000]], ['keepsake.harga', 1250000], ['keepsake.harga', [1000000, 999999999]], ['keepsake.isi', []], ['keepsake.isi', Array(9).fill('x')], ['keepsake.isi', ['x'.repeat(91)]], ['keepsake.isi', ['x', '']], ['keepsake.isi', 'x'],
+  ['beranda.judul', ''], ['beranda.judul', '   '], ['beranda.judul', null], ['beranda.judul', ['x']], ['beranda.judul', 'x'.repeat(51)], ['beranda.judul', '<b>x'], ['asing.judul', 'x'],
+  ['qr-digicam.gambar', 'https://contoh.test/a.jpg'], ['qr-digicam.gambar', '_website/../rina/a.jpg'], ['qr-digicam.gambar', '_website/gambar-0a1b2c3d.svg'], ['langkah1.gambar', GB], ['beranda.gambar', GB]];
+for (const [k, v] of salah) await assert.rejects(simpan({ isian: { [k]: v } }, 6), /tidak dikenal|belum benar|kosong|panjang|Tanda|baris/, `${k} ${JSON.stringify(v)}`);
+for (const v of [[], 'x', null]) await assert.rejects(simpan({ isian: v }, 6), /tidak dikenal/);
+console.log(`OK: isi website ${Object.keys(penuh).length} isian tersimpan, ${salah.length + 3} ditolak, daftar = isian.json`);
 console.log(`OK: hak ubah 9, isian ditolak ${tolak.length + 1}, dua HP, riwayat, bawaan, berhenti sendiri`);

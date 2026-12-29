@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bagian: [dasbor, alat, bukutamu]
+        bagian: [dasbor, website, alat, bukutamu]
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUNBUFFERED: "1"
@@ -99,7 +99,9 @@ jobs:
             jalan python produk/pemilik/tes/uji-buku.py $B $O
             jalan python produk/pemilik/tes/uji-sakelar.py $B $O
             jalan python produk/pemilik/tes/uji-tutup.py $B $O
+            jalan python produk/pemilik/tes/uji-isian.py $B $O
             jalan python produk/pemilik/tes/uji-ikon.py
+          elif [ "${{ matrix.bagian }}" = website ]; then
             jalan python produk/ipadbooth-acara/uji-gif.py
             jalan python website/tes/uji-website.py $B
             jalan python website/tes/uji-gagal.py $B

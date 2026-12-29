@@ -1,5 +1,5 @@
 /* Sakelar website dari dasbor pemilik (#website): pengumuman, layanan, dan bagian halaman yang disembunyikan. Butuh situs.css.
-   Pakai: <script src="../bersama/situs.js" data-tempat="tamu"></script> sesudah config.js. data-tempat: website | tamu. Tanpa data-tempat = hanya menyediakan DK_SITUS (dasbor).
+   Pakai: <script src="../bersama/situs.js" data-tempat="tamu"></script> sesudah config.js. data-tempat: website | tamu | wa (hanya nomor WhatsApp). Tanpa data-tempat = hanya menyediakan DK_SITUS (dasbor).
    Tutup sementara (penjaganya di server, supabase/tutup.sql): data-tutup="qr-digicam" = kartu "sedang tutup" muncul dan pergi sendiri; data-teks = kunci kalimat lain;
    data-saat = hanya saat elemen ini tampil (jangan memotong tamu yang sedang merekam); data-ganti = kartu menggantikan elemen ini, tanpa itu memenuhi layar. Butuh gagal.css.
    data-pantau = tanpa kartu (TV, proyektor): halaman bertanya lewat DK_SITUS.tutup(id) dan mendengar acara 'dk-situs'.
@@ -46,9 +46,13 @@
     if (n === 1) document.querySelector('#layanan .sh p')?.remove();
     if (b) b.textContent = n > 1 ? `Pasang di ${kata.toLowerCase()} layanan` : 'Pasang nama kalian';
   }
+  const WA = '6285609299888'; // nomor bawaan; hanya tautan ke nomor ini yang diganti, nomor klien tidak tersentuh
+  let wa = WA;
+  const kontak = () => { if (wa !== WA) document.querySelectorAll(`a[href*="wa.me/${WA}"]`).forEach((a) => { a.href = a.href.replace(WA, wa); }); };
   function terapkan(s) {
-    const isi = s?.isi || {};
-    if (TEMPAT === 'website') sembunyikan(isi);
+    const isi = s?.isi || {}, nomor = isi.isian?.['kontak.wa'];
+    if (/^628\d{8,11}$/.test(nomor)) { wa = nomor; kontak(); }
+    if (TEMPAT === 'website') { if (isi.isian) window.DK_ISIAN?.(isi.isian); sembunyikan(isi); }
     umumkan(isi.pengumuman, s?.versi);
   }
 
@@ -114,7 +118,7 @@
     try { s = await ambil(); if (!s) return; catatTutup(s); } catch { s = baca('dk-situs'); }
     terapkan(s);
   }
-  window.DK_SITUS = { papan, tutup };
+  window.DK_SITUS = { papan, tutup, kontak, get wa() { return wa; } };
   const memantau = INI || 'pantau' in skrip.dataset;
   if (TEMPAT || memantau) mulai();
   if (memantau) pantau();

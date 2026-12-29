@@ -102,7 +102,7 @@ begin
   s := dasar;
   while exists (select 1 from events where slug = s) loop n := n + 1; s := dasar || '-' || n; end loop;
   insert into events(slug, style, status, config)
-  values (s, 'jawa', 'draft', jsonb_strip_nulls(jsonb_build_object('names', jsonb_build_array(c.nama),
+  values (s, 'gebyok-asri', 'draft', jsonb_strip_nulls(jsonb_build_object('names', jsonb_build_array(c.nama),
     'date', case when c.tanggal_acara is not null then to_char(c.tanggal_acara, 'YYYY-MM-DD') || 'T10:00' end,
     'venue', nullif(c.lokasi, ''), 'paket', '{}'::jsonb)))
   returning id into v;

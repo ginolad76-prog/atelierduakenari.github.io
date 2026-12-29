@@ -93,6 +93,8 @@
     aturTampilan(peran === 'pemilik' && ['manajer', 'admin'].includes(lihat) ? lihat : peran);
     if (peran === 'pemilik') await api('/rest/v1/rpc/klaim_acara_contoh', { method: 'POST', body: '{}' }).catch(() => {}); // samples become this owner's
     [preset, paket] = await Promise.all(['../bersama/tema-preset.json', '../bersama/paket.json'].map((x) => fetch(x).then((r) => r.json())));
+    const situs = await api('/rest/v1/rpc/sakelar_baca', { method: 'POST', body: '{}' }).catch(() => null); // nama dan harga paket yang diubah di Akun > Website
+    for (const p of paket.paket_gabungan) { const i = situs?.isi?.isian || {}, h = i[`${p.id}.harga`]; if (h) [p.harga_min, p.harga_maks] = h; p.nama = i[`${p.id}.nama`] || p.nama; }
     isiPilihan();
     $('#nav').hidden = false;
     await muatAcara();
@@ -705,7 +707,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       f().jenis.onchange = () => { if (Object.values(JUDUL_JENIS).includes(f().label.value)) f().label.value = JUDUL_JENIS[f().jenis.value]; };
       f().tanggal.value = a && c.date ? new Date(new Date(c.date).getTime() + 8 * 3600e3).toISOString().slice(0, 16) : '';
       f().slug.value = a?.slug || ''; f().slug.readOnly = !!a;
-      const gaya = a?.style || (dari && preset[dari.style] && !preset[dari.style].lama ? dari.style : 'gebyok-asri');
+      const gaya = preset[a?.style] ? a.style : dari && preset[dari.style] && !preset[dari.style].lama ? dari.style : 'gebyok-asri'; // tema yang sudah dihapus dibuka sebagai Gebyok Asri
       pilihanGaya(a?.style); f().gaya.value = gaya;
       warnaGaya();
       if (preset[gaya].warna) palet(preset[gaya].warna.some((x) => x.id === c.theme?.warna) ? c.theme.warna : '');

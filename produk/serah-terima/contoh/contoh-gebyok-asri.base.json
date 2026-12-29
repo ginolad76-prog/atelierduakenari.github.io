@@ -1,5 +1,5 @@
 {
- "_catatan": "CONTOH. Bahan untuk buat-contoh.py. Acara, nama, tema diambil dari undangan-digital/events/contoh-jawa.json (satu sumber acara). Tamu & ucapan tambahan di sini karangan untuk mockup.",
+ "_catatan": "CONTOH. Bahan untuk buat-contoh.py. Acara, nama, tema diambil dari undangan-digital/events/contoh-gebyok-asri.json (satu sumber acara). Tamu & ucapan tambahan di sini karangan untuk mockup.",
  "pin": "123456",
  "paket": {"undangan-digital": {"pilihan": "personal"}, "buku-tamu-digital": {"pilihan": "lengkap"},
            "ipadbooth-acara": {"pilihan": "lengkap", "tambahan": ["video"]}, "qr-digicam": {"pilihan": "lengkap"},
@@ -15,8 +15,8 @@
  ],
  "manifest": {
   "album": { "folder_url": "https://drive.google.com/ (CONTOH)" },
-  "guestbook": { "web": "../buku-tamu-digital/buku/?e=contoh-jawa&k=demo" },
-  "poster_web": "../buku-tamu-digital/poster/?e=contoh-jawa&k=demo"
+  "guestbook": { "web": "../buku-tamu-digital/buku/?e=contoh-gebyok-asri&k=demo" },
+  "poster_web": "../buku-tamu-digital/poster/?e=contoh-gebyok-asri&k=demo"
  },
  "drive_url": "https://drive.google.com/",
  "purge_after": "2027-09-04T09:00:00+08:00"
