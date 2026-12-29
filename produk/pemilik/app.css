@@ -543,9 +543,11 @@ body:has(.masuk-rumah:not([hidden])) > footer { display: none; }
 #v-website .papan-jenis label { position: relative; display: grid; justify-items: center; gap: .4rem; margin: 0; padding: .4rem .4rem .6rem; border: 2px solid var(--garis); border-radius: 14px; color: var(--tinta); font-weight: 600; cursor: pointer; }
 .papan-jenis img { width: 100%; height: auto; border-radius: 9px; }
 .papan-jenis input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
-.papan-jenis label:has(:checked) { border-color: var(--marun); background: var(--kertas); }
-.papan-jenis label:has(:focus-visible) { outline: 3px solid var(--emas); outline-offset: 2px; }
+#v-website .papan-jenis label:has(:checked) { border-color: var(--marun); background: var(--kertas); }
+#v-website .papan-jenis label:has(:focus-visible) { outline: 3px solid var(--emas); outline-offset: 2px; }
 .papan-tempat { margin: 1rem 0; }
 #papan-contoh .dk-papan { margin: .75rem 5px 1rem; }
-#v-website .riwayat { margin-top: .5rem; }
+#v-website .riwayat { margin: .5rem 0 1rem; }
+#website-form:not(.berubah) .tombol-baris { display: none; } /* tombol terbit baru muncul saat ada ubahan */
+#website-form:not(.berubah) .bilah-simpan:has(.catatan:empty) { display: none; }
 @media (prefers-reduced-motion: reduce) { .sakelar input, .sakelar input::before { transition: none; } }

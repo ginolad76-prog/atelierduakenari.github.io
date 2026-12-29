@@ -30,7 +30,7 @@ with sync_playwright() as p:
     errs = []
     def konteks(w, h=850, pemilik=False, **k):
         c = b.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce', **k)
-        if pemilik: c.add_init_script("localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'e30.eyJhYWwiOiJhYWwyIn0.x',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
+        if pemilik: c.add_init_script("if (location.protocol === 'http:') localStorage.setItem('dk-owner-sesi', JSON.stringify({access_token:'e30.eyJhYWwiOiJhYWwyIn0.x',refresh_token:'r',exp:Date.now()+36e5,email:'pemilik@contoh.test'}))")
         c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};", content_type='text/javascript'))
         c.route('https://stub.test/**', server); c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         c.on('page', lambda g: g.on('pageerror', lambda e: errs.append(str(e)))); return c
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     # -- pemilik di HP: ubah, lihat dulu, terbitkan, pengunjung melihat, kembalikan --
     c = konteks(393, pemilik=True, device_scale_factor=2 if OUT else 1); g = c.new_page(); g.on('dialog', lambda d: d.accept())
     g.goto(f'{BASE}/produk/pemilik/#akun'); g.locator('a[href="#website"]').click(); g.locator('#website-form').wait_for()
-    cek('dibuka dari Akun; belum ada ubahan = Terbitkan mati', g.locator('#website-terbit').is_disabled() and not g.locator('#website-lihat').is_visible() and not g.locator('#papan-isi').is_visible())
+    cek('dibuka dari Akun; belum ada ubahan = tombol terbit belum muncul', not g.locator('#website-terbit').is_visible() and not g.locator('#website-lihat').is_visible() and not g.locator('#papan-isi').is_visible())
     if OUT: g.screenshot(path=f'{OUT}/sakelar-hp-awal.png', full_page=True)
     s = lambda n: g.get_by_role('switch', name=n)
     s('Pasang pengumuman').check(); g.locator('#website-terbit').click()

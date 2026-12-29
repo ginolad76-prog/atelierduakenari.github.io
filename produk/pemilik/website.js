@@ -45,7 +45,6 @@
     try { beda ? localStorage.setItem(DRAF, JSON.stringify({ dari: versi, isi })) : localStorage.removeItem(DRAF); } catch {}
     $('#website-form').classList.toggle('berubah', beda);
     $('#website-terbit').disabled = !beda;
-    $('#website-lihat').hidden = !beda;
     $('#website-kabar').textContent = beda ? 'Ada ubahan yang belum terbit.' : '';
     const p = isi.pengumuman; $('#papan-isi').hidden = !p.nyala;
     $('#papan-contoh').replaceChildren(window.DK_SITUS.papan({ ...p, judul: p.judul || 'Judul pengumuman' }));
