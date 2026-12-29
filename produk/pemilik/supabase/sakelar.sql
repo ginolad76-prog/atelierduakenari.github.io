@@ -32,12 +32,13 @@ create or replace function public.sakelar__periksa(p jsonb) returns void languag
 declare g jsonb; k text; t timestamptz;
 begin
   if jsonb_typeof(p) is distinct from 'object' then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
-  if exists (select 1 from jsonb_object_keys(p) x where x not in ('pengumuman', 'layanan', 'bagian')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  if exists (select 1 from jsonb_object_keys(p) x where x not in ('pengumuman', 'layanan', 'bagian', 'tutup')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
   if p ? 'layanan' then
     perform public.sakelar__daftar(p -> 'layanan', array['undangan-digital', 'telepon-pesan-suara', 'ipadbooth-acara', 'qr-digicam', 'buku-tamu-digital']);
     if jsonb_array_length(p -> 'layanan') > 4 then raise exception 'Sisakan minimal satu layanan yang tampil' using errcode = '22023'; end if;
   end if;
   if p ? 'bagian' then perform public.sakelar__daftar(p -> 'bagian', array['undangan', 'paket', 'cara', 'tanya']); end if;
+  if p ? 'tutup' then perform public.sakelar__daftar(p -> 'tutup', array['telepon-pesan-suara', 'qr-digicam', 'kuis-pengantin', 'layar-acara']); end if;
   if not p ? 'pengumuman' then return; end if;
   g := p -> 'pengumuman';
   if jsonb_typeof(g) <> 'object' or jsonb_typeof(g -> 'nyala') is distinct from 'boolean'
