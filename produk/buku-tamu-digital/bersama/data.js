@@ -126,7 +126,7 @@ window.BT = (() => {
     }
     ev.names = ev.names || ['', ''];
     // Acara contoh: daftar tamu CONTOH tambahan supaya check-in bisa dicoba dengan banyak nama.
-    if (!live && ev.is_sample) ev.demo_guests = { ...api.SAMPLE_GUESTS, ...(ev.demo_guests || {}) };
+    if (!live && ev.is_sample) ev.demo_guests = Object.fromEntries(Object.entries({ ...api.SAMPLE_GUESTS, ...ev.demo_guests }).map(([k, g]) => [k, g.name || g]));   // contoh boleh "kode": "Nama" atau "kode": { name, grp } (sama dengan engine undangan)
     ev.guestbook = ev.guestbook || {};
     if (ev.guestbook.teks && lang === 'id') api.translate();
     return ev;

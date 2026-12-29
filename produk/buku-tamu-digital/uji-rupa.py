@@ -57,6 +57,12 @@ with sync_playwright() as p:
         g.wait_for_timeout(200); u = g.evaluate(UKUR); cek(f'{keadaan} 360', u['lebih'] <= 0 and not u['o'] and not u['t'], u)
         if FOTO: g.screenshot(path=FOTO / f"{keadaan.replace(' ', '-')}.png")
         c.close()
+    # Contoh tiap tema: nama tamu bisa dicari di check-in dan meja, dan sapaannya nama orang (pernah "Belum terhubung" dan "[object Object]")
+    for tema in ('rumah-kenari', 'gebyok-asri', 'serambi-malam'):
+        c, g = buka(f'{B}/checkin/?e=contoh-{tema}&demo=1&d=demo', viewport={'width': 390, 'height': 844}); g.wait_for_selector('#main:not([hidden])'); g.fill('#q', 'keluarga'); g.wait_for_timeout(700)
+        n = g.locator('#results button').count(); cek(f'check-in contoh {tema}: nama tamu ditemukan', n > 0 and not g.locator('#err').is_visible(), n)
+        if n: g.click('#results button'); g.wait_for_selector('#welcome:not([hidden])'); x = g.inner_text('#hello'); cek(f'check-in contoh {tema}: sapaan memakai nama', 'Keluarga' in x and '[' not in x, x)
+        g.goto(f'{B}/meja/?e=contoh-{tema}&demo=1&d=demo'); g.wait_for_timeout(1200); g.locator('input[placeholder*="Rahman"]').first.fill('keluarga'); g.wait_for_timeout(700); x = g.inner_text('body'); cek(f'meja contoh {tema}: nama tamu ditemukan', 'Keluarga' in x and '[object' not in x); c.close()
     # QR TV: 1280x720 dan tegak; dibaca utuh, lalu dikecilkan sampai setengahnya + kabur (tamu berdiri jauh)
     for lebar, tinggi in ((1280, 720), (1080, 1920)):
         for mode in ('lampion', 'pohon', 'kenari'):
