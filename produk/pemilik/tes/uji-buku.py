@@ -81,25 +81,26 @@ def jalan(lebar):
         c.route('https://stub.test/**', server(db)); c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         pg = c.new_page(); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errs.append(str(e)))
         foto = lambda n, l=None: OUT and (l or pg).screenshot(path=f'{OUT}/buku-{lebar}-{n}.png')
-        def kabar(t):
-            try: pg.wait_for_function('(t) => document.querySelector("#buku-kabar").textContent.includes(t)', arg=t)
-            except Exception: raise AssertionError(f'menunggu "{t}"; layar: {pg.evaluate("[...document.querySelectorAll(\'#buku-tamu-acara [role=status]\')].map((e) => e.textContent)")}; terakhir: {db["panggil"][-1:]}; galat: {errs}')
+        def tunggu(sel, t): # gagal = sebutkan apa yang sebenarnya tampil
+            try: pg.wait_for_function('([s, t]) => document.querySelector(s)?.textContent.includes(t)', arg=[sel, t])
+            except Exception: raise AssertionError(f'menunggu "{t}" di {sel}; status: {pg.locator("#buku-tamu-acara [role=status]").all_text_contents()}; terakhir: {db["panggil"][-1:]}; galat: {errs}')
+        kabar = lambda t: tunggu('#buku-kabar', t)
         pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/buku'); pg.locator('#buku-daftar > li').first.wait_for(); L = pg.locator('#buku-daftar > li')
         cek('50 dari 74 tamu tampil, sisanya lewat tombol', L.count() == 50 and pg.locator('#buku-lagi button').inner_text() == 'Tampilkan 24 lagi'); foto('sakelar')
         cek('tidak melebar, semua tombol >= 44 px', pg.evaluate('document.documentElement.scrollWidth <= innerWidth') and pg.evaluate('[...document.querySelectorAll("#buku-tamu-acara :is(button, select, .buku-sakelar)")].every((e) => !e.offsetHeight || e.offsetHeight >= 44)'))
         # sakelar
         s = lambda n: pg.locator('.buku-sakelar', has_text=n).locator('input')
         cek('fitur di luar paket tidak bisa dinyalakan', s('Polaroid').is_disabled() and 'Tidak ada di paket' in pg.locator('.buku-sakelar', has_text='Polaroid').inner_text())
-        s('Layar TV').click(); pg.wait_for_function('document.querySelector("#buku-sakelar > p").textContent.includes("dimatikan")')
+        s('Layar TV').click(); tunggu('#buku-sakelar > p', 'dimatikan')
         cek('sakelar TV terkirim dan teksnya berganti', db['ev']['config']['guestbook']['mati'] == {'tv': True} and not s('Layar TV').is_checked() and 'hanya menampilkan nama' in pg.locator('.buku-sakelar', has_text='Layar TV').inner_text())
-        db['cara'] = 'putus'; s('Ucapan tamu').click(); pg.wait_for_function('document.querySelector("#buku-sakelar > p").textContent.includes("Belum berubah")'); cek('sinyal putus: sakelar kembali ke posisi lama', s('Ucapan tamu').is_checked()); db['cara'] = 'ok'
+        db['cara'] = 'putus'; s('Ucapan tamu').click(); tunggu('#buku-sakelar > p', 'Belum berubah'); cek('sinyal putus: sakelar kembali ke posisi lama', s('Ucapan tamu').is_checked()); db['cara'] = 'ok'
         # ubah
         pg.fill('#buku-cari', 'budi'); cek('cari nama', L.count() == 1); t = L.first; t.get_by_role('button', name='Ubah Pak Budi Santoso').click(); foto('ubah')
         t.get_by_label('Jumlah orang').fill('4'); t.get_by_role('button', name='Simpan').click(); kabar('tersimpan')
         cek('hanya kolom yang berubah dikirim, dengan isi lamanya', db['panggil'][-1] == ('gb_catatan_ubah', {'p_jenis': 'hadir', 'p_id': 'c2', 'p_lama': {'pax': 2}, 'p_isi': {'pax': 4}}), db['panggil'][-1])
         t.get_by_role('button', name='Ubah amplop').click(); t.get_by_label('Isi amplop').fill('abc'); t.get_by_role('button', name='Simpan').click(); cek('nominal bukan angka ditolak di layar', 'ditulis dengan angka' in t.inner_text())
         t.get_by_label('Isi amplop').fill('Rp 250.000'); t.get_by_label('Hadiah dari').select_option('c1'); db.update(cara='tolak', pesan='Catatan ini baru diubah dari HP lain. Muat ulang dulu.'); t.get_by_role('button', name='Simpan').click()
-        pg.wait_for_function('document.querySelector(".buku-form [role=status]").textContent.includes("HP lain")'); cek('ditolak server: isian tidak hilang', t.get_by_label('Isi amplop').input_value() == 'Rp 250.000')
+        tunggu('.buku-form [role=status]', 'HP lain'); cek('ditolak server: isian tidak hilang', t.get_by_label('Isi amplop').input_value() == 'Rp 250.000')
         db['cara'] = 'ok'; t.get_by_role('button', name='Simpan').click(); pg.locator('.buku-form').wait_for(state='detached'); cek('hadiah pindah tamu', db['panggil'][-1][1]['p_isi'] == {'nominal': 250000, 'checkin_id': 'c1'}, db['panggil'][-1])
         # hapus lalu kembalikan
         pg.fill('#buku-cari', 'tante'); L.first.get_by_role('button', name='Hapus Tante Rina').click(); kabar('Tante Rina dan 3 hadiahnya dihapus'); foto('hapus')
