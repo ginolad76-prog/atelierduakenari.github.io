@@ -12,3 +12,11 @@
 @media (max-width: 859px) { .ada-papan .wa-float { bottom: calc(34px + var(--papan, 0px) + env(safe-area-inset-bottom)); } }
 .dk-pratinjau { position: fixed; z-index: 40; top: 76px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; margin: 0; padding: 8px 16px; border-radius: 99px; background: #3A1219; color: #FBF6EC; font: 500 15px/1.3 Jost, system-ui, sans-serif; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .dk-papan.melayang { animation: none; } }
+
+/* Tutup sementara (situs.js): kartu dari gagal.css di depan Rumah Kenari; acara bertema memakai warna temanya. */
+.dk-tutup { position: fixed; z-index: 70; inset: 0; display: grid; align-items: start; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 0 24px; box-sizing: border-box; background: #F6EEDC url(gambar/rumah-hp.webp) 50% 100% / cover no-repeat; }
+@media (min-width: 900px) and (min-aspect-ratio: 1) { .dk-tutup { align-items: center; background-image: url(gambar/masuk-lebar.webp); background-position: 50% 15%; } .dk-tutup .dk-gagal { margin-left: 8vw; } }
+.dk-gagal.ganti { align-self: center; justify-self: center; height: auto; }
+.dk-gagal.ganti h1 { max-width: none; margin: 22px 22px 0; font-size: 32px; line-height: 1.15; }
+.dk-gagal.ganti p { max-width: none; margin: 10px 24px 0; }
+[data-motif]:not([data-motif=polos], [data-motif=rumah-kenari]) .dk-tutup { align-items: center; background: var(--tema-bg, #F6EEDC); }

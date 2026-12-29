@@ -27,7 +27,7 @@
     const cekKuis = async () => {
       let t = null;
       try { t = D.LIVE ? (await D.rpc('kuis_status', { p_slug: D.slug }))?.tahap ?? '' : ''; } catch {} // sinyal putus: biarkan apa adanya
-      const aktif = ['tunggu', 'soal', 'kunci', 'juara'].includes(t);
+      const aktif = !window.DK_SITUS?.tutup('kuis-pengantin') && ['tunggu', 'soal', 'kunci', 'juara'].includes(t);
       if (aktif && !bingkai) {
         bingkai = document.createElement('iframe');
         bingkai.src = `../../kuis-pengantin/tv/?e=${encodeURIComponent(D.slug)}`; bingkai.title = 'Kuis Pengantin'; bingkai.className = 'kuis';

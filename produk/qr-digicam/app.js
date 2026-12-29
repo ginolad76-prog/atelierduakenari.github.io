@@ -257,6 +257,7 @@
     stream?.getTracks().forEach((t) => t.stop());
     if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('no-api'), { name: 'NoApi' });
     stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    if (window.DK_SITUS?.tutup('qr-digicam')) { stream.getTracks().forEach((t) => t.stop()); return; } // ditutup selagi izin kamera ditunggu
     const v = $('#video');
     v.srcObject = stream;
     v.classList.toggle('mirror', facing === 'user');
@@ -457,7 +458,7 @@
   };
   document.addEventListener('visibilitychange', () => { // kamera dimatikan saat tab disembunyikan, hemat baterai
     if (TEST || $('#cam').hidden) return;
-    if (document.hidden) { stream?.getTracks().forEach((t) => t.stop()); stream = null; } else startCamera().catch(blocked);
+    if (document.hidden) { stream?.getTracks().forEach((t) => t.stop()); stream = null; } else if (!window.DK_SITUS?.tutup('qr-digicam')) startCamera().catch(blocked);
   });
 
   init();

@@ -708,7 +708,7 @@
     if ($('#list-dlg').open || ['loading', 'fail', 'off', 'setup'].includes(layar())) return;
     if (fase === 'simpan' && simpan) await simpan; // pesan sebelumnya disimpan sampai selesai dulu
     if (pending) await keep();
-    if (!sakelar.terangkat || fase !== 'diam') return;
+    if (!sakelar.terangkat || fase !== 'diam' || window.DK_SITUS?.tutup('telepon-pesan-suara')) return;
     player?.pause();
     if (layar() !== 'name') { $('#guest-name').value = ''; guestCode = null; setUntuk('pengantin'); suaraSaja = false; teksIzin(); }
     startCall(false, true);

@@ -23,11 +23,13 @@
   const SUMBER = { // mode → alamat layar TV produk + syarat paket
     digicam: (a) => a.paket?.['qr-digicam'] && kodeDigicam ? `../qr-digicam/tv/?e=${e}&k=${encodeURIComponent(kodeDigicam)}` : null,
     bukutamu: (a) => a.paket?.['buku-tamu-digital'] ? `../buku-tamu-digital/tv/?e=${e}${kodeDigicam ? `&dc=${encodeURIComponent(kodeDigicam)}` : ''}` : null,
-    kuis: (a) => a.paket?.['kuis-pengantin'] ? `../kuis-pengantin/tv/?e=${e}` : null,
+    kuis: (a) => a.paket?.['kuis-pengantin'] && !tutup('kuis-pengantin') ? `../kuis-pengantin/tv/?e=${e}` : null,
   };
   // Mode yang digambar halaman ini sendiri (bukan bingkai) + syarat tampilnya.
   const BAGIAN = { diam: () => true, undian: () => true, susunan: (a) => kegiatan(a).length > 0, penutup: () => true, angka: () => true };
-  const ada = (m) => (BAGIAN[m] ? BAGIAN[m](acara) : !!(SUMBER[m] && SUMBER[m](acara)));
+  // Layanan ditutup sementara dari dasbor: proyektor tenang di sambutan pengantin, tanpa tulisan apa pun di depan tamu.
+  const tutup = (id) => !!window.DK_SITUS?.tutup(id);
+  const ada = (m) => (tutup('layar-acara') && m !== 'diam' ? false : BAGIAN[m] ? BAGIAN[m](acara) : !!(SUMBER[m] && SUMBER[m](acara)));
   const SIMPAN = `layar-acara:${slug}`;
   let acara = null, daftar = ['diam'], posisi = 0, papanT, versiRemote = 0, undianId = null;
 
@@ -183,6 +185,7 @@
 
   function tampil(i, umumkan = true) {
     posisi = (i + daftar.length) % daftar.length;
+    if (!ada(daftar[posisi])) daftar = daftar.includes('diam') ? daftar : ['diam', ...daftar], posisi = daftar.indexOf('diam');
     const mode = daftar[posisi], bingkai = $('#bingkai');
     if (BAGIAN[mode]) {
       bingkai.hidden = true; bingkai.removeAttribute('src');
@@ -248,6 +251,8 @@
       t('span', 'bl-ket', slug ? 'Periksa internet di laptop ini. Layar mencoba lagi sendiri.' : 'Buka lagi layar ini dari tautan acaranya. Minta tautannya ke admin Dua Kenari.'),
       ...(slug ? [t('span', 'bl-kode', `Kode acara: ${slug}`)] : []));
   }
+
+  addEventListener('dk-situs', () => { if (!acara) return; if (!ada(daftar[posisi])) tampil(posisi, false); versiRemote = 0; }); // dibuka lagi = kembali ke pilihan terakhir remote
 
   let tikus; addEventListener('mousemove', () => { document.body.classList.add('mouse'); clearTimeout(tikus); tikus = setTimeout(() => document.body.classList.remove('mouse'), 2500); });
 

@@ -43,7 +43,7 @@ with sync_playwright() as p:
     g.goto(f'{BASE}/produk/pemilik/#akun'); g.locator('a[href="#website"]').click(); g.locator('#website-form').wait_for()
     cek('dibuka dari Akun; belum ada ubahan = tombol terbit belum muncul', not g.locator('#website-terbit').is_visible() and not g.locator('#website-lihat').is_visible() and not g.locator('#papan-isi').is_visible())
     if OUT: g.screenshot(path=f'{OUT}/sakelar-hp-awal.png', full_page=True)
-    s = lambda n: g.get_by_role('switch', name=n)
+    s = lambda n: g.locator('#v-website .kartu:not(#kartu-tutup)').get_by_role('switch', name=n)
     s('Pasang pengumuman').check(); g.locator('#website-terbit').click()
     cek('judul kosong = diberi tahu, tidak terkirim', 'Judul pengumuman belum diisi' in g.locator('#website-kabar').inner_text() and not KIRIM)
     g.locator('.papan-jenis label', has_text='Libur').click(); g.locator('#papan-judul').fill('Kami libur 1 Januari'); g.locator('#papan-isi textarea').fill('Pesan <b>kalian</b> kami balas lagi tanggal 2.')
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     cek('sinyal putus saat terbit = bilang belum terbit, isian aman, bisa dicoba lagi', g.locator('#papan-judul').input_value() == 'Kami libur 1 Januari' and g.locator('#website-terbit').is_enabled() and not DB['v']); DB['cara'] = 'ok'
     g.wait_for_timeout(450)  # sentuh.js sengaja mengabaikan ketukan kedua di tombol kirim dalam 0,4 detik
     g.locator('#website-terbit').click(); g.wait_for_function("document.querySelector('#website-kabar').textContent.includes('Sudah terbit')")
-    x = DB['v'][0]['isi']; cek('terkirim sekali, isinya tepat', len(DB['v']) == 1 and len(KIRIM) == 1 and x['layanan'] == ['qr-digicam'] and x['bagian'] == ['paket'] and set(x) == {'pengumuman', 'layanan', 'bagian'} and x['pengumuman']['sampai'].endswith('+08:00'), x)
+    x = DB['v'][0]['isi']; cek('terkirim sekali, isinya tepat', len(DB['v']) == 1 and len(KIRIM) == 1 and x['layanan'] == ['qr-digicam'] and x['bagian'] == ['paket'] and set(x) == {'pengumuman', 'layanan', 'bagian', 'tutup'} and x['pengumuman']['sampai'].endswith('+08:00'), x)
     for w in (320, 393, 768, 1280):
         t = tamu(w); q = t.evaluate("({lay:document.querySelectorAll('.lay').length, paket:!!document.querySelector('#paket, a[href=\"#paket\"]'), cek:document.querySelectorAll('#form-tanya [name=layanan]').length, h:document.querySelector('#layanan h2').textContent, b:document.querySelector('#nama-kalian button').textContent, digicam:document.body.innerText.includes('QR Digicam')})")
         cek(f'{w}: Digicam dan Paket hilang dari halaman, menu, dan formulir; jumlah di judul ikut', q == {'lay': 4, 'paket': False, 'cek': 4, 'h': 'Empat layanan, satu gaya acara', 'b': 'Pasang di empat layanan', 'digicam': False}, q)
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     if OUT: g.screenshot(path=f'{OUT}/sakelar-hp-riwayat.png', full_page=True)
     g.locator('.riwayat-kembali').last.click(); g.wait_for_function("document.querySelector('#website-kabar').textContent.includes('dikembalikan')")
     cek('Pakai yang ini: versi lama jadi yang tayang', DB['v'][0]['dari'] == 1 and DB['v'][0]['isi']['bagian'] == ['paket'] and s('Pasang pengumuman').is_checked())
-    g.get_by_role('button', name='Tampilkan semua, tanpa pengumuman').click(); g.wait_for_timeout(600); cek('Tampilkan semua: kembali ke bawaan', DB['v'][0]['isi'] == {} and s('QR Digicam').is_checked() and not s('Pasang pengumuman').is_checked())
+    g.get_by_role('button', name='Buka dan tampilkan semua, tanpa pengumuman').click(); g.wait_for_timeout(600); cek('Tampilkan semua: kembali ke bawaan', DB['v'][0]['isi'] == {} and s('QR Digicam').is_checked() and not s('Pasang pengumuman').is_checked())
     for n in ('Undangan Digital', 'Halo, Pengantin!', 'iPadBooth', 'QR Digicam'): s(n).uncheck()
     s('Buku Tamu Digital').click(); cek('layanan terakhir tidak bisa dimatikan', s('Buku Tamu Digital').is_checked() and 'minimal satu' in g.locator('#layanan-galat').inner_text())
     # -- pengumuman lewat waktu: mati sendiri dan tidak menghalangi sakelar lain --

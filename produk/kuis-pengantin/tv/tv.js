@@ -51,7 +51,7 @@
   setInterval(detak, 250);
 
   async function muat() {
-    try { st = await K.rpc('kuis_status', {}); gagal = 0; $('#status').textContent = ''; }
+    try { st = await K.rpc('kuis_status', {}); if (st && window.DK_SITUS?.tutup('kuis-pengantin')) st.tahap = 'tutup'; gagal = 0; $('#status').textContent = ''; }
     catch (e) { gagal++; $('#status').textContent = e.jaringan ? 'Sinyal lemah. Mencoba menyambung lagi…' : e.message; if (!st) return; }
     tampil();
   }
