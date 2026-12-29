@@ -5542,7 +5542,7 @@ grant execute on function kenari.peran_saya(), kenari.boleh(text[]), kenari.bole
 -- ===================== Sakelar website: pengumuman, layanan, bagian halaman (produk/pemilik/supabase/sakelar.sql)
 -- Sakelar website Kenari (29 Des 2026): pengumuman, layanan dan bagian halaman yang disembunyikan. Diatur pemilik dari dasbor, #website.
 -- Ditulis dengan "kenari." seperti produk lain; supabase/gabung.py mengganti ke schema "kenari". Aman diulang. Batal: BATAL-sakelar.sql.
--- Tiap simpan = baris baru; versi lama tidak pernah diubah, jadi selalu bisa dikembalikan. Teks dan gambar website BUKAN di sini (Isi Website).
+-- Tiap simpan = baris baru; versi lama tidak pernah diubah, jadi selalu bisa dikembalikan. Kunci "isian" = teks, harga, nomor WA, dan gambar website yang diubah; yang tidak ada = bawaan di website/index.html.
 create table if not exists kenari.sakelar_versi (
   versi int primary key check (versi > 0),
   isi jsonb not null,
@@ -5570,17 +5570,62 @@ begin
   end loop;
 end $$;
 
+-- Isi website. Daftar kolom dan batasnya sama dengan website/isian.json (dijaga uji-sakelar.mjs).
+create or replace function kenari.sakelar__isian(p jsonb) returns void language plpgsql immutable set search_path = kenari as $$
+declare k text; v jsonb; x jsonb; batas jsonb := '{"beranda.judul":50, "beranda.kalimat":90, "pilih.judul":45, "pilih.ket":70, "layanan.ket":70, "undangan-digital.singkat":30,
+    "undangan-digital.ringkas":45, "undangan-digital.isi":140, "telepon-pesan-suara.singkat":30, "telepon-pesan-suara.ringkas":45,
+    "telepon-pesan-suara.isi":140, "ipadbooth-acara.singkat":30, "ipadbooth-acara.ringkas":45, "ipadbooth-acara.isi":140, "qr-digicam.singkat":30,
+    "qr-digicam.ringkas":45, "qr-digicam.isi":140, "buku-tamu-digital.singkat":30, "buku-tamu-digital.ringkas":45, "buku-tamu-digital.isi":140,
+    "undangan.judul":45, "undangan.ket":80, "paket.judul":45, "paket.ket":80, "keepsake.nama":30, "keepsake.harga":"harga", "keepsake.cocok":90,
+    "keepsake.isi":"daftar", "love-story.nama":30, "love-story.harga":"harga", "love-story.cocok":90, "love-story.isi":"daftar", "heritage.nama":30,
+    "heritage.harga":"harga", "heritage.cocok":90, "heritage.isi":"daftar", "cara.judul":60, "langkah1.judul":28, "langkah1.isi":80, "langkah2.judul":28,
+    "langkah2.isi":80, "langkah3.judul":28, "langkah3.isi":80, "langkah4.judul":28, "langkah4.isi":80, "langkah5.judul":28, "langkah5.isi":80,
+    "cara.serah":120, "tanya.judul":45, "tanya1.tanya":60, "tanya1.jawab":260, "tanya2.tanya":60, "tanya2.jawab":260, "tanya3.tanya":60,
+    "tanya3.jawab":260, "tanya4.tanya":60, "tanya4.jawab":260, "tanya5.tanya":60, "tanya5.jawab":260, "tanya6.tanya":60, "tanya6.jawab":260,
+    "tanya7.tanya":60, "tanya7.jawab":260, "tanya8.tanya":60, "tanya8.jawab":260, "tanya9.tanya":60, "tanya9.jawab":260, "kontak.judul":45,
+    "kontak.ket":80, "kontak.jam":90, "kontak.kota":40, "kontak.wa":"wa", "kontak.instagram":"ig"}';
+  jenis text; teks text;
+begin
+  if jsonb_typeof(p) is distinct from 'object' or octet_length(p::text) > 30000 then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  for k, v in select * from jsonb_each(p) loop
+    if k ~ '\.gambar$' and batas ? replace(k, '.gambar', '.isi') and k !~ '^langkah' then
+      if jsonb_typeof(v) <> 'string' or (v #>> '{}') !~ '^_website/[a-z0-9-]{8,60}\.jpg$' then raise exception 'Gambar tidak dikenal' using errcode = '22023'; end if;
+      continue;
+    end if;
+    jenis := batas ->> k;
+    if jenis is null then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+    if jenis = 'harga' then
+      if jsonb_typeof(v) <> 'array' or jsonb_array_length(v) <> 2 or exists (select 1 from jsonb_array_elements(v) e where jsonb_typeof(e) <> 'number' or e #>> '{}' !~ '^[0-9]{4,9}$') then
+        raise exception 'Harga paket belum benar' using errcode = '22023'; end if;
+      if (v ->> 0)::int < 1000 or (v ->> 1)::int < (v ->> 0)::int or (v ->> 1)::int > 100000000 then raise exception 'Harga paket belum benar' using errcode = '22023'; end if;
+      continue;
+    end if;
+    if jenis = 'daftar' then
+      if jsonb_typeof(v) <> 'array' or jsonb_array_length(v) not between 1 and 8 then raise exception 'Isi paket 1 sampai 8 baris' using errcode = '22023'; end if;
+    else v := jsonb_build_array(v); end if;
+    for x in select * from jsonb_array_elements(v) loop
+      teks := x #>> '{}';
+      if jsonb_typeof(x) <> 'string' or trim(teks) = '' then raise exception 'Ada tulisan yang kosong' using errcode = '22023'; end if;
+      if teks ~ '[<>]' then raise exception 'Tanda < dan > tidak boleh dipakai' using errcode = '22023'; end if;
+      if jenis = 'wa' and teks !~ '^628[0-9]{8,11}$' then raise exception 'Nomor WhatsApp belum benar' using errcode = '22023'; end if;
+      if jenis = 'ig' and teks !~ '^[A-Za-z0-9._]{1,30}$' then raise exception 'Nama Instagram belum benar' using errcode = '22023'; end if;
+      if char_length(teks) > (case when jenis ~ '^[0-9]+$' then jenis::int else 90 end) then raise exception 'Tulisan terlalu panjang: %', left(teks, 30) using errcode = '22023'; end if;
+    end loop;
+  end loop;
+end $$;
+
 create or replace function kenari.sakelar__periksa(p jsonb) returns void language plpgsql stable set search_path = kenari as $$
 declare g jsonb; k text; t timestamptz;
 begin
   if jsonb_typeof(p) is distinct from 'object' then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
-  if exists (select 1 from jsonb_object_keys(p) x where x not in ('pengumuman', 'layanan', 'bagian', 'tutup')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
+  if exists (select 1 from jsonb_object_keys(p) x where x not in ('pengumuman', 'layanan', 'bagian', 'tutup', 'isian')) then raise exception 'Isian tidak dikenal' using errcode = '22023'; end if;
   if p ? 'layanan' then
     perform kenari.sakelar__daftar(p -> 'layanan', array['undangan-digital', 'telepon-pesan-suara', 'ipadbooth-acara', 'qr-digicam', 'buku-tamu-digital']);
     if jsonb_array_length(p -> 'layanan') > 4 then raise exception 'Sisakan minimal satu layanan yang tampil' using errcode = '22023'; end if;
   end if;
   if p ? 'bagian' then perform kenari.sakelar__daftar(p -> 'bagian', array['undangan', 'paket', 'cara', 'tanya']); end if;
   if p ? 'tutup' then perform kenari.sakelar__daftar(p -> 'tutup', array['telepon-pesan-suara', 'qr-digicam', 'kuis-pengantin', 'layar-acara']); end if;
+  if p ? 'isian' then perform kenari.sakelar__isian(p -> 'isian'); end if;
   if not p ? 'pengumuman' then return; end if;
   g := p -> 'pengumuman';
   if jsonb_typeof(g) <> 'object' or jsonb_typeof(g -> 'nyala') is distinct from 'boolean'
@@ -5636,7 +5681,15 @@ begin
   return query select s.versi, s.isi, s.dari, s.pada from kenari.sakelar_versi s order by s.versi desc limit 30;
 end $$;
 
-revoke all on function kenari.sakelar__daftar(jsonb, text[]), kenari.sakelar__periksa(jsonb), kenari.sakelar__tambah(jsonb, int, int) from public, anon, authenticated;
+-- Gambar website: folder "_website" di bucket publik "undangan" (slug acara tidak pernah berawalan garis bawah). Hanya pemilik; berkas tidak pernah ditimpa, jadi versi lama selalu bisa dikembalikan.
+do $$ begin
+  if to_regclass('storage.objects') is null then return; end if; -- database uji tanpa Storage
+  execute 'drop policy if exists undangan_pemilik_website on storage.objects';
+  execute $p$create policy undangan_pemilik_website on storage.objects for insert to authenticated
+    with check (bucket_id = 'undangan' and name ~ '^_website/[a-z0-9-]{8,60}\.jpg$' and kenari.is_pemilik())$p$;
+end $$;
+
+revoke all on function kenari.sakelar__isian(jsonb), kenari.sakelar__daftar(jsonb, text[]), kenari.sakelar__periksa(jsonb), kenari.sakelar__tambah(jsonb, int, int) from public, anon, authenticated;
 revoke all on function kenari.sakelar_simpan(jsonb, int), kenari.sakelar_kembalikan(int, int), kenari.sakelar_riwayat() from public, anon;
 grant execute on function kenari.sakelar_simpan(jsonb, int), kenari.sakelar_kembalikan(int, int), kenari.sakelar_riwayat() to authenticated;
 grant execute on function kenari.sakelar_baca() to anon, authenticated;
