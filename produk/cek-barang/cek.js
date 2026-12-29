@@ -408,7 +408,7 @@
 
   // Penjelasan disembunyikan di balik tombol "?" di samping judul. g = { src, langkah } mengganti teks dengan ilustrasi; teksnya jadi teks alternatif.
   function bantu(judul, teks, g, buka = false) {
-    const p = g ? el('figure', { class: 'bantu-isi bantu-gambar', hidden: !buka }, el('img', { src: g.src, alt: teks, width: '780', height: '400' }), el('figcaption', {}, g.langkah.map((l) => el('span', {}, l))))
+    const p = g ? el('figure', { class: 'bantu-isi bantu-gambar', hidden: !buka }, el('img', { src: g.src, alt: teks, width: '780', height: '400' }), el('figcaption', {}, el('div', { class: 'bantu-langkah' }, g.langkah.map((l) => el('span', {}, l))), el('p', { class: 'samar' }, g.kalimat)))
       : el('p', { class: 'samar bantu-isi', hidden: !buka }, teks);
     const b = el('button', { type: 'button', class: 'bantu', 'aria-expanded': String(buka), 'aria-label': `Penjelasan: ${judul.textContent}`, on: { click: () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); } } }, el('span', { 'aria-hidden': 'true' }, '?'));
     return el('div', { class: 'judul-bantu' }, judul, b, p);
