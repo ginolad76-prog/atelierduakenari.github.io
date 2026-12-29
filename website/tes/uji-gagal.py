@@ -6,7 +6,7 @@ BASE = sys.argv[1]; FOTO = Path(sys.argv[2]) if len(sys.argv) > 2 else None; has
 def cek(nama, ok, info=''): hasil.append(bool(ok)); print(('LOLOS ' if ok else 'GAGAL ') + nama + (f'  ({info})' if not ok else ''))
 T = 'a' * 36; P = 'produk/'
 # nama, alamat, jawaban server, judul yang harus tampil, ada "Coba lagi", ada WhatsApp
-KASUS = [('404', '404.html', None, 'Halaman ini tidak ada', False, True),
+KASUS = [('404', '404.html', None, 'Halaman ini tidak ada', False, True), ('404 server mati', '404.html', 'putus', 'Halaman ini tidak ada', False, True),
   ('serah tautan salah', P + 'serah-terima/?d=x', None, 'Kotak kenangannya belum ketemu', False, True),
   ('serah putus', P + f'serah-terima/?d={T}', 'putus', 'Sambungannya putus', True, True),
   ('serah tidak ada', P + f'serah-terima/?d={T}', 'kosong', 'Kenangannya belum bisa dibuka', False, True),
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     for nama, u, j, judul, ulang, wa in KASUS:
         c = b.new_context(viewport={'width': 360, 'height': 780}, service_workers='block', reduced_motion='reduce'); pg = c.new_page(); galat = []; pg.on('pageerror', lambda e: galat.append(str(e)))
         c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x'};", content_type='text/javascript'))
-        c.route('https://stub.test/**', jawab(j)); pg.goto(f'{BASE}/{u}')
+        c.route('https://stub.test/**', jawab(j or 'kosong')); pg.goto(f'{BASE}/{u}')
         try: pg.wait_for_selector('.dk-gagal h1', timeout=8000)
         except Exception: cek(f'{nama}: layar gagal tampil', False, pg.locator('body').inner_text()[:80]); c.close(); continue
         t = pg.locator('.dk-gagal h1').inner_text(); cek(f'{nama}: "{judul}"', t == judul, t)
