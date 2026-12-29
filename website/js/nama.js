@@ -22,7 +22,7 @@
   f.addEventListener("submit",function(e){
     e.preventDefault();clearTimeout(jam);tulis();svc.classList.remove("ganti");document.activeElement.blur();
     svc.querySelectorAll(".lay").forEach(function(d){d.open=true});pas();
-    document.getElementById("nk-kabar").textContent="Nama kalian sudah terpasang di lima layanan.";
+    document.getElementById("nk-kabar").textContent="Nama kalian sudah terpasang di semua layanan.";
     svc.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
   });
   svc.querySelectorAll(".lay").forEach(function(d){d.addEventListener("toggle",pas)});

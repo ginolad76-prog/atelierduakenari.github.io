@@ -527,3 +527,25 @@ body:has(.masuk-rumah:not([hidden])) > footer { display: none; }
   .masuk-rumah { margin: 8vh 0 0; padding: 2rem; box-shadow: 0 18px 50px rgba(70, 40, 14, .22); }
   .masuk-rumah::before { display: none; }
 }
+
+/* Website: sakelar pemilik */
+#v-website label.sakelar { display: flex; align-items: center; gap: .85rem; min-height: 56px; margin: 0; padding: .4rem 0; font-size: 1.05rem; color: var(--tinta); cursor: pointer; }
+.sakelar img { flex: none; width: 56px; height: 56px; object-fit: cover; object-position: 50% 30%; border-radius: 10px; }
+.sakelar span { flex: 1; min-width: 0; }
+.sakelar input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 56px; min-width: 56px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--pudar); border-radius: 99px; background: #fff; cursor: pointer; transition: background-color .18s, border-color .18s; }
+.sakelar input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--pudar); transition: transform .18s, background-color .18s; }
+.sakelar input:checked { border-color: var(--hijau); background: var(--hijau); }
+.sakelar input:checked::before { transform: translateX(24px); background: #fff; }
+.sakelar input:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.sakelar-daftar .sakelar + .sakelar { border-top: 1px solid var(--garis); }
+.sakelar:has(input:not(:checked)) img { filter: grayscale(1); opacity: .55; }
+.papan-jenis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .75rem 0; max-width: 420px; }
+#v-website .papan-jenis label { position: relative; display: grid; justify-items: center; gap: .4rem; margin: 0; padding: .4rem .4rem .6rem; border: 2px solid var(--garis); border-radius: 14px; color: var(--tinta); font-weight: 600; cursor: pointer; }
+.papan-jenis img { width: 100%; height: auto; border-radius: 9px; }
+.papan-jenis input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.papan-jenis label:has(:checked) { border-color: var(--marun); background: var(--kertas); }
+.papan-jenis label:has(:focus-visible) { outline: 3px solid var(--emas); outline-offset: 2px; }
+.papan-tempat { margin: 1rem 0; }
+#papan-contoh .dk-papan { margin: .75rem 5px 1rem; }
+#v-website .riwayat { margin-top: .5rem; }
+@media (prefers-reduced-motion: reduce) { .sakelar input, .sakelar input::before { transition: none; } }
