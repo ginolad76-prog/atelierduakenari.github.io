@@ -52,8 +52,7 @@ export class Pemutar {
     baru.el.src = url; baru.el.load();
     await tunggu(baru.el, 'loadedmetadata', 15000);
     baru.el.currentTime = Math.max(0, offsetMs / 1000);
-    this.kunci = kunci;
-    if (!main) { this.aktif = this.dek.indexOf(baru); if (baru.gain) baru.gain.gain.value = 1; return; }
+    if (!main) { this.kunci = kunci; this.aktif = this.dek.indexOf(baru); if (baru.gain) baru.gain.gain.value = 1; return; }
     if (this.mode === 'studio') {
       const t = this.ctx.currentTime, cf = Math.max(0.05, (adaLama ? crossfadeMs : 60) / 1000);
       baru.gain.gain.cancelScheduledValues(t); baru.gain.gain.setValueAtTime(0, t);
@@ -67,7 +66,7 @@ export class Pemutar {
     } else {
       baru.el.volume = this.vol; await baru.el.play();
     }
-    this.aktif = this.dek.indexOf(baru);
+    this.kunci = kunci; this.aktif = this.dek.indexOf(baru); // berganti bersamaan: posisi lagu lama tidak boleh terbaca sebagai lagu baru
   }
   async lanjut() { if (this.mode === 'studio') { const g = this.dek[this.aktif].gain.gain; g.cancelScheduledValues(this.ctx.currentTime); g.setValueAtTime(1, this.ctx.currentTime); } await this.el.play(); }
   jeda() { for (const d of this.dek) d.el.pause(); }

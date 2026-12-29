@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="../bersama/studio.css?v=2">
-<link rel="stylesheet" href="kelola.css?v=3">
+<link rel="stylesheet" href="kelola.css?v=4">
 <link rel="stylesheet" href="../bersama/interaksi.css">
 <link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
 <link rel="stylesheet" href="../../bersama/gagal.css">
 <script src="../../bersama/gagal.js?v=2"></script>
 <script src="../../undangan-digital/config.js"></script>
-<script type="module" src="kelola.js?v=2"></script>
+<script type="module" src="kelola.js?v=3"></script>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 </head>
@@ -77,15 +77,22 @@
       </div>
       <ul class="antrean" id="antrean" aria-live="polite"></ul>
       <ol class="daftar-lagu" id="daftar-lagu"></ol>
+      <details class="tersembunyi" id="tersembunyi" hidden><summary>Disembunyikan</summary><ul id="daftar-sembunyi"></ul></details>
     </section>
 
     <section id="atur" class="bagian">
       <div class="kepala-bagian"><h2>Pengaturan</h2><details class="tanya"><summary aria-label="Penjelasan pengaturan">?</summary><p class="small">Warna dan huruf mengikuti tema undangan. Setelah acara selesai, remote berhenti dan link tamu menjadi kenangan sampai tanggal yang dipilih.</p></details></div>
+      <div class="panel kartu sakelar">
+        <label class="cek"><input type="checkbox" id="s-tamu"> <span>Link tamu dibuka</span></label>
+        <label class="cek"><input type="checkbox" id="s-berikut"> <span>Judul lagu berikutnya tampil di layar</span></label>
+        <a class="btn kecil" id="ke-riwayat" href="../../pemilik/">Kembalikan pengaturan lama</a>
+      </div>
       <form class="panel kartu form-acara" id="form-atur" novalidate>
         <div class="grid-2">
           <label class="field"><span>Sambutan</span><textarea id="f-sambut" maxlength="400"></textarea></label>
           <label class="field"><span>Penutup, setelah acara</span><textarea id="f-tutup" maxlength="400"></textarea></label>
         </div>
+        <label class="field"><span>Tulisan layar sebelum musik mulai</span><input type="text" id="f-kosong" maxlength="80" placeholder="Sebentar lagi musik dimulai"></label>
         <div class="grid-2">
           <label class="field"><span>Acara selesai</span><input type="datetime-local" id="f-selesai"></label>
           <label class="field"><span>Kenangan sampai</span><input type="datetime-local" id="f-kenangan"></label>

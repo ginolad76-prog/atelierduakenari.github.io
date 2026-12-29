@@ -6,7 +6,8 @@ const KODE = 'contoh01';
 const LAGU = [
   ['t1', 'Langkah Pertama', 'Masuk pengantin'], ['t2', 'Sore di Mahakam', null], ['t3', 'Tarian Kenari', 'Dansa pertama'], ['t4', 'Pulang Bersama', 'Penutup'],
 ].map(([id, title, moment], i) => ({ id, title, artist: 'Dua Kenari (CONTOH)', duration_ms: 20000, moment, r2_key: `contoh/${id}.mp3`, cover_key: null,
-  rights_class: 'original_artist_owned', guest_visible: true, position: i + 1, bytes: 160000, hidden: false }));
+  rights_class: 'original_artist_owned', guest_visible: true, position: i + 1, bytes: 160000, hidden: false, sebelum: null }));
+const tampil = () => LAGU.filter((t) => !t.hidden);
 const EVENT = {
   slug: 'contoh', title: 'Siti Rahmah & Ahmad Fauzi', names: ['Siti Rahmah', 'Ahmad Fauzi'], is_sample: true, kredit: true,
   theme: { bg: '#F6F1E7', fg: '#21312A', accent: '#1F5E4A', card: '#ECE4D3', font_display: 'Prata', font_body: 'Jost', motif: 'banjar' },
@@ -19,7 +20,7 @@ const ruang = () => baca() || { version: 0, status: 'stopped', track_id: null, s
 const pos = (s) => (s.status === 'playing' ? s.offset_ms + (Date.now() - s.started_at) : s.offset_ms);
 const lagu = (t) => ({ id: t.id, title: t.title, artist: t.artist, duration_ms: t.duration_ms, moment: t.moment, r2_key: t.r2_key, cover_key: null });
 const paket = (s) => ({ state: { ...s, position_ms: pos(s) }, track: s.track_id ? lagu(LAGU.find((t) => t.id === s.track_id)) : null,
-  host_online: true, server_now: Date.now(), phase: 'live', event: EVENT, playlist: LAGU.map(lagu) });
+  host_online: true, server_now: Date.now(), phase: 'live', event: EVENT, playlist: tampil().map(lagu) });
 const salah = (m) => { const e = new Error(m); e.status = 400; throw e; };
 const tunda = (ms = 350) => new Promise((r) => setTimeout(r, ms)); // terasa seperti jaringan, supaya spinner terlihat
 
@@ -27,7 +28,7 @@ export async function rpc(fn, a = {}) {
   await tunda(fn === 'vinyl_state' ? 60 : 350);
   const s = ruang();
   switch (fn) {
-    case 'vinyl_public': return a.p_key ? { phase: 'live', now_playing: s.status === 'playing' ? lagu(LAGU.find((t) => t.id === s.track_id)) : null, event: EVENT, tracks: LAGU.map(lagu) } : null;
+    case 'vinyl_public': return a.p_key ? { phase: 'live', now_playing: s.status === 'playing' ? lagu(LAGU.find((t) => t.id === s.track_id)) : null, event: EVENT, tracks: EVENT.vinyl.tamu_tutup ? [] : tampil().map(lagu) } : null;
     case 'vinyl_device_ok': return a.p_code === KODE;
     case 'vinyl_state': if (a.p_code !== KODE) salah('Kode perangkat salah'); return paket(s);
     case 'vinyl_lock': s.locked = !!a.p_locked; s.version++; simpan(s); return null;
@@ -62,7 +63,7 @@ export async function rest(path, { method = 'GET', body } = {}) {
   if (path.startsWith('vinyl_room_state')) return [{ status: s.status, track_id: s.track_id, locked: s.locked, host_seen_at: new Date().toISOString() }];
   if (path.startsWith('vinyl_tracks')) {
     if (method === 'PATCH') { const id = /id=eq\.([^&]+)/.exec(path)?.[1]; Object.assign(LAGU.find((t) => t.id === id) || {}, body); LAGU.sort((a, b) => a.position - b.position); return null; }
-    return LAGU.filter((t) => !t.hidden);
+    return LAGU.map((t) => ({ ...t }));
   }
   return [];
 }

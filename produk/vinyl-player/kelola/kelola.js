@@ -13,7 +13,7 @@ const GAYA = {
   minimal: { nama: 'Minimalis', bg: '#e9e7e1', arm: '#1d1d1f', lbl: '#e2531c' },
   kissaten: { nama: 'Kissaten', bg: '#3b2a1e', arm: '#b89a63', lbl: '#e9e1cf' },
 };
-let token, ev, lagu = [], sampul = {}, worker, kerja = 0;
+let token, ev, lagu = [], sembunyi = [], bisaGanti = false, sampul = {}, worker, kerja = 0;
 const antre = [];
 const kodeDasbor = () => { try { return localStorage.getItem(`vinyl-kode-dasbor-${slug}`) || ''; } catch { return ''; } };
 
@@ -30,8 +30,10 @@ async function muatAcara() {
   ev = a[0];
 }
 async function muatLagu() {
-  lagu = await rest(`vinyl_tracks?event_id=eq.${ev.id}&hidden=eq.false&order=position,created_at`, { token });
-  await urlPemilik(lagu.map((t) => t.cover_key)).catch(() => {});
+  const semua = await rest(`vinyl_tracks?event_id=eq.${ev.id}&order=position,created_at`, { token });
+  lagu = semua.filter((t) => !t.hidden); sembunyi = semua.filter((t) => t.hidden);
+  bisaGanti = semua.some((t) => 'sebelum' in t); // kolom ini ada setelah supabase/ganti-lagu.sql dipasang; sebelum itu tombolnya tidak muncul
+  await urlPemilik(semua.map((t) => t.cover_key)).catch(() => {});
   renderLagu();
 }
 async function muatRuang() {
@@ -55,9 +57,11 @@ function render() {
   $('#peringatan-paket').textContent = !aktif ? 'Lagu Acara belum ada di paket acara ini. Tambahkan di dasbor pemilik.' : 'Acara belum tayang, jadi lagu belum bisa diunggah atau diputar.';
   for (const [id, p, x] of [['#ke-pemutar', 'pemutar/', ''], ['#ke-kru', 'pemutar/', '&kru=1'], ['#ke-layar', 'pemutar/', '&layar=1'], ['#ke-remote', 'remote/', '']]) $(id).href = `../${p}?e=${slug}${x}${contoh ? '&contoh=1' : ''}`;
   try { const l = localStorage.getItem(`vinyl-link-${slug}`); if (l) tampilLink(l); } catch {}
+  $('#s-tamu').checked = !v.tamu_tutup; $('#s-berikut').checked = !v.tanpa_berikutnya;
+  $('#ke-riwayat').href = `../../pemilik/#acara/${slug}/riwayat`;
   if ($('#form-atur').dataset.kotor !== '1') {
     const lokal = (iso) => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16); };
-    $('#f-sambut').value = v.pesan_sambut || ''; $('#f-tutup').value = v.pesan_tutup || '';
+    $('#f-sambut').value = v.pesan_sambut || ''; $('#f-tutup').value = v.pesan_tutup || ''; $('#f-kosong').value = v.pesan_kosong || '';
     $('#f-selesai').value = lokal(v.selesai); $('#f-kenangan').value = lokal(v.kenangan_sampai);
     $('#f-cf').value = Math.round((v.crossfade_ms ?? 3000) / 1000); $('#cf-angka').textContent = `${$('#f-cf').value} dtk`;
     $('#gaya').innerHTML = Object.entries(GAYA).map(([k, g]) => `<label class="opsi"><input type="radio" name="gaya" value="${k}" ${k === (v.gaya || 'acara') ? 'checked' : ''}>
@@ -69,7 +73,7 @@ const ikonAtas = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 7l6 
 const terbuka = new Set(); // baris lagu yang sedang diatur tetap terbuka setelah daftar digambar ulang
 function renderLagu() {
   const tema = ev.config?.vinyl?.lagu_tema || lagu[0]?.id;
-  $('#kuota').textContent = `${lagu.length}/40 lagu · ${(lagu.reduce((a, t) => a + t.bytes, 0) / 1048576).toFixed(1)} MB`;
+  $('#kuota').textContent = `${lagu.length + sembunyi.length}/40 lagu · ${([...lagu, ...sembunyi].reduce((a, t) => a + t.bytes, 0) / 1048576).toFixed(1)} MB`;
   $('#daftar-lagu').innerHTML = lagu.length ? lagu.map((t, i) => `<li data-id="${t.id}" class="${terbuka.has(t.id) ? 'buka' : ''}">
     <div class="urut"><button type="button" data-geser="-1" aria-label="Naikkan ${esc(t.title)}" ${i === 0 ? 'disabled' : ''}>${ikonAtas}</button><button type="button" data-geser="1" aria-label="Turunkan ${esc(t.title)}" ${i === lagu.length - 1 ? 'disabled' : ''}>${ikonBawah}</button></div>
     <div class="sampul" style="${t.cover_key && sampul[t.cover_key] ? `background-image:url('${esc(sampul[t.cover_key])}')` : ''}"></div>
@@ -85,8 +89,14 @@ function renderLagu() {
       <label class="cek small"><input type="checkbox" data-tampil ${t.guest_visible ? 'checked' : ''} ${PUBLIK.has(t.rights_class) ? '' : 'disabled'}> Tampil ke tamu</label>
       <input type="text" class="momen" data-momen value="${esc(t.moment || '')}" placeholder="Momen, misalnya Dansa" aria-label="Nama momen" maxlength="40">
       <select data-hak aria-label="Status hak">${Object.entries(HAK).map(([k, v]) => `<option value="${k}" ${k === t.rights_class ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <input type="text" class="momen" data-artis value="${esc(t.artist || '')}" placeholder="Nama artis" aria-label="Nama artis" maxlength="120">
+      ${bisaGanti ? `<label class="btn kecil pilih-file">Ganti sampul<input type="file" class="vh" accept="image/*" data-file-sampul></label>
+      <label class="btn kecil pilih-file">Ganti file lagu<input type="file" class="vh" accept=".mp3,.m4a,audio/mpeg,audio/mp4" data-file-lagu></label>` : ''}
       <button type="button" class="btn kecil hapus" data-hapus>Sembunyikan</button>
+      ${bisaGanti && t.sebelum ? '<button type="button" class="btn kecil" data-batal-ganti>Kembalikan file sebelumnya</button>' : ''}
     </div></li>`).join('') : '<li class="kosong">Belum ada lagu.</li>';
+  $('#tersembunyi').hidden = !sembunyi.length; $('#tersembunyi summary').textContent = `Disembunyikan (${sembunyi.length})`;
+  $('#daftar-sembunyi').innerHTML = sembunyi.map((t) => `<li><span class="nama"><b>${esc(t.title)}</b> ${esc(t.artist)}</span><button type="button" class="btn kecil" data-tampilkan="${t.id}" aria-label="Tampilkan lagi ${esc(t.title)}">Tampilkan lagi</button></li>`).join('');
 }
 
 const ubahLagu = async (id, body, pesan) => {
@@ -121,24 +131,54 @@ async function pastikanKode() {
   try { localStorage.setItem(`vinyl-kode-dasbor-${slug}`, k); } catch {}
   return k;
 }
-async function unggahSatu(file, hak, kode) {
-  const b = barisAntre(file);
-  try {
+async function kirimLagu(file, kode, b) { // baca, periksa, unggah; null = lagu yang sama sudah ada
     if (file.size > 30e6) throw new Error('Lebih dari 30 MB.');
     const [m, dur] = await Promise.all([worker.baca(file), durasi(file)]);
     if (m.error) throw new Error(m.error);
     if (!dur) throw new Error('Durasi lagu tidak terbaca.');
     b.set('Memeriksa…');
-    if (await rpc('vinyl_track_exists', { p_slug: slug, p_code: kode, p_sha256: m.sha256 })) { b.set('Sudah ada di daftar', 'ok'); b.prog(1); return b.selesai(); }
+    const ada = await rpc('vinyl_track_exists', { p_slug: slug, p_code: kode, p_sha256: m.sha256 });
+    if (ada) { b.set(sembunyi.some((t) => t.id === ada.id) ? 'Sudah ada, sedang disembunyikan' : 'Sudah ada di daftar', 'ok'); b.prog(1); b.selesai(); return null; }
     const ext = m.mime === 'audio/mpeg' ? 'mp3' : 'm4a';
     if (m.mime === 'audio/aac') throw new Error('AAC mentah belum didukung. Pakai MP3 atau M4A.');
     const s = await r2({ mode: 'put', code: kode, ext, size: file.size });
     await put(s.url, s.headers, file, (v) => { b.prog(v * 0.95); b.set(`Mengunggah ${Math.round(v * 100)}%`); });
     let cover = null;
     if (m.cover) { try { const c = await r2({ mode: 'put', code: kode, ext: 'webp', size: m.cover.size }); await put(c.url, c.headers, m.cover); cover = c.key; } catch {} }
-    await rpc('vinyl_track_add', { p_slug: slug, p_code: kode, p_r2_key: s.key, p_cover_key: cover, p_title: m.title || file.name.replace(/\.[^.]+$/, ''), p_artist: m.artist, p_duration_ms: dur, p_mime: m.mime, p_bytes: file.size, p_sha256: m.sha256, p_rights_class: hak, p_attest: true });
+    return { judul: m.title || file.name.replace(/\.[^.]+$/, ''), artis: m.artist, isi: { p_r2_key: s.key, p_cover_key: cover, p_duration_ms: dur, p_mime: m.mime, p_bytes: file.size, p_sha256: m.sha256 } };
+}
+async function unggahSatu(file, hak, kode) {
+  const b = barisAntre(file);
+  try {
+    const h = await kirimLagu(file, kode, b); if (!h) return;
+    await rpc('vinyl_track_add', { p_slug: slug, p_code: kode, p_title: h.judul, p_artist: h.artis, ...h.isi, p_rights_class: hak, p_attest: true });
     b.prog(1); b.set('Siap diputar', 'ok'); b.selesai();
   } catch (e) { b.set(e.message, 'bad'); }
+}
+// Ganti file atau sampul: judul, artis, momen, urutan tetap. File lama tetap ada di server supaya bisa dikembalikan.
+async function gantiFile(id, file) {
+  const b = barisAntre(file);
+  try {
+    const h = await kirimLagu(file, await pastikanKode(), b); if (!h) return;
+    if (lagu.find((t) => t.id === id)?.cover_key) h.isi.p_cover_key = null; // sampul yang sudah ada tidak ditimpa
+    await rpc('vinyl_ganti', { p_id: id, ...h.isi, p_attest: true }, (token = await tokenPemilik()));
+    b.prog(1); b.set('File diganti', 'ok'); b.selesai(); await muatLagu();
+  } catch (e) { b.set(e.message, 'bad'); }
+}
+async function potongKotak(file) { // tengah gambar, 600 x 600
+  const img = new Image(), u = URL.createObjectURL(file);
+  try {
+    img.src = u; await img.decode();
+    const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 600;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 600, 600);
+    return await new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error())), 'image/jpeg', 0.85));
+  } catch { throw new Error('Gambar tidak terbaca. Coba foto lain.'); } finally { URL.revokeObjectURL(u); }
+}
+async function gantiSampul(id, file) {
+  const x = await potongKotak(file), s = await r2({ mode: 'put', code: await pastikanKode(), ext: 'jpg', size: x.size });
+  await put(s.url, s.headers, x);
+  await rpc('vinyl_ganti', { p_id: id, p_cover_key: s.key }, (token = await tokenPemilik()));
+  await muatLagu(); kabar('Sampul diganti.', 'ok');
 }
 async function prosesFile(files) {
   if (!$('#setuju').checked) { goyang($('#setuju').closest('label')); kabar('Centang dulu bahwa kamu berhak memutar lagunya.', 'galat'); return; }
@@ -149,6 +189,7 @@ async function prosesFile(files) {
   while (kerja < 2 && antre.length) { kerja++; jalan(); }
 }
 
+let fileBaru = null; // file pengganti yang menunggu pernyataan hak
 function pasang() {
   $('#file').addEventListener('change', (e) => { prosesFile(e.target.files); e.target.value = ''; });
   const s = $('#seret');
@@ -177,11 +218,17 @@ function pasang() {
     if (e.target.closest('[data-hapus]')) {
       if (li.querySelector('.konfirmasi')) return;
       const k = document.createElement('div'); k.className = 'konfirmasi';
-      k.innerHTML = '<span>Sembunyikan? Lagu ini belum bisa ditampilkan lagi dari sini.</span><button class="btn kecil hapus" type="button" data-ya>Ya, sembunyikan</button><button class="btn kecil" type="button" data-batal>Batal</button>';
+      k.innerHTML = '<span>Sembunyikan lagu ini? Kamu bisa menampilkannya lagi nanti.</span><button class="btn kecil hapus" type="button" data-ya>Ya, sembunyikan</button><button class="btn kecil" type="button" data-batal>Batal</button>';
       li.append(k); return;
     }
     if (e.target.closest('[data-batal]')) return e.target.closest('.konfirmasi').remove();
     if (e.target.closest('[data-ya]')) { li.classList.add('keluar'); return ubahLagu(id, { hidden: true }, 'Lagu disembunyikan.'); }
+    if (e.target.closest('[data-ya-ganti]')) {
+      if (!li.querySelector('[data-setuju-ganti]').checked) { goyang(li.querySelector('.konfirmasi .cek')); return kabar('Centang dulu bahwa kamu berhak memutar lagunya.', 'galat'); }
+      li.querySelector('.konfirmasi').remove(); return gantiFile(id, fileBaru);
+    }
+    const bg = e.target.closest('[data-batal-ganti]');
+    if (bg) return proses(bg, async () => { await rpc('vinyl_ganti_batal', { p_id: id }, (token = await tokenPemilik())); await muatLagu(); }).then(() => kabar('File sebelumnya dipakai lagi.', 'ok')).catch((err) => kabar(err.message, 'galat'));
     if (e.target.closest('[data-simpan-hak]')) {
       if (!li.querySelector('[data-setuju-hak]').checked) { goyang(li.querySelector('.konfirmasi .cek')); return kabar('Centang dulu bahwa kamu berhak memutar lagunya.', 'galat'); }
       return ubahLagu(id, { rights_class: li.querySelector('[data-hak]').value, attested_at: new Date().toISOString() }, 'Status hak diubah.');
@@ -191,6 +238,14 @@ function pasang() {
     const li = e.target.closest('li[data-id]'); if (!li) return;
     if (e.target.matches('[data-tampil]')) return ubahLagu(li.dataset.id, { guest_visible: e.target.checked });
     if (e.target.matches('[data-momen]')) return ubahLagu(li.dataset.id, { moment: e.target.value.trim() || null }, 'Momen disimpan.');
+    if (e.target.matches('[data-artis]')) return ubahLagu(li.dataset.id, { artist: e.target.value.trim() }, 'Artis disimpan.');
+    if (e.target.matches('[data-file-sampul]') && e.target.files[0]) { const f = e.target.files[0], l = e.target.closest('label'); e.target.value = ''; return proses(l, () => gantiSampul(li.dataset.id, f)).catch((err) => kabar(err.message, 'galat')); }
+    if (e.target.matches('[data-file-lagu]') && e.target.files[0]) {
+      fileBaru = e.target.files[0]; e.target.value = ''; li.querySelector('.konfirmasi')?.remove();
+      const k = document.createElement('div'); k.className = 'konfirmasi';
+      k.innerHTML = `<label class="cek"><input type="checkbox" data-setuju-ganti> <span>Saya berhak memutar ${esc(fileBaru.name)}.</span></label><button class="btn kecil utama" type="button" data-ya-ganti>Ganti</button><button class="btn kecil" type="button" data-batal>Batal</button>`;
+      li.append(k); return;
+    }
     if (e.target.matches('[data-hak]')) {
       li.querySelector('.konfirmasi')?.remove();
       const k = document.createElement('div'); k.className = 'konfirmasi';
@@ -199,7 +254,11 @@ function pasang() {
     }
   });
   $('#daftar-lagu').addEventListener('focusout', (e) => { if (e.target.matches('.judul-lagu') && e.target.value.trim() && e.target.value.trim() !== e.target.dataset.asli) ubahLagu(e.target.closest('li').dataset.id, { title: e.target.value.trim() }, 'Judul disimpan.'); });
-  $('#daftar-lagu').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.judul-lagu, [data-momen]')) e.target.blur(); });
+  $('#daftar-lagu').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.judul-lagu, [data-momen], [data-artis]')) e.target.blur(); });
+
+  $('#daftar-sembunyi').addEventListener('click', (e) => { const b = e.target.closest('[data-tampilkan]'); if (b) proses(b, () => ubahLagu(b.dataset.tampilkan, { hidden: false }, 'Lagu ditampilkan lagi.')); });
+  for (const [id, kunci, nyala, mati] of [['#s-tamu', 'tamu_tutup', 'Link tamu dibuka.', 'Link tamu ditutup.'], ['#s-berikut', 'tanpa_berikutnya', 'Judul berikutnya tampil.', 'Judul berikutnya disembunyikan.']])
+    $(id).addEventListener('change', async (e) => { const s = e.target, on = s.checked; try { await proses(s.closest('label'), () => ubahVinyl({ [kunci]: !on }, on ? nyala : mati)); } catch (err) { s.checked = !on; kabar(err.message, 'galat'); } });
 
   const f = $('#form-atur');
   f.addEventListener('input', (e) => { f.dataset.kotor = '1'; $('#simpan-status').textContent = 'Belum disimpan'; if (e.target.id === 'f-cf') $('#cf-angka').textContent = `${e.target.value} dtk`; });
@@ -209,7 +268,7 @@ function pasang() {
     const selesai = iso('#f-selesai'), kenangan = iso('#f-kenangan');
     if (selesai && kenangan && kenangan < selesai) { goyang($('#f-kenangan')); return kabar('Kenangan harus berakhir sesudah acara selesai.', 'galat'); }
     f.dataset.kotor = '0';
-    try { await proses(f.querySelector('button[type=submit]'), () => ubahVinyl({ pesan_sambut: $('#f-sambut').value.trim(), pesan_tutup: $('#f-tutup').value.trim(), selesai, kenangan_sampai: kenangan, crossfade_ms: Number($('#f-cf').value) * 1000, gaya: f.querySelector('input[name=gaya]:checked')?.value || 'acara' }, 'Pengaturan disimpan.')); $('#simpan-status').textContent = 'Tersimpan'; }
+    try { await proses(f.querySelector('button[type=submit]'), () => ubahVinyl({ pesan_sambut: $('#f-sambut').value.trim(), pesan_tutup: $('#f-tutup').value.trim(), pesan_kosong: $('#f-kosong').value.trim(), selesai, kenangan_sampai: kenangan, crossfade_ms: Number($('#f-cf').value) * 1000, gaya: f.querySelector('input[name=gaya]:checked')?.value || 'acara' }, 'Pengaturan disimpan.')); $('#simpan-status').textContent = 'Tersimpan'; }
     catch (err) { f.dataset.kotor = '1'; kabar(err.message, 'galat'); }
   });
 

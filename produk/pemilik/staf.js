@@ -62,7 +62,7 @@
 
   // ---------- Riwayat ----------
   const BAGIAN = { names: 'Nama pengantin', date: 'Tanggal acara', city: 'Kota', schedule: 'Jadwal acara', rundown: 'Susunan acara', theme: 'Warna & tema',
-    photos: 'Foto', gallery: 'Galeri', story: 'Cerita', music: 'Lagu', gift: 'Amplop digital', gift_address: 'Alamat kado', qris: 'QRIS', paket: 'Paket layanan',
+    photos: 'Foto', gallery: 'Galeri', story: 'Cerita', music: 'Lagu', vinyl: 'Lagu Acara', gift: 'Amplop digital', gift_address: 'Alamat kado', qris: 'QRIS', paket: 'Paket layanan',
     pintu: 'Pintu tamu', videos: 'Video', livestream: 'Siaran langsung', parents: 'Orang tua',
     couple: 'Mempelai', quote: 'Kutipan', dress_code: 'Dress code', rules: 'Mohon diperhatikan', turut: 'Turut mengundang', musik: 'Lagu', rsvp_tanya: 'Pertanyaan RSVP',
     amplop: 'Sakelar amplop', bagian_mati: 'Bagian yang disembunyikan', kalimat: 'Kalimat undangan', closing: 'Kalimat penutup', film: 'Film pembuka', gambar_tema: 'Gambar sampul', tanpa_foto: 'Tanpa foto', jenis: 'Jenis acara', label: 'Judul undangan' };

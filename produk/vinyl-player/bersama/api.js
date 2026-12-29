@@ -12,7 +12,8 @@ export class GalatApi extends Error { constructor(pesan, status = 0) { super(pes
 async function kirim(url, body, token) {
   let r;
   try {
-    r = await fetch(url, { method: 'POST', headers: { ...(url.includes('/rest/v1/') ? C.SKEMA : null), apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${token || C.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    r = await fetch(url, { method: 'POST', headers: { ...(url.includes('/rest/v1/') ? C.SKEMA : null), apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${token || C.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      signal: AbortSignal.timeout?.(/vinyl_(state|host|command)$/.test(url) ? 4000 : 20000) }); // sinyal menggantung dianggap putus, supaya pemutar pindah ke lagu tersimpan
   } catch { throw new GalatApi('Tidak ada koneksi. Periksa internet lalu coba lagi.'); }
   const j = await r.json().catch(() => null);
   if (r.status === 404 && j?.code === 'PGRST202') throw new GalatApi('Lagu Acara belum dipasang di server. Hubungi Dua Kenari.', 404);
