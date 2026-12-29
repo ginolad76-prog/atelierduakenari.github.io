@@ -43,7 +43,7 @@ with sync_playwright() as p:
         if FOTO: FOTO.mkdir(exist_ok=True); pg.screenshot(path=str(FOTO / f'{nama}.png'))
         c.close()
     c = b.new_context(viewport={'width': 360, 'height': 780}, reduced_motion='reduce'); pg = c.new_page(); c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body='window.UNDANGAN_CONFIG={};', content_type='text/javascript'))
-    pg.goto(f'{BASE}/{P}tamu/?e=contoh-jawa'); pg.wait_for_selector('#taman', state='visible'); pg.locator('#taman').scroll_into_view_if_needed(); pg.wait_for_timeout(600)
+    pg.goto(f'{BASE}/{P}tamu/?e=contoh-gebyok-asri'); pg.wait_for_selector('#taman', state='visible'); pg.locator('#taman').scroll_into_view_if_needed(); pg.wait_for_timeout(600)
     cek('Kenangan Saya: empat kartu bergambar, penutup taman, tidak melebar', pg.evaluate("[...document.querySelectorAll('.kartu .gbr, #taman')].every(i => i.naturalWidth > 0 && i.offsetWidth > 0) && document.querySelectorAll('.kartu .gbr').length == 4 && document.documentElement.scrollWidth <= innerWidth"))
     if FOTO: pg.screenshot(path=str(FOTO / 'kenangan-saya.png'), full_page=True)
     c.close()

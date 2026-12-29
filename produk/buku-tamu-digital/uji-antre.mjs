@@ -20,7 +20,7 @@ const klik = (s) => ev(`(()=>{const e=document.querySelector(${JSON.stringify(s)
 
 // ---------- antrean meja: "Coba kirim lagi", "Unduh catatan HP ini", dan catatan yang tidak saling menimpa ----------
 const antre = `BT.meja.antre.list()`;
-const siap = async () => { await buka('meja/?e=contoh-jawa&demo=1&d=demo&pos=D'); };
+const siap = async () => { await buka('meja/?e=contoh-gebyok-asri&demo=1&d=demo&pos=D'); };
 await siap();
 ok(await ev(`document.querySelector('#antre').hidden && document.querySelector('#unduh-catatan').hidden`), 'belum ada catatan: dua tombol tidak tampil');
 // dua catatan yang dulu ditolak: Bu Rina sekarang bisa masuk, kode ngawur tetap ditolak
@@ -31,7 +31,7 @@ await shot('antre-ditolak');
 const DL = mkdtempSync(join(tmpdir(), 'up-dl-')); await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
 const unduh = async () => { for (const f of readdirSync(DL)) rmSync(join(DL, f), { force: true }); await klik('#unduh-antre'); for (let i = 0; i < 20; i++) { await sleep(200); const f = readdirSync(DL).find((x) => x.endsWith('.csv')); if (f) return [f, readFileSync(join(DL, f), 'utf8')]; } return ['', '']; };
 let [nf, isi] = await unduh();
-ok(/^catatan-meja-contoh-jawa-D-.*\.csv$/.test(nf) && isi.includes(`'=Bu Rina`) && isi.includes('"putih, ""besar"""') && isi.includes('D-1') && /ditolak/.test(isi) && /ngawur/.test(isi), `unduhan berisi catatan yang ditolak, aman di Excel (${nf})`);
+ok(/^catatan-meja-contoh-gebyok-asri-D-.*\.csv$/.test(nf) && isi.includes(`'=Bu Rina`) && isi.includes('"putih, ""besar"""') && isi.includes('D-1') && /ditolak/.test(isi) && /ngawur/.test(isi), `unduhan berisi catatan yang ditolak, aman di Excel (${nf})`);
 await klik('#kirim-lagi'); await sleep(1500);
 ok(await ev(`${antre}.then((l) => l.map((v) => v.id).join())`) === 'g2', 'Coba kirim lagi: yang bisa masuk terkirim, yang tetap ditolak tidak hilang');
 ok(/1 catatan ditolak/.test(await ev(`document.querySelector('#antre').innerText`)) && /Kode tamu tidak ditemukan/.test(await ev(`document.querySelector('#antre').innerText`)), 'alasan penolakan tertulis');
@@ -52,10 +52,10 @@ ok(await ev(`${antre}.then((l) => l.length)`) === 2, 'catatan baru ditolak: dua 
 await klik('#batal'); await ev(`BT.meja.kirim = asli; 1`); await klik('#kirim-lagi'); await sleep(1800);
 ok(/Semua catatan sudah terkirim/.test(await ev(`document.querySelector('#antre').innerText`)) && await ev(`${antre}.then((l) => l.length)`) === 0, 'semua terkirim: tertulis jelas');
 await shot('antre-terkirim');
-await buka('rekap/?e=contoh-jawa&demo=1&k=demo'); const rb = await ev(`document.querySelector('#list').innerText`);
+await buka('rekap/?e=contoh-gebyok-asri&demo=1&k=demo'); const rb = await ev(`document.querySelector('#list').innerText`);
 ok(/Bu Rina/.test(rb) && /Pak Budi/.test(rb) && /D-1/.test(rb) && /Kado/i.test(rb), 'rekap menerima semua catatan');
 ok(await ev(`(async () => { const r = await BT.meja.rekap(); return r.tamu.find((t) => t.nama === 'Pak Budi'); })().then((t) => t.pax + '/' + t.hadiah.length)`) === '2/2', 'jumlah orang terbaru yang dipakai, dua hadiah masuk');
-await buka('meja/?e=contoh-jawa&demo=1&d=demo&pos=D'); await klik('#unduh-catatan'); await sleep(800);
+await buka('meja/?e=contoh-gebyok-asri&demo=1&d=demo&pos=D'); await klik('#unduh-catatan'); await sleep(800);
 const csv = readdirSync(DL).filter((x) => x.endsWith('.csv')).sort();
 ok(csv.length > 0 && /terkirim/.test(readFileSync(join(DL, csv.at(-1)), 'utf8')), 'tanpa antrean pun catatan HP bisa diunduh');
 

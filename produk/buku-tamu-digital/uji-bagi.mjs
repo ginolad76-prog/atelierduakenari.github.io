@@ -18,7 +18,7 @@ await send('Browser.grantPermissions', { permissions: ['videoCapture'] }).catch(
 
 // polaroid: looks change the photo, "Asli" brings the original back
 await send('Emulation.setDeviceMetricsOverride', { width: 820, height: 1180, deviceScaleFactor: 1, mobile: true });
-await send('Page.navigate', { url: `${B}buku-tamu-digital/polaroid/?e=contoh-jawa&demo=1&d=demo` }); await sleep(2000);
+await send('Page.navigate', { url: `${B}buku-tamu-digital/polaroid/?e=contoh-gebyok-asri&demo=1&d=demo` }); await sleep(2000);
 await ev(`document.querySelector('#go').click()`); await sleep(300); await ev(`document.querySelector('#agree').click()`); await sleep(1500);
 await ev(`document.querySelector('#snap').click()`); await sleep(3800);
 const px = `(()=>{const d=document.querySelector('#shot').getContext('2d').getImageData(540,540,1,1).data;return [...d].slice(0,3).join(',')})()`;
@@ -32,7 +32,7 @@ ok(await ev(`document.querySelector('[data-gaya=asli]').getAttribute('aria-press
 // tulis: after sending, the guest can keep a card of their wish; kiosk tablets never show it
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 for (const kiosk of [false, true]) {
-  await send('Page.navigate', { url: `${B}buku-tamu-digital/tulis/?e=contoh-jawa&demo=1${kiosk ? '&kiosk=1' : ''}` }); await sleep(2000);
+  await send('Page.navigate', { url: `${B}buku-tamu-digital/tulis/?e=contoh-gebyok-asri&demo=1${kiosk ? '&kiosk=1' : ''}` }); await sleep(2000);
   await ev(`(()=>{document.querySelector('#name').value='Bu Ratna Kusumawardhani';document.querySelector('textarea').value='Selamat menempuh hidup baru. Semoga rumah tangga kalian selalu dipenuhi sabar, tawa, dan doa orang tua.';document.querySelector('#form').requestSubmit();return 1})()`);
   await sleep(1200);
   const tampak = await ev(`[!document.querySelector('#kartu').hidden, !document.querySelector('#ajak').hidden].join()`);

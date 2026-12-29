@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const [slug = 'contoh-jawa', out = join(tmpdir(), 'uji-tahan', slug)] = process.argv.slice(2);
+const [slug = 'contoh-gebyok-asri', out = join(tmpdir(), 'uji-tahan', slug)] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const BASE = 'http://127.0.0.1:8790/undangan-digital';
 const exe = 'C:/Program Files/Google/Chrome/Application/chrome.exe';

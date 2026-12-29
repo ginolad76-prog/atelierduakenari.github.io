@@ -8,7 +8,7 @@
   if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) document.documentElement.classList.add('ringan');
   const params = new URLSearchParams(location.search);
   const lastSlug = (() => { try { return localStorage.getItem('telepon:slug-terakhir'); } catch { return null; } })();
-  const slug = (params.get('e') || lastSlug || 'contoh-minimal').toLowerCase(); // PWA dibuka dari layar utama: acara terakhir
+  const slug = (params.get('e') || lastSlug || 'contoh-rumah-kenari').toLowerCase(); // PWA dibuka dari layar utama: acara terakhir
   let ev, cfg, ctx, session = 0, idleTimer, lastMsg, pending, guestCode = null, gagang = false;
   let simple = true, foto = false; // alur tamu sederhana (nama -> rekam -> selesai); foto = tambahan 'foto-penelepon'
   let video = false, suaraSaja = false; // tambahan 'video-penelepon'; tamu boleh memilih suara saja per panggilan
@@ -50,7 +50,7 @@
   async function loadEvent() {
     show('loading');
     try {
-      if (!/^[a-z0-9-]{3,60}$/.test(slug)) throw new Error('Alamat acara salah. Contoh: ?e=contoh-minimal');
+      if (!/^[a-z0-9-]{3,60}$/.test(slug)) throw new Error('Alamat acara salah. Contoh: ?e=contoh-rumah-kenari');
       ev = live ? await rpc('get_event', { p_slug: slug, p_code: null })
         : await fetch(`${U}events/${slug}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null));
       if (!ev) throw new Error(`Acara "${slug}" tidak ditemukan atau belum live.`);

@@ -27,7 +27,7 @@ const D = `document.querySelector('dialog.bt-foto')`;
 
 for (const hal of ['rekap', 'moderasi']) {
   errs = [];
-  await send('Page.navigate', { url: `${B}buku-tamu-digital/${hal}/?e=contoh-jawa&demo=1&k=demo` }); await sleep(1800);
+  await send('Page.navigate', { url: `${B}buku-tamu-digital/${hal}/?e=contoh-gebyok-asri&demo=1&k=demo` }); await sleep(1800);
   ok(await ev(`!!window.DK_PEGAS`), `${hal}: pegas.js termuat`);
   await ev(pasangThumb); await ketuk(); await sleep(60);
   const awal = await ev(`${D}.open && ${D}.querySelector('img').style.transform`);
@@ -46,14 +46,14 @@ for (const hal of ['rekap', 'moderasi']) {
 
 // reduced motion: fade, no transform on the photo
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-await send('Page.navigate', { url: `${B}buku-tamu-digital/rekap/?e=contoh-jawa&demo=1&k=demo` }); await sleep(1800);
+await send('Page.navigate', { url: `${B}buku-tamu-digital/rekap/?e=contoh-gebyok-asri&demo=1&k=demo` }); await sleep(1800);
 await ev(pasangThumb); await ketuk(); await sleep(400);
 ok(await ev(`${D}.open && ${D}.querySelector('img').style.transform === '' && getComputedStyle(${D}).opacity`) === '1', 'reduced-motion: hanya memudar, tanpa gerak');
 
 // TV: no dialog, pegas not loaded, no errors
 errs = []; await send('Emulation.setEmulatedMedia', { features: [] });
 await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-await send('Page.navigate', { url: `${B}buku-tamu-digital/tv/?e=contoh-jawa&demo=1&auto=1` }); await sleep(2500);
+await send('Page.navigate', { url: `${B}buku-tamu-digital/tv/?e=contoh-gebyok-asri&demo=1&auto=1` }); await sleep(2500);
 ok(await ev(`!document.querySelector('dialog') && !window.DK_PEGAS`) && errs.length === 0, `mode TV: tidak tersentuh, tanpa error ${errs.join(' | ')}`);
 
 ws.close(); chrome.kill();

@@ -1,6 +1,6 @@
 // Serah Terima Kenangan. Alamat: ?d=<token>. Satu ekosistem dengan produk lain:
 // config.js, data acara, dan gaya tema diambil dari undangan-digital/.
-// Mode CONTOH bila config kosong: ?d=<slug acara contoh> (mis. contoh-jawa), acara dari undangan-digital/events/<slug>.json,
+// Mode CONTOH bila config kosong: ?d=<slug acara contoh> (mis. contoh-gebyok-asri), acara dari undangan-digital/events/<slug>.json,
 // daftar file dari contoh/<slug>.json.
 (() => {
   const U = '../undangan-digital/';
@@ -8,7 +8,7 @@
   const LIVE = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY);
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
-  const token = params.get('d') || (LIVE ? '' : 'contoh-jawa');
+  const token = params.get('d') || (LIVE ? '' : 'contoh-gebyok-asri');
   // Link contoh (contoh-<gaya>) selalu memakai data contoh, juga setelah Supabase tersambung. Link pengantin = token acak 36 huruf.
   const DEMO = !LIVE || /^contoh-[a-z0-9-]+$/.test(token);
   const PAGE = 24;

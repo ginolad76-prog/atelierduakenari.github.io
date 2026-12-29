@@ -74,7 +74,7 @@ main a:active{transform:scale(.985)}
   <a class="balik" href="../../website/">Kembali ke website</a>
 </nav>
 <script>
-// Preview picture per card: the style's og image (contoh-jawa-lengkung -> jawa).
+// Preview picture per card: the style's og image (contoh-gebyok-asri -> gebyok-asri).
 document.querySelectorAll('main a').forEach((a) => {
   a.classList.add('kartu');
   const s = (new URL(a.href).searchParams.get('e') || '').replace(/^contoh-/, ''); if (!s) return;

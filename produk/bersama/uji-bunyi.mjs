@@ -15,7 +15,7 @@ const ev = async (x) => (await send('Runtime.evaluate', { expression: x, awaitPr
 const klik = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
 await send('Runtime.enable'); await send('Page.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*config.js*' }] });
 await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
-await send('Page.navigate', { url: 'http://127.0.0.1:8790/telepon-pesan-suara/?e=contoh-minimal' }); await sleep(2500);
+await send('Page.navigate', { url: 'http://127.0.0.1:8790/telepon-pesan-suara/?e=contoh-rumah-kenari' }); await sleep(2500);
 // count oscillators started
 await ev(`window.__n=0; const P=AudioScheduledSourceNode.prototype, s=P.start; P.start=function(...a){window.__n++; return s.apply(this,a)}; true`);
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'GAGAL ') + m); if (!c) process.exitCode = 1; };

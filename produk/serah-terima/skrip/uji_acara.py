@@ -23,7 +23,7 @@ import serah_terima as st  # noqa: E402
 
 PRODUK = Path(__file__).resolve().parents[2]
 CONTOH = PRODUK / "serah-terima" / "contoh" / "media"
-SLUG = "contoh-jawa"
+SLUG = "contoh-gebyok-asri"
 R2 = ROOT / "lokal" / "r2" / "events" / SLUG
 hasil = []
 

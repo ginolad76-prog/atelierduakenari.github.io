@@ -130,7 +130,7 @@ window.BT = (() => {
 
   // Tema = gaya undangan (theme.css) + warna/huruf klien dari config.theme. Hasilnya juga dikembalikan untuk canvas.
   async function look(withEngine = false) {
-    const style = /^[a-z0-9-]+$/.test(ev.style || '') ? ev.style : 'minimal';
+    const style = /^[a-z0-9-]+$/.test(ev.style || '') ? ev.style : 'rumah-kenari';
     document.body.classList.add(`theme-${style}`);
     if (withEngine) await load('link', { rel: 'stylesheet', href: `${U}engine/engine.css` }).catch(() => {});
     await load('link', { rel: 'stylesheet', href: `${U}themes/${style}/theme.css` }).catch(() => {});
@@ -536,7 +536,7 @@ window.BT = (() => {
     },
     // Serah Terima (kenangan lengkap) untuk pengantin: alamatnya bila sudah siap. Isinya tetap dikunci PIN.
     async serah() {
-      if (!live) return ev?.is_sample ? 'contoh-jawa' : null;
+      if (!live) return ev?.is_sample ? 'contoh-gebyok-asri' : null;
       return rpc('gb_serah', { p_slug: slug, p_key: key }).catch(() => null);
     },
     // QR Digicam acara ini (?dc= dari dasbor): alamat kamera tamu, atau null bila paket/kode tidak ada. Contoh: kamera mode contoh.

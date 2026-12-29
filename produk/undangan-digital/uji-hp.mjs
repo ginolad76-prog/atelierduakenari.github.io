@@ -1,13 +1,13 @@
 // Uji HP: membuka satu contoh di Chrome tanpa layar (375x812, mode demo), memotret tiap bagian, dan memeriksa:
 // tidak ada error console, tidak ada yang melebar keluar layar, dan sampul berfoto tidak memuat lencana (lencana menutupi wajah).
 // Pakai (server lokal di 127.0.0.1:8790 menyajikan folder produk/):
-//   node produk/undangan-digital/uji-hp.mjs contoh-jawa [folder-keluaran] [dpr]
+//   node produk/undangan-digital/uji-hp.mjs contoh-gebyok-asri [folder-keluaran] [dpr]
 // Keluar dengan kode 1 bila ada yang gagal.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const [slug = 'contoh-jawa', out = join(tmpdir(), 'uji-hp', slug), dpr = '1', u = 'k7x2'] = process.argv.slice(2);
+const [slug = 'contoh-gebyok-asri', out = join(tmpdir(), 'uji-hp', slug), dpr = '1', u = 'k7x2'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const exe = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const port = 9300 + Math.floor(Math.random() * 500);
