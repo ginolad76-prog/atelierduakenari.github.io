@@ -197,7 +197,7 @@
       const a = acara.find((x) => x.slug === slug);
       if (!a) { location.hash = '#acara'; return; }
       if (modeStaf()) return buka(a, STAF_TAB.includes(tab) ? tab : 'tamu'); // staf: hanya tab yang boleh dibaca
-      if (['pantau', 'tamu', 'isi', 'atur', 'tema', 'kru', 'uang', 'kuis', 'alat', 'riwayat'].includes(tab)) return buka(a, tab);
+      if (['pantau', 'tamu', 'buku', 'isi', 'atur', 'tema', 'kru', 'uang', 'kuis', 'alat', 'riwayat'].includes(tab)) return buka(a, tab);
       const t = await tabAwal(a);
       if (decodeURIComponent(location.hash.slice(1)) !== `acara/${slug}`) return; // sudah pindah halaman saat menunggu
       history.replaceState(null, '', `#acara/${slug}/${t}`);
@@ -616,16 +616,17 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   // ---------- Detail acara: tabs are addresses (#acara/<slug>/pantau|atur|alat) ----------
   function pilihTab(id) {
-    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['tema', '#tema-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['kuis', '#kuis-acara'], ['alat', '#alat'], ['riwayat', '#riwayat-acara']]) {
+    for (const [t, p] of [['pantau', '#pantau'], ['tamu', '#tamu-undangan'], ['buku', '#buku-tamu-acara'], ['isi', '#isi-undangan'], ['atur', '#form-acara'], ['tema', '#tema-acara'], ['kru', '#kru-acara'], ['uang', '#uang-acara'], ['kuis', '#kuis-acara'], ['alat', '#alat'], ['riwayat', '#riwayat-acara']]) {
       const on = t === id;
       $(`#t-${t}`).setAttribute('aria-selected', String(on));
       $(p).hidden = !on;
       if (on) $(`#t-${t}`).scrollIntoView({ block: 'nearest', inline: 'center' }); // small phones: the chosen tab never hides off the edge
     }
-    $('#remah-nama').textContent = sedang ? { pantau: 'Pantau', tamu: 'Tamu', isi: 'Isi undangan', atur: 'Atur acara', tema: 'Tema', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link', riwayat: 'Riwayat' }[id] : 'Acara baru' /* nama acara sudah jadi judul di bawahnya */;
+    $('#remah-nama').textContent = sedang ? { pantau: 'Pantau', tamu: 'Tamu', buku: 'Buku Tamu', isi: 'Isi undangan', atur: 'Atur acara', tema: 'Tema', kru: 'Kru', uang: 'Uang', kuis: 'Kuis', alat: 'Kode & link', riwayat: 'Riwayat' }[id] : 'Acara baru' /* nama acara sudah jadi judul di bawahnya */;
     clearInterval(ulang);
     if (id === 'isi' && sedang) window.DK_ISI?.muat(sedang);
     if (id === 'tamu' && sedang) window.DK_TAMU?.muat(sedang);
+    if (id === 'buku' && sedang) window.DK_BUKU?.muat(sedang);
     if (id === 'kru' && sedang) window.DK_KRU?.muat(sedang);
     if (id === 'uang' && sedang) window.DK_UANG?.muat(sedang);
     if (id === 'tema' && sedang) window.DK_TEMA_ACARA?.muat(sedang);
@@ -727,7 +728,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     $('#tab').hidden = !a;
     $('#tindakan-acara').hidden = !a;
     if (a) {
-      for (const t of ['pantau', 'tamu', 'isi', 'atur', 'tema', 'kru', 'uang', 'kuis', 'alat', 'riwayat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
+      for (const t of ['pantau', 'tamu', 'buku', 'isi', 'atur', 'tema', 'kru', 'uang', 'kuis', 'alat', 'riwayat']) $(`#t-${t}`).href = `#acara/${a.slug}/${t}`;
       $('#duplikat').href = `#baru/${a.slug}`;
       $('#arsipkan').textContent = a.status === 'archived' ? 'Aktifkan lagi' : 'Arsipkan';
       pilihTab(tab);

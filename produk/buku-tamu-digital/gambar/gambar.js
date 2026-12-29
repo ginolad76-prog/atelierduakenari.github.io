@@ -16,6 +16,7 @@
   try { ev = await BT.event(); L = await BT.look(true); }
   catch (e) { return BT.gagal(e, 'Buku gambarnya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
   if (!BT.paket().polaroid) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk tablet polaroid & gambar.');
+  if (BT.mati('foto')) return BT.blocked('Sedang ditutup', 'Tablet ini belum menerima kiriman. Hubungi kru Dua Kenari.');
   document.title = `Gambar · ${BT.names()}`;
   $('#names').textContent = BT.names();
   $('#contoh').hidden = !ev.is_sample;
@@ -92,7 +93,7 @@
     try { await BT.photo.add(blob, name, 'gambar'); }
     catch (x) {
       if (x instanceof TypeError || !navigator.onLine) { await BT.photo.queue.add({ blob, name, kind: 'gambar' }); msg = 'Sinyal sedang lemah. Gambar disimpan di tablet dan terkirim otomatis.'; }
-      else { err.textContent = /perangkat/.test(x.message) ? 'Kode perangkat salah. Hubungi kru Dua Kenari.' : 'Belum tersimpan. Coba lagi.'; err.hidden = false; $('#save').disabled = false; return; }
+      else { err.textContent = BT.ditutup(x) ? 'Kiriman sedang ditutup. Hubungi kru Dua Kenari.' : /perangkat/.test(x.message) ? 'Kode perangkat salah. Hubungi kru Dua Kenari.' : 'Belum tersimpan. Coba lagi.'; err.hidden = false; $('#save').disabled = false; return; }
     }
     $('#save').disabled = false;
     const url = URL.createObjectURL(blob);

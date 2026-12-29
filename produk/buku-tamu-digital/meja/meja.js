@@ -24,12 +24,14 @@
   const bisu = $('.bt-bisu'); if (bisu) $('.mj-top').append(bisu);   // tombol suara di kepala halaman: tidak menutup daftar tamu
 
   const NOMINAL = BT.meja.nominal();
+  document.querySelector('.mj-hadiah').hidden = BT.mati('hadiah');
   const JENIS = { amplop: 'Amplop', kado: 'Kado', transfer: 'Transfer', lainnya: 'Lainnya' };
   const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
   const net = (x) => x instanceof TypeError || !navigator.onLine;
   const show = (id) => ['#s-cari', '#s-tamu', '#s-ok'].forEach((s) => { $(s).hidden = s !== id; });
   const fail = (el, m) => { $(el).textContent = m || ''; $(el).hidden = !m; };
-  const pesan = (x) => /perangkat/.test(x.message) ? 'Kode perangkat salah. Hubungi kru Dua Kenari.'
+  const pesan = (x) => BT.ditutup(x) ? 'Pencatatan sedang dimatikan pemilik acara. Hubungi pemilik.'
+    : /perangkat/.test(x.message) ? 'Kode perangkat salah. Hubungi kru Dua Kenari.'
     : /tamu tidak/i.test(x.message) ? 'Kode tamu tidak ditemukan. Coba cari dengan nama.'
     : /paket/.test(x.message) ? 'Paket acara ini belum termasuk Meja Penerima Tamu.'
     : /dicabut|menunggu persetujuan|belum terdaftar|waktu acara/.test(x.message) ? 'Akses HP ini dicabut atau QR sudah tidak berlaku. Hubungi pemilik acara.'
