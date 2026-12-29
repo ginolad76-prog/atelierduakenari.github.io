@@ -17,6 +17,7 @@
   try { ev = await BT.event(); await BT.look(true); }
   catch (e) { return BT.gagal(e, 'Daftar tamunya tidak ditemukan', 'Periksa link tablet dari tim Dua Kenari.'); }
   if (!BT.paket().checkin) return BT.blocked('Belum termasuk paket', 'Paket acara ini belum termasuk check-in avatar pixel.');
+  if (BT.mati('tamu')) return BT.blocked('Check-in sedang ditutup', 'Tamu belum bisa check-in di sini. Hubungi kru Dua Kenari.');
   document.title = `Check-in · ${BT.names()}`;
   $('#names').textContent = BT.names();
   $('#contoh').hidden = !ev.is_sample;

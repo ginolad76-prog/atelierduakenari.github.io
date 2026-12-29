@@ -11,11 +11,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="../bersama/vinyl.css">
-<link rel="stylesheet" href="pemutar.css">
+<link rel="stylesheet" href="pemutar.css?v=2">
 <link rel="stylesheet" href="../bersama/interaksi.css">
 <script src="../../undangan-digital/config.js"></script>
 <script src="../../bersama/tema.js"></script>
-<script type="module" src="pemutar.js?v=2"></script>
+<script type="module" src="pemutar.js?v=3"></script>
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 </head>
@@ -39,6 +39,7 @@
       <button type="button" data-cmd="TOGGLE" aria-label="Putar atau jeda" id="tg"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ik-play" d="M8 5.5v13l11-6.5z"/><g class="ik-pause"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></g></svg></button>
       <button type="button" data-cmd="NEXT" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6h2v12h-2zM14 12 5 18V6z"/></svg></button>
     </div>
+    <button type="button" class="kecil" id="simpan-kaki" hidden>Simpan semua lagu</button>
     <button type="button" class="kecil" id="hemat" aria-pressed="false">Mode hemat</button>
     <button type="button" class="kecil" id="penuh">Layar penuh</button>
     <button type="button" class="kecil" id="lepas">Lepas perangkat</button>
@@ -53,6 +54,7 @@
     <p id="mulai-ket">Ketuk sekali supaya musik bisa berbunyi.</p>
     <button type="button" class="besar" id="nyalakan">Nyalakan</button>
     <p class="kecil-ket" id="mulai-galat" role="alert"></p>
+    <div class="simpan"><p id="simpan-ket" role="status"></p><button type="button" class="kecil" id="simpan-semua" hidden>Simpan semua lagu</button></div>
   </div>
 </div>
 

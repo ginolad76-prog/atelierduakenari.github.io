@@ -15,6 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
 <link rel="stylesheet" href="app.css?v=37"><link rel="stylesheet" href="../bersama/gagal.css"><link rel="stylesheet" href="../bersama/pintu.css?v=1"><script src="../bersama/gagal.js?v=3"></script>
+<link rel="stylesheet" href="buku.css?v=1">
 <link rel="stylesheet" href="../bersama/sentuh.css">
 </head>
 <body>
@@ -225,6 +226,7 @@
     <div id="tab" class="tab" role="tablist" hidden>
       <a role="tab" id="t-pantau" aria-controls="pantau" aria-selected="true">Pantau</a>
       <a role="tab" id="t-tamu" aria-controls="tamu-undangan" aria-selected="false">Tamu</a>
+      <a role="tab" id="t-buku" data-hanya="pemilik" aria-controls="buku-tamu-acara" aria-selected="false">Buku Tamu</a>
       <a role="tab" id="t-uang" aria-controls="uang-acara" aria-selected="false">Uang</a>
       <a role="tab" id="t-kru" aria-controls="kru-acara" aria-selected="false">Kru</a>
       <a role="tab" id="t-isi" aria-controls="isi-undangan" aria-selected="false">Isi undangan</a>
@@ -298,6 +300,7 @@
     </section>
 
     <section id="tamu-undangan" role="tabpanel" aria-labelledby="t-tamu" hidden></section>
+    <section id="buku-tamu-acara" role="tabpanel" aria-labelledby="t-buku" hidden></section>
     <section id="isi-undangan" role="tabpanel" aria-labelledby="t-isi" hidden></section>
     <section id="kru-acara" role="tabpanel" aria-labelledby="t-kru" hidden></section>
     <section id="uang-acara" role="tabpanel" aria-labelledby="t-uang" hidden></section>
@@ -412,10 +415,11 @@
 <script src="../bersama/qr-hias.js?v=1"></script>
 <script src="../bersama/produk.js?v=1"></script>
 <script src="google.js?v=1"></script>
-<script src="app.js?v=37"></script>
+<script src="app.js?v=39"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
 <script src="isi.js?v=10"></script>
 <script src="tamu.js?v=12"></script>
+<script src="buku.js?v=1"></script>
 <script src="kru.js?v=5"></script>
 <script src="uang.js?v=8"></script>
 <script src="calon.js?v=6"></script>

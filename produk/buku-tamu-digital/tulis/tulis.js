@@ -39,7 +39,10 @@
   const MAX = { wish: 280, capsule: 1000 };
   const capsuleDate = () => { const d = new Date(ev.date || Date.now()); d.setFullYear(d.getFullYear() + 1); return BT.fmt(d.toISOString(), { day: 'numeric', month: 'long', year: 'numeric' }); };
   $('#capsule-date').textContent = capsuleDate();
-  if (!BT.paket().kapsul) document.querySelector('.seg-tabs').hidden = true;   // kapsul waktu = tambahan berbayar
+  const kapsul = BT.paket().kapsul && !BT.mati('kapsul'), duaJenis = kapsul && !BT.mati('ucapan');   // kapsul waktu = tambahan berbayar
+  if (BT.mati('ucapan') && !kapsul) { $('#main').hidden = true; return BT.blocked('Ucapan sedang ditutup', 'Kalian belum bisa menulis ucapan sekarang. Coba buka lagi nanti.'); }
+  if (BT.mati('ucapan')) kind = 'capsule';
+  document.querySelector('.seg-tabs').hidden = !duaJenis;
   const setKind = (k) => {
     kind = k;
     document.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === k));
@@ -67,7 +70,7 @@
     terakhir = kind === 'capsule' ? null : b; // capsule messages stay sealed: no card
     if (kind === 'capsule') {
       try { await BT.capsule.submit(b); done(false, true); }
-      catch (x) { show(offline(x) ? 'Sinyal sedang lemah. Coba kirim lagi sebentar.' : /Terlalu banyak/.test(x.message) ? 'Pesan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : /sudah penuh/.test(x.message) ? 'Kapsul waktu acara ini sudah penuh. Pesan kalian belum tersimpan.' : 'Pesan belum terkirim. Coba lagi.'); }
+      catch (x) { show(BT.ditutup(x) ? 'Kapsul waktu sedang ditutup. Coba lagi nanti.' : offline(x) ? 'Sinyal sedang lemah. Coba kirim lagi sebentar.' : /Terlalu banyak/.test(x.message) ? 'Pesan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : /sudah penuh/.test(x.message) ? 'Kapsul waktu acara ini sudah penuh. Pesan kalian belum tersimpan.' : 'Pesan belum terkirim. Coba lagi.'); }
       finally { btn.disabled = false; btn.textContent = label; }
       if (!kiosk) BT.store.set(NK, b.name);
       return;
@@ -77,7 +80,7 @@
       done(false);
     } catch (x) {
       if (offline(x)) { try { await BT.wishQueue.add(b); } catch { const q = BT.store.get(QK, []); q.push(b); BT.store.set(QK, q.slice(-20)); } done(true); }
-      else show(/Terlalu banyak/.test(x.message) ? 'Ucapan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : 'Ucapan belum terkirim. Coba lagi.');
+      else show(BT.ditutup(x) ? 'Ucapan sedang ditutup. Coba kirim lagi nanti.' : /Terlalu banyak/.test(x.message) ? 'Ucapan sudah kami terima. Kalau mau menulis lagi, tunggu beberapa menit.' : 'Ucapan belum terkirim. Coba lagi.');
     } finally { btn.disabled = false; btn.textContent = label; }
     if (!kiosk) BT.store.set(NK, b.name);
   });
@@ -103,7 +106,7 @@
     ta.value = ''; left(); $('#anon').checked = false;
     if (kiosk) $('#name').value = '';
     $('#done').hidden = true; $('#form').hidden = false; $('#capsule-note').hidden = kind !== 'capsule';
-    $('#lead').hidden = kind === 'capsule'; document.querySelector('.seg-tabs').hidden = !BT.paket().kapsul;
+    $('#lead').hidden = kind === 'capsule'; document.querySelector('.seg-tabs').hidden = !duaJenis;
     (kiosk || !$('#name').value ? $('#name') : ta).focus();
   }
   $('#again').addEventListener('click', again);
@@ -145,7 +148,7 @@
       for (const b of BT.store.get(QK, [])) await BT.wishQueue.add(b).catch(() => {});
       BT.store.set(QK, []);
       for (const it of await BT.wishQueue.list()) {
-        try { await BT.submit(it); } catch (x) { if (offline(x)) break; } // error lain (mis. batas spam) = buang supaya antrean tidak macet
+        try { await BT.submit(it); } catch (x) { if (offline(x) || BT.ditutup(x)) break; } // error lain (mis. batas spam) = buang supaya antrean tidak macet
         await BT.wishQueue.done(it.k);
       }
     } catch {} finally { flushing = false; queue(); }

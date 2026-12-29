@@ -32,13 +32,13 @@ body { margin: 0; background: var(--ruang); color: var(--teks); font: 16px/1.5 v
 .lampu[data-s="ok"]::before { background: #6fcf8a; }
 .lampu[data-s="putus"]::before { background: #f0a04b; }
 .transport { display: flex; gap: 6px; }
-.transport button, .status .kecil { min-height: 44px; min-width: 44px; border-radius: 99px; border: 1px solid var(--garis); background: transparent; color: var(--teks); font: 500 13px/1 var(--tema-huruf-teks); padding: 0 14px; cursor: pointer; }
+.transport button, .status .kecil, .simpan .kecil { min-height: 44px; min-width: 44px; border-radius: 99px; border: 1px solid var(--garis); background: transparent; color: var(--teks); font: 500 13px/1 var(--tema-huruf-teks); padding: 0 14px; cursor: pointer; }
 .transport button { padding: 0; display: grid; place-items: center; }
 .transport svg { width: 18px; height: 18px; fill: currentColor; }
 .transport .ik-pause, .transport button.main .ik-play { display: none; }
 .transport button.main .ik-pause { display: inline; }
 .status .kecil[aria-pressed="true"] { border-color: var(--tema-aksen); color: var(--tema-aksen); }
-body.kios .transport, body.kios #hemat, body.kios #penuh { display: none; }
+body.kios .transport, body.kios #hemat, body.kios #simpan-kaki, body.kios #penuh { display: none; }
 
 .tirai { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--ruang); z-index: 10; }
 .tirai-isi { max-width: 460px; display: grid; gap: 14px; text-align: center; justify-items: center; }
@@ -79,3 +79,7 @@ body.kios .transport, body.kios #hemat, body.kios #penuh { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .piring-mulai { animation: none; } }
 .info.kosong :is(.garis-waktu, .waktu, .artis) { visibility: hidden; }
+/* Simpan semua lagu: pilihan kedua di layar mulai, di bawah garis tipis. */
+.simpan { display: grid; justify-items: center; gap: 12px; width: min(100%, 420px); padding-top: 16px; border-top: 1px solid var(--garis); }
+.simpan p { font-size: 15px; font-variant-numeric: tabular-nums; }
+.simpan .kecil { font-size: 15px; padding: 0 20px; }

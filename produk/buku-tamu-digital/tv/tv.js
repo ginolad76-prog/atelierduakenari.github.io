@@ -31,7 +31,7 @@
   }
 
   document.title = `Layar Ucapan · ${BT.names()}`;
-  $('#names').textContent = BT.names();
+  $('#names').textContent = $('#istirahat-nama').textContent = BT.names();
   if (BT.bahasa()[0] === 'en') BT.setLang('en');
   BT.translate();
   $('#card').classList.add(M.cardSide || 'left');
@@ -72,6 +72,8 @@
     try {
       const d = await BT.feed(since);
       if (!d) throw new Error('acara tidak live');
+      $('#istirahat').hidden = !d.mati;   // sakelar pemilik: hanya nama pengantin; ucapan tamu tidak diminta
+      if (d.mati) { $('#offline').hidden = true; return; }
       if (d.kunci) return true;   // undangan terkunci: ucapan hanya untuk layar berkode perangkat (?d=)
       for (const id of d.hidden || []) drop(id);
       if (typeof d.hadir === 'number') hadir = d.hadir;

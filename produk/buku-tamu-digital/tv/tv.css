@@ -161,3 +161,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 @media (prefers-reduced-motion:reduce){.tv-card,.tv-card:not(.out){animation:none;transition:opacity .2s linear}.tv-card.out{transform:translateY(-50%)}}
 /* huruf diukur tv.js saat itu juga: transisi umum dari dasar.css (kurangi gerakan) membuat ukurannya terbaca telat dan tulisan mengecil habis */
 .tv-names,.tv-card>*{transition:none!important}
+
+.tv-istirahat{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:6vw;text-align:center;background:var(--bg)}
+.tv-istirahat .tv-names{max-width:none;max-height:none!important;color:var(--fg)!important;text-shadow:none!important}
+.tv-istirahat[hidden]{display:none}

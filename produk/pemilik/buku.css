@@ -1,0 +1,30 @@
+/* Tab "Buku Tamu" (buku.js). Warna dan tombol dari app.css. */
+.buku-daftar-sakelar { display: grid; }
+.buku-sakelar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; margin: 0; padding: .5rem 0; border-top: 1px solid var(--garis); color: var(--tinta); font-size: 1rem; }
+.buku-sakelar:first-child { border-top: 0; }
+.buku-sakelar small { display: block; color: var(--pudar); font-size: .875rem; }
+.buku-sakelar input { appearance: none; flex: none; width: 52px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 1px solid #8C7B6A; border-radius: 16px; background: #8C7B6A; position: relative; transition: background .18s; }
+.buku-sakelar input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+.buku-sakelar input:checked { background: var(--hijau); border-color: var(--hijau); }
+.buku-sakelar input:checked::after { transform: translateX(20px); }
+.buku-sakelar input:disabled { opacity: .45; }
+#buku-catatan { margin-top: 1.75rem; }
+#buku-catatan b, #buku-catatan .waktu, .buku-periksa span { overflow-wrap: anywhere; }
+.buku-tamu { display: grid; gap: .3rem; }
+.daftar .buku-hadiah { list-style: none; margin: .4rem 0 0; padding: 0; }
+.daftar .buku-hadiah li { display: grid; gap: .3rem; border: 0; border-top: 1px solid var(--garis); border-radius: 0; padding: .6rem 0 .3rem; background: none; }
+.buku-kabar:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; padding: .5rem .8rem; border-radius: 10px; border: 1px solid var(--garis); background: var(--kertas); color: var(--tinta); position: sticky; top: 76px; z-index: 2; }
+.buku-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0 .75rem; }
+.buku-form > :is(.tombol-baris, p) { grid-column: 1 / -1; margin: .35rem 0; }
+#buku-tempel { display: block; width: 100%; margin-top: .25rem; padding: .6rem .75rem; border: 1px solid var(--garis); border-radius: 10px; font: inherit; color: var(--tinta); white-space: pre; overflow-x: auto; }
+.buku-periksa { margin: .75rem 0; } .buku-periksa .centang { min-height: 44px; margin: 0; color: var(--tinta); font-size: 1rem; }
+.buku-periksa small { display: block; color: var(--pudar); font-size: .875rem; } .buku-periksa .bahaya small { color: var(--merah); }
+.buku-foto { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.buku-foto figure { margin: 0; display: grid; gap: .35rem; align-content: end; } .buku-foto img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+.buku-foto .redup img { opacity: .35; } .buku-foto figcaption { overflow-wrap: anywhere; font-size: .9rem; }
+#buku-riwayat .tombol-baris { margin-top: .4rem; }
+@media (prefers-reduced-motion: reduce) { .buku-sakelar input, .buku-sakelar input::after { transition: none; } }
+#buku-tamu-acara summary { justify-content: space-between; gap: 1rem; cursor: pointer; }
+#buku-tamu-acara summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--marun); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+#buku-tamu-acara details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.buku-periksa input { flex: none; width: 22px !important; height: 22px; accent-color: var(--marun); }

@@ -100,6 +100,7 @@ async function muat() {
   try {
     data = await rpc('vinyl_public', { p_slug: slug, p_key: kunci });
     if (!data) return gagal('Tautan ini sudah tidak berlaku', 'Minta tautan terbaru ke pengantin.', true);
+    if (data.event.vinyl.tamu_tutup) return gagal('Lagunya sedang ditutup', 'Pengantin menutup daftar lagu ini dulu. Coba buka lagi nanti.');
     $('#gagal').hidden = true; document.querySelector('.sampul').hidden = false;
     await render();
     if (lagu.length) urlLagu(lagu[idx]).then((u) => pemutar.putar({ kunci: lagu[idx].id, url: u, main: false })).catch(() => {});
