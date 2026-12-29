@@ -88,16 +88,13 @@
     if (kabar) $('#website-kabar').textContent = kabar;
   }
 
-  let sibuk = false;
   async function terbitkan(e) {
     e.preventDefault();
-    if (sibuk) return;
-    const k = $('#website-kabar'), p = isi.pengumuman;
+    const b = $('#website-terbit'), k = $('#website-kabar'), p = isi.pengumuman;
     if (p.nyala && !p.judul.trim()) { k.textContent = 'Judul pengumuman belum diisi.'; $('#papan-judul').focus(); return; }
-    sibuk = true; k.textContent = 'Menerbitkan…'; // tombol tidak dimatikan: di Chrome, ketukan tepat sesudah tombol hidup lagi bisa hilang
+    b.disabled = true; k.textContent = 'Menerbitkan…';
     try { await rpc('sakelar_simpan', { p_isi: { ...isi, pengumuman: { ...p, judul: p.judul.trim(), isi: p.isi.trim() } }, p_dari: versi }); buang(); await muat('Sudah terbit. Pengunjung melihatnya saat membuka halaman.'); }
-    catch (g) { k.textContent = `Belum terbit: ${g.message}`; }
-    finally { sibuk = false; }
+    catch (g) { b.disabled = false; k.textContent = `Belum terbit: ${g.message}`; }
   }
 
   const ringkas = (x) => {

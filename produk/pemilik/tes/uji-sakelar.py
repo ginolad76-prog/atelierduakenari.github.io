@@ -60,7 +60,8 @@ with sync_playwright() as p:
     t = tamu(); cek('pengunjung belum melihat apa pun sebelum Terbitkan', t.locator('.dk-papan').count() == 0 and t.locator('.lay').count() == 5 and t.locator('#paket').count() == 1); t.context.close()
     DB['cara'] = 'putus'; g.locator('#website-terbit').click(); g.wait_for_function("document.querySelector('#website-kabar').textContent.includes('Belum terbit')")
     cek('sinyal putus saat terbit = bilang belum terbit, isian aman, bisa dicoba lagi', g.locator('#papan-judul').input_value() == 'Kami libur 1 Januari' and g.locator('#website-terbit').is_enabled() and not DB['v']); DB['cara'] = 'ok'
-    g.evaluate("(b => { b.click(); b.click(); })(document.querySelector('#website-terbit'))"); g.wait_for_function("document.querySelector('#website-kabar').textContent.includes('Sudah terbit')")  # dua ketukan beruntun = satu kiriman
+    g.wait_for_timeout(450)  # sentuh.js sengaja mengabaikan ketukan kedua di tombol kirim dalam 0,4 detik
+    g.locator('#website-terbit').click(); g.wait_for_function("document.querySelector('#website-kabar').textContent.includes('Sudah terbit')")
     x = DB['v'][0]['isi']; cek('terkirim sekali, isinya tepat', len(DB['v']) == 1 and len(KIRIM) == 1 and x['layanan'] == ['qr-digicam'] and x['bagian'] == ['paket'] and set(x) == {'pengumuman', 'layanan', 'bagian'} and x['pengumuman']['sampai'].endswith('+08:00'), x)
     for w in (320, 393, 768, 1280):
         t = tamu(w); q = t.evaluate("({lay:document.querySelectorAll('.lay').length, paket:!!document.querySelector('#paket, a[href=\"#paket\"]'), cek:document.querySelectorAll('#form-tanya [name=layanan]').length, h:document.querySelector('#layanan h2').textContent, b:document.querySelector('#nama-kalian button').textContent, digicam:document.body.innerText.includes('QR Digicam')})")
