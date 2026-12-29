@@ -134,10 +134,8 @@ window.BT = (() => {
     document.body.classList.add(`theme-${style}`);
     if (withEngine) await load('link', { rel: 'stylesheet', href: `${U}engine/engine.css` }).catch(() => {});
     await load('link', { rel: 'stylesheet', href: `${U}themes/${style}/theme.css` }).catch(() => {});
-    window.UNDANGAN_THEME = null;
-    await load('script', { src: `${U}themes/${style}/theme.js` }).catch(() => {});
-    const fonts = [window.UNDANGAN_THEME?.fonts].filter(Boolean);
-    await Promise.all(fonts.map((href) => load('link', { rel: 'stylesheet', href }).catch(() => {})));
+    // theme.js undangan tidak dijalankan di sini: ia menggambar adegan undangan. Hurufnya dimuat DK_TEMA di bawah. Jawa kecuali: musik TV-nya ada di sana.
+    if (style === 'jawa') await load('script', { src: `${U}themes/jawa/theme.js` }).catch(() => {});
     // Satu acara = satu tema (KONVENSI): warna & huruf gaya undangan jadi dasar, events.config.theme menimpanya,
     // lalu diterapkan lewat produk/bersama/tema.js (--tema-*). dasar.css menyambungkan --tema-* ke variabel halaman.
     const cs0 = getComputedStyle(document.body), sv = (n) => cs0.getPropertyValue(n).trim();
