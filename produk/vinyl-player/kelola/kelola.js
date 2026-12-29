@@ -91,9 +91,9 @@ function renderLagu() {
       <select data-hak aria-label="Status hak">${Object.entries(HAK).map(([k, v]) => `<option value="${k}" ${k === t.rights_class ? 'selected' : ''}>${v}</option>`).join('')}</select>
       <input type="text" class="momen" data-artis value="${esc(t.artist || '')}" placeholder="Nama artis" aria-label="Nama artis" maxlength="120">
       ${bisaGanti ? `<label class="btn kecil pilih-file">Ganti sampul<input type="file" class="vh" accept="image/*" data-file-sampul></label>
-      <label class="btn kecil pilih-file">Ganti file lagu<input type="file" class="vh" accept=".mp3,.m4a,audio/mpeg,audio/mp4" data-file-lagu></label>
-      ${t.sebelum ? '<button type="button" class="btn kecil" data-batal-ganti>Kembalikan file sebelumnya</button>' : ''}` : ''}
+      <label class="btn kecil pilih-file">Ganti file lagu<input type="file" class="vh" accept=".mp3,.m4a,audio/mpeg,audio/mp4" data-file-lagu></label>` : ''}
       <button type="button" class="btn kecil hapus" data-hapus>Sembunyikan</button>
+      ${bisaGanti && t.sebelum ? '<button type="button" class="btn kecil" data-batal-ganti>Kembalikan file sebelumnya</button>' : ''}
     </div></li>`).join('') : '<li class="kosong">Belum ada lagu.</li>';
   $('#tersembunyi').hidden = !sembunyi.length; $('#tersembunyi summary').textContent = `Disembunyikan (${sembunyi.length})`;
   $('#daftar-sembunyi').innerHTML = sembunyi.map((t) => `<li><span class="nama"><b>${esc(t.title)}</b> ${esc(t.artist)}</span><button type="button" class="btn kecil" data-tampilkan="${t.id}" aria-label="Tampilkan lagi ${esc(t.title)}">Tampilkan lagi</button></li>`).join('');
