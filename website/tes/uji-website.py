@@ -38,7 +38,10 @@ with sync_playwright() as p:
             pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(400); awal = pg.locator('.pilih a').first.is_visible() and pg.evaluate("document.querySelector('.pilih').getBoundingClientRect().top") < h - 60
             pg.evaluate("scrollTo({top:innerHeight,behavior:'instant'})"); pg.wait_for_timeout(250)
             r = pg.evaluate("[...document.querySelectorAll('.pilih a')].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [r.top>=64&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth, a.contains(t), r.width>=44, Math.round(a.querySelector('.plat').offsetHeight), a.innerText.length>9]})")
-            cek(f'{w}x{h} {mode}: lima pilihan utuh di layar kedua, bisa diketuk, plakat sama tinggi {"" if len({x[3] for x in r}) == 1 else r}', len(r) == 5 and all(x[0] and x[1] and x[2] and x[4] for x in r) and len({x[3] for x in r}) == 1 and not awal)
+            beres = len(r) == 5 and all(x[0] and x[1] and x[2] and x[4] for x in r) and len({x[3] for x in r}) == 1 and not awal
+            KEADAAN = "()=>{const p=document.querySelector('.pilih'),s=getComputedStyle(p);return [scrollY,innerWidth,innerHeight,s.visibility,s.opacity,document.documentElement.className,...[...document.querySelectorAll('.pilih a')].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [r.left,r.top,r.right,r.bottom].map(Math.round).concat(a.contains(t)||(t&&t.outerHTML.slice(0,60)))})]}"
+            if not beres: print('RINCIAN', awal, r, pg.evaluate(KEADAAN)); pg.wait_for_timeout(1500); print('SESUDAH 1,5 DETIK', pg.evaluate(KEADAAN))
+            cek(f'{w}x{h} {mode}: lima pilihan utuh di layar kedua, bisa diketuk, plakat sama tinggi', beres)
             if mode == 'gerak' and w in (393, 820, 1440) or mode == 'kurangi gerakan' and w == 375:
                 for i, nama in enumerate(('Undangan Digital', 'Halo, Pengantin!', 'iPadBooth', 'QR Digicam', 'Buku Tamu Digital')):
                     pg.evaluate("scrollTo({top:innerHeight,behavior:'instant'})"); pg.wait_for_timeout(150); pg.locator('.pilih a').nth(i).click(); pg.wait_for_timeout(1000)
