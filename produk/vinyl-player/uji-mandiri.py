@@ -143,6 +143,10 @@ with sync_playwright() as p:
         c = konteks(1180, 820); c.add_init_script("const m=Cache.prototype.match;Cache.prototype.match=async function(...a){if(window.__lambat)await new Promise(r=>setTimeout(r,2500));return m.apply(this,a)}")
         g = buka(c, 'pemutar/?e=uji'); g.click('#simpan-semua', timeout=3000); tunggu(g, "/^Semua 3/.test(document.querySelector('#simpan-ket').textContent)"); nyala(g); g.keyboard.press(' '); tunggu(g, f"{JUDUL}==='Lagu 1'")
         g.wait_for_timeout(2500); c.set_offline(True); g.evaluate('window.__lambat=true'); cek('lambat dimuat: lagu habis lanjut', tunggu(g, f"{JUDUL}==='Lagu 2'", 26000)); g.wait_for_timeout(6000); cek('lambat dimuat: tidak ada lagu terlewat', g.inner_text('#judul') == 'Lagu 2', g.inner_text('#judul')); c.close()
+    def lagu_lambat_mulai():
+        c = konteks(1180, 820); c.add_init_script("const m=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=async function(){await m.call(this);if(window.__lambat)await new Promise(r=>setTimeout(r,1500))}")
+        g = buka(c, 'pemutar/?e=uji'); g.click('#simpan-semua', timeout=3000); tunggu(g, "/^Semua 3/.test(document.querySelector('#simpan-ket').textContent)"); nyala(g); g.keyboard.press(' '); tunggu(g, f"{JUDUL}==='Lagu 1'")
+        g.wait_for_timeout(2500); c.set_offline(True); g.evaluate('window.__lambat=true'); cek('lambat mulai: lagu habis lanjut', tunggu(g, f"{JUDUL}==='Lagu 2'", 26000)); g.wait_for_timeout(6000); cek('lambat mulai: tidak ada lagu terlewat', g.inner_text('#judul') == 'Lagu 2', g.inner_text('#judul')); c.close()
     def simpan_sebagian():
         D.rusak = 'lagu2'; c = konteks(); g = buka(c, 'pemutar/?e=uji&kru=1'); g.click('#simpan-semua', timeout=3000); cek('satu gagal: jumlah jujur', tunggu(g, "/2 dari 3/.test(document.querySelector('#simpan-ket').textContent)"), g.inner_text('#simpan-ket')); cek('mode kru: simpan tidak memulai musik', g.locator('#mulai').is_visible() and D.ruang['status'] == 'stopped'); foto(g, 'pemutar-sebagian')
         D.rusak = None; g.click('#simpan-semua'); cek('coba lagi: lengkap', tunggu(g, "/^Semua 3/.test(document.querySelector('#simpan-ket').textContent)")); cek('coba lagi: yang sudah ada tidak diunduh ulang', D.unduh.count('events/uji/lagu1.mp3') == 1, D.unduh); c.close()
@@ -162,7 +166,7 @@ with sync_playwright() as p:
         g.locator('#s-berikut').uncheck(); g.wait_for_timeout(900); cek('sakelar judul berikutnya tersimpan', D.vinyl.get('tanpa_berikutnya') is True, D.vinyl); g.fill('#f-kosong', 'Selamat datang di pesta kami'); g.click('#form-atur [type=submit]'); g.wait_for_timeout(900)
         cek('simpan pengaturan tidak menghapus sakelar', D.vinyl.get('tamu_tutup') is True and D.vinyl.get('tanpa_berikutnya') is True and D.vinyl.get('pesan_kosong') == 'Selamat datang di pesta kami', D.vinyl); cek('jalan ke riwayat ada', '#acara/uji/riwayat' in (g.locator('#ke-riwayat').get_attribute('href') or '')); foto(g, 'kelola-sakelar')
         h = buka(c, 'pemutar/?e=uji'); nyala(h); cek('teks TV saat kosong ikut pemilik', h.inner_text('#judul') == 'Selamat datang di pesta kami'); h.keyboard.press(' '); cek('lagu mulai di layar', tunggu(h, f"{JUDUL}==='Lagu 1'")); cek('judul berikutnya tidak tampil', h.inner_text('#berikut') == ''); c.close()
-    pilih = [f for f in (pemutar_tanpa_internet, mulai_ulang_tanpa_internet, sinyal_menggantung, terkunci_saat_putus, lagu_lambat_dimuat, simpan_sebagian, lagu_tersembunyi, ganti_isi_lagu, sakelar) if not sys.argv[2:] or f.__name__ in sys.argv[2:]]
+    pilih = [f for f in (pemutar_tanpa_internet, mulai_ulang_tanpa_internet, sinyal_menggantung, terkunci_saat_putus, lagu_lambat_dimuat, lagu_lambat_mulai, simpan_sebagian, lagu_tersembunyi, ganti_isi_lagu, sakelar) if not sys.argv[2:] or f.__name__ in sys.argv[2:]]
     for f in pilih: bagian(f)
     br.close()
 print(f'\n{len(gagal)} gagal' if gagal else '\nLULUS semua'); sys.exit(bool(gagal))
