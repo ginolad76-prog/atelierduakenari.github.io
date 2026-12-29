@@ -111,7 +111,7 @@ Opsional, `ev.city` mengisi kota di cap pos gaya Surat & Perangko (bawaan: Samar
 
 Opsional, **meja jelajah**: isi `hub` di `theme.js` dengan `art` (gambar di folder tema), `title`, `hint`, dan `spots`.
 Tiap spot berisi `to` (bagian tujuan: `hero`, `quote`, `countdown`, `schedule`, `rsvp`, `wishes`, `gift`), `label`, serta posisi `x`, `y`, `w`, `h` dalam persen.
-Benda yang diketuk menggulir ke bagian itu, lalu muncul tombol "Kembali ke meja". Spot ke bagian yang kosong (misalnya tanpa `quote`) tidak ditampilkan. Contoh: `themes/scrapbook/`.
+Benda yang diketuk menggulir ke bagian itu, lalu muncul tombol "Kembali ke meja". Spot ke bagian yang kosong (misalnya tanpa `quote`) tidak ditampilkan.
 
 ## Deploy ke GitHub Pages
 

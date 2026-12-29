@@ -350,7 +350,7 @@
     const form = el('form', { className: 'isi-form' }, ...laciSemua, el('div', { className: 'bilah-simpan' }, pesan, simpanTombol));
     let tersimpan = JSON.stringify(isi);
     segarLaci = () => { laciSemua.forEach((d) => d.segar()); const berubah = JSON.stringify(isi) !== tersimpan; form.classList.toggle('berubah', berubah); if (berubah) pesan.textContent = 'Ada ubahan yang belum disimpan.'; };
-    form.addEventListener('input', segarHasil); form.addEventListener('change', segarHasil); form.addEventListener('click', () => setTimeout(segarHasil));
+    form.addEventListener('input', segarHasil); form.addEventListener('change', segarHasil); form.addEventListener('click', (e) => { if (!e.target.closest('.bilah-simpan')) setTimeout(segarHasil); }); // the save button writes its own message
     // Isian salah di laci tertutup tidak bisa difokus browser: buka dulu lacinya.
     form.addEventListener('invalid', (e) => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
     segarkan();
