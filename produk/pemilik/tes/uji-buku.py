@@ -4,6 +4,7 @@ import copy, json, pathlib, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else None
+LEBAR = [int(x) for x in sys.argv[3:]]
 AKAR = pathlib.Path(__file__).resolve().parents[2]
 SQL = (AKAR / 'buku-tamu-digital/supabase/guestbook.sql').read_text(encoding='utf8')
 PARAM = {m[1]: set(re.findall(r'\b(p_\w+)', m[2])) for m in re.finditer(r'create or replace function public\.(gb_(?:catatan_\w+|tempel|atur))\(([^)]*)\)', SQL)}
@@ -80,7 +81,9 @@ def jalan(lebar):
         c.route('https://stub.test/**', server(db)); c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         pg = c.new_page(); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errs.append(str(e)))
         foto = lambda n, l=None: OUT and (l or pg).screenshot(path=f'{OUT}/buku-{lebar}-{n}.png')
-        kabar = lambda t: pg.wait_for_function('(t) => document.querySelector("#buku-kabar").textContent.includes(t)', arg=t)
+        def kabar(t):
+            try: pg.wait_for_function('(t) => document.querySelector("#buku-kabar").textContent.includes(t)', arg=t)
+            except Exception: raise AssertionError(f'menunggu "{t}"; layar: {pg.evaluate("[...document.querySelectorAll(\'#buku-tamu-acara [role=status]\')].map((e) => e.textContent)")}; terakhir: {db["panggil"][-1:]}; galat: {errs}')
         pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/buku'); pg.locator('#buku-daftar > li').first.wait_for(); L = pg.locator('#buku-daftar > li')
         cek('50 dari 74 tamu tampil, sisanya lewat tombol', L.count() == 50 and pg.locator('#buku-lagi button').inner_text() == 'Tampilkan 24 lagi'); foto('sakelar')
         cek('tidak melebar, semua tombol >= 44 px', pg.evaluate('document.documentElement.scrollWidth <= innerWidth') and pg.evaluate('[...document.querySelectorAll("#buku-tamu-acara :is(button, select, .buku-sakelar)")].every((e) => !e.offsetHeight || e.offsetHeight >= 44)'))
@@ -97,7 +100,7 @@ def jalan(lebar):
         t.get_by_role('button', name='Ubah amplop').click(); t.get_by_label('Isi amplop').fill('abc'); t.get_by_role('button', name='Simpan').click(); cek('nominal bukan angka ditolak di layar', 'ditulis dengan angka' in t.inner_text())
         t.get_by_label('Isi amplop').fill('Rp 250.000'); t.get_by_label('Hadiah dari').select_option('c1'); db.update(cara='tolak', pesan='Catatan ini baru diubah dari HP lain. Muat ulang dulu.'); t.get_by_role('button', name='Simpan').click()
         pg.wait_for_function('document.querySelector(".buku-form [role=status]").textContent.includes("HP lain")'); cek('ditolak server: isian tidak hilang', t.get_by_label('Isi amplop').input_value() == 'Rp 250.000')
-        db['cara'] = 'ok'; t.get_by_role('button', name='Simpan').click(); kabar('tersimpan'); cek('hadiah pindah tamu', db['panggil'][-1][1]['p_isi'] == {'nominal': 250000, 'checkin_id': 'c1'}, db['panggil'][-1])
+        db['cara'] = 'ok'; t.get_by_role('button', name='Simpan').click(); pg.locator('.buku-form').wait_for(state='detached'); cek('hadiah pindah tamu', db['panggil'][-1][1]['p_isi'] == {'nominal': 250000, 'checkin_id': 'c1'}, db['panggil'][-1])
         # hapus lalu kembalikan
         pg.fill('#buku-cari', 'tante'); L.first.get_by_role('button', name='Hapus Tante Rina').click(); kabar('Tante Rina dan 3 hadiahnya dihapus'); foto('hapus')
         cek('hilang dari daftar', 'Tidak ada nama' in L.first.inner_text()); pg.locator('#buku-kabar button').click(); kabar('Sudah dikembalikan'); cek('kembali lengkap', L.first.locator('.buku-hadiah li').count() == 3)
@@ -144,6 +147,6 @@ def tamu(_):
 def aman(f, x):
     try: return f(x)
     except Exception as e: return [(False, f'{f.__name__} {x}: berhenti di tengah: {e}')]
-with ThreadPoolExecutor(4) as ex: semua = [x for r in [ex.submit(aman, jalan, w) for w in (320, 393, 1200)] + [ex.submit(aman, tamu, 0)] for x in r.result()]
+with ThreadPoolExecutor(4) as ex: semua = [x for r in [ex.submit(aman, jalan, w) for w in (LEBAR or (320, 393, 1200))] + [ex.submit(aman, tamu, 0)] for x in r.result()]
 for ok, n in semua: print(('LOLOS ' if ok else 'GAGAL ') + n)
 print('SEMUA LOLOS' if all(o for o, _ in semua) else 'ADA YANG GAGAL', len(semua)); sys.exit(0 if all(o for o, _ in semua) else 1)
