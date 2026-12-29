@@ -48,6 +48,6 @@ console.log('Google Fonts tidak menjawab');
 // permintaan yang ditahan dan tidak pernah dilanjutkan = server yang diam
 await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });
 await send('Fetch.enable', { patterns: [{ urlPattern: '*fonts.googleapis.com*' }, { urlPattern: '*fonts.gstatic.com*' }] });
-for (const x of ['pusaka-senja', 'gebyok-asri', 'jawa']) await buka(x, 12000);
+for (const x of ['rumah-kenari', 'gebyok-asri', 'jawa']) await buka(x, 12000);
 await send('Browser.close').catch(() => {}); chrome.kill(); srv.close();
 console.log(gagal ? `GAGAL ${gagal}` : 'OK semua'); process.exit(gagal ? 1 : 0);

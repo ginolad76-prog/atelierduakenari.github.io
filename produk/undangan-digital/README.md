@@ -1,6 +1,6 @@
 # Undangan Digital · Atelier Dua Kenari
 
-Status: **Fase 1**. Ada mesin undangan dan 15 gaya: Pixel Kenangan, Keraton Jawa, Modern Minimal, Scrapbook Polaroid, Islami Elegan, Vinyl & Kaset, Taman Cat Air, Ulang Tahun Anak, Pesta & Sweet Seventeen, Kutai & Dayak, Banjar Sasirangan, Bugis Makassar, Peranakan, Surat & Perangko, Tiket Bioskop.
+Status: ada mesin undangan dan 10 gaya. Dijual: Gebyok Asri, Rumah Kenari, Serambi Malam, Dermaga Senja, Kampung Pesta, Rumah Peranakan, Kereta Malam. Gaya lama yang masih dipakai acara atau layanan lain: Keraton Jawa, Pixel Kenangan, Modern Minimal. Dua puluh satu gaya lama dihapus 29 Des 2026 (keputusan pemilik); isinya masih ada di riwayat Git, commit 527371d.
 
 ## Coba di laptop
 
@@ -36,7 +36,7 @@ Keamanan:
 
 1. Salin `events/contoh-minimal.json` menjadi `events/<nama-acara>.json`.
 2. Ubah isinya:
-   - `style`: `pixel`, `jawa`, `minimal`, `scrapbook`, `islami`, `vinyl`, `cat-air`, `ulang-tahun-anak`, `pesta`, `kutai-dayak`, `banjar`, `bugis`, `peranakan`, `surat`, atau `bioskop`.
+   - `style`: `gebyok-asri`, `rumah-kenari`, `serambi-malam`, `dermaga-senja`, `kampung-pesta`, `rumah-peranakan`, `kereta-malam`, `jawa`, `pixel`, atau `minimal`
    - Nama, tanggal (format `2027-09-11T18:30:00+08:00` untuk WITA), dan jadwal.
    - Tamu di `demo_guests`: kode 4–16 huruf kecil/angka, diikuti nama tamu.
 3. Musik: taruh file .mp3 di folder `musik/`, lalu isi `"music": "../musik/nama-lagu.mp3"`. Bisa juga link lengkap dari R2. Tanpa `music`, gaya Pixel memakai lagu chiptune bawaannya.
@@ -111,7 +111,7 @@ Opsional, `ev.city` mengisi kota di cap pos gaya Surat & Perangko (bawaan: Samar
 
 Opsional, **meja jelajah**: isi `hub` di `theme.js` dengan `art` (gambar di folder tema), `title`, `hint`, dan `spots`.
 Tiap spot berisi `to` (bagian tujuan: `hero`, `quote`, `countdown`, `schedule`, `rsvp`, `wishes`, `gift`), `label`, serta posisi `x`, `y`, `w`, `h` dalam persen.
-Benda yang diketuk menggulir ke bagian itu, lalu muncul tombol "Kembali ke meja". Spot ke bagian yang kosong (misalnya tanpa `quote`) tidak ditampilkan. Contoh: `themes/scrapbook/`.
+Benda yang diketuk menggulir ke bagian itu, lalu muncul tombol "Kembali ke meja". Spot ke bagian yang kosong (misalnya tanpa `quote`) tidak ditampilkan.
 
 ## Deploy ke GitHub Pages
 

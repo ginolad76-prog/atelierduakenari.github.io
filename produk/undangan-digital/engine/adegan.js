@@ -20,12 +20,10 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PARTIKEL = {
     // No birds by default: generic wedding symbols (doves, rings, roses) are out (brand/BELAJAR-REFERENSI.md). 'burung' stays opt-in.
-    jawa: 'kelopak', 'jawa-keraton': 'kelopak', bugis: 'kelopak', banjar: 'kelopak', 'kutai-dayak': null,
-    peranakan: 'kelopak', islami: 'bintang', 'cat-air': 'kelopak', scrapbook: 'kelopak', surat: 'kelopak', minimal: null,
-    pesta: 'konfeti', 'ulang-tahun-anak': 'konfeti', bioskop: 'bintang', vinyl: 'not', pixel: 'hati',
+    jawa: 'kelopak', minimal: null, pixel: 'hati',
   };
   // Styles that own adegan/latar.webp; the others are not probed, so no 404. uji-muat.mjs checks this list against the folders.
-  const PUNYA_LATAR = new Set(['banjar', 'bugis', 'cat-air', 'islami', 'jawa', 'kutai-dayak', 'peranakan', 'scrapbook', 'surat']);
+  const PUNYA_LATAR = new Set(['jawa']);
   const ada = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = src; });
   const css = (href) => { if (!document.querySelector(`link[href="${href}"]`)) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href })); };
   const namaBertumpuk = (names) => names.map((n) => `<span class="ad-n" aria-hidden="true">${esc(n)}</span>`).join('<span class="ad-dan" aria-hidden="true">&amp;</span>');

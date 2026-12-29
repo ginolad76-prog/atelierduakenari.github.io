@@ -15,8 +15,7 @@ const AWALAN="dk-uji-",KOSONG="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAE
 
 /* ---------- Acara contoh (satu ekosistem dengan Undangan Digital) ----------
    Tema dari events.theme; bila kosong, preset bersama produk/bersama/tema-preset.json sesuai gaya. */
-const ACARA=["contoh-jawa","contoh-pixel","contoh-minimal","contoh-banjar","contoh-bugis","contoh-kutai-dayak","contoh-peranakan",
-  "contoh-islami","contoh-cat-air","contoh-scrapbook","contoh-vinyl","contoh-pesta","contoh-ulang-tahun-anak","contoh-surat"];
+const ACARA=["contoh-jawa","contoh-pixel","contoh-minimal"];
 // Paket contoh (chat utama): keliling + stand 3 jam; tambahan dinyalakan supaya semua fitur bisa dicoba.
 const PAKET_CONTOH={"ipadbooth-acara":{pilihan:"keliling-stand",jam:3,tambahan:["video","cetak"]}};
 const TEMA={};
