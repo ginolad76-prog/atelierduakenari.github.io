@@ -63,7 +63,9 @@
   // ---------- Riwayat ----------
   const BAGIAN = { names: 'Nama pengantin', date: 'Tanggal acara', city: 'Kota', schedule: 'Jadwal acara', rundown: 'Susunan acara', theme: 'Warna & tema',
     photos: 'Foto', gallery: 'Galeri', story: 'Cerita', music: 'Lagu', vinyl: 'Lagu Acara', gift: 'Amplop digital', gift_address: 'Alamat kado', qris: 'QRIS', paket: 'Paket layanan',
-    pintu: 'Pintu tamu', videos: 'Video', livestream: 'Siaran langsung', parents: 'Orang tua' };
+    pintu: 'Pintu tamu', videos: 'Video', livestream: 'Siaran langsung', parents: 'Orang tua',
+    couple: 'Mempelai', quote: 'Kutipan', dress_code: 'Dress code', rules: 'Mohon diperhatikan', turut: 'Turut mengundang', musik: 'Lagu', rsvp_tanya: 'Pertanyaan RSVP',
+    amplop: 'Sakelar amplop', bagian_mati: 'Bagian yang disembunyikan', kalimat: 'Kalimat undangan', closing: 'Kalimat penutup', film: 'Film pembuka', gambar_tema: 'Gambar sampul', tanpa_foto: 'Tanpa foto', jenis: 'Jenis acara', label: 'Judul undangan' };
   const STATUS = { draft: 'Draf', live: 'Aktif', archived: 'Arsip' };
   const pendek = (v, bagian) => {
     if (v == null) return '(kosong)';
@@ -74,7 +76,7 @@
     return t.length > 80 ? `${t.slice(0, 79)}…` : t;
   };
   const judul = (r) => r.bagian === 'tamu' ? `Tamu ${(r.sesudah || r.sebelum)?.name || ''} ${!r.sebelum ? 'ditambah' : !r.sesudah ? 'dihapus' : 'diubah'}`.replace(/\s+/g, ' ')
-    : r.bagian === 'status' ? 'Status acara' : BAGIAN[r.bagian.replace(/^config\./, '')] || r.bagian.replace(/^config\./, '');
+    : r.bagian === 'status' ? 'Status acara' : r.bagian === 'style' ? 'Tema undangan' : BAGIAN[r.bagian.replace(/^config\./, '')] || r.bagian.replace(/^config\./, '');
   // Isi yang akan tertimpa kalau baris ini dikembalikan. Untuk tamu hanya kolom yang berubah di baris itu; null = tidak ada yang tertimpa.
   const KOLOM = { name: 'Nama', phone: 'Nomor WhatsApp', grp: 'Kelompok', max_pax: 'Batas orang', code: 'Link', sent_at: 'Waktu kirim' };
   const kunciUrut = (v) => JSON.stringify(v ?? null, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
@@ -84,8 +86,10 @@
       .map((k) => ({ nama: KOLOM[k] || k, sebelum: r.sebelum[k], sesudah: r.sesudah[k], sekarang: r.sekarang[k], teks: k !== 'code' && k !== 'sent_at' }));
     return [{ nama: r.bagian === 'tamu' ? '' : judul(r), sebelum: r.sebelum, sesudah: r.sesudah, sekarang: r.sekarang, teks: r.bagian !== 'tamu' }];
   }
+  const temaBerubah = (r) => r.bagian === 'style' && r.sekarang?.theme !== undefined; // server mengirim {style, theme} bila warnanya sudah diubah lagi
   function peringatan(r) {
     if (r.bagian === 'tamu' && (!r.sebelum || !r.sekarang)) return [];   // batal tambah / munculkan lagi: tidak ada isi yang tertimpa
+    if (temaBerubah(r)) return ['Warna tema sudah diubah lagi sesudah ini. Kalau dikembalikan, tema dan warnanya kembali ke isi sebelumnya.'];
     return banding(r).filter((u) => u.sekarang != null && !sama(u.sekarang, u.sesudah) && !sama(u.sekarang, u.sebelum)).map((u) => {
       const kini = pendek(u.sekarang, r.bagian === 'tamu' ? '' : r.bagian), lama = pendek(u.sebelum, r.bagian === 'tamu' ? '' : r.bagian);
       return !u.teks || kini === lama || kini === 'isi diubah' ? `${u.nama} sudah diubah lagi sesudah ini. Kalau dikembalikan, ubahan yang lebih baru tertimpa.`
@@ -116,7 +120,7 @@
       const sudah = 'sekarang' in r && banding(r).every((u) => sama(u.sekarang, u.sebelum)), batalTambah = tamu && !r.sebelum;
       const kembali = el('button', { type: 'button', className: 'tombol riwayat-kembali', textContent: batalTambah ? 'Sembunyikan tamu' : tamu && !r.sesudah ? 'Munculkan lagi' : timpa.length ? 'Tetap kembalikan' : 'Kembalikan' });
       kembali.onclick = async () => {
-        const tanya = batalTambah ? `Sembunyikan ${nama} dari daftar tamu? Link undangannya berhenti dulu. RSVP, ucapan, dan catatan hadiahnya disimpan, dan muncul lagi lewat Riwayat.`
+        const tanya = batalTambah ? `Sembunyikan ${nama} dari daftar tamu? Link undangannya berhenti dulu. RSVP, kehadiran, dan catatan hadiahnya ikut tersembunyi, dan muncul lagi lewat Riwayat.`
           : tamu && !r.sesudah ? `Munculkan ${nama} lagi di daftar tamu? Jawaban yang tersimpan ikut kembali.`
           : timpa.length ? `${timpa.join('\n')}\n\nLanjutkan?` : `Kembalikan "${judul(r)}" ke isi sebelumnya? Ubahan ini ikut tercatat dan bisa dibatalkan.`;
         if (!confirm(tanya)) return;

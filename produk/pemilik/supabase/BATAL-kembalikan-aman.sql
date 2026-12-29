@@ -1,4 +1,4 @@
--- Batalkan "Kembalikan aman" (29 Des 2026): riwayat dan Kembalikan kembali ke bentuk 22 Des 2026. Schema kenari di project bersama.
+-- Batalkan "Kembalikan aman" (29 Des 2026): riwayat dan Kembalikan kembali ke bentuk 29 Des 2026 siang (Undangan, dengan ganti tema). Schema kenari di project bersama.
 -- Tamu yang sedang tersembunyi kehilangan simpanan jawabannya, jadi berkas ini berhenti sendiri kalau masih ada. Munculkan dulu lewat Riwayat.
 begin;
 do $$ begin
@@ -31,6 +31,12 @@ begin
     update kenari.events set config = case when r.sebelum is null then config - k else jsonb_set(config, array[k], r.sebelum, true) end where id = r.event_id;
   elsif r.bagian = 'status' then
     update kenari.events set status = r.sebelum #>> '{}' where id = r.event_id;
+  elsif r.bagian = 'style' then
+    -- tema dan warnanya diganti dalam satu simpanan (waktu tercatat sama), jadi keduanya kembali bersama
+    update kenari.events e set style = r.sebelum #>> '{}',
+        config = case when w.id is null then e.config when w.sebelum is null then e.config - 'theme' else jsonb_set(e.config, '{theme}', w.sebelum, true) end
+      from (select 1) x left join kenari.riwayat w on w.event_id = r.event_id and w.bagian = 'config.theme' and w.dibuat = r.dibuat
+      where e.id = r.event_id;
   elsif r.bagian = 'tamu' then
     if r.sebelum is null then
       delete from kenari.guests where id = r.baris and event_id = r.event_id;

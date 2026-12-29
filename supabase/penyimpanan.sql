@@ -5,7 +5,7 @@ do $$
 begin
   if to_regclass('storage.buckets') is null then return; end if; -- local test database without Supabase Storage
   insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-  values ('undangan', 'undangan', true, 8388608, array['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg', 'audio/mp4'])
+  values ('undangan', 'undangan', true, 8388608, array['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg', 'audio/mp4', 'video/mp4'])
   on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
   execute 'drop policy if exists undangan_pemilik_lihat on storage.objects';

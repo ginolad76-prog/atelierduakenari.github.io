@@ -676,7 +676,10 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     palet();
     pratinjau();
   }
+  $('#gambar-tema').onerror = () => { $('#gambar-tema').hidden = true; };
   function pratinjau() {
+    const gb = $('#gambar-tema'), alamat = `../undangan-digital/og/og-${f().gaya.value}.jpg`;
+    if (gb.getAttribute('src') !== alamat) { gb.hidden = false; gb.src = alamat; }
     const p = $('#pratinjau'), t = preset[f().gaya.value];
     p.style.background = f().bg.value; p.style.color = f().fg.value;
     p.querySelector('.pj-label').style.color = f().accent.value;
@@ -756,7 +759,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
     info.textContent = 'Menyimpan paket…';
     antreanPaket = antreanPaket.then(async () => {
       try {
-        const config = { ...a.config, paket: bacaPaket(a.config || {}), kredit: f().kredit.checked };
+        const config = { ...await terbaru(a), paket: bacaPaket(a.config || {}), kredit: f().kredit.checked };
         const [hasil] = await api(`/rest/v1/events?id=eq.${a.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ config }) });
         a.config = hasil.config; delete hitungan[a.id];
         if (sedang === a) info.textContent = 'Paket tersimpan.';
@@ -765,11 +768,26 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   }
   $('#form-acara fieldset.paket').addEventListener('change', () => simpanPaket());
 
-  async function simpan(e) {
-    e.preventDefault();
-    const tombol = e.submitter; tombol.disabled = true;
-    try {
-      const t = preset[f().gaya.value], lama = sedang?.config || {};
+  // The stored content of an event at this moment (another phone may have changed it since this page was opened).
+  async function terbaru(a) {
+    const [x] = await api(`/rest/v1/events?id=eq.${a.id}&select=config`);
+    if (!x) throw new Error('acara ini tidak ditemukan. Muat ulang halaman.');
+    return x.config || {};
+  }
+
+  // "Lihat dulu": the invitation with content that is not published yet. It travels through this phone's own storage only (engine.js, ?draf=1).
+  function lihatDulu({ slug, style, config }, terbit) {
+    const d = $('#lihat-dulu'), id = slug || 'acara-baru';
+    try { localStorage.setItem(`dk-draf:${id}`, JSON.stringify({ style, config })); } catch { alert('Penyimpanan HP penuh, jadi belum bisa ditampilkan.'); return; }
+    const bingkai = el('iframe', { title: 'Undangan yang belum terbit', src: new URL(`../undangan-digital/u/?e=${encodeURIComponent(id)}&draf=1`, location.href).href, allow: 'autoplay' });
+    const tutup = el('button', { type: 'button', className: 'tombol', textContent: 'Kembali mengisi', onclick: () => d.close() });
+    const naik = terbit ? el('button', { type: 'button', className: 'tombol utama', textContent: terbit.tulisan, onclick: () => { d.close(); terbit.jalan(); } }) : '';
+    d.onclose = () => { d.replaceChildren(); localStorage.removeItem(`dk-draf:${id}`); };
+    d.replaceChildren(bingkai, el('div', { className: 'lihat-tombol' }, tutup, naik)); d.showModal();
+  }
+
+  function susunAcara(lama) {
+      const t = preset[f().gaya.value];
       const pk = bacaPaket(lama);
       // Merge into the existing config so fields edited elsewhere (schedule, gallery, gift, ...) are kept.
       const config = {
@@ -781,7 +799,14 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
         suka_ucapan: true, konfirmasi_hadiah: true, // the database supports likes/replies and gift confirmations (schema.sql)
       };
       if (!config.schedule) config.schedule = [{ title: config.label || 'Acara', start: config.date, place: config.city }];
-      const isi = { style: f().gaya.value, config, status: f().status.value };
+      return { style: f().gaya.value, config, status: f().status.value };
+  }
+
+  async function simpan(e) {
+    e.preventDefault();
+    const tombol = e.submitter; tombol.disabled = true;
+    try {
+      const isi = susunAcara(sedang ? await terbaru(sedang) : {});
       const [hasil] = sedang
         ? await api(`/rest/v1/events?id=eq.${sedang.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(isi) })
         : await api('/rest/v1/events', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ ...isi, slug: f().slug.value.trim() }) });
@@ -789,7 +814,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
       if (i >= 0) acara[i] = hasil; else acara.unshift(hasil);
       delete hitungan[hasil.id];
       $('#pesan-simpan').textContent = 'Tersimpan.';
-      if (!sedang) { sedang = hasil; muatAlat(hasil); location.hash = `#acara/${hasil.slug}/alat`; } else { sedang = hasil; $('#judul-ubah').textContent = nama(hasil); }
+      if (!sedang) { sedang = hasil; muatAlat(hasil); location.hash = `#acara/${hasil.slug}/isi`; } else { sedang = hasil; $('#judul-ubah').textContent = nama(hasil); }
     } catch (err) {
       $('#pesan-simpan').textContent = /duplicate|unique/i.test(err.message) ? 'Alamat link itu sudah dipakai acara lain. Ganti yang lain.' : `Gagal menyimpan: ${err.message}`;
     } finally { tombol.disabled = false; }
@@ -885,6 +910,7 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
 
   $('#form-acara').onsubmit = simpan;
   $('#gaya').onchange = warnaGaya;
+  $('#lihat-tema').onclick = () => { if ($('#form-acara').reportValidity()) lihatDulu({ slug: f().slug.value.trim(), ...susunAcara(sedang?.config || {}) }); };
   $('#reset-warna').onclick = warnaGaya;
   $('#form-acara').oninput = (e) => {
     if (!sedang && (e.target.name === 'nama1' || e.target.name === 'nama2')) f().slug.value = [f().nama1.value, f().nama2.value].filter(Boolean).join('-').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -899,11 +925,24 @@ select email || ' sekarang pemilik' as hasil from auth.users where id = '${id}';
   window.DK_DASBOR = {
     C, api, token, nama: (a) => nama(a), jenis: (a) => jenis(a), daftarAcara: () => acara,
     segarkanAcara: () => { window.DK_AGENDA?.segarkan(); return muatAcara(); },
+    lihatDulu,
+    // Changes only its own keys, on top of what is stored right now. If another phone changed one of those keys meanwhile, nothing is overwritten.
     async simpanIsi(isiBaru) {
-      const config = { ...(sedang.config || {}), ...isiBaru };
+      const kini = await terbaru(sedang), sama = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+      const bentrok = Object.keys(isiBaru).some((k) => !sama(kini[k], sedang.config?.[k]) && !sama(kini[k], isiBaru[k]));
+      if (bentrok) throw new Error('bagian ini baru diubah dari HP lain. Muat ulang halaman, lalu periksa lagi.');
+      const config = { ...kini, ...isiBaru };
       const [hasil] = await api(`/rest/v1/events?id=eq.${sedang.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ config }) });
+      if (!hasil) throw new Error('akun ini tidak boleh mengubah undangan ini.');
       const i = acara.findIndex((x) => x.id === hasil.id); if (i >= 0) acara[i] = hasil;
       sedang = hasil;
+      return hasil;
+    },
+    async simpanStatus(status) {
+      const [hasil] = await api(`/rest/v1/events?id=eq.${sedang.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status }) });
+      if (!hasil) throw new Error('akun ini tidak boleh mengubah undangan ini.');
+      const i = acara.findIndex((x) => x.id === hasil.id); if (i >= 0) acara[i] = hasil;
+      sedang = hasil; f().status.value = status;
       return hasil;
     },
   };

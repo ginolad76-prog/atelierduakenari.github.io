@@ -336,6 +336,7 @@
       <fieldset>
         <legend>Tema (satu untuk semua layanan)</legend>
         <label>Gaya <select name="gaya" id="gaya"></select></label>
+        <img id="gambar-tema" class="gambar-tema" alt="Contoh tampilan tema ini" width="1200" height="630" hidden>
         <fieldset id="palet" class="palet" hidden><legend>Warna undangan</legend><div id="palet-isi"></div><p class="catatan">Mengubah warna tulisan, tombol, dan ruang gelap.</p></fieldset>
         <div class="warna" id="warna-bebas">
           <label>Latar <input type="color" name="bg"></label>
@@ -363,6 +364,7 @@
           <option value="archived">Arsip (sudah selesai)</option>
         </select>
       </fieldset>
+      <button type="button" id="lihat-tema" class="tombol lebar">Lihat dulu</button>
       <button class="tombol utama lebar">Simpan pengaturan acara</button>
       <p id="pesan-simpan" class="catatan" role="status"></p>
 
@@ -397,6 +399,7 @@
 
 <footer class="kaki"><p>Atelier Dua Kenari · hanya untuk pemilik dan staf</p></footer>
 
+<dialog id="lihat-dulu" class="lihat-dulu" aria-label="Lihat undangan sebelum terbit"></dialog>
 <dialog id="layar" class="layar" aria-label="Foto layar penuh" data-pegas="foto">
   <div class="layar-isi" id="layar-isi"></div>
   <p class="layar-ket" id="layar-ket"></p>
@@ -417,7 +420,7 @@
 <script src="google.js?v=1"></script>
 <script src="app.js?v=39"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
-<script src="isi.js?v=10"></script>
+<script src="isi.js?v=11"></script>
 <script src="tamu.js?v=12"></script>
 <script src="buku.js?v=1"></script>
 <script src="kru.js?v=5"></script>
@@ -427,6 +430,6 @@
 <script src="../bersama/tema.js"></script>
 <script src="tema-acara.js?v=3"></script>
 <script src="agenda.js?v=7"></script>
-<script src="staf.js?v=4"></script>
+<script src="staf.js?v=6"></script>
 </body>
 </html>

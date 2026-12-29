@@ -89,6 +89,17 @@
     async giftConfirm(b) { await wait(500); if (b.trap) return; store.set(`hadiah:${slug}`, [...store.get(`hadiah:${slug}`, []), { ...b, at: new Date().toISOString() }]); },
   };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // ?draf=1: "Lihat dulu" in the owner's dashboard. The unpublished content lives only on that phone (localStorage, same site), so a guest
+  // opening this address finds nothing. Nothing is sent from here.
+  const lihatDraf = qs.has('draf');
+  if (lihatDraf) Object.assign(api, {
+    async event() {
+      const d = store.get(`dk-draf:${slug}`, null);
+      if (!d?.config || !/^[a-z0-9-]{2,30}$/.test(d.style || '')) throw new Error('not found');
+      return { ...d.config, style: d.style, guest_name: 'Tamu Contoh', guest_group: null, guest_max: 4 };
+    },
+    hitungBuka() {}, rsvp: () => wait(300), wish: () => wait(300), wishes: async () => [], like: async () => {}, giftConfirm: () => wait(300),
+  });
   // Fonts are decoration: when Google Fonts does not answer, the invitation opens after 3 s with the fallback font (the real one swaps in later).
   let batasHuruf; // one shared 3 s limit for all font steps together
   const sabar = (p) => Promise.race([p, batasHuruf ||= wait(3000)]);
@@ -114,7 +125,9 @@
     tidak: ['Terima kasih kabarnya,\n{nama}', 'Doa dari jauh juga sampai ke kami. Kalau ternyata bisa datang, ubah saja jawabannya di sini.'],
     kosong: ['Ucapan pertama, dari Anda?', 'Belum ada yang menulis. Doa Anda akan jadi yang pertama dibaca {pengantin}.'],
   };
-  const kata = (apa, isi) => balas(...(theme.kata?.[apa] || KATA[apa]).map((t) => t.replace(/\{(\w+)\}/g, (_, x) => isi[x])));
+  // The owner's own sentence (config.kalimat, dashboard) wins over the theme's, the theme's over ours.
+  const kalimat = (k) => { const t = ev.kalimat?.[k]; return typeof t === 'string' && t.trim() ? t.trim() : ''; };
+  const kata = (apa, isi) => balas(...(theme.kata?.[apa] || KATA[apa]).map((t, i) => (kalimat(`${apa}_${i ? 'isi' : 'judul'}`) || t).replace(/\{(\w+)\}/g, (m, x) => isi[x] ?? m)));
   // A wrong or missing answer: say it, mark the field, and go there; the mark leaves with the first change.
   const salah = (err, teks, el) => {
     err.textContent = teks; err.hidden = false; if (!el) return;
@@ -126,6 +139,20 @@
   };
   const balas = (judul, isi) => `<i class="benda" aria-hidden="true"></i><b>${esc(judul)}</b><span>${esc(isi)}</span>`;
   let ev, guest, theme;
+  // config.bagian_mati = ['galeri', 'ucapan', ...]: parts the owner switched off (dashboard, Isi undangan). Their content stays stored.
+  const mati = (b) => Array.isArray(ev.bagian_mati) && ev.bagian_mati.includes(b);
+  const ISI_BAGIAN = { kutipan: ['quote'], mempelai: ['couple'], susunan: ['rundown'], cerita: ['story'], galeri: ['gallery'], video: ['videos'],
+    info: ['dress_code', 'rules'], siaran: ['livestream', 'siaran'], turut: ['turut'] };
+  // parts made of content disappear with it; themes and menus already leave out what is empty
+  const buangMati = () => { for (const [b, isi] of Object.entries(ISI_BAGIAN)) if (mati(b)) isi.forEach((k) => delete ev[k]); };
+  function tutupBagian() {
+    if (mati('hitung')) $('.sec.countdown').hidden = true;
+    if (mati('ucapan')) $('.sec.wishes').hidden = true;
+    if (mati('rsvp')) { // a guest with a personal link still needs the entry QR that lives in this section
+      $('#rsvp-form').hidden = true; $('#h-rsvp').textContent = 'Kartu masuk';
+      if ($('#qr-wrap').hidden) $('.sec.rsvp').hidden = true;
+    }
+  }
   // config.jenis decides the words and which sections show; the theme never does. No value = wedding.
   const JENIS = {
     wedding: { label: 'Undangan Pernikahan', acara: 'pernikahan', tuan: 'Mempelai', hitung: 'Menuju hari bahagia', cerita: 'Cerita kami', ucapan: 'Ucapan & doa', amplop: true,
@@ -177,7 +204,9 @@
       el.innerHTML = k in vals ? (k === 'label' ? esc(vals[k]) : vals[k]) : esc(get(ev, k));
     });
     const j = jenis();
-    [['#h-couple', j.tuan], ['#h-count', j.hitung], ['#h-story', j.cerita], ['#h-wish', j.ucapan]].forEach(([s, t]) => { $(s).textContent = t; });
+    [['couple', j.tuan], ['count', j.hitung], ['sched'], ['story', j.cerita], ['gal'], ['guide'], ['rsvp'], ['gift'], ['wish', j.ucapan], ['closing']]
+      .forEach(([k, t]) => { const x = kalimat(k) || t; if (x) $(`#h-${k}`).textContent = x; });
+    if (kalimat('gift_isi')) $('#gift-sec > .muted').textContent = kalimat('gift_isi');
     ev.acara = j.acara; // themes may say "Kamu diundang ke <acara> kami"
     document.querySelectorAll('[data-if]').forEach((el) => { el.hidden = !get(ev, el.dataset.if); });
     if (!ev.parents) $('.parents').hidden = true;
@@ -242,7 +271,7 @@
     // ev.gift = rekening, ev.gift_address = { name, phone, address } (alamat kirim kado), ev.qris = { src, alt } (gambar dari pengantin)
     const acc = ev.gift || [], addr = ev.gift_address, qris = ev.qris && safeUrl(ev.qris.src, true);
     if (!acc.length && !(addr && addr.address) && !qris) return;
-    if (ev.amplop === false || (ev.amplop !== true && !jenis().amplop)) return; // config.amplop overrides the event type
+    if (ev.amplop === false || mati('amplop') || (ev.amplop !== true && !jenis().amplop)) return; // config.amplop overrides the event type
     $('#gift-sec').hidden = false;
     const cards = acc.map((g, i) => `
       <article class="card rek"><h3>${esc(g.bank)}</h3><p>${esc(g.holder)}</p><p class="acct" id="acct-${i}">${esc(g.number)}</p>
@@ -503,6 +532,7 @@
   }
 
   async function wishes() {
+    if (mati('ucapan')) return;
     const list = $('#wish-list'), empty = $('#wish-empty');
     let tampil = []; // what is on screen now
     const render = (arr) => {
@@ -555,7 +585,7 @@
         ta.value = ''; $('#wish-left').textContent = 280; draf.set('wish-text');
         render(await api.wishes().catch(() => [{ name: anon ? null : name, text }, ...tampil])); // sent, but the list did not come back: still show it
         window.DK_SENTUH?.sukses(list.firstElementChild); segel('terkirim');
-      } catch { err.textContent = 'Gagal terkirim. Tulisan Anda masih tersimpan, periksa sinyal lalu coba lagi.'; err.hidden = false; }
+      } catch (e) { err.textContent = /dimatikan/.test(e.message) ? 'Ucapan sedang ditutup. Tulisan Anda masih tersimpan, coba lagi nanti.' : 'Gagal terkirim. Tulisan Anda masih tersimpan, periksa sinyal lalu coba lagi.'; err.hidden = false; }
       btn.disabled = false; btn.textContent = 'Kirim ucapan';
     }));
   }
@@ -623,6 +653,7 @@
   }
 
   function music() {
+    if (mati('musik')) return;
     // config.musik = { lagu: [{ src, judul, penyanyi, mulai }], pertama, volume, otomatis } (1-3 songs, set by the client).
     // The older ev.music (one file or URL) still works as a single song; without either, a theme's own tune plays.
     const cm = ev.musik && typeof ev.musik === 'object' ? ev.musik : {};
@@ -714,11 +745,27 @@
     $('#hub').hidden = false;
   }
 
+  // config.film = { src }: the couple's own short film instead of the theme's opening. Never a dead end: no picture within 5 s,
+  // 3 s without progress, or 40 s in total, and the guest simply goes in.
+  function filmSendiri(stage, src) {
+    return new Promise((done) => {
+      stage.innerHTML = '<div class="film-sendiri"><video playsinline preload="auto"></video><p role="status">Sebentar ya, sedang dibuka</p><button type="button" class="btn">Lewati</button></div>';
+      const v = stage.querySelector('video'), mulai = performance.now(); let detik = 0, gerak = mulai;
+      const jaga = setInterval(() => { const t = performance.now(); if (v.currentTime > detik) { detik = v.currentTime; gerak = t; stage.querySelector('p').hidden = true; }
+        if (t - gerak > (detik ? 3000 : 5000) || t - mulai > 40000) tutup(); }, 200);
+      const tutup = () => { clearInterval(jaga); v.pause(); v.removeAttribute('src'); done(); };
+      v.onended = v.onerror = stage.querySelector('button').onclick = tutup;
+      v.src = src;
+      v.play().catch((e) => { if (e.name === 'NotAllowedError') { v.muted = true; v.play().catch(tutup); } }); // sound refused: play silently
+    });
+  }
+
   async function open() {
     $('#open').disabled = true;
     api.hitungBuka?.();
     const stage = $('#stage');
-    if (!reduce && theme.open) { stage.hidden = false; try { await theme.open(stage, ev, guest); } catch {} }
+    const film = safeUrl(ev.film?.src);
+    if (!reduce && !mati('film') && (film || theme.open)) { stage.hidden = false; try { await (film ? filmSendiri(stage, film) : theme.open(stage, ev, guest)); } catch {} }
     stage.hidden = true; stage.innerHTML = '';
     $('#cover').hidden = true; $('#main').hidden = false;
     theme.decorate?.($('#main'), ev);
@@ -900,7 +947,7 @@
       try {
         const k = await api.pintuMasuk(kode, nama);
         if (!k) { salah(fm, 'Kode undangan salah. Periksa lagi pesan dari pengantin.'); return; }
-        if (k === 'demo') { ev.guest_name = guest = nama; box.remove(); $('#open').hidden = false; inner.querySelector('.cover-to')?.removeAttribute('hidden'); bind(); photos(); schedule(); countdown(); gift(); rsvp(); qrCheckin(); wishes(); share(); extras(); hub(); $('#open').addEventListener('click', open); $('#open').focus(); return; }
+        if (k === 'demo') { ev.guest_name = guest = nama; box.remove(); $('#open').hidden = false; inner.querySelector('.cover-to')?.removeAttribute('hidden'); bind(); photos(); schedule(); countdown(); gift(); rsvp(); qrCheckin(); wishes(); tutupBagian(); share(); extras(); hub(); $('#open').addEventListener('click', open); $('#open').focus(); return; }
         try { localStorage.setItem(simpan, k); } catch {}
         keLink(k);
       } catch (err) { salah(fm, pesanGagal(err)); } finally { b.disabled = false; }
@@ -955,6 +1002,7 @@
     try {
       if (!slug) throw new Error('no slug');
       ev = await api.event();
+      buangMati();
       Object.assign(ev, window.DK_JADWAL(ev, ev.guest_group)); // the database already hides other groups' items; this covers demos and an older database
       guest = ev.guest_name || kepada || 'Tamu Undangan';
       if (code && ev.guest_name) store.set(`dk-tamu:${slug}`, code); // undangan-digital/kembali/ sends the guest back to this personal link
@@ -981,15 +1029,15 @@
       }
       await sabar(document.fonts?.ready);
       if (ev.pintu_terkunci) { try { bind(); } catch (e) { console.warn(e); } } // locked: only the cover's names and date exist
-      else { bind(); photos(); schedule(); countdown(); gift(); rsvp(); qrCheckin(); wishes(); share(); extras(); hub(); }
-      if (theme.openLabel) $('#open').textContent = theme.openLabel;
+      else { bind(); photos(); schedule(); countdown(); gift(); rsvp(); qrCheckin(); wishes(); tutupBagian(); share(); extras(); hub(); }
+      if (kalimat('buka') || theme.openLabel) $('#open').textContent = kalimat('buka') || theme.openLabel;
       theme.cover?.($('#cover'), ev);
       sampulKlien();
       if (theme.layar === 'belah') belah();
       if (theme.navBawah) navBawah();
       siaran();
       if (theme.pemutar === 'piringan') piringan();
-      $('#contoh').hidden = !ev.is_sample;
+      $('#contoh').hidden = !ev.is_sample && !lihatDraf; if (lihatDraf) $('#contoh').textContent = 'BELUM TERBIT';
       tutupMuat(); $('#cover').hidden = false; pasNama();
       if (ev.hp_kunci) pintuHp(); else if (ev.pintu_terkunci) pintu(); else $('#open').addEventListener('click', open);
     } catch (e) {
