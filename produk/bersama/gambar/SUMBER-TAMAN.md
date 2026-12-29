@@ -5,3 +5,4 @@ Dirangkai sendiri dari lukisan mawar Pierre-Joseph Redoute dan sezamannya (domai
 
 `taman-antik-kecil.webp` = berkas yang sama, dikecilkan untuk kartu di dasbor.
 `masuk-hp.webp`, `masuk-lebar.webp` = potret adegan pembuka halaman depan (website/assets/rumah, lihat SUMBER.md di sana). `jelas-kalender`, `jelas-kuis`, `jelas-kru` = gambar kode sendiri, satu keluarga dengan jelas-* lain.
+`rumah-hp.webp` = adegan pembuka halaman depan versi HP, utuh; dipakai layar gagal (gagal.css, dk-rumah).

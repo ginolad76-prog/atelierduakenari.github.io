@@ -39,6 +39,7 @@ with sync_playwright() as p:
           lebih: document.documentElement.scrollWidth - innerWidth, tombol: Math.min(99, ...t.map(x => x.getBoundingClientRect().height)), teks: Math.min(99, ...t.map(x => parseFloat(getComputedStyle(x).fontSize))), muat: k.getBoundingClientRect().bottom <= innerHeight && k.getBoundingClientRect().top >= 0,
           huruf: getComputedStyle(k.querySelector('h1')).fontFamily, ulang: t.some(x => x.textContent == 'Coba lagi'), wa: t.some(x => (x.href || '').startsWith('https://wa.me/6285609299888')) } }""")
         cek(f'{nama}: satu layar, tombol >= 44 px, huruf Kenari, tombol yang tepat, tanpa galat', u2['lebih'] <= 0 and u2['tombol'] >= 44 and u2['teks'] >= 16 and u2['muat'] and 'DM Serif' in u2['huruf'] and (u2['ulang'], u2['wa']) == (ulang, wa) and not galat, (u2, galat))
+        if nama.startswith(('digicam', 'kuis')): cek(f'{nama}: Rumah Kenari mengisi layar', pg.evaluate("async () => { const m = getComputedStyle(document.body, '::before').backgroundImage.match(/url\\(\"(.+)\"\\)/); if (!m) return false; const i = new Image(); i.src = m[1]; await i.decode(); return i.naturalWidth > 0 && /rumah-hp/.test(m[1]); }"))
         if FOTO: FOTO.mkdir(exist_ok=True); pg.screenshot(path=str(FOTO / f'{nama}.png'))
         c.close()
     c = b.new_context(viewport={'width': 360, 'height': 780}, reduced_motion='reduce'); pg = c.new_page(); c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body='window.UNDANGAN_CONFIG={};', content_type='text/javascript'))

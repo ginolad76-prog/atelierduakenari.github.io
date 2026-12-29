@@ -12,3 +12,10 @@
 .dk-taman body::before{content:'';position:fixed;z-index:-1;inset:auto 0 0;height:min(60vw,240px);pointer-events:none;background:url(gambar/taman-antik.webp) 50% 100%/auto 100% no-repeat}
 .dk-taman .dk-gagal{margin-top:0;margin-bottom:min(48vw,200px)}
 @media(min-width:700px){.dk-taman body::before{height:min(40vw,58vh);background-position:50% 0;background-size:100% auto}.dk-taman .dk-gagal{margin-bottom:min(26vh,220px);width:480px}}
+
+/* rumah: true -> Rumah Kenari memenuhi layar. HP: kartu di langitnya. Layar lebar: kartu di sisi kiri yang lapang. */
+.dk-rumah body{isolation:isolate;background:#F6EEDC}
+.dk-rumah body::before{content:'';position:fixed;z-index:-1;inset:0;pointer-events:none;background:url(gambar/rumah-hp.webp) 50% 100%/cover no-repeat}
+.dk-rumah .dk-gagal{margin-top:8px}
+.dk-rumah .dk-gagal img{aspect-ratio:900/330;object-fit:cover;object-position:50% 0}
+@media(min-width:900px) and (min-aspect-ratio:1){.dk-rumah body::before{background-image:url(gambar/masuk-lebar.webp);background-position:50% 15%}.dk-rumah .dk-gagal{position:fixed;left:8vw;top:20vh;width:420px;margin:0}.dk-rumah .dk-gagal img{aspect-ratio:900/473}}
