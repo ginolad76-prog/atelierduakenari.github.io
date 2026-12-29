@@ -75,7 +75,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
 }
 /* 26 Des 2026, saran iPadBooth: kartu jadi benda yang digantung (kertas bertali, kertas berpita, papan kayu piksel), nama pengantin besar di kolom kiri.
    Ucapan dibaca dari 3 m; huruf, tinggi, dan panjang tali diatur tv.js (pas, pasNama). */
-.tv-card{--emas:color-mix(in srgb,var(--accent) 62%,#E3BE62);--tepi:14px;width:50vw;top:43.5%;padding:4.8vh 5vh 4.2vh;box-shadow:0 1.6vh 3.4vh rgba(0,0,0,.3);
+.tv-card{--emas:color-mix(in srgb,var(--accent) 62%,#E3BE62);--tepi:min(14px,1.9vh);width:50vw;top:43.5%;padding:4.8vh 5vh 4.2vh;box-shadow:0 1.6vh 3.4vh rgba(0,0,0,.3);
   background:repeating-linear-gradient(92deg,rgba(120,84,30,.045) 0 1px,transparent 1px 5px),repeating-linear-gradient(1deg,rgba(255,255,255,.1) 0 1px,transparent 1px 7px),radial-gradient(120% 120% at 50% 40%,transparent 55%,rgba(120,84,30,.14)),var(--card);
   transform-origin:50% calc(var(--tali,40vh)*-1);transition:transform .55s cubic-bezier(.5,0,.85,.4),opacity .1s .5s}
 .tv-card.out{transform:translateY(calc(-50% - 100vh))}
@@ -85,7 +85,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 13px m
   78%{transform:translateY(-50%) rotate(-.4deg);animation-timing-function:ease-in-out}100%{transform:translateY(-50%)}}
 .tv-card::before{content:"";position:absolute;left:8%;right:8%;bottom:calc(100% - .4vh);height:var(--tali,40vh);
   background:linear-gradient(#C9A24B,#C9A24B) 0 0/.3vh 100% no-repeat,linear-gradient(#C9A24B,#C9A24B) 100% 0/.3vh 100% no-repeat}
-.tv-card::after{content:"";position:absolute;inset:var(--tepi);border:2px solid var(--emas);outline:1px solid var(--emas);outline-offset:-7px;border-radius:inherit;pointer-events:none}
+.tv-card::after{content:"";position:absolute;inset:var(--tepi);border:min(2px,.4vh) solid var(--emas);outline:min(1px,.2vh) solid var(--emas);outline-offset:calc(var(--tepi)*-.5);border-radius:inherit;pointer-events:none}
 .tv-text,.tv-text.long{font-size:6.5vh}
 .tv-text.short{font-size:8vh}
 .tv-from{font-size:3.9vh}

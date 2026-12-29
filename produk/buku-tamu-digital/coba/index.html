@@ -53,9 +53,9 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
   <h1><small>ATELIER DUA KENARI · <span class="tag">CONTOH</span></small>Simulasi acara: Buku Tamu Digital</h1>
   <label for="ev">Acara</label>
   <select id="ev">
-    <option value="contoh-pixel">Laras &amp; Bima (gaya Pixel)</option>
-    <option value="contoh-jawa">Sekar &amp; Wisnu (gaya Jawa)</option>
-    <option value="contoh-minimal">Nadia &amp; Fajar (gaya Minimal)</option>
+    <option value="contoh-rumah-kenari">Alya &amp; Rendra (Rumah Kenari)</option>
+    <option value="contoh-gebyok-asri">Sekar &amp; Wisnu (Gebyok Asri)</option>
+    <option value="contoh-serambi-malam">Aisyah &amp; Fahri (Serambi Malam)</option>
   </select>
   <label for="mode">Layar TV</label>
   <select id="mode">
@@ -124,16 +124,16 @@ button:hover,a.b:hover{background:var(--emas);color:var(--marun)}
     $('#l-cap').href = `../kapsul/index.html?e=${e}&demo=1&k=demo&buka=1`;
   }
   // Gaya undangan punya pasangan mode TV yang paling cocok; tetap bisa diganti.
-  $('#ev').addEventListener('change', () => { $('#mode').value = { 'contoh-pixel': 'kenari', 'contoh-jawa': 'lampion', 'contoh-minimal': 'pohon' }[$('#ev').value]; go(); });
+  $('#ev').addEventListener('change', () => { $('#mode').value = { 'contoh-rumah-kenari': 'pohon', 'contoh-gebyok-asri': 'kenari', 'contoh-serambi-malam': 'lampion' }[$('#ev').value]; go(); });
   $('#mode').addEventListener('change', go);
   $('#reset').addEventListener('click', () => {
     try { Object.keys(localStorage).filter((k) => /^(gb|gb-hidden|gb-ok|gb-approval|gb-queue|gb-capsule|gb-checkin|gb-ent-hidden|gb-meja|meja-log|tv-cache|wish|rsvp):/.test(k)).forEach((k) => localStorage.removeItem(k)); indexedDB.deleteDatabase('buku-tamu-digital'); } catch {}
     go();
   });
   const q = new URLSearchParams(location.search);
-  if (q.get('e')) $('#ev').value = q.get('e');
-  if (q.get('mode')) $('#mode').value = q.get('mode');
-  go();
+  if ([...$('#ev').options].some((o) => o.value === q.get('e'))) $('#ev').value = q.get('e');
+  $('#ev').dispatchEvent(new Event('change'));
+  if (q.get('mode')) { $('#mode').value = q.get('mode'); go(); }
 </script>
 </body>
 </html>

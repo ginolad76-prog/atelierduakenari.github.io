@@ -136,6 +136,8 @@ window.BT = (() => {
     await load('link', { rel: 'stylesheet', href: `${U}themes/${style}/theme.css` }).catch(() => {});
     window.UNDANGAN_THEME = null;
     await load('script', { src: `${U}themes/${style}/theme.js` }).catch(() => {});
+    // Mesin film tema hanya untuk halaman undangan; di sini alamatnya tidak ada dan tidak dibutuhkan.
+    window.UNDANGAN_TUNGGU?.catch?.(() => {});
     const fonts = [window.UNDANGAN_THEME?.fonts].filter(Boolean);
     await Promise.all(fonts.map((href) => load('link', { rel: 'stylesheet', href }).catch(() => {})));
     // Satu acara = satu tema (KONVENSI): warna & huruf gaya undangan jadi dasar, events.config.theme menimpanya,
