@@ -153,7 +153,7 @@
       el('div', { className: 'kal-kepala' }, kembali, el('h2', { textContent: judul, ariaLive: 'polite' }), maju),
       el('ol', { className: 'kal-hari-nama', ariaHidden: 'true' }, ...['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((h) => el('li', { textContent: h }))),
       el('ol', { className: 'kal-grid' }, ...sel),
-      el('h2', { textContent: ini.length ? `${ini.length} acara bulan ini` : 'Belum ada acara bulan ini' }),
+      ini.length ? el('h2', { textContent: `${ini.length} acara bulan ini` }) : window.DK_KOSONG('jelas-kalender', `${judul} masih kosong`, 'Acara muncul di sini begitu tanggalnya diisi.'),
       el('ul', { className: 'daftar-acara' }, ...ini.map((a) => el('li', {}, el('a', { href: `#acara/${a.slug}/uang` },
         el('b', { textContent: nama(a) }),
         el('span', { className: 'meta', textContent: `${tglPendek(tglAcara(a))} · ${a.config?.is_sample ? 'contoh' : a.status === 'live' ? 'live' : 'draf'} · ${UANG[uang(a)] || 'belum ada pesanan'}` }))))));

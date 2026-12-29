@@ -122,7 +122,8 @@
     const wa = el('input', { name: 'pintu_wa', type: 'tel', value: p.wa || '', placeholder: '0812xxxxxxx' });
     const simpan = el('button', { type: 'submit', className: 'tombol utama', textContent: 'Simpan pengaturan pintu' });
     const form = el('form', {}, el('label', { className: 'centang' }, aktif, ' Kunci undangan: hanya tamu di daftar ini yang bisa membuka'),
-      window.DK_JELAS('Orang lain hanya melihat sampulnya', 'Link pribadi tiap tamu tetap langsung terbuka. Orang yang membuka link umum atau link yang diteruskan hanya melihat nama dan tanggal, lalu bisa memasukkan kode bersama atau minta izin ke kamu. Alamat, rekening, galeri, dan RSVP tidak tampil untuk mereka.'),
+      el('div', { className: 'pintu-dua' }, window.DK_KOSONG('jelas-santai', 'Terbuka', 'Siapa pun yang punya link bisa masuk.'), window.DK_KOSONG('jelas-jaga', 'Dikunci', 'Tamu di daftar langsung masuk. Orang lain hanya melihat sampulnya.')),
+      window.DK_JELAS('Kalau link diteruskan ke orang lain', 'Link pribadi tiap tamu tetap langsung terbuka. Orang yang membuka link umum atau link yang diteruskan hanya melihat nama dan tanggal, lalu bisa memasukkan kode bersama atau minta izin ke kamu. Alamat, rekening, galeri, dan RSVP tidak tampil untuk mereka.'),
       el('label', {}, 'Kode bersama (opsional)', kode), el('div', { className: 'tombol-baris' }, buatKode, tanpaKode),
       window.DK_JELAS('Kode baru mematikan kode lama', 'Untuk grup yang dikirimi satu link umum. Tamu mengetik kode ini dan namanya, lalu otomatis masuk daftar tamu dengan grup "Kode bersama". Pilih "Tanpa kode" kalau semua tamu harus minta izin. Kode baru berlaku setelah disimpan.'),
       el('label', {}, 'WhatsApp pengantin untuk permintaan izin (opsional)', wa), simpan);

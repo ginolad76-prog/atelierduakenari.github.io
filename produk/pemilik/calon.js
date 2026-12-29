@@ -186,7 +186,7 @@
         return b;
       }));
     $('#calon-isi').replaceChildren(angka(), kartuAjak() || '', pilih,
-      urut.length ? el('ul', { className: 'daftar' }, urut.map(kartu)) : el('p', { className: 'catatan', textContent: saring === 'aktif' ? 'Belum ada. Yang mengisi formulir website muncul di sini.' : 'Kosong.' }),
+      urut.length ? el('ul', { className: 'daftar' }, urut.map(kartu)) : saring === 'aktif' ? window.DK_KOSONG('jelas-surat', 'Belum ada calon klien', 'Yang mengisi formulir di website langsung muncul di sini.') : el('p', { className: 'catatan', textContent: saring === 'dp' ? 'Belum ada yang membayar DP.' : 'Tidak ada yang batal.' }),
       formTambah());
   }
 
