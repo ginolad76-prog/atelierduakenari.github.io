@@ -175,6 +175,15 @@ for (const u of [O, AD, X, null]) assert.equal(await nol(u, 'kenari.tamu_arsip')
 const E3 = (await baris1(`insert into kenari.events(slug, style, config, owner) values ('acara-tiga', 'jawa', '{}', '${O}') returning id`)).id;
 await db.exec(`insert into kenari.guests(event_id, code, name) values ('${E3}', 'tamu09', 'Pak Tiga')`);
 await db.exec(`delete from kenari.events where id = '${E3}'`);
+// berkas pembatal: berhenti kalau masih ada tamu tersembunyi yang punya jawaban; sesudah dimunculkan, bentuk lama kembali; pasang ulang aman
+const batal = readFileSync(`${proj}/produk/pemilik/supabase/BATAL-kembalikan-aman.sql`, 'utf8');
+await sebagai(O, `delete from kenari.guests where id = $1`, [G]);
+await assert.rejects(db.exec(batal), /Munculkan dulu/); await db.exec('rollback');
+await kembalikan((await daftar()).find((x) => x.baris === G && x.sesudah === null).id);
+await db.exec(batal);
+assert.equal('sekarang' in (await daftar())[0], false); assert.equal((await baris1(`select to_regclass('kenari.tamu_arsip') t`)).t, null);
+await db.exec(readFileSync(`${proj}/supabase/JALANKAN-DI-USAHA.sql`, 'utf8'));
+assert.equal('sekarang' in (await daftar())[0], true); assert.deepEqual(await potret(), utuh);
 console.log('OK Kembalikan aman: ubahan baru tidak tertimpa, tamu dan semua jawabannya bisa kembali');
 // label pengantin hanya bisa dari fungsi server (akun masuk tidak bisa memalsukan)
 await sebagai(O, `update kenari.events set config = config || jsonb_build_object('x', 1 + 0 * length(set_config('kenari.oleh', 'pengantin', true))) where id = $1`, [E1]);

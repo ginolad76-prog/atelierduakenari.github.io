@@ -340,6 +340,7 @@ fieldset { border: 1px solid var(--garis); border-radius: 10px; margin: 0; paddi
 .riwayat-isi s { color: var(--pudar); }
 .riwayat .tanda { color: var(--marun); font-weight: 600; font-size: .9rem; }
 .riwayat-kembali { justify-self: start; }
+.riwayat .riwayat-timpa { padding: .55rem .7rem; border-radius: 8px; background: #FBF0D2; color: #5B4310; overflow-wrap: anywhere; }
 .riwayat-baru h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
 .riwayat-baru .tombol { width: 100%; justify-content: flex-start; text-align: left; }
 .riwayat-baru .daftar li { padding: 0; border: 0; }

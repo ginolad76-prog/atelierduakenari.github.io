@@ -149,6 +149,7 @@ create or replace function public.riwayat__tamu() returns trigger language plpgs
 declare dari bigint := nullif(current_setting('kenari.kembali', true), '')::bigint;
 begin
   if tg_op = 'UPDATE' and to_jsonb(old) = to_jsonb(new) then return new; end if;
+  if tg_op = 'DELETE' and not exists (select 1 from public.events where id = old.event_id) then return old; end if;   -- acaranya sendiri sedang dihapus
   insert into public.riwayat(event_id, oleh, oleh_jenis, bagian, baris, sebelum, sesudah, dikembalikan_dari)
     values (coalesce(new.event_id, old.event_id), auth.uid(), public.riwayat__jenis(), 'tamu', coalesce(new.id, old.id),
             case when tg_op = 'INSERT' then null else to_jsonb(old) end, case when tg_op = 'DELETE' then null else to_jsonb(new) end, dari);

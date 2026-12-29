@@ -75,6 +75,23 @@
   };
   const judul = (r) => r.bagian === 'tamu' ? `Tamu ${(r.sesudah || r.sebelum)?.name || ''} ${!r.sebelum ? 'ditambah' : !r.sesudah ? 'dihapus' : 'diubah'}`.replace(/\s+/g, ' ')
     : r.bagian === 'status' ? 'Status acara' : BAGIAN[r.bagian.replace(/^config\./, '')] || r.bagian.replace(/^config\./, '');
+  // Isi yang akan tertimpa kalau baris ini dikembalikan. Untuk tamu hanya kolom yang berubah di baris itu; null = tidak ada yang tertimpa.
+  const KOLOM = { name: 'Nama', phone: 'Nomor WhatsApp', grp: 'Kelompok', max_pax: 'Batas orang', code: 'Link', sent_at: 'Waktu kirim' };
+  const kunciUrut = (v) => JSON.stringify(v ?? null, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+  const sama = (a, b) => kunciUrut(a) === kunciUrut(b);
+  function banding(r) {
+    if (r.bagian === 'tamu' && r.sebelum && r.sesudah && r.sekarang) return Object.keys(r.sebelum).filter((k) => !sama(r.sebelum[k], r.sesudah[k]))
+      .map((k) => ({ nama: KOLOM[k] || k, sebelum: r.sebelum[k], sesudah: r.sesudah[k], sekarang: r.sekarang[k], teks: k !== 'code' && k !== 'sent_at' }));
+    return [{ nama: r.bagian === 'tamu' ? '' : judul(r), sebelum: r.sebelum, sesudah: r.sesudah, sekarang: r.sekarang, teks: r.bagian !== 'tamu' }];
+  }
+  function peringatan(r) {
+    if (r.bagian === 'tamu' && (!r.sebelum || !r.sekarang)) return [];   // batal tambah / munculkan lagi: tidak ada isi yang tertimpa
+    return banding(r).filter((u) => u.sekarang != null && !sama(u.sekarang, u.sesudah) && !sama(u.sekarang, u.sebelum)).map((u) => {
+      const kini = pendek(u.sekarang, r.bagian === 'tamu' ? '' : r.bagian), lama = pendek(u.sebelum, r.bagian === 'tamu' ? '' : r.bagian);
+      return !u.teks || kini === lama || kini === 'isi diubah' ? `${u.nama} sudah diubah lagi sesudah ini. Kalau dikembalikan, ubahan yang lebih baru tertimpa.`
+        : `${u.nama} sekarang ${kini}. Kalau dikembalikan, jadi ${lama}.`;
+    });
+  }
   const kapan = (t) => {
     const d = new Date(t), m = (Date.now() - d) / 60000;
     if (m < 1) return 'baru saja';
@@ -95,18 +112,24 @@
     if (!isi.length) { kotak.replaceChildren(kepala, el('p', { className: 'catatan', textContent: 'Belum ada ubahan.' })); return; }
     kotak.replaceChildren(kepala, el('ol', { className: 'riwayat' }, isi.map((r) => {
       const li = el('li'); li.dataset.riwayat = r.id;
-      const kembali = el('button', { type: 'button', className: 'tombol riwayat-kembali', textContent: 'Kembalikan' });
+      const tamu = r.bagian === 'tamu', nama = (r.sesudah || r.sebelum)?.name || 'tamu ini', timpa = peringatan(r);
+      const sudah = 'sekarang' in r && banding(r).every((u) => sama(u.sekarang, u.sebelum)), batalTambah = tamu && !r.sebelum;
+      const kembali = el('button', { type: 'button', className: 'tombol riwayat-kembali', textContent: batalTambah ? 'Sembunyikan tamu' : tamu && !r.sesudah ? 'Munculkan lagi' : timpa.length ? 'Tetap kembalikan' : 'Kembalikan' });
       kembali.onclick = async () => {
-        if (!confirm(`Kembalikan "${judul(r)}" ke isi sebelumnya? Ubahan ini ikut tercatat dan bisa dibatalkan.`)) return;
+        const tanya = batalTambah ? `Sembunyikan ${nama} dari daftar tamu? Link undangannya berhenti dulu. RSVP, ucapan, dan catatan hadiahnya disimpan, dan muncul lagi lewat Riwayat.`
+          : tamu && !r.sesudah ? `Munculkan ${nama} lagi di daftar tamu? Jawaban yang tersimpan ikut kembali.`
+          : timpa.length ? `${timpa.join('\n')}\n\nLanjutkan?` : `Kembalikan "${judul(r)}" ke isi sebelumnya? Ubahan ini ikut tercatat dan bisa dibatalkan.`;
+        if (!confirm(tanya)) return;
         kembali.disabled = true;
-        try { await rpc('riwayat_kembalikan', { p_id: r.id }); await D().segarkanAcara?.(); await riwayat(a); }
-        catch (e) { kembali.disabled = false; alert(e.message); }
+        try { await rpc('riwayat_kembalikan', { p_id: r.id, p_sekarang: r.sekarang ?? null }); await D().segarkanAcara?.(); await riwayat(a); }
+        catch (e) { kembali.disabled = false; alert(e.message); if (/sudah diubah lagi/.test(e.message)) riwayat(a); }
       };
       li.append(
         el('p', { className: 'riwayat-judul' }, el('b', { textContent: judul(r) }), r.dikembalikan_dari ? el('span', { className: 'tanda', textContent: ' Dikembalikan' }) : ''),
         r.bagian === 'tamu' ? '' : el('p', { className: 'riwayat-isi' }, el('s', { textContent: pendek(r.sebelum, r.bagian) }), ' → ', el('span', { textContent: pendek(r.sesudah, r.bagian) })),
         el('p', { className: 'meta', textContent: `${siapa(r)} · ${kapan(r.dibuat)}` }),
-        kembali);
+        ...timpa.map((t) => el('p', { className: 'riwayat-timpa', textContent: t })),
+        sudah ? el('p', { className: 'catatan', textContent: batalTambah ? 'Sudah disembunyikan' : 'Isinya sudah kembali' }) : kembali);
       return li;
     })));
   }
