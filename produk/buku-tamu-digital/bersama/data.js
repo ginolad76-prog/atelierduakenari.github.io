@@ -219,6 +219,7 @@ window.BT = (() => {
       ...store.get(K.mine, []),
     ].sort((a, b) => a.at.localeCompare(b.at));
   }
+  const demoCapsules = () => [...(ev.is_sample ? api.SAMPLE_CAPSULES.map(([name, text]) => ({ name, text })) : []), ...store.get(K.cap, [])];
   const demoApproval = () => store.get(K.appr, !!ev.guestbook.approval);
 
   // ---------- API ----------
@@ -297,7 +298,7 @@ window.BT = (() => {
         const hidden = store.get(K.hidden, []), ok = store.get(K.ok, {});
         const star = store.get(K.star, {});
         return { approval: demoApproval(), items: demoAll().reverse().map((w) => ({ ...w, hidden: hidden.includes(w.id), approved: !!ok[w.id], star: !!star[w.id], kasar: kasar(w) })),
-          entries: (await demoPhotos()).reverse(), capsules: store.get(K.cap, []).length, checkins: store.get(K.chk, []).length,
+          entries: (await demoPhotos()).reverse(), capsules: demoCapsules().length, checkins: store.get(K.chk, []).length,
           requests: store.get(K.req, []).filter((r) => !r.done_at), log: store.get(K.log, []) };
       },
       async setEntry(id, action) {
@@ -413,7 +414,7 @@ window.BT = (() => {
       async open() {
         if (live) return rpc('gb_capsule_open', { p_slug: slug, p_key: key });
         if (key !== 'demo') throw new Error('Kode moderasi salah');
-        const list = store.get(K.cap, []), on = list.length ? capsuleDate() : null;
+        const list = demoCapsules(), on = list.length ? capsuleDate() : null;
         const preview = qs.has('buka'), opened = on && (preview || new Date().toISOString().slice(0, 10) >= on);
         return { open_on: on, count: list.length, items: opened ? list : [], preview };
       },
@@ -587,6 +588,14 @@ window.BT = (() => {
     [null, 'Semoga kalian selalu menemukan alasan untuk saling jatuh cinta lagi.'],
     ['Adik Bungsu', 'Kakak jangan lupa main ke rumah ya. Selamat menikah!'],
     ['Sahabat Kecil', 'Dua puluh tahun berteman, hari ini aku ikut menangis bahagia.'],
+  ];
+  // Isi kapsul CONTOH: surat yang dibuka setahun kemudian.
+  api.SAMPLE_CAPSULES = [
+    ['Tante Rina', 'Setahun sudah! Siapa yang lebih sering masak? Jujur, ya.'],
+    ['Dimas', 'Waktu akad, aku lihat tangan pengantin prianya gemetar. Sekarang boleh kuceritakan.'],
+    ['Nenek', 'Kalau surat ini dibuka, mampirlah ke rumah. Nenek masakkan yang kalian suka.'],
+    ['Sahabat SMA', 'Kalian janji mentraktir kami di ulang tahun pertama. Suratnya jadi bukti.'],
+    [null, 'Foto pernikahannya sudah dipajang belum? Jangan-jangan masih di kardus.'],
   ];
   // Tamu undangan CONTOH (kode -> nama) untuk mencoba check-in.
   api.SAMPLE_GUESTS = {
