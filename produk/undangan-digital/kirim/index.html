@@ -16,13 +16,24 @@
   body{margin:0;background:var(--krem);color:var(--tinta);font:400 16px/1.5 Jost,system-ui,sans-serif}
   main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
   h1{margin:0 0 4px;font:600 26px/1.2 Jost,sans-serif;color:var(--marun)}
-  .sub{margin:0 0 24px;color:var(--redup)}
+  h2{margin:0 0 10px;font:600 16px/1.5 Jost,sans-serif;display:flex;justify-content:space-between;gap:12px}
+  #hitung{font-weight:400;color:var(--redup)}
+  .langkah{grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 20px}
+  .langkah li{display:block;padding:0;border:0;background:none;text-align:center;font-weight:500;line-height:1.25;text-wrap:balance}
+  .langkah img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:8px}
+  .chat{background:#E4DAC4;border-radius:12px;padding:12px 12px 12px 28px}
+  .chat p{position:relative;margin:0;padding:10px 12px;max-height:174px;overflow:hidden;background:#fff;border-radius:12px 2px 12px 12px;font-size:15px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
+  .chat p::after{content:"";position:absolute;inset:auto 0 0;height:44px;border-radius:0 0 12px 12px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+  .chat mark{background:#F6E3B4;color:inherit;border-radius:4px;padding:0 3px}
+  .ubah summary{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;color:var(--marun);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+  .ubah summary::-webkit-details-marker{display:none}
+  :is(.ubah summary,.btn,.pilih button,.lihat a):focus-visible{outline:2px solid var(--emas);outline-offset:2px}
   .kotak{background:var(--kertas);border:1px solid var(--garis);border-radius:14px;padding:16px;margin-bottom:16px}
   label{display:block;font-weight:600;margin-bottom:6px}
   .bantu{margin:6px 0 0;font-size:14px;color:var(--redup)}
   textarea,input,select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--garis);border-radius:10px;padding:10px 12px}
   textarea:focus,input:focus,select:focus{outline:2px solid var(--emas);outline-offset:1px}
-  #nama{min-height:150px}
+  #nama{min-height:112px}
   #pesan{min-height:300px;font-size:15px}
   .pilih{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .pilih button{flex:1;min-height:44px;border:1px solid var(--marun);background:#fff;color:var(--marun);border-radius:999px;font:500 15px Jost,sans-serif;cursor:pointer}
@@ -38,20 +49,22 @@
   .salin{background:transparent;color:var(--marun);border:1px solid var(--marun)}
   .lihat{grid-column:1/-1;font-size:14px;color:var(--redup);overflow-wrap:anywhere}
   .lihat a{color:var(--marun)}
-  .kosong{color:var(--redup);margin:0}
-  @media (max-width:420px){li{grid-template-columns:1fr}.aksi .btn{flex:1}}
+  @media (max-width:420px){#daftar li{grid-template-columns:1fr}.aksi .btn{flex:1}}
 </style>
 </head>
 <body>
 <main>
   <h1>Kirim undangan ke tamu</h1>
-  <p class="sub">Tulis nama tamu, lalu kirim satu per satu lewat WhatsApp. Nama tamu langsung muncul di sampul undangannya.</p>
 
   <div id="isi" hidden>
+    <ol class="langkah">
+      <li><img src="../../bersama/gambar/kapsul-tulis.webp" width="330" height="390" alt="">Tulis nama tamu</li>
+      <li><img src="../../bersama/gambar/jelas-surat.webp" width="330" height="390" alt="">Kirim lewat WA</li>
+      <li><img src="../../bersama/gambar/jelas-sapa.webp" width="330" height="390" alt="">Namanya tampil di sampul</li>
+    </ol>
     <section class="kotak">
-      <label for="nama">Nama tamu (satu nama per baris)</label>
+      <label for="nama">Nama tamu, satu per baris</label>
       <textarea id="nama" placeholder="David & Istri&#10;Bapak Rudi sekeluarga&#10;Tante Lia"></textarea>
-      <p class="bantu">Tulis seperti di amplop undangan, misalnya "David & Istri".</p>
     </section>
 
     <section class="kotak">
@@ -60,13 +73,15 @@
         <button type="button" data-t="islami">Salam Islami</button>
         <button type="button" data-t="umum">Umum</button>
       </div>
-      <textarea id="pesan" aria-labelledby="pesan-label"></textarea>
-      <p class="bantu">Boleh diubah. {nama} diganti nama tamu, {link} diganti link undangannya.</p>
+      <div class="chat"><p id="contoh"></p></div>
+      <details class="ubah"><summary>Ubah pesan</summary>
+        <textarea id="pesan" aria-labelledby="pesan-label" aria-describedby="pesan-bantu"></textarea>
+        <p class="bantu" id="pesan-bantu">Biarkan tulisan {nama} dan {link}. Isinya terpasang sendiri.</p>
+      </details>
     </section>
 
-    <section class="kotak">
-      <label>Siap dikirim</label>
-      <p class="kosong" id="kosong">Daftar muncul di sini setelah nama tamu diisi.</p>
+    <section class="kotak" id="siap" hidden>
+      <h2>Siap dikirim <span id="hitung" role="status"></span></h2>
       <ol id="daftar"></ol>
     </section>
   </div>
@@ -131,7 +146,12 @@ Terima kasih.`,
   const isi = (n) => pesan.value.split('{nama}').join(n).split('{link}').join(linkUntuk(n));
   function gambar() {
     const daftar = [...new Set(nama.value.split('\n').map((s) => s.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean))];
-    $('#kosong').hidden = daftar.length > 0;
+    $('#siap').hidden = !daftar.length;
+    const hitung = () => { const n = daftar.filter((x) => d.terkirim[x]).length; $('#hitung').textContent = n ? `${n} dari ${daftar.length} terkirim` : `${daftar.length} tamu`; };
+    hitung();
+    // The bubble shows the message the first guest will get, so {nama} and {link} need no explanation.
+    const tebal = (t) => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\n)_([^_\n]+)_(?=\n|$)/g, '$1<i>$2</i>');
+    $('#contoh').innerHTML = tebal(pesan.value).split('{nama}').join(`<mark>${esc(daftar[0] || 'Tante Lia')}</mark>`).split('{link}').join('<mark>link undangannya</mark>');
     $('#daftar').innerHTML = daftar.map((n, i) => `<li class="${d.terkirim[n] ? 'terkirim' : ''}" data-i="${i}">
       <b>${esc(n)}</b>
       <span class="aksi"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(isi(n))}">Kirim WA</a>
@@ -139,7 +159,7 @@ Terima kasih.`,
       <span class="lihat"><a href="${esc(linkUntuk(n))}" target="_blank" rel="noopener">Lihat undangannya</a></span></li>`).join('');
     $('#daftar').querySelectorAll('li').forEach((li) => {
       const n = daftar[+li.dataset.i];
-      const tandai = () => { d.terkirim[n] = true; simpan(d); li.classList.add('terkirim'); };
+      const tandai = () => { d.terkirim[n] = true; simpan(d); li.classList.add('terkirim'); hitung(); };
       li.querySelector('.wa').addEventListener('click', tandai);
       li.querySelector('.salin').onclick = async (e) => {
         try { await navigator.clipboard.writeText(isi(n)); e.target.textContent = 'Tersalin'; tandai(); } catch { e.target.textContent = 'Gagal'; }

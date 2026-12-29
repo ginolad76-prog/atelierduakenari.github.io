@@ -99,6 +99,7 @@ jobs:
             jalan python website/tes/uji-website.py $B
             jalan python website/tes/uji-gagal.py $B
             jalan python website/tes/uji-tautan.py
+            jalan python produk/undangan-digital/tes/uji-kirim.py $B
             jalan python produk/layar-acara/tes/uji-layar.py $B $O
             jalan python produk/layar-acara/tes/uji-remote.py $B $O
             jalan python produk/layar-acara/tes/uji-susunan.py $B $O
