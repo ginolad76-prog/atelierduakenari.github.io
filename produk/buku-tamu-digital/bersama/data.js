@@ -246,6 +246,9 @@ window.BT = (() => {
       root.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T(el.dataset.t); });
     },
     names: () => ev.names.filter(Boolean).join(' & '),
+    // Sakelar pemilik (dasbor, tab Buku Tamu): events.config.guestbook.mati = { ucapan, tv, foto, tamu, hadiah, kapsul }. Server juga menolak.
+    mati: (fitur) => ev?.guestbook?.mati?.[fitur] === true,
+    ditutup: (e) => /sedang dimatikan/.test(e?.message),
     // Paket yang dibeli klien: events.config.paket['buku-tamu-digital'] = { pilihan: 'tv'|'polaroid', tambahan: [...] }
     // (katalog: produk/bersama/paket.json). Tanpa paket = layanan tidak aktif, kecuali acara CONTOH (semua menyala).
     paket() {

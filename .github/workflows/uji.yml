@@ -34,7 +34,7 @@ jobs:
           set -o pipefail
           node --test \
             produk/bersama/supabase/tes/uji-r2-sign.mjs produk/bersama/uji-produk.mjs produk/bersama/uji-tema.mjs produk/bersama/uji-sw-tetangga.mjs \
-            produk/buku-tamu-digital/supabase/tes/uji.mjs produk/buku-tamu-digital/uji-sw.mjs \
+            produk/buku-tamu-digital/supabase/tes/uji.mjs produk/buku-tamu-digital/supabase/tes/uji-mandiri.mjs produk/buku-tamu-digital/uji-sw.mjs \
             produk/calon-klien/supabase/uji.mjs produk/cek-barang/supabase/uji.mjs \
             produk/ipadbooth-acara/uji-tema-bingkai.mjs produk/ipadbooth-acara/supabase/tes/uji.mjs produk/ipadbooth-acara/supabase/tes/uji-podcast.mjs produk/ipadbooth-acara/supabase/tes/uji-wawancara.mjs \
             produk/kru-acara/supabase/uji.mjs produk/kuis-pengantin/supabase/uji.mjs produk/layar-acara/supabase/uji-layar-db.mjs \
@@ -95,6 +95,7 @@ jobs:
             jalan python produk/pemilik/tes/uji-tata-letak.py $B
             jalan python produk/pemilik/tes/uji-tema.py $B $O
             jalan python produk/pemilik/tes/uji-ucapan.py $B $O
+            jalan python produk/pemilik/tes/uji-buku.py $B $O
             jalan python produk/pemilik/tes/uji-ikon.py
             jalan python produk/ipadbooth-acara/uji-gif.py
             jalan python website/tes/uji-website.py $B
