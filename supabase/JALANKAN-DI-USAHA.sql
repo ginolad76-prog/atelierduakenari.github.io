@@ -5399,13 +5399,30 @@ create trigger tamu_arsipkan before delete on kenari.guests for each row execute
 
 create or replace function kenari.tamu__munculkan(p_tamu uuid) returns void
 language plpgsql volatile security definer set search_path = kenari as $$
-declare m jsonb; kol text;
+declare m jsonb; v jsonb; f record; kol text; penghalang text;
 begin
   for m in select x from kenari.tamu_arsip a, jsonb_array_elements(a.milik) with ordinality e(x, n) where a.guest_id = p_tamu order by n loop
     if m ? 'isi' then
+      v := m -> 'isi';
+      -- tablet atau HP kru yang tercatat bisa sudah dihapus sejak itu: penunjuknya dikosongkan, barisnya tetap kembali
+      for f in select a.attname kol, format('%I.%I', n.nspname, r.relname) induk, b.attname kunci from pg_constraint c join pg_class r on r.oid = c.confrelid join pg_namespace n on n.oid = r.relnamespace
+          join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1] join pg_attribute b on b.attrelid = c.confrelid and b.attnum = c.confkey[1]
+        where c.contype = 'f' and c.conrelid = (m->>'t')::regclass and cardinality(c.conkey) = 1 and c.confdeltype = 'n' loop
+        execute format('select jsonb_agg(case when x->>%1$L is null or exists (select 1 from %2$s p where p.%3$I::text = x->>%1$L) then x else x || jsonb_build_object(%1$L, null) end) from jsonb_array_elements($1) x',
+          f.kol, f.induk, f.kunci) into v using v;
+      end loop;
       select string_agg(format('%I', a.attname), ', ') into kol from pg_attribute a
-        where a.attrelid = (m->>'t')::regclass and a.attnum > 0 and not a.attisdropped and m->'isi'->0 ? a.attname::text;
-      execute format('insert into %s (%s) overriding system value select %s from jsonb_populate_recordset(null::%s, $1) on conflict do nothing', m->>'t', kol, kol, m->>'t') using m->'isi';
+        where a.attrelid = (m->>'t')::regclass and a.attnum > 0 and not a.attisdropped and v->0 ? a.attname::text;
+      begin
+        execute format('insert into %s (%s) overriding system value select %s from jsonb_populate_recordset(null::%s, $1)', m->>'t', kol, kol, m->>'t') using v;
+      exception when unique_violation then   -- tidak dilewati diam-diam: tamunya tetap tersembunyi dan simpanannya utuh
+        get stacked diagnostics penghalang = constraint_name;
+        if penghalang = 'guestbook_gifts_nomor' then
+          raise exception 'Nomor hadiah % sudah dipakai catatan lain. Ganti nomor itu dulu, lalu munculkan tamu ini lagi.',
+            (select string_agg(x->>'nomor', ', ') from jsonb_array_elements(v) x where exists (select 1 from kenari.guestbook_gifts h where h.event_id = (x->>'event_id')::uuid and h.nomor = x->>'nomor')) using errcode = 'P0001';
+        end if;
+        raise exception 'Jawaban tamu ini bentrok dengan catatan yang lebih baru, jadi belum dimunculkan. Simpanannya tetap ada.' using errcode = 'P0001';
+      end;
     else
       execute format('update %s t set %I = (x->>''ke'')::uuid from jsonb_array_elements($1) x where t.id = (x->>''id'')::uuid and t.%I is null', m->>'t', m->>'k', m->>'k') using m->'id';
     end if;
@@ -5417,6 +5434,10 @@ end $$;
 create or replace function kenari.riwayat__kini(r kenari.riwayat) returns jsonb language sql stable security definer set search_path = kenari as $$
   select nullif(case when r.bagian = 'tamu' then (select to_jsonb(g) from kenari.guests g where g.id = r.baris and g.event_id = r.event_id)
     when r.bagian = 'status' then (select to_jsonb(e.status) from kenari.events e where e.id = r.event_id)
+    -- tema kembali bersama warnanya; warna yang sudah diubah lagi ikut disebut, jadi tidak tertimpa diam-diam
+    when r.bagian = 'style' then (select case when w.id is null or e.config -> 'theme' is not distinct from w.sesudah or e.config -> 'theme' is not distinct from w.sebelum then to_jsonb(e.style)
+        else jsonb_build_object('style', e.style, 'theme', e.config -> 'theme') end
+      from kenari.events e left join kenari.riwayat w on w.event_id = e.id and w.bagian = 'config.theme' and w.dibuat = r.dibuat where e.id = r.event_id)
     else (select e.config -> substr(r.bagian, 8) from kenari.events e where e.id = r.event_id) end, 'null')
 $$;
 -- Untuk tamu yang diubah, yang dibandingkan hanya kolom yang berubah di baris riwayat itu.
@@ -5496,9 +5517,14 @@ begin
     where e.id = r.event_id and (e.config ->> 'date') is not null
       and left(e.config ->> 'date', 10) ~ '^\d{4}-\d{2}-\d{2}$' and left(e.config ->> 'date', 10)::date < current_date - 60;
   get diagnostics n = row_count;
-  delete from kenari.tamu_arsip a using kenari.events e
-    where e.id = a.event_id and (e.config ->> 'date') is not null
-      and left(e.config ->> 'date', 10) ~ '^\d{4}-\d{2}-\d{2}$' and left(e.config ->> 'date', 10)::date < current_date - 60;
+  -- Simpanan tamu tersembunyi mengikuti batas simpan Buku Tamu bila itu lebih pendek; foto hadiahnya ikut dibuang dari penyimpanan.
+  with lewat as (delete from kenari.tamu_arsip a using kenari.events e
+      where e.id = a.event_id and left(e.config ->> 'date', 10) ~ '^\d{4}-\d{2}-\d{2}$'
+        and left(e.config ->> 'date', 10)::date + least(60, coalesce(nullif(e.config #>> '{guestbook,hapus_hari}', '')::int, 90)) < (now() at time zone 'Asia/Makassar')::date
+      returning a.event_id, a.milik)
+  insert into kenari.gb_hapus_r2(r2_key, event_id) select distinct h ->> 'r2_key', l.event_id
+    from lewat l, jsonb_array_elements(l.milik) m, jsonb_array_elements(coalesce(m -> 'isi', '[]')) h
+    where m ->> 't' like '%.guestbook_gifts' and h ->> 'r2_key' is not null on conflict do nothing;
   return n;
 end $$;
 
