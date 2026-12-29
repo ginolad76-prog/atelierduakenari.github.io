@@ -21,3 +21,10 @@ sinyal = false;
 assert.equal(await (await buka(meja)).text(), 'halaman meja');
 assert.equal((await buka('https://contoh.test/belum-pernah.html')).type, 'error');
 console.log('uji-sw: lolos');
+// Layar TV dimuat ulang tanpa internet: semua skripnya harus milik sendiri dan ada di daftar simpan (QR pernah jadi teks alamat).
+const inti = [...readFileSync(new URL('sw.js', import.meta.url), 'utf8').match(/const INTI = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => new URL(m[1], import.meta.url).href);
+for (const [, src] of readFileSync(new URL('tv/index.html', import.meta.url), 'utf8').matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
+  const u = new URL(src, new URL('tv/', import.meta.url)); u.search = '';
+  assert(inti.includes(u.href), `skrip TV tidak tersimpan untuk luring: ${src}`);
+}
+console.log('uji-sw: skrip TV tersimpan semua');
