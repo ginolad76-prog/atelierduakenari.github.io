@@ -32,7 +32,7 @@ with sync_playwright() as p:
     cek('nama kalian: dikosongkan kembali ke contoh', 'Laras' in pg.locator('.nm').first.text_content())
     # -- pemilik 29 Des: "mudah diliat langsung instinct tif": lima layanan bergambar terlihat sesudah satu layar gulir, satu ketukan sampai di isinya --
     for w, h in ((320, 640), (375, 667), (393, 760), (430, 932), (844, 390), (820, 1180), (1180, 820), (1440, 900)):
-        for mode in ('gerak', 'kurangi gerakan', 'dijeda') if w in (375, 1440) else ('gerak',):
+        for mode in ('gerak', 'kurangi gerakan', 'dijeda') if w in (375, 844, 1440) else ('gerak',):
             pg = b.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce' if mode == 'kurangi gerakan' else 'no-preference')
             if mode == 'dijeda': pg.add_init_script("localStorage.setItem('dk-jeda','1')")
             pg.goto(f'{BASE}/website/'); pg.wait_for_timeout(400); awal = pg.locator('.pilih a').first.is_visible() and pg.evaluate("document.querySelector('.pilih').getBoundingClientRect().top") < h - 60
