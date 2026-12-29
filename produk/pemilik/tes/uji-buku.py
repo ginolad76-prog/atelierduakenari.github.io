@@ -99,8 +99,9 @@ def jalan(lebar):
         t.get_by_label('Jumlah orang').fill('4'); t.get_by_role('button', name='Simpan').click(); kabar('tersimpan')
         cek('hanya kolom yang berubah dikirim, dengan isi lamanya', db['panggil'][-1] == ('gb_catatan_ubah', {'p_jenis': 'hadir', 'p_id': 'c2', 'p_lama': {'pax': 2}, 'p_isi': {'pax': 4}}), db['panggil'][-1])
         t.get_by_role('button', name='Ubah amplop').click(); t.get_by_label('Isi amplop').fill('abc'); t.get_by_role('button', name='Simpan').click(); cek('nominal bukan angka ditolak di layar', 'ditulis dengan angka' in t.inner_text())
-        t.get_by_label('Isi amplop').fill('Rp 250.000'); t.get_by_label('Hadiah dari').select_option('c1'); db.update(cara='tolak', pesan='Catatan ini baru diubah dari HP lain. Muat ulang dulu.'); t.get_by_role('button', name='Simpan').click()
+        t.get_by_label('Isi amplop').fill('Rp 250.000'); t.get_by_label('Hadiah dari').select_option('c1'); pg.wait_for_timeout(450); db.update(cara='tolak', pesan='Catatan ini baru diubah dari HP lain. Muat ulang dulu.'); t.get_by_role('button', name='Simpan').click()
         tunggu('.buku-form [role=status]', 'HP lain'); cek('ditolak server: isian tidak hilang', t.get_by_label('Isi amplop').input_value() == 'Rp 250.000')
+        pg.wait_for_timeout(450)   # sentuh.js mengabaikan ketukan kedua di tombol kirim yang sama dalam 0,4 detik
         db['cara'] = 'ok'; t.get_by_role('button', name='Simpan').click(); pg.locator('.buku-form').wait_for(state='detached'); cek('hadiah pindah tamu', db['panggil'][-1][1]['p_isi'] == {'nominal': 250000, 'checkin_id': 'c1'}, db['panggil'][-1])
         # hapus lalu kembalikan
         pg.fill('#buku-cari', 'tante'); L.first.get_by_role('button', name='Hapus Tante Rina').click(); kabar('Tante Rina dan 3 hadiahnya dihapus'); foto('hapus')

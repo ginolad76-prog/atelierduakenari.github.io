@@ -204,7 +204,7 @@
   function kartuTempel() {
     const kunci = `dk-tempel:${a.id}`, simpanDraf = (v) => { try { v ? sessionStorage.setItem(kunci, v) : sessionStorage.removeItem(kunci); } catch {} };
     let draf = ''; try { draf = sessionStorage.getItem(kunci) || ''; } catch {}
-    const isi = el('textarea', { id: 'buku-tempel', rows: 6, value: draf, placeholder: 'Tante Rina\t2\tAmplop\t200.000\nPak Budi\t1\tKado\t\tPanci', spellcheck: false });
+    const isi = el('textarea', { id: 'buku-tempel', rows: 6, value: draf, placeholder: 'Tante Rina\t2\tAmplop\t200.000\nPak Budi\t1\tKado\t\tPanci', spellcheck: false, 'data-tanpa-draf': '' });   // drafnya disimpan sendiri per acara
     const hasil = el('div', { id: 'buku-pratinjau' }), st = el('p', { className: 'catatan', role: 'status' });
     const baca = el('button', { type: 'button', className: 'tombol', textContent: 'Periksa dulu' });
     isi.oninput = () => { simpanDraf(isi.value); hasil.replaceChildren(); st.textContent = ''; };
