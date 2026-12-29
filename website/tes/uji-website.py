@@ -17,6 +17,9 @@ t = Path('website/index.html').read_text(encoding='utf-8')
 cek('DP 50%, lunas H-7 (keputusan pemilik 16 Des 2026, sama dengan uang_aturan)', 'DP 50% untuk mengunci tanggal, pelunasan paling lambat 7 hari sebelum acara' in t and 'DP 30%' not in t)
 with sync_playwright() as p:
     b = p.chromium.launch(channel=None if os.environ.get('CHROME') else 'chrome', executable_path=os.environ.get('CHROME') or None)
+    halaman = b.new_page  # config dikosongkan: sakelar pemilik (situs.js) tidak bertanya ke database asli
+    def new_page(**k): g = halaman(**k); g.route('**/undangan-digital/config.js', lambda r: r.fulfill(body='', content_type='text/javascript')); return g
+    b.new_page = new_page
     pg = b.new_page(viewport={'width': 360, 'height': 780}); pg.goto(f'{BASE}/'); pg.wait_for_url('**/website/', timeout=8000)
     cek('akar tetap mengalihkan ke website/', pg.locator('h1').first.is_visible())
     # -- nama kalian: diketik sekali, tampil di lima layanan; kode jahat jadi tulisan biasa; tidak dikirim ke mana pun --
@@ -126,11 +129,11 @@ with sync_playwright() as p:
         cek(f'galeri {w}: tidak melebar, merek + Kembali di atas, gambar termuat, kartu pertama terlihat', u['lebih'] <= 0 and u['atas'] and u['gambar'] and u['kartu']); pg.close()
     # -- Lagu Acara tanpa tautan lengkap: ada merek dan jalan keluar yang berguna; sinyal putus: bisa dicoba lagi --
     for w, h in ((320, 640), (375, 812), (820, 1180), (1180, 820)):
-        pg = b.new_page(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/produk/vinyl-player/'); pg.wait_for_selector('.dk-gagal h1')
+        pg = halaman(viewport={'width': w, 'height': h}); pg.goto(f'{BASE}/produk/vinyl-player/'); pg.wait_for_selector('.dk-gagal h1')
         T = pg.locator('.dk-gagal div a, .dk-gagal div button').all_inner_texts()
         cek(f'lagu {w}: tautan tidak lengkap = contoh + website, tanpa Coba lagi, tidak melebar', T == ['Dengar contohnya', 'Lihat Atelier Dua Kenari'] and pg.locator('.pintu .merek').is_visible() and pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         pg.close()
-    pg = b.new_page(viewport={'width': 375, 'height': 812}); n = []; jawab = {'isi': None}
+    pg = halaman(viewport={'width': 375, 'height': 812}); n = []; jawab = {'isi': None}
     def server(r):
         n.append(1); r.abort() if jawab['isi'] is None else r.fulfill(status=200, content_type='application/json', body=jawab['isi'])
     pg.route('**/*supabase.co/**', server); pg.goto(f'{BASE}/produk/vinyl-player/?e=contoh-x&k=abcdefghij'); pg.wait_for_selector('.dk-gagal button')

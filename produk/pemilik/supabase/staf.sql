@@ -153,6 +153,7 @@ create or replace function public.riwayat__tamu() returns trigger language plpgs
 declare dari bigint := nullif(current_setting('kenari.kembali', true), '')::bigint;
 begin
   if tg_op = 'UPDATE' and to_jsonb(old) = to_jsonb(new) then return new; end if;
+  if tg_op = 'DELETE' and not exists (select 1 from public.events where id = old.event_id) then return old; end if;   -- acaranya sendiri sedang dihapus
   insert into public.riwayat(event_id, oleh, oleh_jenis, bagian, baris, sebelum, sesudah, dikembalikan_dari)
     values (coalesce(new.event_id, old.event_id), auth.uid(), public.riwayat__jenis(), 'tamu', coalesce(new.id, old.id),
             case when tg_op = 'INSERT' then null else to_jsonb(old) end, case when tg_op = 'DELETE' then null else to_jsonb(new) end, dari);
@@ -161,23 +162,129 @@ end $$;
 drop trigger if exists riwayat_tamu on public.guests;
 create trigger riwayat_tamu after insert or update or delete on public.guests for each row execute function public.riwayat__tamu();
 
+-- Simpanan tamu yang dibuang dari daftar: RSVP, check-in, hadiah, dan HP-nya terhapus oleh relasi, ucapan dan kado kehilangan namanya.
+-- Pemicu ini menyalin semuanya dulu, dari jalan mana pun tamu dibuang, jadi Kembalikan memunculkannya lagi utuh.
+create table if not exists public.tamu_arsip (
+  guest_id uuid primary key,
+  event_id uuid not null references public.events(id) on delete cascade,
+  milik jsonb not null,                               -- urut dari induk: {t: tabel, k: kolom, isi: [baris]} atau {t, k, id: [id yang dilepas]}
+  dibuat timestamptz not null default now()
+);
+create index if not exists tamu_arsip_acara on public.tamu_arsip(event_id);
+alter table public.tamu_arsip enable row level security;
+revoke all on public.tamu_arsip from anon, authenticated;
+
+-- Membaca relasi yang ada di database, jadi tabel baru yang menunjuk ke tamu ikut tersimpan tanpa mengubah fungsi ini.
+create or replace function public.tamu__milik(p_tabel regclass, p_id uuid[]) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare f record; v jsonb; hasil jsonb := '[]';
+begin
+  for f in select c.conrelid::regclass t, format('%I.%I', n.nspname, r.relname) nama, a.attname kol, c.confdeltype cara,
+      exists (select 1 from pg_attribute x where x.attrelid = c.conrelid and x.attname = 'id' and x.atttypid = 'uuid'::regtype) berid
+    from pg_constraint c join pg_class r on r.oid = c.conrelid join pg_namespace n on n.oid = r.relnamespace
+      join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+    where c.contype = 'f' and c.confrelid = p_tabel and cardinality(c.conkey) = 1 and c.confdeltype in ('c', 'n') order by r.relname, a.attname loop
+    if f.cara = 'c' then
+      execute format('select jsonb_agg(to_jsonb(x)) from %s x where x.%I = any($1)', f.nama, f.kol) into v using p_id;
+      if v is not null then
+        hasil := hasil || jsonb_build_object('t', f.nama, 'k', f.kol, 'isi', v);
+        if f.berid then hasil := hasil || public.tamu__milik(f.t, array(select (x->>'id')::uuid from jsonb_array_elements(v) x)); end if;
+      end if;
+    elsif f.berid then
+      execute format('select jsonb_agg(jsonb_build_object(''id'', x.id, ''ke'', x.%I)) from %s x where x.%I = any($1)', f.kol, f.nama, f.kol) into v using p_id;
+      if v is not null then hasil := hasil || jsonb_build_object('t', f.nama, 'k', f.kol, 'id', v); end if;
+    end if;
+  end loop;
+  return hasil;
+end $$;
+create or replace function public.tamu__arsipkan() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.tamu_arsip(guest_id, event_id, milik) select old.id, old.event_id, public.tamu__milik('public.guests'::regclass, array[old.id])
+    where exists (select 1 from public.events where id = old.event_id)   -- acaranya sendiri sedang dihapus: tidak ada yang perlu disimpan
+    on conflict (guest_id) do update set milik = excluded.milik, dibuat = now();
+  return old;
+end $$;
+drop trigger if exists tamu_arsipkan on public.guests;
+create trigger tamu_arsipkan before delete on public.guests for each row execute function public.tamu__arsipkan();
+
+create or replace function public.tamu__munculkan(p_tamu uuid) returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare m jsonb; v jsonb; f record; kol text; penghalang text;
+begin
+  for m in select x from public.tamu_arsip a, jsonb_array_elements(a.milik) with ordinality e(x, n) where a.guest_id = p_tamu order by n loop
+    if m ? 'isi' then
+      v := m -> 'isi';
+      -- tablet atau HP kru yang tercatat bisa sudah dihapus sejak itu: penunjuknya dikosongkan, barisnya tetap kembali
+      for f in select a.attname kol, format('%I.%I', n.nspname, r.relname) induk, b.attname kunci from pg_constraint c join pg_class r on r.oid = c.confrelid join pg_namespace n on n.oid = r.relnamespace
+          join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1] join pg_attribute b on b.attrelid = c.confrelid and b.attnum = c.confkey[1]
+        where c.contype = 'f' and c.conrelid = (m->>'t')::regclass and cardinality(c.conkey) = 1 and c.confdeltype = 'n' loop
+        execute format('select jsonb_agg(case when x->>%1$L is null or exists (select 1 from %2$s p where p.%3$I::text = x->>%1$L) then x else x || jsonb_build_object(%1$L, null) end) from jsonb_array_elements($1) x',
+          f.kol, f.induk, f.kunci) into v using v;
+      end loop;
+      select string_agg(format('%I', a.attname), ', ') into kol from pg_attribute a
+        where a.attrelid = (m->>'t')::regclass and a.attnum > 0 and not a.attisdropped and v->0 ? a.attname::text;
+      begin
+        execute format('insert into %s (%s) overriding system value select %s from jsonb_populate_recordset(null::%s, $1)', m->>'t', kol, kol, m->>'t') using v;
+      exception when unique_violation then   -- tidak dilewati diam-diam: tamunya tetap tersembunyi dan simpanannya utuh
+        get stacked diagnostics penghalang = constraint_name;
+        if penghalang = 'guestbook_gifts_nomor' then
+          raise exception 'Nomor hadiah % sudah dipakai catatan lain. Ganti nomor itu dulu, lalu munculkan tamu ini lagi.',
+            (select string_agg(x->>'nomor', ', ') from jsonb_array_elements(v) x where exists (select 1 from public.guestbook_gifts h where h.event_id = (x->>'event_id')::uuid and h.nomor = x->>'nomor')) using errcode = 'P0001';
+        end if;
+        raise exception 'Jawaban tamu ini bentrok dengan catatan yang lebih baru, jadi belum dimunculkan. Simpanannya tetap ada.' using errcode = 'P0001';
+      end;
+    else
+      execute format('update %s t set %I = (x->>''ke'')::uuid from jsonb_array_elements($1) x where t.id = (x->>''id'')::uuid and t.%I is null', m->>'t', m->>'k', m->>'k') using m->'id';
+    end if;
+  end loop;
+  delete from public.tamu_arsip where guest_id = p_tamu;
+end $$;
+
+-- Isi bagian itu saat ini. null = tidak ada.
+create or replace function public.riwayat__kini(r public.riwayat) returns jsonb language sql stable security definer set search_path = public as $$
+  select nullif(case when r.bagian = 'tamu' then (select to_jsonb(g) from public.guests g where g.id = r.baris and g.event_id = r.event_id)
+    when r.bagian = 'status' then (select to_jsonb(e.status) from public.events e where e.id = r.event_id)
+    -- tema kembali bersama warnanya; warna yang sudah diubah lagi ikut disebut, jadi tidak tertimpa diam-diam
+    when r.bagian = 'style' then (select case when w.id is null or e.config -> 'theme' is not distinct from w.sesudah or e.config -> 'theme' is not distinct from w.sebelum then to_jsonb(e.style)
+        else jsonb_build_object('style', e.style, 'theme', e.config -> 'theme') end
+      from public.events e left join public.riwayat w on w.event_id = e.id and w.bagian = 'config.theme' and w.dibuat = r.dibuat where e.id = r.event_id)
+    else (select e.config -> substr(r.bagian, 8) from public.events e where e.id = r.event_id) end, 'null')
+$$;
+-- Untuk tamu yang diubah, yang dibandingkan hanya kolom yang berubah di baris riwayat itu.
+create or replace function public.riwayat__sorot(r public.riwayat, p jsonb) returns jsonb language sql immutable set search_path = public as $$
+  select case when r.bagian <> 'tamu' or p is null or r.sebelum is null or r.sesudah is null then nullif(p, 'null')
+    else (select coalesce(jsonb_object_agg(k, p -> k), '{}') from jsonb_object_keys(r.sebelum || r.sesudah) k where r.sebelum -> k is distinct from r.sesudah -> k) end
+$$;
+
+-- "sekarang" = isi saat ini, supaya layar memperingatkan sebelum menimpa (bentuk sama dengan riwayat Isi Website Koi dan Cek Barang).
+drop function if exists public.riwayat_daftar(uuid);
 create or replace function public.riwayat_daftar(p_event uuid) returns table (id bigint, oleh uuid, oleh_nama text, oleh_jenis text, bagian text, baris uuid,
-  sebelum jsonb, sesudah jsonb, dikembalikan_dari bigint, dibuat timestamptz)
+  sebelum jsonb, sesudah jsonb, dikembalikan_dari bigint, dibuat timestamptz, sekarang jsonb)
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.boleh_acara(p_event) then raise exception 'Tidak boleh melihat acara ini' using errcode = '42501'; end if;
-  return query select r.id, r.oleh, coalesce(nullif(s.nama, ''), case when public.is_pemilik() then u.email::text end, r.oleh_jenis) /* email hanya untuk pemilik */, r.oleh_jenis, r.bagian, r.baris, r.sebelum, r.sesudah, r.dikembalikan_dari, r.dibuat
+  return query select r.id, r.oleh, coalesce(nullif(s.nama, ''), case when public.is_pemilik() then u.email::text end, r.oleh_jenis) /* email hanya untuk pemilik */, r.oleh_jenis, r.bagian, r.baris, r.sebelum, r.sesudah, r.dikembalikan_dari, r.dibuat,
+    public.riwayat__kini(r)
     from public.riwayat r left join public.staf s on s.user_id = r.oleh left join auth.users u on u.id = r.oleh
     where r.event_id = p_event order by r.dibuat desc, r.id desc limit 500;
 end $$;
 
 -- Kembalikan satu baris riwayat ke isi "sebelum". Kembalikan sendiri ikut tercatat (dikembalikan_dari), jadi bisa dibatalkan.
-create or replace function public.riwayat_kembalikan(p_id bigint) returns void
+-- p_sekarang = isi yang dilihat pemilik saat menyetujui. Isi yang sudah diubah lagi hanya ditimpa kalau pemilik menyetujui isi itu;
+-- layar lama yang tidak mengirimnya ditolak, bukan menimpa diam-diam.
+drop function if exists public.riwayat_kembalikan(bigint);
+create or replace function public.riwayat_kembalikan(p_id bigint, p_sekarang jsonb default null) returns void
 language plpgsql volatile security definer set search_path = public as $$
-declare r public.riwayat; k text;
+declare r public.riwayat; k text; kini jsonb;
 begin
   select * into r from public.riwayat where id = p_id;
   if r.id is null or not public.boleh_acara(r.event_id) then raise exception 'Tidak boleh mengubah acara ini' using errcode = '42501'; end if;
+  perform 1 from public.events where id = r.event_id for update;
+  perform 1 from public.guests where id = r.baris for update;
+  kini := public.riwayat__sorot(r, public.riwayat__kini(r));
+  if kini is not null and kini is distinct from public.riwayat__sorot(r, r.sesudah) and kini is distinct from public.riwayat__sorot(r, p_sekarang) then
+    raise exception 'Bagian ini sudah diubah lagi. Muat ulang riwayat dan lihat isi terbarunya dulu.' using errcode = 'P0001';
+  end if;
   perform set_config('kenari.kembali', r.id::text, true);
   if r.bagian like 'config.%' then
     k := substr(r.bagian, 8);
@@ -192,12 +299,16 @@ begin
       where e.id = r.event_id;
   elsif r.bagian = 'tamu' then
     if r.sebelum is null then
-      delete from public.guests where id = r.baris and event_id = r.event_id;
-    elsif exists (select 1 from public.guests where id = r.baris) then
+      delete from public.guests where id = r.baris and event_id = r.event_id;   -- jawabannya disimpan pemicu tamu_arsipkan
+    elsif kini is not null then
       update public.guests g set code = x.code, name = x.name, grp = x.grp, max_pax = x.max_pax, phone = x.phone, sent_at = x.sent_at
-        from jsonb_populate_record(null::public.guests, r.sebelum) x where g.id = r.baris and g.event_id = r.event_id;
+        from public.guests l, jsonb_populate_record(l, public.riwayat__sorot(r, r.sebelum)) x where l.id = r.baris and g.id = r.baris and g.event_id = r.event_id;
     else
+      if exists (select 1 from public.guests where event_id = r.event_id and code = r.sebelum ->> 'code') then
+        raise exception 'Kode undangan tamu ini sudah dipakai tamu lain. Ganti dulu link tamu yang lain itu.' using errcode = 'P0001';
+      end if;
       insert into public.guests select * from jsonb_populate_record(null::public.guests, r.sebelum) x where x.event_id = r.event_id;
+      perform public.tamu__munculkan(r.baris);
     end if;
   else
     raise exception 'Bagian ini tidak bisa dikembalikan' using errcode = '22023';
@@ -216,14 +327,23 @@ begin
     where e.id = r.event_id and (e.config ->> 'date') is not null
       and left(e.config ->> 'date', 10) ~ '^\d{4}-\d{2}-\d{2}$' and left(e.config ->> 'date', 10)::date < current_date - 60;
   get diagnostics n = row_count;
+  -- Simpanan tamu tersembunyi mengikuti batas simpan Buku Tamu bila itu lebih pendek; foto hadiahnya ikut dibuang dari penyimpanan.
+  with lewat as (delete from public.tamu_arsip a using public.events e
+      where e.id = a.event_id and left(e.config ->> 'date', 10) ~ '^\d{4}-\d{2}-\d{2}$'
+        and left(e.config ->> 'date', 10)::date + least(60, coalesce(nullif(e.config #>> '{guestbook,hapus_hari}', '')::int, 90)) < (now() at time zone 'Asia/Makassar')::date
+      returning a.event_id, a.milik)
+  insert into public.gb_hapus_r2(r2_key, event_id) select distinct h ->> 'r2_key', l.event_id
+    from lewat l, jsonb_array_elements(l.milik) m, jsonb_array_elements(coalesce(m -> 'isi', '[]')) h
+    where m ->> 't' like '%.guestbook_gifts' and h ->> 'r2_key' is not null on conflict do nothing;
   return n;
 end $$;
 
 -- Fungsi pembantu & pemicu tidak dipanggil langsung dari luar.
-revoke execute on function public.staf__hanya_pemilik(), public.riwayat__jenis(), public.riwayat__acara(), public.riwayat__tamu() from anon, authenticated, public;
+revoke execute on function public.staf__hanya_pemilik(), public.riwayat__jenis(), public.riwayat__acara(), public.riwayat__tamu(),
+  public.tamu__milik(regclass, uuid[]), public.tamu__arsipkan(), public.tamu__munculkan(uuid), public.riwayat__kini(public.riwayat), public.riwayat__sorot(public.riwayat, jsonb) from anon, authenticated, public;
 revoke execute on function public.peran_saya(), public.boleh(text[]), public.boleh_acara(uuid), public.boleh_uang(), public.staf_tambah(text, text, text),
   public.staf_ubah(uuid, text, boolean), public.staf_cabut(uuid), public.staf_tugaskan(uuid, uuid, boolean), public.staf_daftar(),
-  public.riwayat_daftar(uuid), public.riwayat_kembalikan(bigint), public.riwayat_bersihkan() from anon, public;
+  public.riwayat_daftar(uuid), public.riwayat_kembalikan(bigint, jsonb), public.riwayat_bersihkan() from anon, public;
 grant execute on function public.peran_saya(), public.boleh(text[]), public.boleh_acara(uuid), public.boleh_uang(), public.staf_tambah(text, text, text),
   public.staf_ubah(uuid, text, boolean), public.staf_cabut(uuid), public.staf_tugaskan(uuid, uuid, boolean), public.staf_daftar(),
-  public.riwayat_daftar(uuid), public.riwayat_kembalikan(bigint), public.riwayat_bersihkan() to authenticated;
+  public.riwayat_daftar(uuid), public.riwayat_kembalikan(bigint, jsonb), public.riwayat_bersihkan() to authenticated;

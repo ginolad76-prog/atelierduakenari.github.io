@@ -340,6 +340,7 @@ fieldset { border: 1px solid var(--garis); border-radius: 10px; margin: 0; paddi
 .riwayat-isi s { color: var(--pudar); }
 .riwayat .tanda { color: var(--marun); font-weight: 600; font-size: .9rem; }
 .riwayat-kembali { justify-self: start; }
+.riwayat .riwayat-timpa { padding: .55rem .7rem; border-radius: 8px; background: #FBF0D2; color: #5B4310; overflow-wrap: anywhere; }
 .riwayat-baru h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
 .riwayat-baru .tombol { width: 100%; justify-content: flex-start; text-align: left; }
 .riwayat-baru .daftar li { padding: 0; border: 0; }
@@ -546,3 +547,20 @@ body:has(.masuk-rumah:not([hidden])) > footer { display: none; }
 .lihat-dulu iframe { width: 100%; height: 100%; border: 0; } @media (min-width: 700px) { .lihat-dulu iframe { width: 430px; } }
 .lihat-tombol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; width: min(100%, 560px); padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .sakelar input, .sakelar input::after { transition: none; } }
+
+/* Website: sakelar pemilik */
+#v-website label.sakelar { justify-content: flex-start; font-size: 1.05rem; }
+.sakelar img { flex: none; width: 56px; height: 56px; object-fit: cover; object-position: 50% 30%; border-radius: 10px; }
+.sakelar span { flex: 1; min-width: 0; }
+.sakelar:has(input:not(:checked)) img { filter: grayscale(1); opacity: .55; }
+.papan-jenis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .75rem 0; max-width: 420px; }
+#v-website .papan-jenis label { position: relative; display: grid; justify-items: center; gap: .4rem; margin: 0; padding: .4rem .4rem .6rem; border: 2px solid var(--garis); border-radius: 14px; color: var(--tinta); font-weight: 600; cursor: pointer; }
+.papan-jenis img { width: 100%; height: auto; border-radius: 9px; }
+.papan-jenis input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+#v-website .papan-jenis label:has(:checked) { border-color: var(--marun); background: var(--kertas); }
+#v-website .papan-jenis label:has(:focus-visible) { outline: 3px solid var(--emas); outline-offset: 2px; }
+.papan-tempat { margin: 1rem 0; }
+#papan-contoh .dk-papan { margin: .75rem 5px 1rem; }
+#v-website .riwayat { margin: .5rem 0 1rem; }
+#website-form:not(.berubah) .tombol-baris { display: none; } /* tombol terbit baru muncul saat ada ubahan */
+#website-form:not(.berubah) .bilah-simpan:has(.catatan:empty) { display: none; }

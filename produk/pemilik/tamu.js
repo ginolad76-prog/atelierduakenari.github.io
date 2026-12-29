@@ -64,7 +64,7 @@
     const ubah = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Ubah' });
     const hapus = el('button', { type: 'button', className: 'tombol kecil bahaya', textContent: 'Hapus' });
     hapus.onclick = async () => {
-      if (!confirm(`Hapus ${g.name} dari daftar tamu? Link pribadinya tidak bisa dipakai lagi.`)) return;
+      if (!confirm(`Hapus ${g.name} dari daftar tamu? Link undangannya berhenti. RSVP, kehadiran, dan catatan hadiahnya ikut tersembunyi. Semuanya bisa dimunculkan lagi lewat Riwayat.`)) return;
       await D().api(`/rest/v1/guests?id=eq.${g.id}`, { method: 'DELETE' }); tamu = tamu.filter((x) => x.id !== g.id); gambar();
     };
     const li = el('li', { className: 'baris-tamu' },

@@ -16,9 +16,9 @@ def awal():
     S['staf'] = [{"user_id": "u1", "email": "manajer@contoh.test", "nama": "Rani", "peran": "manajer", "uang_nyala": False, "dicabut": None, "acara": []},
                  {"user_id": "u2", "email": "admin@contoh.test", "nama": "Dodi", "peran": "admin", "uang_nyala": False, "dicabut": None, "acara": ["e1"]}]
     S['riwayat'] = [
-        {"id": 3, "oleh": "u1", "oleh_nama": "Rani", "oleh_jenis": "manajer", "bagian": "config.names", "baris": None, "sebelum": ["Rina", "Budy"], "sesudah": ["Rina", "Budi"], "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(hours=2))},
-        {"id": 2, "oleh": None, "oleh_nama": "pengantin", "oleh_jenis": "pengantin", "bagian": "tamu", "baris": "g1", "sebelum": None, "sesudah": {"id": "g1", "name": "Pak Joko", "event_id": "e1"}, "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(hours=5))},
-        {"id": 1, "oleh": "o", "oleh_nama": "pemilik@contoh.test", "oleh_jenis": "pemilik", "bagian": "status", "baris": None, "sebelum": "draft", "sesudah": "live", "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(days=3))}]
+        {"id": 3, "oleh": "u1", "oleh_nama": "Rani", "oleh_jenis": "manajer", "bagian": "config.names", "baris": None, "sebelum": ["Rina", "Budy"], "sesudah": ["Rina", "Budi"], "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(hours=2)), "sekarang": ["Rina", "Budi"]},
+        {"id": 2, "oleh": None, "oleh_nama": "pengantin", "oleh_jenis": "pengantin", "bagian": "tamu", "baris": "g1", "sebelum": None, "sesudah": {"id": "g1", "name": "Pak Joko", "event_id": "e1"}, "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(hours=5)), "sekarang": {"event_id": "e1", "id": "g1", "name": "Pak Joko"}},
+        {"id": 1, "oleh": "o", "oleh_nama": "pemilik@contoh.test", "oleh_jenis": "pemilik", "bagian": "status", "baris": None, "sebelum": "draft", "sesudah": "live", "dikembalikan_dari": None, "dibuat": iso(kini - timedelta(days=3)), "sekarang": "live"}]
     S['panggil'] = []; S['peran'] = 'pemilik'
 def server(route):
     r = route.request; u = r.url; b = json.loads(r.post_data or '{}') if r.method == 'POST' else {}
@@ -47,6 +47,7 @@ def server(route):
         return route.fulfill(status=204, body='')
     if fn == 'riwayat_daftar': return route.fulfill(json=S['riwayat'] if b.get('p_event') == 'e1' else [])
     if fn == 'riwayat_kembalikan':
+        if S.get('tolak'): return route.fulfill(status=400, json={'message': 'Bagian ini sudah diubah lagi. Muat ulang riwayat dan lihat isi terbarunya dulu.'})
         asal = next(x for x in S['riwayat'] if x['id'] == b['p_id'])
         S['riwayat'].insert(0, {**asal, "id": 9, "oleh_nama": "pemilik@contoh.test", "oleh_jenis": "pemilik", "sebelum": asal['sesudah'], "sesudah": asal['sebelum'], "dikembalikan_dari": asal['id'], "dibuat": iso(kini)})
         return route.fulfill(status=204, body='')
@@ -132,9 +133,29 @@ with sync_playwright() as p:
         pg.close()
     awal(); pg = buka(b, 1280, 860, '#acara/rina-budi/riwayat'); tunggu(pg, '#riwayat-acara', 'Rani')
     pg.click('[data-riwayat="3"] .riwayat-kembali')
-    cek('Kembalikan: dikirim ke server lalu daftar dimuat ulang', tunggu(pg, '#riwayat-acara', 'Dikembalikan') and panggil('riwayat_kembalikan') == [{'p_id': 3}])
+    cek('Kembalikan: dikirim ke server lalu daftar dimuat ulang', tunggu(pg, '#riwayat-acara', 'Dikembalikan') and panggil('riwayat_kembalikan') == [{'p_id': 3, 'p_sekarang': ['Rina', 'Budi']}])
     cek('baris hasil Kembalikan ditandai', 'Dikembalikan' in pg.locator('[data-riwayat="9"]').inner_text())
     pg.close()
+    # ---- Kembalikan aman: isi yang sudah diubah lagi, tamu disembunyikan, isi yang sudah kembali ----
+    for w, h in [(320, 700), (390, 844), (1280, 860)]:
+        awal(); S['riwayat'][0]['sekarang'] = ['Rina', 'Bagus']; S['riwayat'][2]['sekarang'] = 'draft'
+        tamu = lambda n, hp: {"id": "g2", "event_id": "e1", "code": "sri222", "name": n, "phone": hp}
+        S['riwayat'] += [{**S['riwayat'][1], "id": 20, "baris": "g2", "sebelum": tamu('Bu Sri', '628111'), "sesudah": tamu('Bu Sri Rahayu', '628111'), "sekarang": tamu('Bu Sri Rahayu', '628999')},
+                         {**S['riwayat'][1], "id": 21, "baris": "g3", "sebelum": {**tamu('Pak Hadi', '628333'), "id": "g3"}, "sesudah": None, "sekarang": None}]
+        pg = buka(b, w, h, '#acara/rina-budi/riwayat'); tunggu(pg, '#riwayat-acara', 'Rani')
+        baris = lambda n: pg.locator(f'[data-riwayat="{n}"]')
+        cek(f'{w}: isi yang lebih baru disebut sebelum ditimpa', 'Nama pengantin sekarang Rina & Bagus. Kalau dikembalikan, jadi Rina & Budy.' in baris(3).inner_text())
+        cek(f'{w}: kolom tamu lain yang berubah tidak memicu peringatan', baris(20).locator('.riwayat-timpa').count() == 0 and baris(20).locator('button').inner_text() == 'Kembalikan' and 'Nama: Bu Sri → Bu Sri Rahayu' in baris(20).inner_text())
+        cek(f'{w}: batal tambah = sembunyikan, yang dihapus = munculkan lagi', baris(2).locator('button').inner_text() == 'Sembunyikan tamu' and baris(21).locator('button').inner_text() == 'Munculkan lagi')
+        cek(f'{w}: isi yang sudah kembali tidak punya tombol', baris(1).locator('button').count() == 0 and 'Isinya sudah kembali' in baris(1).inner_text())
+        rapi(pg, w, '#riwayat-acara'); pg.screenshot(path=f'{OUT}/riwayat-aman-{w}.png', full_page=True); pg.close()
+    awal(); S['riwayat'][0]['sekarang'] = ['Rina', 'Bagus']; pg = buka(b, 390, 844, '#acara/rina-budi/riwayat'); tunggu(pg, '#riwayat-acara', 'Rani')
+    pg.evaluate("window.__tanya = []; window.confirm = (t) => { __tanya.push(t); return window.__ya === true; }; window.alert = (t) => __tanya.push(t); 0")
+    pg.click('[data-riwayat="3"] .riwayat-kembali'); pg.wait_for_timeout(300)
+    cek('menimpa isi baru: ditanya sekali lagi, Batal = tidak terkirim', 'sekarang Rina & Bagus' in pg.evaluate('__tanya[0]') and not panggil('riwayat_kembalikan'))
+    pg.evaluate('window.__ya = true'); S['tolak'] = True; n = len(panggil('riwayat_daftar')); pg.wait_for_timeout(450); pg.click('[data-riwayat="3"] .riwayat-kembali'); pg.wait_for_timeout(500)
+    cek('setuju: isi yang dilihat ikut dikirim; berubah lagi di tengah jalan = diberi tahu dan daftar dimuat ulang', panggil('riwayat_kembalikan') == [{'p_id': 3, 'p_sekarang': ['Rina', 'Bagus']}] and 'sudah diubah lagi' in pg.evaluate('__tanya.at(-1)') and len(panggil('riwayat_daftar')) > n)
+    S.pop('tolak'); pg.close()
     # ---- irisan 3: beranda + bersih otomatis ----
     awal(); pg = buka(b, 1280, 860, '#beranda')
     cek('beranda: tanda ubahan 24 jam terakhir (2 ubahan)', tunggu(pg, '#riwayat-baru', '2 ubahan'))

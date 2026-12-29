@@ -331,3 +331,7 @@ body.siang:not(.buka) .top.lekat{color:var(--m);background:rgba(247,239,222,.94)
 @media (max-width:350px){.wm .it{font-size:14px}.wm .ds{font-size:18px}.brand{gap:8px}.btn{padding-inline:14px;font-size:16px}.tanya-grid{grid-template-columns:1fr}}
 /* HP lipat tertutup */
 @media (max-width:300px){.wm .it{font-size:13px}.wm .ds{font-size:16px}.tile{width:36px;height:36px}.brand{gap:8px}.btn{padding-inline:16px;font-size:16px}.svc{grid-template-columns:1fr}.pr{font-size:15px}.tanya-grid{grid-template-columns:1fr}}
+/* layanan yang dimatikan pemilik (situs.js) menyisakan jumlah lain: yang sendirian di barisnya ditaruh di tengah */
+@media (max-width:699px){.lay:not([open]):nth-child(even):last-child{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}}
+@media (min-width:700px) and (max-width:999px){.lay:nth-child(even):last-child,.lay[open]:nth-child(even):last-child{grid-column:2/span 4}}
+@media (min-width:1000px){.lay:nth-child(4):last-child,.lay:only-child{grid-column:3/span 2!important}.lay:first-child:nth-last-child(2){grid-column:2/span 2!important}}

@@ -126,6 +126,106 @@ assert.equal(tamu.length, 3, 'tambah, ubah, hapus tamu tercatat');
 const hapus = tamu.find((x) => x.sesudah === null);
 await sebagai(O, `select kenari.riwayat_kembalikan($1)`, [hapus.id]);
 assert.equal((await db.query(`select name from kenari.guests where code = 'tamu01'`)).rows[0]?.name, 'Pak Joko Santoso', 'tamu yang terhapus kembali utuh');
+// ---------- Kembalikan aman (29 Des 2026): tidak menimpa diam-diam, tamu dan jawabannya tidak pernah hilang ----------
+const baris1 = async (q, p) => (await db.query(q, p)).rows[0];
+const daftar = () => sebagai(O, `select * from kenari.riwayat_daftar($1)`, [E1]);
+const kembalikan = (id, ...s) => sebagai(O, s.length ? `select kenari.riwayat_kembalikan($1, $2::jsonb)` : `select kenari.riwayat_kembalikan($1)`, [id, ...s.map((x) => JSON.stringify(x))]);
+const isiKota = async () => (await baris1(`select config->>'city' c from kenari.events where id = $1`, [E1])).c;
+const kota = (v) => sebagai(O, `update kenari.events set config = config || jsonb_build_object('city', $2::text) where id = $1`, [E1, v]);
+await kota('Samarinda'); await kota('Balikpapan');
+const lama = (await daftar()).find((x) => x.bagian === 'config.city' && x.sesudah === 'Balikpapan');
+await kota('Bontang');                                                                            // orang lain mengubah lagi
+await assert.rejects(kembalikan(lama.id), /sudah diubah lagi/i, 'ubahan lebih baru tidak ditimpa diam-diam');
+assert.equal(await isiKota(), 'Bontang');
+assert.equal((await daftar()).find((x) => x.id === lama.id).sekarang, 'Bontang', 'riwayat membawa isi sekarang');
+await assert.rejects(kembalikan(lama.id, 'Balikpapan'), /sudah diubah lagi/i, 'isi berubah lagi sesudah layar dibuka = tetap ditahan');
+await kembalikan(lama.id, 'Bontang'); assert.equal(await isiKota(), 'Samarinda', 'sesudah pemilik setuju atas isi yang ia lihat, kembali');
+// tamu: hanya kolom yang berubah saat itu yang kembali
+const G = (await baris1(`insert into kenari.guests(event_id, code, name, phone) values ($1, 'tamu02', 'Bu Sri', '628111111111') returning id`, [E1])).id;
+await sebagai(O, `update kenari.guests set name = 'Bu Sri Rahayu' where id = $1`, [G]);
+await sebagai(O, `update kenari.guests set phone = '628222222222' where id = $1`, [G]);
+const ganti = (await daftar()).find((x) => x.baris === G && x.sesudah?.name === 'Bu Sri Rahayu' && x.sebelum?.name === 'Bu Sri');
+await kembalikan(ganti.id);
+assert.deepEqual(await baris1(`select name, phone from kenari.guests where id = $1`, [G]), { name: 'Bu Sri', phone: '628222222222' }, 'nomor yang diganti belakangan tidak ikut mundur');
+// tambah tamu dibatalkan sesudah ia menjawab: tersembunyi, lalu muncul lagi utuh. Termasuk pintu terkunci dan jawaban turunan.
+await db.exec(`insert into kenari.rsvps(event_id, guest_id, name, attend, people, answers) values ('${E1}', '${G}', 'Bu Sri', true, 3, '{"menu":"ikan"}');
+  insert into kenari.wishes(event_id, guest_id, name, body) values ('${E1}', '${G}', 'Bu Sri', 'Selamat menempuh hidup baru');
+  insert into kenari.gift_confirms(event_id, guest_id, name, via) values ('${E1}', '${G}', 'Bu Sri', 'kado');
+  insert into kenari.guestbook_checkins(event_id, guest_id) values ('${E1}', '${G}');
+  insert into kenari.guestbook_gifts(event_id, checkin_id, jenis, nominal) select event_id, id, 'amplop', 500000 from kenari.guestbook_checkins where guest_id = '${G}';
+  insert into kenari.tamu_atur(guest_id, batas_hp) values ('${G}', 4);
+  insert into kenari.tamu_hp(guest_id, hp_hash, status) values ('${G}', 'abc', 'masuk');
+  insert into kenari.audio_jauh_tiket(event_id, guest_id, r2_key) values ('${E1}', '${G}', 'acara/a.webm');
+  insert into kenari.undangan_atur(event_id, mode) values ('${E1}', 'kunci') on conflict (event_id) do update set mode = 'kunci';`);
+const MILIK = ['rsvps', 'wishes', 'gift_confirms', 'guestbook_checkins', 'tamu_atur', 'tamu_hp', 'audio_jauh_tiket'];
+const potret = async () => { const h = {}; for (const t of MILIK) h[t] = (await db.query(`select to_jsonb(x) j from kenari.${t} x where guest_id = $1`, [G])).rows.map((x) => x.j); h.hadiah = (await db.query(`select to_jsonb(x) j from kenari.guestbook_gifts x join kenari.guestbook_checkins c on c.id = x.checkin_id where c.guest_id = $1`, [G])).rows.map((x) => x.j); return h; };
+const utuh = await potret(); for (const t of MILIK) assert.equal(utuh[t].length, 1, t); assert.equal(utuh.hadiah[0].nominal, 500000);
+const tambahTamu = (await daftar()).find((x) => x.baris === G && x.sebelum === null);
+await kembalikan(tambahTamu.id, tambahTamu.sekarang);
+assert.equal(await baris1(`select 1 from kenari.guests where id = $1`, [G]), undefined, 'tidak ada lagi di daftar tamu');
+assert.equal((await baris1(`select count(*)::int n from kenari.wishes where body like 'Selamat menempuh%'`)).n, 1, 'ucapannya tetap ada');
+let balikTamu = (await daftar()).find((x) => x.baris === G && x.sesudah === null);
+await kembalikan(balikTamu.id);
+assert.deepEqual(await potret(), utuh, 'muncul lagi dengan RSVP, ucapan, kado, check-in, dan HP yang sama persis');
+// tombol Hapus di daftar tamu lewat jalan yang sama
+await sebagai(O, `delete from kenari.guests where id = $1`, [G]);
+balikTamu = (await daftar()).find((x) => x.baris === G && x.sesudah === null);
+await kembalikan(balikTamu.id); assert.deepEqual(await potret(), utuh, 'tamu yang dihapus juga kembali dengan jawabannya');
+// kodenya sudah dipakai tamu lain: ditolak dengan jelas, simpanannya tetap ada
+await sebagai(O, `delete from kenari.guests where id = $1`, [G]);
+await sebagai(O, `insert into kenari.guests(event_id, code, name) values ($1, 'tamu02', 'Tamu Lain')`, [E1]);
+balikTamu = (await daftar()).find((x) => x.baris === G && x.sesudah === null);
+await assert.rejects(kembalikan(balikTamu.id), /kode/i);
+await sebagai(O, `delete from kenari.guests where event_id = $1 and code = 'tamu02'`, [E1]);
+await kembalikan(balikTamu.id); assert.deepEqual(await potret(), utuh);
+// simpanan tidak terbaca siapa pun secara langsung, dan acara tetap bisa dihapus
+for (const u of [O, AD, X, null]) assert.equal(await nol(u, 'kenari.tamu_arsip'), 0);
+const E3 = (await baris1(`insert into kenari.events(slug, style, config, owner) values ('acara-tiga', 'jawa', '{}', '${O}') returning id`)).id;
+await db.exec(`insert into kenari.guests(event_id, code, name) values ('${E3}', 'tamu09', 'Pak Tiga')`);
+await db.exec(`delete from kenari.events where id = '${E3}'`);
+// hadiah: nomornya sudah dipakai orang lain = ditolak jelas dan tidak ada yang hilang; tablet yang sudah dihapus = dikosongkan; sakelar buku tamu mati = pemilik tetap bisa
+const P = (await baris1(`insert into kenari.event_devices(event_id, label, code_hash, produk) values ($1, 'Pos A', 'uji-hash', 'buku-tamu-digital') returning id`, [E1])).id;
+await db.exec(`update kenari.guestbook_gifts set nomor = 'A-3', perangkat_id = '${P}', r2_key = 'acara/kado.jpg' where event_id = '${E1}'`);
+await sebagai(O, `delete from kenari.guests where id = $1`, [G]);
+await db.exec(`delete from kenari.event_devices where id = '${P}';
+  insert into kenari.guestbook_checkins(event_id, nama) values ('${E1}', 'Tamu Datang');
+  insert into kenari.guestbook_gifts(event_id, checkin_id, jenis, nomor) select '${E1}', id, 'kado', 'A-3' from kenari.guestbook_checkins where nama = 'Tamu Datang'`);
+const hilang = (await daftar()).find((x) => x.baris === G && x.sesudah === null);
+await assert.rejects(kembalikan(hilang.id), /Nomor hadiah A-3 sudah dipakai/);
+assert.equal((await baris1(`select count(*)::int n from kenari.tamu_arsip where guest_id = $1`, [G])).n, 1, 'simpanan tetap utuh sesudah ditolak');
+assert.equal(await baris1(`select 1 from kenari.guests where id = $1`, [G]), undefined, 'tidak setengah jadi');
+await db.exec(`delete from kenari.guestbook_checkins where nama = 'Tamu Datang'; update kenari.events set config = config || '{"guestbook":{"mati":{"tamu":true,"hadiah":true}}}' where id = '${E1}'`);
+await kembalikan(hilang.id);
+utuh.hadiah[0] = { ...utuh.hadiah[0], nomor: 'A-3', r2_key: 'acara/kado.jpg', perangkat_id: null };
+assert.deepEqual(await potret(), utuh);
+// tema: warna yang diubah sesudah ganti tema tidak tertimpa diam-diam
+await sebagai(O, `update kenari.events set style = 'gebyok-asri', config = config || '{"theme":{"bg":"#F4EDE0"}}' where id = $1`, [E1]);
+const gaya2 = (await daftar()).find((x) => x.bagian === 'style');
+assert.equal(gaya2.sekarang, 'gebyok-asri');
+await sebagai(O, `update kenari.events set config = config || '{"theme":{"bg":"#ABCDEF"}}' where id = $1`, [E1]);
+await assert.rejects(kembalikan(gaya2.id, 'gebyok-asri'), /sudah diubah lagi/);
+const gaya3 = (await daftar()).find((x) => x.id === gaya2.id);
+assert.deepEqual(gaya3.sekarang, { style: 'gebyok-asri', theme: { bg: '#ABCDEF' } });
+await kembalikan(gaya3.id, gaya3.sekarang);
+assert.deepEqual(await baris1(`select style, config->'theme'->>'bg' bg from kenari.events where id = $1`, [E1]), { style: 'jawa', bg: '#111111' });
+assert.equal((await daftar()).find((x) => x.id === gaya2.id).sekarang, 'jawa');
+await sebagai(O, `update kenari.events set style = 'bugis' where id = $1`, [E1]); await sebagai(O, `update kenari.events set style = 'banjar' where id = $1`, [E1]);
+await assert.rejects(kembalikan((await daftar()).find((x) => x.bagian === 'style' && x.sesudah === 'bugis').id), /sudah diubah lagi/, 'ganti tema tanpa warna juga dijaga');
+// berkas pembatal: berhenti kalau masih ada tamu tersembunyi yang punya jawaban; sesudah dimunculkan, bentuk lama kembali; pasang ulang aman
+const batal = readFileSync(`${proj}/produk/pemilik/supabase/BATAL-kembalikan-aman.sql`, 'utf8');
+await sebagai(O, `delete from kenari.guests where id = $1`, [G]);
+await assert.rejects(db.exec(batal), /Munculkan dulu/); await db.exec('rollback');
+await kembalikan((await daftar()).find((x) => x.baris === G && x.sesudah === null).id);
+await db.exec(batal);
+// pembatal sakelar website: tabel dan semua fungsinya hilang, yang lain tidak tersentuh, dan bisa dipasang ulang
+const sisa = async () => (await baris1(`select (select count(*) from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'kenari' and p.proname like 'sakelar\\_%')::int f, to_regclass('kenari.sakelar_versi') is not null t`));
+assert.deepEqual(await sisa(), { f: 7, t: true });
+await db.exec(readFileSync(`${proj}/produk/pemilik/supabase/BATAL-sakelar.sql`, 'utf8'));
+assert.deepEqual(await sisa(), { f: 0, t: false });
+assert.equal('sekarang' in (await daftar())[0], false); assert.equal((await baris1(`select to_regclass('kenari.tamu_arsip') t`)).t, null);
+await db.exec(readFileSync(`${proj}/supabase/JALANKAN-DI-USAHA.sql`, 'utf8'));
+assert.equal('sekarang' in (await daftar())[0], true); assert.deepEqual(await potret(), utuh); assert.deepEqual(await sisa(), { f: 7, t: true });
+console.log('OK Kembalikan aman: ubahan baru tidak tertimpa, tamu dan semua jawabannya bisa kembali');
 // label pengantin hanya bisa dari fungsi server (akun masuk tidak bisa memalsukan)
 await sebagai(O, `update kenari.events set config = config || jsonb_build_object('x', 1 + 0 * length(set_config('kenari.oleh', 'pengantin', true))) where id = $1`, [E1]);
 const palsu = (await sebagai(O, `select * from kenari.riwayat_daftar($1)`, [E1])).find((x) => x.bagian === 'config.x');
@@ -137,6 +237,13 @@ await sebagai(O, `select kenari.riwayat_bersihkan()`);
 assert.equal((await db.query(`select count(*)::int n from kenari.riwayat where event_id = $1`, [E2])).rows[0].n, 0);
 assert.ok((await db.query(`select count(*)::int n from kenari.riwayat where event_id = $1`, [E1])).rows[0].n > 0);
 await tolak(sebagai(MJ, `select kenari.riwayat_bersihkan()`));
+// simpanan tamu tersembunyi ikut batas simpan pilihan klien, fotonya masuk daftar hapus
+const E4 = (await baris1(`insert into kenari.events(slug, style, config, owner) values ('acara-lalu', 'jawa', jsonb_build_object('date', to_char(now() - interval '40 days', 'YYYY-MM-DD'), 'guestbook', '{"hapus_hari":30}'::jsonb), '${O}') returning id`)).id;
+await db.exec(`insert into kenari.guests(event_id, code, name) values ('${E4}', 'tamu08', 'Pak Lalu'); insert into kenari.guestbook_checkins(event_id, guest_id) select event_id, id from kenari.guests where code = 'tamu08';
+  insert into kenari.guestbook_gifts(event_id, checkin_id, jenis, r2_key) select event_id, id, 'kado', 'lalu/kado.jpg' from kenari.guestbook_checkins where event_id = '${E4}'; delete from kenari.guests where code = 'tamu08'`);
+await sebagai(O, `select kenari.riwayat_bersihkan()`);
+assert.equal((await baris1(`select count(*)::int n from kenari.tamu_arsip where event_id = $1`, [E4])).n, 0);
+assert.equal((await baris1(`select count(*)::int n from kenari.gb_hapus_r2 where r2_key = 'lalu/kado.jpg'`)).n, 1); await db.exec(`delete from kenari.events where id = '${E4}'`);
 console.log('OK T5: riwayat acara & tamu, Kembalikan (bisa dibatalkan), label tidak bisa dipalsukan, pembersihan');
 // ---- T4b: staf membaca acara & tamu (hanya baca); admin hanya acara tugasnya; dicabut/orang lain tidak ----
 await db.exec(`delete from kenari.staf_acara; delete from kenari.staf;
