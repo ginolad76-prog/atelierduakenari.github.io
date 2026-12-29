@@ -1304,7 +1304,10 @@ returns jsonb language sql stable security definer set search_path = public as $
     where not w.hidden
       and (h.wish_id is not null or m.wish_id is not null or (not ev.approval and not gb_kasar(w.name || ' ' || w.body)))
   )
-  select case when not exists (select 1 from acara) then null else jsonb_build_object(
+  select case when not exists (select 1 from acara) then null
+    when exists (select 1 from events e join acara a on a.id = e.id where e.config #>> '{guestbook,mati,tv}' = 'true')   -- sakelar pemilik: layar istirahat, isi tidak dikirim
+      then jsonb_build_object('now', now(), 'mati', true, 'kunci', false, 'items', '[]'::jsonb, 'hidden', '[]'::jsonb, 'arrivals', '[]'::jsonb, 'hadir', 0)
+    else jsonb_build_object(
     'now', now(), 'kunci', not exists (select 1 from ev),
     'items', coalesce((select jsonb_agg(v order by v.at) from (select * from vis where at > coalesce(p_since, '-infinity') order by at limit 300) v), '[]'),
     'hidden', coalesce((select jsonb_agg(w.id) from (select w.id from wishes w join ev on ev.id = w.event_id where w.hidden limit 2000) w), '[]'),
@@ -1906,6 +1909,11 @@ begin
     get diagnostics v_k = row_count; v_n := v_n + v_k;
     delete from gb_log where event_id = v_ev.id;
     delete from gb_hp where event_id = v_ev.id;
+    if to_regclass('public.gb_catatan_riwayat') is not null then   -- catatan yang dihapus/diubah pemilik ikut batas simpan, foto hadiahnya juga
+      insert into gb_hapus_r2(r2_key, event_id) select distinct x ->> 'r2_key', r.event_id from gb_catatan_riwayat r, jsonb_array_elements(coalesce(r.sebelum -> 'hadiah', '[]')) x
+        where r.event_id = v_ev.id and r.aksi = 'hapus' and x ->> 'r2_key' is not null on conflict do nothing;
+      delete from gb_catatan_riwayat where event_id = v_ev.id;
+    end if;
   end loop;
   return v_n;
 end $$;
@@ -1930,6 +1938,245 @@ grant execute on function public.gb_hp_daftar(text,text,text,text), public.gb_hp
   public.gb_mod_hapus_hari(text,text,int) to anon, authenticated;
 grant execute on function public.gb_hp_list(text), public.gb_hp_atur(uuid,text), public.gb_bersihkan(), public.gb_hapus_r2_ambil(), public.gb_hapus_r2_selesai(text[]) to authenticated;
 grant execute on function public.gb_hp_boleh(text,text,text) to service_role;   -- r2-sign
+
+-- =====================================================================================
+-- Pemilik mandiri (29 Des 2026): pemilik membetulkan, menghapus, mengembalikan catatan tamu & hadiah, menempel catatan
+-- kertas, dan menyalakan/mematikan fitur per acara dari dasbor. Rancangan: RANCANGAN/pemilik-mandiri/buku-tamu.md.
+-- * "Hapus" memindahkan baris ke gb_catatan_riwayat, jadi rekap, TV, undian, dan Serah Terima otomatis mengabaikannya.
+-- * KEAMANAN: riwayat ini terpisah dari public.riwayat karena berisi hadiah & nominal; staf boleh membuka riwayat umum.
+--   Semua fungsi memeriksa pemilik acara dengan login dua langkah (uid_masuk). Tabelnya tidak terbaca langsung.
+-- =====================================================================================
+create table if not exists public.gb_catatan_riwayat (
+  id bigint generated always as identity primary key,
+  event_id uuid not null references public.events(id) on delete cascade,
+  aksi text not null check (aksi in ('ubah', 'hapus', 'tempel')),
+  jenis text not null check (jenis in ('hadir', 'hadiah')),
+  baris uuid,
+  nama text,                                              -- nama tamu saat itu, untuk ditampilkan
+  sebelum jsonb,                                          -- ubah: kolom lama; hapus: {hadir, hadiah: [..]}
+  sesudah jsonb,                                          -- ubah: kolom baru; tempel: {hadir: [id], hadiah: [id]}
+  dibuat timestamptz not null default now(),
+  dikembalikan timestamptz
+);
+create index if not exists gb_catatan_riwayat_acara on public.gb_catatan_riwayat(event_id, id desc);
+alter table public.gb_catatan_riwayat enable row level security;
+revoke all on public.gb_catatan_riwayat from anon, authenticated;
+
+create or replace function public.gb__milik(p_event uuid) returns void language plpgsql stable security definer set search_path = public as $$
+begin
+  if p_event is null or not exists (select 1 from events where id = p_event and owner = public.uid_masuk()) then raise exception 'Catatan tidak ditemukan'; end if;
+end $$;
+
+-- Menulis kolom yang diizinkan saja. Dipakai Ubah dan Kembalikan.
+create or replace function public.gb__catatan_tulis(p_event uuid, p_jenis text, p_id uuid, p_isi jsonb) returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare k text; v_guest uuid; v_nominal numeric;
+begin
+  for k in select jsonb_object_keys(p_isi) loop
+    if not (k = any(case p_jenis when 'hadir' then array['nama', 'asal', 'pax', 'pihak'] else array['jenis', 'catatan', 'nominal', 'nomor', 'checkin_id'] end)) then raise exception 'Kolom tidak dikenal'; end if;
+  end loop;
+  if p_jenis = 'hadir' then
+    select guest_id into v_guest from guestbook_checkins where id = p_id and event_id = p_event;
+    if not found then raise exception 'Catatan ini sudah dihapus. Kembalikan yang dihapus dulu.'; end if;
+    if p_isi ? 'nama' and v_guest is not null then raise exception 'Nama tamu undangan diubah di Daftar tamu'; end if;
+    if p_isi ? 'nama' and char_length(btrim(coalesce(p_isi ->> 'nama', ''))) not between 1 and 80 then raise exception 'Nama tidak valid'; end if;
+    if p_isi ? 'pax' and coalesce(p_isi ->> 'pax', '') !~ '^([1-9]|[1-4][0-9]|50)$' then raise exception 'Jumlah orang 1 sampai 50'; end if;
+    if p_isi ->> 'asal' is not null and p_isi ->> 'asal' not in ('keluarga', 'kantor', 'teman', 'lainnya') then raise exception 'Asal tidak valid'; end if;
+    if p_isi ->> 'pihak' is not null and p_isi ->> 'pihak' not in ('pria', 'wanita', 'keluarga', 'teman') then raise exception 'Pihak tidak valid'; end if;
+    update guestbook_checkins set nama = case when p_isi ? 'nama' then btrim(p_isi ->> 'nama') else nama end, asal = case when p_isi ? 'asal' then p_isi ->> 'asal' else asal end,
+      pax = case when p_isi ? 'pax' then (p_isi ->> 'pax')::int else pax end, pihak = case when p_isi ? 'pihak' then p_isi ->> 'pihak' else pihak end where id = p_id;
+  else
+    if not exists (select 1 from guestbook_gifts where id = p_id and event_id = p_event) then raise exception 'Catatan ini sudah dihapus. Kembalikan yang dihapus dulu.'; end if;
+    if p_isi ? 'jenis' and coalesce(p_isi ->> 'jenis', '') not in ('amplop', 'kado', 'transfer', 'lainnya') then raise exception 'Jenis tidak valid'; end if;
+    if char_length(coalesce(p_isi ->> 'catatan', '')) > 300 then raise exception 'Catatan terlalu panjang'; end if;
+    if p_isi ->> 'nominal' is not null then
+      if p_isi ->> 'nominal' !~ '^[0-9]{1,12}$' then raise exception 'Nominal tidak valid'; end if;
+      v_nominal := (p_isi ->> 'nominal')::numeric;
+    end if;
+    if p_isi ->> 'nomor' is not null then
+      if p_isi ->> 'nomor' !~ '^[A-D][1-9]?-[0-9]{1,4}$' then raise exception 'Nomor hadiah tidak valid'; end if;
+      if exists (select 1 from guestbook_gifts where event_id = p_event and nomor = p_isi ->> 'nomor' and id <> p_id) then raise exception 'Nomor hadiah sudah dipakai'; end if;
+    end if;
+    if p_isi ? 'checkin_id' and not exists (select 1 from guestbook_checkins where event_id = p_event and id::text = p_isi ->> 'checkin_id') then raise exception 'Tamu tidak ditemukan'; end if;
+    update guestbook_gifts set jenis = case when p_isi ? 'jenis' then p_isi ->> 'jenis' else jenis end, catatan = case when p_isi ? 'catatan' then nullif(btrim(p_isi ->> 'catatan'), '') else catatan end,
+      nominal = case when p_isi ? 'nominal' then v_nominal::bigint else nominal end, nomor = case when p_isi ? 'nomor' then p_isi ->> 'nomor' else nomor end,
+      checkin_id = case when p_isi ? 'checkin_id' then (p_isi ->> 'checkin_id')::uuid else checkin_id end where id = p_id;
+  end if;
+end $$;
+
+-- p_lama = isi yang sedang dilihat pemilik; berbeda dengan isi sekarang = ada HP lain yang mengubah lebih dulu.
+create or replace function public.gb_catatan_ubah(p_jenis text, p_id uuid, p_lama jsonb, p_isi jsonb) returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare v_event uuid; v_baris jsonb; v_baru jsonb; v_nama text;
+begin
+  if p_jenis = 'hadir' then select event_id, to_jsonb(c) into v_event, v_baris from guestbook_checkins c where id = p_id for update;
+  elsif p_jenis = 'hadiah' then select event_id, to_jsonb(h) into v_event, v_baris from guestbook_gifts h where id = p_id for update;
+  end if;
+  perform gb__milik(v_event);
+  if jsonb_typeof(p_isi) is distinct from 'object' or p_isi = '{}' then raise exception 'Tidak ada yang diubah'; end if;
+  if not (v_baris @> coalesce(p_lama, '{}')) then raise exception 'Catatan ini baru diubah dari HP lain. Muat ulang dulu.'; end if;
+  perform gb__catatan_tulis(v_event, p_jenis, p_id, p_isi);
+  if p_jenis = 'hadir' then select to_jsonb(c) into v_baru from guestbook_checkins c where id = p_id; else select to_jsonb(h) into v_baru from guestbook_gifts h where id = p_id; end if;
+  select coalesce(g.name, c.nama) into v_nama from guestbook_checkins c left join guests g on g.id = c.guest_id where c.id = case p_jenis when 'hadir' then p_id else (v_baru ->> 'checkin_id')::uuid end;
+  insert into gb_catatan_riwayat(event_id, aksi, jenis, baris, nama, sebelum, sesudah)
+    select v_event, 'ubah', p_jenis, p_id, v_nama, jsonb_object_agg(k, v_baris -> k), jsonb_object_agg(k, v_baru -> k) from jsonb_object_keys(p_isi) k;
+end $$;
+
+-- Menghapus tamu ikut membawa hadiahnya; keduanya kembali bersama lewat Kembalikan.
+create or replace function public.gb_catatan_hapus(p_jenis text, p_id uuid) returns bigint
+language plpgsql volatile security definer set search_path = public as $$
+declare v_event uuid; v_isi jsonb; v_nama text; v_checkin uuid; v_id bigint;
+begin
+  if p_jenis = 'hadir' then
+    select event_id, id into v_event, v_checkin from guestbook_checkins where id = p_id for update;
+  elsif p_jenis = 'hadiah' then
+    select event_id, checkin_id into v_event, v_checkin from guestbook_gifts where id = p_id for update;
+  end if;
+  perform gb__milik(v_event);
+  select coalesce(g.name, c.nama) into v_nama from guestbook_checkins c left join guests g on g.id = c.guest_id where c.id = v_checkin;
+  if p_jenis = 'hadir' then
+    select jsonb_build_object('hadir', to_jsonb(c), 'hadiah', coalesce((select jsonb_agg(to_jsonb(h) order by h.created_at) from guestbook_gifts h where h.checkin_id = c.id), '[]')) into v_isi from guestbook_checkins c where id = p_id;
+    delete from guestbook_checkins where id = p_id;       -- hadiahnya ikut (on delete cascade), salinannya sudah di atas
+  else
+    select jsonb_build_object('hadiah', jsonb_build_array(to_jsonb(h))) into v_isi from guestbook_gifts h where id = p_id;
+    delete from guestbook_gifts where id = p_id;
+  end if;
+  insert into gb_catatan_riwayat(event_id, aksi, jenis, baris, nama, sebelum) values (v_event, 'hapus', p_jenis, p_id, v_nama, v_isi) returning id into v_id;
+  return v_id;
+end $$;
+
+create or replace function public.gb_catatan_kembalikan(p_id bigint) returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare r gb_catatan_riwayat; c guestbook_checkins; h guestbook_gifts; x jsonb; v uuid;
+begin
+  select * into r from gb_catatan_riwayat where id = p_id for update;
+  perform gb__milik(r.event_id);
+  if r.dikembalikan is not null then raise exception 'Sudah dikembalikan'; end if;
+  if r.aksi = 'ubah' then
+    perform gb__catatan_tulis(r.event_id, r.jenis, r.baris, r.sebelum);
+  elsif r.aksi = 'tempel' then
+    for v in select e::uuid from jsonb_array_elements_text(r.sesudah -> 'hadiah') e loop
+      if exists (select 1 from guestbook_gifts where id = v) then perform gb_catatan_hapus('hadiah', v); end if;
+    end loop;
+    for v in select e::uuid from jsonb_array_elements_text(r.sesudah -> 'hadir') e loop
+      if exists (select 1 from guestbook_checkins where id = v) then perform gb_catatan_hapus('hadir', v); end if;
+    end loop;
+  else
+    if r.jenis = 'hadir' then
+      c := jsonb_populate_record(null::guestbook_checkins, r.sebelum -> 'hadir');
+      if c.guest_id is not null and not exists (select 1 from guests where id = c.guest_id) then c.guest_id := null; c.nama := left(coalesce(r.nama, 'Tamu'), 80); end if;
+      if exists (select 1 from guestbook_checkins where event_id = r.event_id and (id = c.id or guest_id = c.guest_id)) then raise exception 'Tamu ini sudah tercatat lagi. Hapus catatan barunya dulu.'; end if;
+      if not exists (select 1 from event_devices where id = c.perangkat_id) then c.perangkat_id := null; end if;
+      if not exists (select 1 from gb_hp where id = c.hp_id) then c.hp_id := null; end if;
+      insert into guestbook_checkins select c.*;
+    end if;
+    for x in select * from jsonb_array_elements(r.sebelum -> 'hadiah') loop
+      h := jsonb_populate_record(null::guestbook_gifts, x);
+      if not exists (select 1 from guestbook_checkins where id = h.checkin_id) then raise exception 'Tamunya juga terhapus. Kembalikan tamunya dulu.'; end if;
+      if exists (select 1 from guestbook_gifts where event_id = r.event_id and nomor = h.nomor) then raise exception 'Nomor hadiah % sudah dipakai catatan lain', h.nomor; end if;
+      if not exists (select 1 from event_devices where id = h.perangkat_id) then h.perangkat_id := null; end if;
+      if not exists (select 1 from gb_hp where id = h.hp_id) then h.hp_id := null; end if;
+      insert into guestbook_gifts select h.*;
+    end loop;
+  end if;
+  update gb_catatan_riwayat set dikembalikan = now() where id = r.id;
+end $$;
+
+create or replace function public.gb_catatan_daftar(p_event uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  perform gb__milik(p_event);
+  return coalesce((select jsonb_agg(to_jsonb(x) - 'event_id' order by x.id desc) from (select * from gb_catatan_riwayat where event_id = p_event order by id desc limit 300) x), '[]');
+end $$;
+
+-- Tempel catatan kertas (dari Excel). Satu transaksi: semua masuk atau tidak sama sekali. Id dibuat HP: kirim ulang tidak dobel.
+-- p_baris: [{id, guest_id?, nama?, pax, asal?, pihak?, hadiah?: {id, jenis, nominal?, catatan?, nomor?}}]
+create or replace function public.gb_tempel(p_event uuid, p_baris jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare b jsonb; v_id uuid; v_ada uuid; v_guest uuid; v_hadiah uuid; v_tamu uuid[] := '{}'; v_kado uuid[] := '{}'; v_at timestamptz; i int := 0;
+begin
+  perform gb__milik(p_event);
+  if jsonb_typeof(p_baris) is distinct from 'array' or jsonb_array_length(p_baris) not between 1 and 500 then raise exception 'Tempel 1 sampai 500 baris'; end if;
+  -- jam pada hari acara; tidak pernah "baru saja", supaya TV tidak menyambut tamu dari kertas
+  select least(case when config ->> 'date' ~ '^\d{4}-\d{2}-\d{2}T' then (config ->> 'date')::timestamptz else now() end, now() - interval '15 minutes') into v_at from events where id = p_event;
+  for b in select * from jsonb_array_elements(p_baris) loop
+    i := i + 1;
+    begin
+      v_id := (b ->> 'id')::uuid; v_guest := (b ->> 'guest_id')::uuid; v_ada := null;
+      if v_id is null then raise exception 'Id tidak valid'; end if;
+      if coalesce(b ->> 'pax', '1') !~ '^([1-9]|[1-4][0-9]|50)$' then raise exception 'Jumlah orang 1 sampai 50'; end if;
+      if v_guest is not null then
+        if not exists (select 1 from guests where id = v_guest and event_id = p_event) then raise exception 'Tamu tidak ditemukan'; end if;
+        select id into v_ada from guestbook_checkins where event_id = p_event and guest_id = v_guest;   -- sudah hadir: hadiahnya ditambahkan ke catatan yang ada
+      else
+        if char_length(btrim(coalesce(b ->> 'nama', ''))) not between 1 and 80 then raise exception 'Nama tidak valid'; end if;
+        select id into v_ada from guestbook_checkins where event_id = p_event and id = v_id;
+      end if;
+      if v_ada is null then
+        insert into guestbook_checkins(id, event_id, guest_id, nama, asal, pax, pihak, izin, at)
+          values (v_id, p_event, v_guest, case when v_guest is null then btrim(b ->> 'nama') end, b ->> 'asal', coalesce(b ->> 'pax', '1')::int, b ->> 'pihak', true, v_at);
+        v_ada := v_id; v_tamu := v_tamu || v_id;
+      end if;
+      if jsonb_typeof(b -> 'hadiah') = 'object' then
+        v_hadiah := (b #>> '{hadiah,id}')::uuid;
+        if v_hadiah is null then raise exception 'Id tidak valid'; end if;
+        if not exists (select 1 from guestbook_gifts where id = v_hadiah and event_id = p_event) then
+          insert into guestbook_gifts(id, event_id, checkin_id, jenis, created_at) values (v_hadiah, p_event, v_ada, 'lainnya', v_at);
+          perform gb__catatan_tulis(p_event, 'hadiah', v_hadiah, (b -> 'hadiah') - 'id');
+          v_kado := v_kado || v_hadiah;
+        end if;
+      end if;
+    exception when others then
+      raise exception 'Baris %: %', i, case when sqlstate = 'P0001' then sqlerrm else 'isinya belum benar' end;
+    end;
+  end loop;
+  if cardinality(v_tamu) + cardinality(v_kado) > 0 then
+    insert into gb_catatan_riwayat(event_id, aksi, jenis, sesudah) values (p_event, 'tempel', 'hadir', jsonb_build_object('hadir', to_jsonb(v_tamu), 'hadiah', to_jsonb(v_kado)));
+  end if;
+  return jsonb_build_object('tamu', cardinality(v_tamu), 'hadiah', cardinality(v_kado));
+end $$;
+
+-- Sakelar & setelan Buku Tamu per acara. Digabung di server, jadi dua HP yang mengubah hal berbeda tidak saling menimpa.
+create or replace function public.gb_atur(p_event uuid, p_ubah jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare k text; v jsonb; v_hasil jsonb;
+begin
+  perform gb__milik(p_event);
+  if jsonb_typeof(p_ubah) is distinct from 'object' then raise exception 'Setelan tidak valid'; end if;
+  for k, v in select * from jsonb_each(p_ubah) loop
+    if k = 'catat_nominal' and jsonb_typeof(v) = 'boolean' then continue; end if;
+    if k = 'bahasa' and v in ('"id"', '"en"', '"id+en"') then continue; end if;
+    if k = 'mati' and jsonb_typeof(v) = 'object' and not exists (select 1 from jsonb_each(v) m where m.key not in ('ucapan', 'tv', 'foto', 'tamu', 'hadiah', 'kapsul') or jsonb_typeof(m.value) <> 'boolean') then continue; end if;
+    raise exception 'Setelan tidak valid';
+  end loop;
+  update events set config = jsonb_set(config, '{guestbook}', coalesce(config -> 'guestbook', '{}') || p_ubah
+      || case when p_ubah ? 'mati' then jsonb_build_object('mati', coalesce(config #> '{guestbook,mati}', '{}') || (p_ubah -> 'mati')) else '{}' end)
+    where id = p_event returning config -> 'guestbook' into v_hasil;
+  return v_hasil;
+end $$;
+
+-- Sakelar dijaga di tabel, jadi berlaku untuk semua pintu masuk (HP tamu, undangan, tablet). Pemilik sendiri tetap boleh mengisi.
+create or replace function public.gb__sakelar() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from events where id = new.event_id and config #>> array['guestbook', 'mati', tg_argv[0]] = 'true' and owner is distinct from public.uid_masuk()) then
+    raise exception 'Fitur ini sedang dimatikan pemilik acara';
+  end if;
+  return new;
+end $$;
+drop trigger if exists gb_sakelar on public.wishes;
+create trigger gb_sakelar before insert on public.wishes for each row execute function public.gb__sakelar('ucapan');
+drop trigger if exists gb_sakelar on public.guestbook_entries;
+create trigger gb_sakelar before insert on public.guestbook_entries for each row execute function public.gb__sakelar('foto');
+drop trigger if exists gb_sakelar on public.guestbook_checkins;
+create trigger gb_sakelar before insert on public.guestbook_checkins for each row execute function public.gb__sakelar('tamu');
+drop trigger if exists gb_sakelar on public.guestbook_gifts;
+create trigger gb_sakelar before insert on public.guestbook_gifts for each row execute function public.gb__sakelar('hadiah');
+drop trigger if exists gb_sakelar on public.time_capsule;
+create trigger gb_sakelar before insert on public.time_capsule for each row execute function public.gb__sakelar('kapsul');
+
+revoke all on function public.gb__milik(uuid), public.gb__catatan_tulis(uuid,text,uuid,jsonb), public.gb__sakelar(), public.gb_catatan_ubah(text,uuid,jsonb,jsonb),
+  public.gb_catatan_hapus(text,uuid), public.gb_catatan_kembalikan(bigint), public.gb_catatan_daftar(uuid), public.gb_tempel(uuid,jsonb), public.gb_atur(uuid,jsonb) from public, anon, authenticated;
+grant execute on function public.gb_catatan_ubah(text,uuid,jsonb,jsonb), public.gb_catatan_hapus(text,uuid), public.gb_catatan_kembalikan(bigint),
+  public.gb_catatan_daftar(uuid), public.gb_tempel(uuid,jsonb), public.gb_atur(uuid,jsonb) to authenticated;
 
 
 -- ===================== Serah Terima (produk/serah-terima/supabase/delivery.sql)
