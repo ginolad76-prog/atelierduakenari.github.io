@@ -585,7 +585,7 @@
         ta.value = ''; $('#wish-left').textContent = 280; draf.set('wish-text');
         render(await api.wishes().catch(() => [{ name: anon ? null : name, text }, ...tampil])); // sent, but the list did not come back: still show it
         window.DK_SENTUH?.sukses(list.firstElementChild); segel('terkirim');
-      } catch { err.textContent = 'Gagal terkirim. Tulisan Anda masih tersimpan, periksa sinyal lalu coba lagi.'; err.hidden = false; }
+      } catch (e) { err.textContent = /dimatikan/.test(e.message) ? 'Ucapan sedang ditutup. Tulisan Anda masih tersimpan, coba lagi nanti.' : 'Gagal terkirim. Tulisan Anda masih tersimpan, periksa sinyal lalu coba lagi.'; err.hidden = false; }
       btn.disabled = false; btn.textContent = 'Kirim ucapan';
     }));
   }

@@ -45,6 +45,22 @@ with sync_playwright() as p:
     for nama, isi in (('tamu tanpa draf', None), ('gaya jahat', {'style': '../../x', 'config': ev})):
         c, pg, _, minta = halaman(b, ev, '&draf=1', isi); pg.wait_for_function("!document.querySelector('#failed').hidden", timeout=15000)
         cek(f'lihat dulu, {nama}: ditolak', not pg.locator('#open').is_visible() and not any('/x/theme' in u for _, u in minta)); c.close()
+    # ucapan ditutup dari dasbor Buku Tamu (server menolak), dibedakan dari sinyal putus
+    H = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}
+    for nama, tolak, harap in (('ditutup pemilik', {'message': 'Fitur ini sedang dimatikan pemilik acara'}, 'sedang ditutup'), ('gagal lain', {'message': 'galat'}, 'periksa sinyal')):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+        c.route('**/undangan-digital/config.js', lambda r: r.fulfill(body="window.UNDANGAN_CONFIG={SUPABASE_URL:'https://stub.test',SUPABASE_ANON_KEY:'x',SKEMA:{}};", content_type='text/javascript'))
+        def rpc(r):
+            u = r.request.url
+            if 'stub.test' not in u: return r.abort()
+            if r.request.method == 'OPTIONS': return r.fulfill(status=204, headers=H)
+            if 'submit_wish' in u: return r.fulfill(status=400, json=tolak, headers=H)
+            r.fulfill(json={'event': {**ev, 'style': 'rumah-kenari', 'slug': 'uji'}, **ev, 'style': 'rumah-kenari', 'slug': 'uji'} if 'get_event' in u else [], headers=H)
+        c.route(re.compile('^https://'), rpc); pg = c.new_page(); pg.goto(f'{BASE}/produk/undangan-digital/u/?e=uji'); buka(pg)
+        pg.evaluate("const f = document.querySelector('.sec.wishes form'); for (const x of f.querySelectorAll('input:not([type=checkbox]):not([type=hidden]),textarea')) if (x.offsetParent && x.name !== 'trap') { x.value = 'Selamat ya'; x.dispatchEvent(new Event('input', {bubbles: true})) } f.requestSubmit()")
+        try: pg.wait_for_function("(t) => document.querySelector('.sec.wishes').innerText.includes(t)", arg=harap, timeout=6000); ok = True
+        except Exception: ok = False
+        cek(f'ucapan {nama}: pesannya benar', ok, pg.locator('.sec.wishes').inner_text()[-200:]); c.close()
     # film pembuka: gerak menyala
     def film(ev2, jawab):
         c = b.new_context(viewport={'width': 390, 'height': 844}); errs = []; minta = []
