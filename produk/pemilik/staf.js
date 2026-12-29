@@ -62,7 +62,7 @@
 
   // ---------- Riwayat ----------
   const BAGIAN = { names: 'Nama pengantin', date: 'Tanggal acara', city: 'Kota', schedule: 'Jadwal acara', rundown: 'Susunan acara', theme: 'Warna & tema',
-    photos: 'Foto', gallery: 'Galeri', story: 'Cerita', music: 'Lagu', gift: 'Amplop digital', gift_address: 'Alamat kado', qris: 'QRIS', paket: 'Paket layanan',
+    photos: 'Foto', gallery: 'Galeri', story: 'Cerita', music: 'Lagu', vinyl: 'Lagu Acara', gift: 'Amplop digital', gift_address: 'Alamat kado', qris: 'QRIS', paket: 'Paket layanan',
     pintu: 'Pintu tamu', videos: 'Video', livestream: 'Siaran langsung', parents: 'Orang tua' };
   const STATUS = { draft: 'Draf', live: 'Aktif', archived: 'Arsip' };
   const pendek = (v, bagian) => {
