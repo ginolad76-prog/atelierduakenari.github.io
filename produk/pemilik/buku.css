@@ -13,7 +13,7 @@
 .buku-tamu { display: grid; gap: .3rem; }
 .daftar .buku-hadiah { list-style: none; margin: .4rem 0 0; padding: 0; }
 .daftar .buku-hadiah li { display: grid; gap: .3rem; border: 0; border-top: 1px solid var(--garis); border-radius: 0; padding: .6rem 0 .3rem; background: none; }
-.buku-kabar:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; padding: .5rem .8rem; border-radius: 10px; border: 1px solid var(--garis); background: var(--kertas); color: var(--tinta); position: sticky; top: .5rem; z-index: 2; }
+.buku-kabar:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; padding: .5rem .8rem; border-radius: 10px; border: 1px solid var(--garis); background: var(--kertas); color: var(--tinta); position: sticky; top: 76px; z-index: 2; }
 .buku-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0 .75rem; }
 .buku-form > :is(.tombol-baris, p) { grid-column: 1 / -1; margin: .35rem 0; }
 #buku-tempel { display: block; width: 100%; margin-top: .25rem; padding: .6rem .75rem; border: 1px solid var(--garis); border-radius: 10px; font: inherit; color: var(--tinta); white-space: pre; overflow-x: auto; }
@@ -24,3 +24,7 @@
 .buku-foto .redup img { opacity: .35; } .buku-foto figcaption { overflow-wrap: anywhere; font-size: .9rem; }
 #buku-riwayat .tombol-baris { margin-top: .4rem; }
 @media (prefers-reduced-motion: reduce) { .buku-sakelar input, .buku-sakelar input::after { transition: none; } }
+#buku-tamu-acara summary { justify-content: space-between; gap: 1rem; cursor: pointer; }
+#buku-tamu-acara summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--marun); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+#buku-tamu-acara details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.buku-periksa input { flex: none; width: 22px !important; height: 22px; accent-color: var(--marun); }

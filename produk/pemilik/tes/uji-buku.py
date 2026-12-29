@@ -44,6 +44,7 @@ def server(db):
         t = u.split('/rest/v1/')[-1].split('?')[0]
         if fn in PARAM:
             p = json.loads(q.post_data); assert set(p) == PARAM[fn], (fn, p, PARAM[fn])
+            if fn == 'gb_catatan_daftar' and db.pop('muatputus', 0): return r.abort()
             if fn == 'gb_catatan_daftar': return jawab(db['riwayat'][::-1]) if db['cara'] != 'belum' else jawab({'message': 'Could not find the function kenari.gb_catatan_daftar(p_event) in the schema cache'}, 404)
             db['panggil'].append((fn, p))
             if db['cara'] == 'putus': return r.abort()
@@ -86,7 +87,7 @@ def jalan(lebar):
             except Exception: raise AssertionError(f'menunggu "{t}" di {sel}; status: {pg.locator("#buku-tamu-acara [role=status]").all_text_contents()}; terakhir: {db["panggil"][-1:]}; galat: {errs}')
         kabar = lambda t: tunggu('#buku-kabar', t)
         pg.goto(f'{BASE}/produk/pemilik/#acara/rina-budi/buku'); pg.locator('#buku-daftar > li').first.wait_for(); L = pg.locator('#buku-daftar > li')
-        cek('50 dari 74 tamu tampil, sisanya lewat tombol', L.count() == 50 and pg.locator('#buku-lagi button').inner_text() == 'Tampilkan 24 lagi'); foto('sakelar')
+        cek('10 dari 74 tamu tampil, sisanya lewat tombol', L.count() == 10 and pg.locator('#buku-lagi button').inner_text() == 'Tampilkan 10 lagi'); foto('sakelar')
         cek('tidak melebar, semua tombol >= 44 px', pg.evaluate('document.documentElement.scrollWidth <= innerWidth') and pg.evaluate('[...document.querySelectorAll("#buku-tamu-acara :is(button, select, .buku-sakelar)")].every((e) => !e.offsetHeight || e.offsetHeight >= 44)'))
         # sakelar
         s = lambda n: pg.locator('.buku-sakelar', has_text=n).locator('input')
@@ -106,6 +107,8 @@ def jalan(lebar):
         # hapus lalu kembalikan
         pg.fill('#buku-cari', 'tante'); L.first.get_by_role('button', name='Hapus Tante Rina').click(); kabar('Tante Rina dan 3 hadiahnya dihapus'); foto('hapus')
         cek('hilang dari daftar', 'Tidak ada nama' in L.first.inner_text()); pg.locator('#buku-kabar button').click(); kabar('Sudah dikembalikan'); cek('kembali lengkap', L.first.locator('.buku-hadiah li').count() == 3)
+        db['muatputus'] = 1; L.first.get_by_role('button', name='Hapus kado').click(); kabar('dihapus. Daftar di bawah belum diperbarui'); cek('sinyal putus sesudah berhasil: tidak disebut gagal', not pg.locator('#buku-kabar button').count())
+        pg.get_by_role('button', name='Muat ulang').last.click(); kabar('sudah dimuat'); cek('daftar benar sesudah muat ulang', L.first.locator('.buku-hadiah li').count() == 2)
         pg.locator('#buku-riwayat summary').click(); cek('riwayat menyebut isinya', 'Tante Rina dihapus bersama 3 hadiah' in pg.locator('#buku-riwayat').inner_text() and 'jumlah orang: 2 menjadi 4' in pg.locator('#buku-riwayat').inner_text())
         # tempel
         pg.locator('#buku-kertas summary').click(); isi = pg.locator('#buku-tempel')

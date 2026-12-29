@@ -13,7 +13,7 @@
   const ASAL = { keluarga: 'Keluarga', kantor: 'Kantor', teman: 'Teman', lainnya: 'Lainnya' };
   const PIHAK = { pria: 'Pihak pria', wanita: 'Pihak wanita', keluarga: 'Keluarga', teman: 'Teman' };
   const BAHASA = { id: 'Indonesia', en: 'Inggris', 'id+en': 'Dua bahasa, tamu memilih' };
-  const PER = 50;
+  const PER = 10; // daftar pendek supaya menu di bawahnya tetap terjangkau; tamu lain lewat Cari
   let a = null, tamu = [], hadiah = [], undangan = [], riwayat = [], foto = [], urls = {}, cari = '', batas = PER, tempel = [];
 
   const nama = (c) => c?.guests?.name || c?.nama || 'Tamu';
@@ -53,7 +53,11 @@
     wadah.replaceChildren(kartuSakelar(), kartuCatatan(), kartuTempel(), kartuFoto(), kartuRiwayat());
     gambar(); gambarRiwayat();
   }
-  async function segar() { await data(); gambar(); gambarRiwayat(); }
+  // Dipanggil SESUDAH perubahan berhasil: gagal memuat ulang tidak boleh terbaca sebagai gagal menyimpan.
+  async function selesai(teks, id) {
+    try { await data(); } catch { kabar(`${teks} Daftar di bawah belum diperbarui, ketuk Muat ulang.`); return; }
+    gambar(); gambarRiwayat(); kabar(teks, typeof id === 'function' ? id() : id);
+  }
 
   // ---------- kabar di bawah layar: hasil terakhir + tombol Kembalikan ----------
   function kabar(teks, id) {
@@ -62,7 +66,7 @@
   }
   async function kembalikan(id, tombol) {
     tombol.disabled = true;
-    try { await rpc('gb_catatan_kembalikan', { p_id: id }); kabar('Sudah dikembalikan.'); await segar(); }
+    try { await rpc('gb_catatan_kembalikan', { p_id: id }); await selesai('Sudah dikembalikan.'); }
     catch (e) { tombol.disabled = false; kabar(`Belum dikembalikan. ${salah(e)}`); }
   }
 
@@ -104,7 +108,7 @@
     const c = el('input', { type: 'search', id: 'buku-cari', value: cari, placeholder: 'Nama atau nomor hadiah', autocomplete: 'off' });
     c.oninput = () => { cari = c.value; batas = PER; gambar(); };
     const ulang = el('button', { type: 'button', className: 'tombol kecil', textContent: 'Muat ulang' });
-    ulang.onclick = async () => { ulang.disabled = true; try { await segar(); kabar('Catatan terbaru sudah dimuat.'); } catch (e) { kabar(salah(e)); } ulang.disabled = false; };
+    ulang.onclick = async () => { ulang.disabled = true; try { await data(); gambar(); gambarRiwayat(); kabar('Catatan terbaru sudah dimuat.'); } catch (e) { kabar(salah(e)); } ulang.disabled = false; };
     return el('section', { id: 'buku-catatan' }, el('div', { className: 'baris-judul' }, el('h2', { textContent: 'Tamu & hadiah' }), ulang), el('p', { id: 'buku-ringkas', className: 'catatan' }),
       el('label', {}, 'Cari catatan', c), el('div', { id: 'buku-kabar', className: 'buku-kabar', role: 'status' }), el('ul', { id: 'buku-daftar', className: 'daftar' }), el('div', { id: 'buku-lagi' }));
   }
@@ -121,7 +125,7 @@
     const baris = el('div', { className: 'tombol-baris' }, t('Ubah', '', () => { baris.hidden = true; const f = formUbah(jenis, x, () => { f.remove(); baris.hidden = false; baris.firstChild.focus(); }); baris.after(f); f.querySelector('input, select').focus(); }),
       t('Hapus', 'bahaya', async (e) => {
         e.target.disabled = true; const n = jenis === 'hadir' ? milik(x).length : 0;
-        try { const id = await rpc('gb_catatan_hapus', { p_jenis: jenis, p_id: x.id }); kabar(`${siapa}${n ? ` dan ${n} hadiahnya` : ''} dihapus.`, id); await segar(); $('#buku-kabar button')?.focus(); }
+        try { const id = await rpc('gb_catatan_hapus', { p_jenis: jenis, p_id: x.id }); await selesai(`${siapa}${n ? ` dan ${n} hadiahnya` : ''} dihapus.`, id); $('#buku-kabar button')?.focus(); }
         catch (err) { e.target.disabled = false; kabar(`Belum dihapus. ${salah(err)}`); }
       }));
     return baris;
@@ -157,7 +161,7 @@
       }
       if (!Object.keys(isi).length) return tutup();
       simpan.disabled = true; st.textContent = 'Menyimpan…';
-      try { await rpc('gb_catatan_ubah', { p_jenis: jenis, p_id: x.id, p_lama: lama, p_isi: isi }); await segar(); kabar('Perubahan tersimpan.', riwayat[0]?.id); }
+      try { await rpc('gb_catatan_ubah', { p_jenis: jenis, p_id: x.id, p_lama: lama, p_isi: isi }); tutup(); await selesai('Perubahan tersimpan.', () => riwayat[0]?.id); }
       catch (err) { simpan.disabled = false; st.textContent = `Belum tersimpan. ${salah(err)}`; }
     };
     return f;
@@ -224,8 +228,8 @@
         const kirim = tempel.filter((t) => t.pakai);
         try {
           const r = await rpc('gb_tempel', { p_event: a.id, p_baris: kirim.map((t) => t.b) });
-          isi.value = ''; simpanDraf(''); hasil.replaceChildren(); tempel = []; st.textContent = `${r.tamu} tamu dan ${r.hadiah} hadiah masuk ke catatan.`; await segar();
-          kabar(st.textContent, riwayat[0]?.aksi === 'tempel' && !riwayat[0].dikembalikan ? riwayat[0].id : null);
+          isi.value = ''; simpanDraf(''); hasil.replaceChildren(); tempel = []; st.textContent = `${r.tamu} tamu dan ${r.hadiah} hadiah masuk ke catatan.`;
+          await selesai(st.textContent, () => (riwayat[0]?.aksi === 'tempel' && !riwayat[0].dikembalikan ? riwayat[0].id : null));
         } catch (e) { simpan.disabled = false; const m = salah(e), no = m.match(/^Baris (\d+): (.*)/); st.textContent = `Belum tersimpan. ${no ? `${kirim[no[1] - 1]?.nama || `Baris ${no[1]}`}: ${no[2]}` : m}`; }
         baca.disabled = false;
       };
@@ -237,7 +241,7 @@
   // ---------- 4. foto buku tamu ----------
   function kartuFoto() {
     const isi = el('div', { className: 'buku-foto' }), st = el('p', { className: 'catatan', role: 'status' });
-    const kotak = el('details', { className: 'kartu', id: 'buku-foto' }, el('summary', { textContent: `Foto & ucapan yang tidak pantas` }), isi, st, el('a', { className: 'tombol', href: `#acara/${a.slug}/pantau`, textContent: 'Sembunyikan ucapan di tab Pantau' }));
+    const kotak = el('details', { className: 'kartu', id: 'buku-foto' }, el('summary', { textContent: 'Sembunyikan foto atau ucapan' }), isi, st, el('a', { className: 'tombol', href: `#acara/${a.slug}/pantau`, textContent: 'Sembunyikan ucapan di tab Pantau' }));
     kotak.ontoggle = async () => {
       if (!kotak.open || isi.childElementCount) return;
       if (!foto.length) { st.textContent = 'Belum ada polaroid atau gambar dari tamu.'; return; }
