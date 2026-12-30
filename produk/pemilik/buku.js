@@ -22,9 +22,9 @@
   const kunciNama = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
   function paket() {
     const p = a.config?.paket?.['buku-tamu-digital'];
-    if (!p) return a.config?.is_sample ? { foto: 1, meja: 1, tamu: 1, kapsul: 1 } : null;
+    if (!p) return a.config?.is_sample ? { foto: 1, meja: 1, tamu: 1, checkin: 1, kapsul: 1 } : null;
     const t = Array.isArray(p.tambahan) ? p.tambahan : [], meja = p.pilihan === 'meja-tamu';
-    return { foto: p.pilihan === 'polaroid', meja, tamu: meja || t.includes('checkin'), kapsul: t.includes('kapsul') };
+    return { foto: p.pilihan === 'polaroid', meja, tamu: meja || t.includes('checkin'), checkin: t.includes('checkin'), kapsul: t.includes('kapsul') };
   }
   const kelompok = (l, f) => l.reduce((m, x) => m.set(f(x), [...(m.get(f(x)) || []), x]), new Map());
   const semua = async (jalur) => { // server memberi paling banyak 1000 baris sekali minta
@@ -95,6 +95,7 @@
     return el('section', { className: 'kartu', id: 'buku-sakelar' }, el('h2', { textContent: 'Nyala atau mati' }), el('div', { className: 'buku-daftar-sakelar' },
       fitur('ucapan', 'Ucapan tamu', true, 'Tamu bisa menulis di buku tamu dan undangan', 'Tamu tidak bisa menulis ucapan baru'),
       fitur('tv', 'Layar TV', true, 'Ucapan tampil di TV', 'TV hanya menampilkan nama pengantin'),
+      fitur('sambutan', 'Sambutan tamu di TV', p.checkin, 'Kenari membawa pita nama tiap tamu check-in', 'TV tidak menyapa tamu yang datang'),
       fitur('foto', 'Polaroid & gambar', p.foto, 'Tablet menerima foto dan gambar', 'Tablet tidak menerima foto baru'),
       fitur('tamu', 'Pencatatan tamu', p.tamu, 'Kru bisa mencatat tamu yang datang', 'Kru tidak bisa mencatat tamu baru'),
       fitur('hadiah', 'Pencatatan hadiah', p.meja, 'Kru bisa mencatat amplop dan kado', 'Kru tidak bisa mencatat hadiah baru'),

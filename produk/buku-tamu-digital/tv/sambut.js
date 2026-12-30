@@ -64,7 +64,7 @@ window.TV_SAMBUT = () => {
     if (z >= 1) { next(); if (cur) requestAnimationFrame(frame); return; }
     if (BT.reduce) wrap.style.opacity = Math.min(1, t / 0.6, (1 - z) * 2.5);
     else wrap.style.transform = `translate(${(-((1 - a) ** 3) * (W + wrap.offsetLeft) + z * z * (innerWidth - wrap.offsetLeft + W * 0.1)).toFixed(1)}px,${(Math.sin(t * 2.2) * H * 0.012).toFixed(1)}px)`;
-    const tegak = innerHeight > innerWidth, h = H * (tegak ? 0.6 : 0.52), b = H * (tegak ? 0.66 : 0.6), x0 = h * 0.86, x1 = W - h * 0.86, yy = H * (tegak ? 0.6 : 0.63), pose = a > 0.92 && !z;
+    const tegak = innerHeight > innerWidth, h = H * (tegak ? 0.62 : 0.52), b = H * (tegak ? 0.66 : 0.6), x0 = h * 0.86, x1 = W - h * 0.86, yy = H * (tegak ? 0.6 : 0.63), pose = a > 0.92 && !z;
     g.clearRect(0, 0, W, H); pita(x0, x1, yy, h, t);
     const w = h * 1.5; BT_AVATAR.bunga(g, cur.nama, x0 + (x1 - x0) * 0.145 - w / 2, yy - w * 0.41, w);
     kenari(x0 - b * 0.02, yy - b * 0.24, b, pose, t); kenari(x1 + b * 0.02, yy - b * 0.24, b, false, t + 0.17);

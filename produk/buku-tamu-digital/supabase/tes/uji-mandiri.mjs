@@ -108,6 +108,10 @@ test('sakelar: menolak di semua pintu, tidak menimpa setelan lain, menyala lagi'
   await as(null, `select submit_wish('acara',null,'Ani','Selamat ya',false,null)`); await catat(U(30), 'Ani'); await kado(U(130), U(30))
   await atur('{"mati":{"tv":true}}'); let t = await one(null, 'select gb_tv_feed($1)', ['acara']); assert.equal(t.mati, true); assert.deepEqual(t.items, [])
   await atur('{"mati":{"tv":false}}'); t = await one(null, 'select gb_tv_feed($1)', ['acara']); assert.equal(t.mati, undefined); assert.equal(t.items.length, 1)
+  const datang = async () => { const f = await one(null, 'select gb_tv_feed($1)', ['acara']); return [f.arrivals.map((a) => a.name), f.hadir, f.items.length] }
+  const semula = await datang(); assert.deepEqual(semula[0], ['Tante Rina'])
+  await atur('{"mati":{"sambutan":true}}'); assert.deepEqual(await datang(), [[], semula[1], semula[2]], 'sambutan mati: nama tidak dikirim ke TV, hitungan dan ucapan tetap')
+  await atur('{"mati":{"sambutan":false}}'); assert.deepEqual(await datang(), semula)
   let k = await atur('{"teks":{"ajakan":"Tulis doa untuk kami.","tv":"Doa untuk"}}'); assert.equal(k.teks.tv, 'Doa untuk'); assert.deepEqual(k.teks_lama, {}); assert.equal(k.mati.ucapan, false)
   k = await atur('{"teks":{"tv":"Kabar untuk"}}'); assert.deepEqual(k.teks, { tv: 'Kabar untuk' }); assert.equal(k.teks_lama.ajakan, 'Tulis doa untuk kami.')
   k = await atur('{"bahasa":"id"}'); assert.equal(k.teks.tv, 'Kabar untuk'); assert.equal(k.teks_lama.tv, 'Doa untuk')

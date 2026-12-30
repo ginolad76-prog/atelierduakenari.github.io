@@ -80,6 +80,11 @@ with sync_playwright() as p:
         g.wait_for_timeout(1500); x = g.evaluate("() => { const s = document.querySelector('.tv-sambut'), q = document.querySelector('#qr').getBoundingClientRect(), r = s.getBoundingClientRect(), b = s.querySelector('b'); return { teks: s.innerText, tutup: r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom, muat: b.scrollWidth <= b.clientWidth }; }")
         if FOTO: g.screenshot(path=FOTO / f'tv-sambut-{lebar}.png')
         cek(f'TV {lebar}: pita sambutan memuat nama tamu dan tidak menutup QR', 'Keluarga' in x['teks'] and not x['tutup'] and x['muat'] and not g.galat and not g.hilang, (x, g.galat, g.hilang))
+        # Tulisan duduk di antara dua garis emas pita (garis dicari dari piksel kanvas, di tengah tulisan)
+        x = g.evaluate("""() => { const s = document.querySelector('.tv-sambut'), k = s.querySelector('canvas'), r = k.getBoundingClientRect(), z = k.height / r.height, a = s.querySelector('small').getBoundingClientRect(), b = s.querySelector('b').getBoundingClientRect(), c = getComputedStyle(s.querySelector('b')), px = parseFloat(c.fontSize), ekor = parseFloat(c.paddingBottom);
+          const d = k.getContext('2d').getImageData(Math.round((b.left + b.width / 2 - r.left) * z), 0, 1, k.height).data, emas = (y) => d[y * 4] > 170 && d[y * 4 + 1] > 130 && d[y * 4 + 2] < 140 && d[y * 4 + 3] > 200, t = Math.round((b.top - r.top) * z); let atas = t, bawah = t;
+          while (atas > 0 && !emas(atas)) atas--; while (bawah < k.height && !emas(bawah)) bawah++; return { atas: a.top - r.top - atas / z, bawah: bawah / z - (b.bottom - ekor - r.top), px, ada: atas > 0 && bawah < k.height }; }""")
+        cek(f'TV {lebar}: tulisan pita tidak menyentuh garis emas', x['ada'] and x['atas'] > -0.12 * x['px'] and x['bawah'] > -0.12 * x['px'], x)
         g.wait_for_timeout(10500); cek(f'TV {lebar}: pita sambutan hilang sendiri', not g.locator('.tv-sambut').is_visible()); c.close()
     # QR TV: 1280x720 dan tegak; dibaca utuh, lalu dikecilkan sampai setengahnya + kabur (tamu berdiri jauh)
     for lebar, tinggi in ((1280, 720), (1080, 1920)):

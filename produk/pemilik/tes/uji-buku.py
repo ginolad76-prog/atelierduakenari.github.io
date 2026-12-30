@@ -96,6 +96,10 @@ def jalan(lebar):
         cek('fitur di luar paket tidak bisa dinyalakan', s('Polaroid').is_disabled() and 'Tidak ada di paket' in pg.locator('.buku-sakelar', has_text='Polaroid').inner_text())
         s('Layar TV').click(); tunggu('#buku-sakelar > p', 'dimatikan')
         cek('sakelar TV terkirim dan teksnya berganti', db['ev']['config']['guestbook']['mati'] == {'tv': True} and not s('Layar TV').is_checked() and 'hanya menampilkan nama' in pg.locator('.buku-sakelar', has_text='Layar TV').inner_text())
+        cek('sambutan TV: tidak bisa dinyalakan tanpa tambahan check-in', s('Sambutan tamu di TV').is_disabled())
+        db['ev']['config']['paket']['buku-tamu-digital']['tambahan'].append('checkin'); pg.reload(); pg.locator('.buku-sakelar').first.wait_for()
+        cek('sambutan TV: menyala dari awal', s('Sambutan tamu di TV').is_checked()); s('Sambutan tamu di TV').click(); tunggu('#buku-sakelar > p', 'dimatikan')
+        cek('sambutan TV: sakelar terkirim, sakelar lain tetap', db['ev']['config']['guestbook']['mati'] == {'tv': True, 'sambutan': True}, db['ev']['config']['guestbook']); foto('sambutan', pg.locator('#buku-sakelar'))
         db['cara'] = 'putus'; s('Ucapan tamu').click(); tunggu('#buku-sakelar > p', 'Belum berubah'); cek('sinyal putus: sakelar kembali ke posisi lama', s('Ucapan tamu').is_checked()); db['cara'] = 'ok'
         # teks layar tamu
         pg.locator('#buku-teks summary').click(); X = pg.locator('#buku-teks'); gb = db['ev']['config']['guestbook']; simpan = X.get_by_role('button', name='Simpan tulisan'); balik = X.get_by_role('button', name='Kembalikan tulisan sebelumnya')
