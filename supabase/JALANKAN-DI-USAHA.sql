@@ -1384,7 +1384,9 @@ returns jsonb language sql stable security definer set search_path = kenari as $
     'hidden', coalesce((select jsonb_agg(w.id) from (select w.id from wishes w join ev on ev.id = w.event_id where w.hidden limit 2000) w), '[]'),
     'arrivals', coalesce((select jsonb_agg(a order by a.at) from (
       select c.id, g.name, c.at from guestbook_checkins c join ev on ev.id = c.event_id join guests g on g.id = c.guest_id
-      where c.at > greatest(coalesce(p_since, now() - interval '2 minutes'), now() - interval '10 minutes') order by c.at limit 50) a), '[]'),
+      where c.at > greatest(coalesce(p_since, now() - interval '2 minutes'), now() - interval '10 minutes')
+        and not exists (select 1 from events e where e.id = c.event_id and e.config #>> '{guestbook,mati,sambutan}' = 'true')   -- sakelar pemilik: TV tidak menyapa tamu
+      order by c.at limit 50) a), '[]'),
     'hadir', (select count(*) from guestbook_checkins c join ev on ev.id = c.event_id)
   ) end;
 $$;
@@ -2216,7 +2218,7 @@ begin
   for k, v in select * from jsonb_each(p_ubah) loop
     if k = 'catat_nominal' and jsonb_typeof(v) = 'boolean' then continue; end if;
     if k = 'bahasa' and v in ('"id"', '"en"', '"id+en"') then continue; end if;
-    if k = 'mati' and jsonb_typeof(v) = 'object' and not exists (select 1 from jsonb_each(v) m where m.key not in ('ucapan', 'tv', 'foto', 'tamu', 'hadiah', 'kapsul') or jsonb_typeof(m.value) <> 'boolean') then continue; end if;
+    if k = 'mati' and jsonb_typeof(v) = 'object' and not exists (select 1 from jsonb_each(v) m where m.key not in ('ucapan', 'tv', 'sambutan', 'foto', 'tamu', 'hadiah', 'kapsul') or jsonb_typeof(m.value) <> 'boolean') then continue; end if;
     -- Tulisan layar tamu; kunci dan batasnya sama dengan TEKS di bersama/data.js. Yang tidak dikirim = tulisan bawaan.
     if k = 'teks' and jsonb_typeof(v) = 'object' and not exists (select 1 from jsonb_each(v) m where jsonb_typeof(m.value) <> 'string' or trim(m.value #>> '{}') = '' or m.value #>> '{}' ~ '[<>]'
       or char_length(m.value #>> '{}') > coalesce(('{"ajakan":90,"kirim":24,"terima":28,"terbang":60,"tv":30,"tv_qr":32}'::jsonb ->> m.key)::int, 0)) then continue; end if;
