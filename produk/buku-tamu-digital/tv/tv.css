@@ -164,8 +164,8 @@ body.ada-sambut[data-mode] .tv-credit{opacity:0}
   .tv-kicker{font-size:min(2vh,2.9vw)}
 }
 @media (prefers-reduced-motion:reduce){.tv-card,.tv-card:not(.out){animation:none;transition:opacity .2s linear}.tv-card.out{transform:translateY(-50%)}}
-/* huruf diukur tv.js saat itu juga: transisi umum dari dasar.css (kurangi gerakan) membuat ukurannya terbaca telat dan tulisan mengecil habis */
-.tv-names,.tv-card>*{transition:none!important}
+/* tv.js mengukur nama, kartu, dan QR saat itu juga: transisi 0,01 ms dari engine.css (kurangi gerakan) membuat ukuran lama yang terbaca saat layar diputar */
+@media (prefers-reduced-motion:reduce){body.tv *{transition:none!important}}
 
 .tv-istirahat{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:6vw;text-align:center;background:var(--bg)}
 .tv-istirahat .tv-names{max-width:none;max-height:none!important;color:var(--fg)!important;text-shadow:none!important}
