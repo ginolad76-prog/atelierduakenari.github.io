@@ -57,6 +57,13 @@ with sync_playwright() as p:
         g.wait_for_timeout(200); u = g.evaluate(UKUR); cek(f'{keadaan} 360', u['lebih'] <= 0 and not u['o'] and not u['t'], u)
         if FOTO: g.screenshot(path=FOTO / f"{keadaan.replace(' ', '-')}.png")
         c.close()
+    # TV diputar saat menyala (perangkat dengan "Kurangi gerakan"): kartu tidak menutup QR dan hurufnya tidak menciut
+    for mode in ('kenari', 'pohon', 'lampion'):
+        for awal, akhir in (((1920, 1080), (1080, 1920)), ((1080, 1920), (1920, 1080))):
+            c, g = buka(f'{B}/tv/?e=contoh-rumah-kenari&demo=1&sim=0&mode={mode}', viewport={'width': awal[0], 'height': awal[1]}); g.click('#go'); g.wait_for_selector('.tv-card:not(.out)'); g.wait_for_timeout(800)
+            g.set_viewport_size({'width': akhir[0], 'height': akhir[1]}); g.wait_for_timeout(800)
+            x = g.evaluate("() => { const r = document.querySelector('#card').getBoundingClientRect(), q = document.querySelector('#qr').getBoundingClientRect(), h = document.querySelector('#head').getBoundingClientRect(); return { tutup: [q, h].some(k => r.right > k.left && r.left < k.right && r.bottom > k.top && r.top < k.bottom), huruf: parseFloat(getComputedStyle(document.querySelector('#text')).fontSize) }; }")
+            cek(f'TV {mode} diputar ke {akhir[0]}x{akhir[1]}: kartu tidak menutup QR atau nama, huruf tetap besar', not x['tutup'] and x['huruf'] > 45, x); c.close()
     # Contoh tiap tema: nama tamu bisa dicari di check-in dan meja, dan sapaannya nama orang (pernah "Belum terhubung" dan "[object Object]")
     for tema in ('rumah-kenari', 'gebyok-asri', 'serambi-malam'):
         c, g = buka(f'{B}/checkin/?e=contoh-{tema}&demo=1&d=demo', viewport={'width': 390, 'height': 844}); g.wait_for_selector('#main:not([hidden])'); g.fill('#q', 'keluarga'); g.wait_for_timeout(700)
