@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bagian: [dasbor, website, alat, bukutamu]
+        bagian: [dasbor, website, alat, lagu, safari, bukutamu]
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUNBUFFERED: "1"
@@ -71,11 +71,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Pasang Playwright (Chrome + WebKit), ffmpeg untuk Serah Terima
+      # Chrome sudah ada di mesin GitHub. WebKit menarik 221 MB dari cermin Ubuntu yang kadang hanya 75 KB/detik (30 Des 2026: dua kali habis 15 menit), jadi hanya bagian safari yang memasangnya.
+      - name: Pasang Playwright
+        run: pip install --quiet playwright==1.65.3 zxing-cpp pillow
+      - name: Pasang WebKit atau ffmpeg (cermin lambat dihentikan, lalu pindah cermin)
+        if: matrix.bagian == 'safari' || matrix.bagian == 'alat'
         run: |
-          pip install --quiet playwright==1.65.3 zxing-cpp pillow
-          python -m playwright install --with-deps chrome webkit
-          if [ "${{ matrix.bagian }}" = alat ]; then sudo apt-get install -y -q ffmpeg; fi
+          pasang() { if [ "${{ matrix.bagian }}" = safari ]; then sudo timeout 240 "$(which python)" -m playwright install-deps webkit; else sudo timeout 240 sh -c 'apt-get update -q && apt-get install -y -q --no-install-recommends ffmpeg'; fi; }
+          pasang || { sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt; sudo dpkg --configure -a; pasang; }
+          if [ "${{ matrix.bagian }}" = safari ]; then python -m playwright install webkit; fi
       - name: Server lokal (menyajikan repo, config.js di-stub di dalam tiap uji)
         run: |
           nohup python -m http.server 8790 --bind 127.0.0.1 > /tmp/server.txt 2>&1 &
@@ -116,18 +120,21 @@ jobs:
             for u in antre bagi ekosistem foto pos; do jalan node produk/buku-tamu-digital/uji-$u.mjs $B/produk/ $O; done
             jalan python produk/buku-tamu-digital/uji-gagal.py $B/produk $O/gagal
             jalan python produk/buku-tamu-digital/uji-luring.py
+            jalan python produk/buku-tamu-digital/uji-meja-nama.py $B/produk $O
             jalan python produk/buku-tamu-digital/uji-rupa.py $B/produk $O/rupa
-          else
-            jalan python produk/bersama/tes/uji-sentuh.py $B $O
+          elif [ "${{ matrix.bagian }}" = safari ]; then
             jalan python produk/bersama/tes/uji-ketuk.py
-            jalan python produk/bersama/tes/uji-offline.py
-            jalan python produk/bersama/tes/uji-tema-layar.py $B $O
-            jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
             jalan python produk/vinyl-player/uji-album-layar.py pribadi
+          elif [ "${{ matrix.bagian }}" = lagu ]; then
             jalan python produk/vinyl-player/uji-layar.py $O/lagu
             jalan python produk/vinyl-player/uji-mandiri.py $O/lagu-mandiri
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-ekosistem.mjs $B/produk $O/lagu-ajakan.jpg
             CHROME=/opt/google/chrome/chrome jalan node produk/vinyl-player/uji-kru.mjs $B/produk
+          else
+            jalan python produk/bersama/tes/uji-sentuh.py $B $O
+            jalan python produk/bersama/tes/uji-offline.py
+            jalan python produk/bersama/tes/uji-tema-layar.py $B $O
+            jalan python produk/telepon-pesan-suara/tes/uji-angkat.py
             jalan python produk/serah-terima/tes/uji-cerita.py $B
             jalan python produk/bersama/tes/uji-qr.py
             jalan python produk/serah-terima/skrip/uji_acara.py

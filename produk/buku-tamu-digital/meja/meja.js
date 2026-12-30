@@ -161,6 +161,8 @@
     $('#t-jenis').textContent = walk ? 'Tamu tanpa undangan' : v.lama || Object.values(log()).some((r) => r.id === v.id) ? 'Sudah hadir · tambah hadiah' : 'Tamu undangan';
     $('#t-nama').textContent = walk ? '' : v.nama || `Kode ${v.code}`;
     $('#t-nama').hidden = walk;
+    // Kode dari pemindai belum membawa nama. Diambil di belakang; Simpan tidak menunggu, dan jawaban untuk tamu sebelumnya diabaikan.
+    if (!walk && (!v.nama || v.nama === `Kode ${v.code}`)) BT.checkin.nama(v.code).then((n) => { if (n && cur === v) $('#t-nama').textContent = v.nama = n; }).catch(() => {});
     $('#t-nama-wrap').hidden = !walk; $('#t-asal-wrap').hidden = !walk;
     $('#t-private').hidden = !(walk && PRIVATE); $('#t-izin').checked = false;
     pilihPihak(v.pihak);
