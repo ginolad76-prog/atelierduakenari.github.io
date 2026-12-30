@@ -425,6 +425,8 @@ window.BT = (() => {
 
     // Check-in di pintu masuk dengan kode undangan tamu (atau cari nama).
     checkin: {
+      // Nama dari kode undangan: fungsi yang sama dengan yang menyapa tamu di undangannya, jadi hak baca database tidak bertambah.
+      async nama(code) { return live ? (await rpc('get_event', { p_slug: slug, p_code: code }))?.guest_name || null : null; },
       async search(q) {
         if (live) return rpc('gb_guest_search', { p_slug: slug, p_device: device, p_q: q, p_hp: hpKunci() });
         demoDevice();

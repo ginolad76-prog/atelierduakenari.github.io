@@ -116,6 +116,7 @@ jobs:
             for u in antre bagi ekosistem foto pos; do jalan node produk/buku-tamu-digital/uji-$u.mjs $B/produk/ $O; done
             jalan python produk/buku-tamu-digital/uji-gagal.py $B/produk $O/gagal
             jalan python produk/buku-tamu-digital/uji-luring.py
+            jalan python produk/buku-tamu-digital/uji-meja-nama.py $B/produk $O
             jalan python produk/buku-tamu-digital/uji-rupa.py $B/produk $O/rupa
           else
             jalan python produk/bersama/tes/uji-sentuh.py $B $O
