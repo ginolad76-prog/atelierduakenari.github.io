@@ -29,6 +29,7 @@ with sync_playwright() as p:
         c = b.new_context(service_workers='block', reduced_motion='reduce', **k); c.route('**/*supabase.co/**', lambda r: r.abort()); g = c.new_page(); g.galat = []; g.hilang = []; g.on('response', lambda r: r.status == 404 and g.hilang.append(r.url[-60:])); g.on('pageerror', lambda e: g.galat.append(str(e)[:150])); g.goto(url); return c, g
     for n, q in HAL.items():
         c, g = buka(f"{B}/{n.split('-')[0]}/?e=contoh-gebyok-asri&demo=1&{q}", viewport={'width': 360, 'height': 740}); g.wait_for_timeout(1500)
+        if n == 'moderasi': g.wait_for_selector('.bt-tanya', state='visible')   # laptop sibuk: tanpa ini empat uji tombol ? terlewat diam-diam
         if FOTO: g.screenshot(path=FOTO / f'{n}.png', full_page=n != 'coba')
         u = g.evaluate(UKUR); cek(f'{n} 360', u['lebih'] <= 0 and not u['o'] and not u['t'] and not g.galat and not g.hilang, (u, g.galat, g.hilang))
         x = g.evaluate(PANJANG); cek(f'{n} 360: tidak ada penjelasan lebih dari 15 kata', not x, x)
