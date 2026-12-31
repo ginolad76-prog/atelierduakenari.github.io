@@ -1,6 +1,6 @@
 // Cek Barang: halaman tetap terbuka tanpa sinyal. Jaringan dulu (batas 3 detik), cadangan dari cache. Supabase tidak disentuh.
-const CACHE = 'cek-barang-v7';
-const INTI = ['./', 'index.html', 'pemilik.html', 'cek.css?v=4', 'cek.js?v=7', '../bersama/pintu.css?v=1', '../bersama/gambar/taman-antik.webp', 'cek-config.js', '../undangan-digital/config.js', 'manifest.webmanifest', 'gambar/foto.webp', 'gambar/kosong.webp', 'gambar/sinyal.webp'];
+const CACHE = 'cek-barang-v8';
+const INTI = ['./', 'index.html', 'pemilik.html', 'cek.css?v=5', 'cek.js?v=9', '../pemilik/google.js?v=2', '../bersama/pintu.css?v=1', '../bersama/gambar/taman-antik.webp', 'cek-config.js', '../undangan-digital/config.js', 'manifest.webmanifest', 'gambar/foto.webp', 'gambar/kosong.webp', 'gambar/sinyal.webp'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('cek-barang-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

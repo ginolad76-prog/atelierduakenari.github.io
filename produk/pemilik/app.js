@@ -88,6 +88,8 @@
     if (p === undefined) p = (await tanya('is_pemilik', false)) ? 'pemilik' : null; // fungsi peran belum terpasang
     if (!p && await tanya('klaim_pemilik_pertama', false)) p = 'pemilik';
     if (!p) return halamanIzin();
+    const tuju = window.DK_GOOGLE?.tuju(), t = sesi.access_token; // datang dari halaman kerja lain: antar kembali ke sana
+    if (tuju && (kuat(t) || lewatGoogle(t))) return location.replace(tuju);
     peran = p;
     let lihat = null; try { lihat = sessionStorage.getItem('dk-lihat-sebagai'); } catch {}
     aturTampilan(peran === 'pemilik' && ['manajer', 'admin'].includes(lihat) ? lihat : peran);

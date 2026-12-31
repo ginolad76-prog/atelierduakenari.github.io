@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5E1C26">
 <title>Masa Simpan · Dua Kenari</title>
 <link rel="stylesheet" href="../bersama/huruf/huruf.css?v=1">
-<link rel="stylesheet" href="app.css?v=9"><link rel="stylesheet" href="../bersama/pintu.css?v=1">
+<link rel="stylesheet" href="app.css?v=9"><link rel="stylesheet" href="../bersama/gagal.css">
 <style>
   /* Halaman milik Dua Kenari sendiri: memakai merek penuh. */
   html{--bg:#FBF6EC;--fg:#2A1A1C;--accent:#5E1C26;--card:#FFFFFF;--on-accent:#FFFFFF;--muted:#6B5A4E;--font-display:'DM Serif Display',Georgia,serif;--font-body:'Jost',system-ui,sans-serif}
@@ -33,11 +33,14 @@
 <div class="wrap">
   <header><span class="dk" aria-hidden="true">dk</span><h1>Masa simpan file acara</h1></header>
   <p class="muted" style="margin-bottom:18px">File dihapus dari server setelah masa simpan habis dan sudah ada di Google Drive.</p>
-  <p id="login" class="dk-pintu" hidden>Masuk dulu di <a href="../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.</p>
+  <div id="login" hidden></div>
   <p id="state" class="muted" role="status">Memuat…</p>
   <ul class="list" id="list"></ul>
 </div>
 <script src="../undangan-digital/config.js"></script>
+<script src="../pemilik/google.js?v=2"></script>
+<script src="../bersama/gagal.js?v=2"></script>
+<script>DK_GAGAL(document.querySelector('#login'), { taman: true, judul: 'Masuk dulu', ket: 'Sesudah masuk, halaman ini terbuka lagi sendiri.', ke: [['Buka dasbor pemilik', '../pemilik/']] }); DK_GOOGLE.pasang(document.querySelector('#login a'))</script>
 <script>
 (() => {
   const C = window.UNDANGAN_CONFIG || {}, LIVE = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY) && !/[?&]contoh=1/.test(location.search);

@@ -592,12 +592,13 @@ async function hapus(path) {
 // ---------- awal ----------
 function gagalTampil(judul, pesan, masuk = false) {
   document.querySelector('.sampul').hidden = true; $('#gagal').hidden = false;
-  $('#gagal-judul').textContent = judul; $('#gagal-pesan').textContent = pesan; $('#masuk').hidden = !masuk; $('#coba-lagi').hidden = masuk;
+  if (masuk) { $('#gagal').className = ''; DK_GAGAL($('#gagal'), { taman: true, judul, ket: pesan, ke: [['Buka dasbor pemilik', '../../pemilik/']] }); return window.DK_GOOGLE?.pasang($('#gagal a')); }
+  $('#gagal-judul').textContent = judul; $('#gagal-pesan').textContent = pesan;
 }
 async function muat() {
   if (!contoh && !C.SUPABASE_URL) return gagalTampil('Belum tersambung', 'Layanan belum tersambung.');
   token = await tokenPemilik();
-  if (!token) return gagalTampil('Masuk dulu', 'Masuk di dasbor pemilik, lalu buka halaman ini lagi.', true);
+  if (!token) return gagalTampil('Masuk dulu', 'Sesudah masuk, halaman ini terbuka lagi sendiri.', true);
   try {
     $('#gagal').hidden = true; document.querySelector('.sampul').hidden = false;
     $('#contoh').hidden = !contoh;

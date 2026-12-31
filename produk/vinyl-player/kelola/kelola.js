@@ -303,7 +303,7 @@ function gagal(judul, ket, ulang) {
 async function mulai() {
   if (!siap || !slug) return gagal('Acaranya belum dipilih', 'Buka dasbor pemilik, pilih acaranya, lalu ketuk Lagu Acara.');
   token = await tokenPemilik();
-  if (!token) return gagal('Masuk dulu', 'Pakai akun dasbor pemilik.');
+  if (!token) { gagal('Masuk dulu', 'Sesudah masuk, halaman ini terbuka lagi sendiri.'); return window.DK_GOOGLE?.pasang($('#gagal a')); }
   try {
     await muatAcara(); $('#app').hidden = false; render(); siapkanWorker(); pasang();
     await muatLagu(); await muatRuang(); setInterval(() => muatRuang(), 5000);

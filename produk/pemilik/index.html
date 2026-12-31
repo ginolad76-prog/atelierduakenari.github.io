@@ -42,7 +42,7 @@
     <p id="masuk-ket">Semua acara Atelier Dua Kenari diatur dari sini.</p>
     <div id="google" class="google" hidden>
       <button id="google-masuk" type="button" class="tombol"><span>Lanjutkan dengan Google</span></button>
-      <p id="google-ket" class="catatan">Untuk pemilik, di HP atau laptop sendiri.</p>
+      <p id="google-ket" class="catatan">Untuk pemilik, manajer, dan admin, di HP atau laptop sendiri.</p>
       <p class="atau" aria-hidden="true"><span>atau</span></p>
     </div>
     <form id="form-masuk">
@@ -79,20 +79,22 @@
   </section>
 
   <section id="v-izin" class="kartu sempit" hidden aria-labelledby="h-izin">
-    <h1 id="h-izin">Akun ini belum jadi pemilik</h1>
-    <p>Anda masuk sebagai <b id="izin-email">akun ini</b>. Kalau ini akun Anda, jadikan pemilik:</p>
+    <h1 id="h-izin">Akun ini belum terdaftar</h1>
+    <p>Kamu masuk sebagai <b id="izin-email">akun ini</b>. Minta pemilik menambahkan email itu di <b>Akun › Staf</b>, lalu tekan Muat ulang.</p>
+    <div class="tombol-baris">
+      <button id="izin-muat" type="button" class="tombol utama">Muat ulang</button>
+      <button id="izin-keluar" type="button" class="tombol">Pakai akun lain</button>
+    </div>
+    <details class="jelas"><summary>Saya pemiliknya</summary>
     <ol class="langkah">
       <li>Tekan <b>Salin kode</b>.</li>
       <li>Di Supabase buka <b>SQL Editor</b>, tempel kodenya, lalu tekan <b>Run</b>.</li>
       <li>Kembali ke sini, tekan <b>Muat ulang</b>.</li>
     </ol>
     <textarea id="izin-kode" class="kode-sql" rows="6" readonly aria-label="Kode untuk SQL Editor Supabase"></textarea>
-    <div class="tombol-baris">
-      <button id="izin-salin" type="button" class="tombol utama">Salin kode</button>
-      <button id="izin-muat" type="button" class="tombol">Muat ulang</button>
-      <button id="izin-keluar" type="button" class="tombol">Keluar</button>
-    </div>
-    <p class="catatan">Akun ini jadi satu-satunya pemilik, dan semua acara pindah ke sini.</p>
+      <button id="izin-salin" type="button" class="tombol">Salin kode</button>
+      <p>Akun ini jadi satu-satunya pemilik, dan semua acara pindah ke sini.</p>
+    </details>
   </section>
 
   <section id="v-beranda" hidden aria-labelledby="h-beranda">
@@ -222,7 +224,7 @@
         <label>Peran <select id="staf-peran"><option value="admin">Admin (acara tertentu)</option><option value="manajer">Manajer (semua acara)</option></select></label>
         <p id="staf-pesan" class="pesan" role="alert"></p>
         <button type="submit" class="tombol utama">Tambah staf</button>
-        <details class="jelas"><summary>Akunnya harus sudah dibuat dulu</summary><p>Buat di Supabase → Authentication → Add user, baru tambahkan di sini.</p></details>
+        <details class="jelas"><summary>Staf masuk sekali dulu</summary><p>Minta staf membuka dasbor ini dan menekan "Lanjutkan dengan Google". Sesudah itu baru tambahkan emailnya di sini.</p></details>
       </form>
     </div>
   </section>
@@ -424,8 +426,8 @@
 <script src="../undangan-digital/engine/qr.js"></script>
 <script src="../bersama/qr-hias.js?v=1"></script>
 <script src="../bersama/produk.js?v=1"></script>
-<script src="google.js?v=1"></script>
-<script src="app.js?v=41"></script>
+<script src="google.js?v=2"></script>
+<script src="app.js?v=42"></script>
 <script src="../undangan-digital/engine/jadwal.js"></script>
 <script src="isi.js?v=12"></script>
 <script src="tamu.js?v=12"></script>

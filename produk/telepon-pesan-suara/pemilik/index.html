@@ -10,6 +10,7 @@
 <title>Pesan Suara · Pemilik</title>
 <link rel="stylesheet" href="../../bersama/huruf/huruf.css?v=1">
 <link rel="stylesheet" href="pemilik.css">
+<link rel="stylesheet" href="../../bersama/gagal.css">
 <link rel="stylesheet" href="../../bersama/sentuh.css">
 <script src="../../bersama/sentuh.js" defer></script>
 <script src="../../bersama/bunyi.js" defer></script>
@@ -23,10 +24,7 @@
 
   <p class="state" id="state" aria-live="polite">Memuat…</p>
 
-  <div id="login" class="card" hidden>
-    <h1>Masuk pemilik</h1>
-    <p>Masuk dulu di <a href="../../pemilik/">dasbor pemilik</a>, lalu buka lagi halaman ini.</p>
-  </div>
+  <div id="login" hidden></div>
 
   <section id="app" hidden>
     <div class="bar">
@@ -67,6 +65,9 @@
   </section>
 </main>
 <script src="../../undangan-digital/config.js"></script>
+<script src="../../pemilik/google.js?v=2"></script>
+<script src="../../bersama/gagal.js?v=2"></script>
+<script>DK_GAGAL(document.querySelector('#login'), { taman: true, judul: 'Masuk dulu', ket: 'Sesudah masuk, halaman ini terbuka lagi sendiri.', ke: [['Buka dasbor pemilik', '../../pemilik/']] }); DK_GOOGLE.pasang(document.querySelector('#login a'))</script>
 <script src="zip.js"></script>
 <script src="pemilik.js"></script>
 </body>
