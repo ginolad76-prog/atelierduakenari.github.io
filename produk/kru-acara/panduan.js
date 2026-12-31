@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const C = window.UNDANGAN_CONFIG || {}, IMG = '../../website/assets/img/', G = '../bersama/gambar/';
-  const LUKISAN = { 'terima-tugas': 'lay-undangan', 'cek-tas': 'lay-digicam', 'sambut-tamu': 'lay-bukutamu', 'masalah-acara': 'lay-telepon', 'selesai-acara': 'lay-serah' };
+  const L = (n) => `${IMG}lay-${n}.webp`, J = (n) => `${G}jelas-${n}.webp`;
+  const LUKISAN = { 'terima-tugas': L('undangan'), 'cek-tas': L('digicam'), 'pasang-tv': J('tv'), 'pasang-halo': L('telepon'), 'pasang-booth': L('booth'), 'pasang-layar': J('kuis'), 'sambut-tamu': L('bukutamu'), 'masalah-acara': J('jaga'), 'selesai-acara': L('serah') };
   const isi = document.getElementById('isi'), cap = document.getElementById('cap'), balik = document.getElementById('kembali');
   const el = (tag, at = {}, ...anak) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(at)) if (v != null && v !== false) { if (k === 'klik') e.addEventListener('click', v); else e.setAttribute(k, v === true ? '' : v); } e.append(...anak.flat().filter((x) => x != null && x !== false)); return e; };
   const kode = () => { try { return JSON.parse(localStorage.getItem('cb-kode')) || ''; } catch { return ''; } };
@@ -44,7 +45,7 @@
     balik.textContent = 'Tugasku'; balik.href = './'; cap.replaceChildren();
     if (!d.topik.length) return isi.replaceChildren(el('div', { class: 'tutup-panduan' }, el('img', { src: `${G}jelas-surat.webp`, alt: '' }), el('h1', {}, 'Belum ada panduan'), el('p', {}, 'Nanti muncul di sini.')));
     isi.replaceChildren(el('h1', { tabindex: '-1' }, 'Mau lihat cara apa?'), el('ul', { class: 'galeri' }, d.topik.map((t) => el('li', {}, el('a', { href: `#${t.hal}` },
-      el('span', { class: 'lukis' }, el('img', { src: `${IMG}${LUKISAN[t.hal] || 'lay-undangan'}.webp`, alt: '' })), el('span', { class: 'pelat' }, t.judul))))));
+      el('span', { class: 'lukis' }, el('img', { src: LUKISAN[t.hal] || L('undangan'), alt: '' })), el('span', { class: 'pelat' }, t.judul))))));
   }
 
   function langkah(t, l, d) {

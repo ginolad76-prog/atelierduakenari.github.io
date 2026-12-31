@@ -43,7 +43,7 @@ with sync_playwright() as p:
     foto = lambda g, n: OUT and (g.wait_for_timeout(300), g.screenshot(path=f'{OUT}/{n}.png'))
     c = konteks(390, 844, KRU); g = c.new_page(); g.goto(BASE + '/produk/kru-acara/'); g.get_by_role('link', name='Panduan kerja').wait_for(); foto(g, 'kru-1-tugas'); g.get_by_role('link', name='Panduan kerja').click()
     g.locator('.galeri a').first.wait_for(); g.wait_for_load_state('networkidle'); foto(g, 'kru-2-galeri')
-    cek('lima topik, tidak melebar, semua mudah ditekan', g.locator('.galeri a').count() == 5 and g.evaluate(LEBAR) and not g.evaluate(KECIL, 'a:not(.lewati), button'), g.evaluate(KECIL, 'a:not(.lewati), button'))
+    cek('semua topik, tidak melebar, semua mudah ditekan', g.locator('.galeri a').count() == len(ISI) and g.evaluate(LEBAR) and not g.evaluate(KECIL, 'a:not(.lewati), button'), g.evaluate(KECIL, 'a:not(.lewati), button'))
     cek('daftar tidak ikut membawa isi langkah', MINTA == [(None, 0, 'kode1234')])
     DB['catatan']['cek-tas'] = 'Kunci gudang <img src=x onerror=alert(1)> di laci depan.'; g.locator('.galeri a').nth(1).click(); g.locator('.langkah').wait_for(); foto(g, 'kru-3-langkah')
     cek('satu langkah saja yang diambil; pesan pemilik tampil sebagai teks', MINTA[1:] == [('cek-tas', 0, 'kode1234'), ('cek-tas', 1, 'kode1234')] and g.locator('.pesan-pemilik img').count() == 0 and 'onerror' in g.locator('.pesan-pemilik').inner_text(), MINTA[1:])
