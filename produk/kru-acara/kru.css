@@ -74,3 +74,4 @@ a.kecil { font-size: 1rem; color: var(--marun); justify-self: start; min-height:
 .rusak h2 { font-size: 1.25rem; }
 .rusak ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .rusak b { color: var(--marun); }
+.ke-panduan { margin-top: 14px; } .ke-panduan img { object-fit: contain; }

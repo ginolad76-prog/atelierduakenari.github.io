@@ -1,0 +1,28 @@
+/* Panduan kru: dinding ruang hijau Rumah Kenari, tiap topik satu lukisan berbingkai. Warnanya tetap (tidak ikut mode gelap) karena ini satu ruangan. */
+.panduan { --krem: #1F4433; background: #1F4433 url(../../website/assets/rumah/damas-hijau.webp) 50% 0/260px; color: #FBF6EC; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.panduan .atas { background: #1F4433; border-color: #D2A955; }
+.panduan .merek, .panduan .atas a, .panduan h1 { color: #FBF6EC; }
+.panduan .atas a { display: grid; place-items: center; min-height: 44px; padding: 0 .4rem; }
+.panduan main { min-height: calc(100dvh - 62px); align-content: start; }
+.panduan .memuat-teks { text-align: center; padding: 30vh 0; }
+.galeri { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+.galeri a { display: grid; justify-items: center; color: #2A1A1C; text-decoration: none; }
+.lukis { width: 100%; aspect-ratio: 1; border: 26px solid transparent; border-image: url(../../website/assets/rumah/bingkai-kotak.webp) 76 / 26px; background: #14100c padding-box; filter: drop-shadow(0 8px 8px #0007); }
+.lukis img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.galeri li:last-child:nth-child(odd) { grid-column: 1 / -1; } .galeri li:last-child:nth-child(odd) .lukis { aspect-ratio: 16 / 9; }
+.pelat { position: relative; margin-top: -10px; max-width: 100%; min-height: 48px; display: grid; place-items: center; padding: 6px 14px; border-radius: 6px; background: linear-gradient(#F0D48C, #CFA44C); box-shadow: 0 2px 0 #7A5E22, 0 5px 10px #0006; font: 400 1.12rem/1.2 'DM Serif Display', serif; text-align: center; text-wrap: balance; }
+.galeri a:focus-visible { outline: 4px solid #FBF6EC; outline-offset: 4px; border-radius: 6px; } .galeri a:active { transform: scale(.98); }
+.titik { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: 1rem; } .titik i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #D2A955; } .titik i.sudah { background: #D2A955; } .titik i.gagal { border-color: #F3A9B2; } .titik i.gagal.sudah { background: #F3A9B2; }
+.langkah h1 { text-align: center; font-size: clamp(1.6rem, 7.4vw, 2.1rem); margin: 10px 0 14px; } .langkah h1:focus { outline: none; }
+.gambar-langkah { display: block; width: 100%; height: auto; max-height: 56dvh; object-fit: contain; border: 20px solid transparent; border-image: url(../../website/assets/rumah/bingkai-kotak.webp) 76 / 20px; background: #FBF6EC padding-box; filter: drop-shadow(0 8px 10px #0007); pointer-events: none; }
+.rinci { margin: 14px 0 0; font-size: 1.12rem; text-align: center; text-wrap: balance; }
+.pesan-pemilik { margin: 0; padding: 12px 16px; border-radius: 10px; background: #FBF6EC; color: #2A1A1C; white-space: pre-line; overflow-wrap: anywhere; } .pesan-pemilik b { display: block; color: #5E1C26; }
+.arah { position: sticky; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px; margin: 6px -16px calc(-32px - env(safe-area-inset-bottom)); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #1F4433; border-top: 1px solid #D2A955; z-index: 3; }
+.panduan main:has(.arah) { grid-template-rows: 1fr auto; align-content: stretch; }
+.panduan .merek { min-width: 0; } .panduan .atas a { text-align: right; } .panduan .tombol { min-width: 0; padding-inline: 8px; overflow-wrap: anywhere; } .panduan .tombol:hover, .panduan .tombol { background: #1F4433; border-color: #D2A955; color: #FBF6EC; } 
+.panduan .tombol.utama:hover, .panduan .tombol.utama { background: #D2A955; color: #2A1A1C !important; }
+.tutup-panduan { text-align: center; padding: 6vh 0; display: grid; gap: 14px; justify-items: center; } .tutup-panduan img { width: min(100%, 330px); height: auto; } .tutup-panduan p { margin: 0; font-size: 1.12rem; }
+.cap { position: fixed; inset: 62px 0 0; z-index: 4; pointer-events: none; } .cap svg { width: 100%; height: 100%; } .cap text { font: 600 15px Jost, sans-serif; fill: #5E1C26; fill-opacity: .2; stroke: #fff; stroke-opacity: .2; stroke-width: .6px; }
+.gelap main, .gelap .cap { visibility: hidden; }
+@media (min-width: 700px) { .panduan main { max-width: 760px; } .galeri { grid-template-columns: repeat(3, 1fr); } .galeri li:last-child:nth-child(odd) { grid-column: auto; } .galeri li:last-child:nth-child(odd) .lukis { aspect-ratio: 1; } .arah { margin-inline: 0; } }
+@media print { body { display: none; } }

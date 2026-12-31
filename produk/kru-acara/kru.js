@@ -88,7 +88,7 @@
     const riw = data.riwayat?.length ? el('section', { class: 'kartu riwayat', 'aria-labelledby': 'h-riw' }, el('h2', { id: 'h-riw' }, 'Honor acara lalu'),
       el('ul', {}, data.riwayat.map((r) => el('li', {}, el('span', {}, `${tanggal(r.tanggal)} · ${PERAN[r.peran] || 'Kru'}`), el('span', { class: 'honor' }, `${rupiah(r.honor)} · ${r.dibayar ? 'sudah dibayar' : 'belum dibayar'}`))))) : null;
     $('#isi').replaceChildren(
-      el('div', { class: 'sapa' }, el('h1', {}, `Halo, ${data.nama}`), el('p', {}, sapaan(data.tugas))),
+      el('div', { class: 'sapa' }, el('h1', {}, `Halo, ${data.nama}`), el('p', {}, sapaan(data.tugas)), el('a', { class: 'tombol ke-panduan', href: 'panduan.html' }, el('img', { src: '../bersama/gambar/buku.webp', alt: '', width: '36', height: '36' }), 'Panduan kerja')),
       ...(kartu.length ? kartu : [el('p', { class: 'catatan dk-pintu' }, 'Tawaran acara berikutnya muncul di sini. Buka lagi halaman ini nanti.')]),
       riw || '');
   }

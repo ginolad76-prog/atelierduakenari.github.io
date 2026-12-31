@@ -16,3 +16,7 @@ Untuk tenaga lepas atau karyawan Koi yang dibayar per acara. Rancangan: `RANCANG
   - kru hanya melihat tugasnya sendiri;
   - brief terbuka H-1 sampai H+1 WITA;
   - kru tidak pernah menerima nilai acara, data tamu, atau koordinat.
+
+## Panduan kru
+
+`panduan.html` dibuka dari tombol Panduan kerja. Isinya tidak ada di repo ini (publik), hanya di database: `supabase/panduan.sql`. Pasang SQL dulu, baru halamannya. Sakelar, pesan pemilik, siapa yang membaca, dan Kembalikan: dasbor pemilik > Akun > Panduan kru. Uji: `node produk/kru-acara/supabase/uji-panduan.mjs` dan `python produk/kru-acara/tes/uji-panduan.py http://127.0.0.1:<port>`.

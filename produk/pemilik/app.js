@@ -186,11 +186,11 @@
   const jenis = (a) => a.config?.uji ? 'uji' : a.config?.is_sample ? 'contoh' : 'klien';
 
   // ---------- views & routing ----------
-  const VIEW = ['#v-masuk', '#v-kode', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender', '#v-produk', '#v-website'];
+  const VIEW = ['#v-masuk', '#v-kode', '#v-izin', '#v-beranda', '#v-acara', '#v-uji', '#v-akun', '#v-detail', '#v-calon', '#v-kalender', '#v-produk', '#v-website', '#v-panduan'];
   function tampil(id) {
     for (const v of VIEW) $(v).hidden = v !== id;
     $('#status').hidden = true;
-    const menu = { '#v-detail': 'acara', '#v-uji': 'akun', '#v-produk': 'akun', '#v-website': 'akun' }[id] || id.slice(3); // Uji coba & Produk dibuka dari Akun
+    const menu = { '#v-detail': 'acara', '#v-uji': 'akun', '#v-produk': 'akun', '#v-website': 'akun', '#v-panduan': 'akun' }[id] || id.slice(3); // Uji coba & Produk dibuka dari Akun
     for (const a of $$('#nav a')) a.setAttribute('aria-current', a.dataset.v === menu ? 'page' : 'false');
   }
   async function rute() {
@@ -207,12 +207,13 @@
       history.replaceState(null, '', `#acara/${slug}/${t}`);
       return buka(a, t);
     }
-    if (modeStaf() && ['baru', 'uji', 'produk', 'website', 'calon', 'kalender'].includes(hal)) return beranda();
+    if (modeStaf() && ['baru', 'uji', 'produk', 'website', 'panduan', 'calon', 'kalender'].includes(hal)) return beranda();
     if (hal === 'baru') return buka(null, 'atur', slug && acara.find((x) => x.slug === slug));
     if (hal === 'acara') return daftarAcara();
     if (hal === 'uji') return halamanUji();
     if (hal === 'akun') return halamanAkun();
     if (hal === 'produk') return halamanProduk();
+    if (hal === 'panduan') { tampil('#v-panduan'); return window.DK_PANDUAN?.muat(); }
     if (hal === 'website') { tampil('#v-website'); return window.DK_WEBSITE?.muat(); }
     if (hal === 'calon') { tampil('#v-calon'); return window.DK_CALON?.muat(); }
     if (hal === 'kalender') { tampil('#v-kalender'); return window.DK_AGENDA?.kalender(); }
